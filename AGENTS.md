@@ -278,7 +278,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   everything unreleased — bumps from `scripts/compat_diff.py`, `owl:versionInfo`/`owl:versionIRI`, changelog
   moves, the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
   open Release PR means a release is pending**; merging it releases (the workflow then tags each module and
-  publishes its GitHub Release, which starts `backup-version.yml`). It is a draft while a pending module's
+  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module's
   `[Unreleased]` is empty. It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or
