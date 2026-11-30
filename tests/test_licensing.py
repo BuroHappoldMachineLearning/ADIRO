@@ -34,10 +34,13 @@ def test_the_licence_texts_and_the_map_exist():
     assert "Anything not listed is GPL-3.0" in licensing, "a default for what the map does not name"
 
 
-def test_the_citation_file_names_both_licences():
+def test_the_citation_file_names_one_licence_the_one_of_what_is_cited():
+    """Zenodo reads CITATION.cff at each release and fails on a list of licences (\"Citation metadata load failed\",
+    every release of 2026-11-30), although the list is valid CFF. So it names one: CC BY 4.0, the licence of the
+    ontologies people cite; LICENSING.md says the code is GPL-3.0."""
     text = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
-    block = re.search(r"(?m)^license:\n((?:  - .*\n)+)", text)
-    assert block and set(re.findall(r"- (\S+)", block.group(1))) == {"CC-BY-4.0", "GPL-3.0-only"}
+    assert re.search(r"(?m)^license: CC-BY-4.0$", text), "one licence, as a single value"
+    assert not re.search(r"(?m)^license:\s*$", text), "no list: Zenodo cannot read it"
 
 
 def test_the_grant_for_earlier_releases_is_stated():
