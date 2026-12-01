@@ -5,6 +5,7 @@
 @prefix vann: <http://purl.org/vocab/vann/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 @prefix adcore: <https://w3id.org/adiro/adiro_discipline_core#> .
 @prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
 @prefix img: <https://w3id.org/adiro/adiro_facade_discipline/exampleImage/> .
@@ -47,31 +48,31 @@
 
 :FacadeComponent rdf:type owl:Class;
     rdfs:label "Facade component";
-    rdfs:comment "Component of a facade system; a type of drawing element";
+    skos:definition "Component of a facade system; a type of drawing element"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf admeta:DrawingElement.
 
 :FacadeSystem rdf:type owl:Class;
     rdfs:label "Facade system";
-    rdfs:comment "Facade system - part of support type; a type of drawing element";
+    skos:definition "Facade system - part of support type; a type of drawing element"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf admeta:DrawingElement, [ rdf:type owl:Restriction ; owl:onProperty admeta:contains ; owl:someValuesFrom :FacadeComponent ].
 
 :LinearComponent rdf:type owl:Class;
     rdfs:label "Linear component";
-    rdfs:comment "Element category - linear facade component";
+    skos:definition "Element category - linear facade component"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
 :PanelComponent rdf:type owl:Class;
     rdfs:label "Panel component";
-    rdfs:comment "Element category - panel-type facade component";
+    skos:definition "Element category - panel-type facade component"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
 :PointComponent rdf:type owl:Class;
     rdfs:label "Point component";
-    rdfs:comment "Element category - point-type facade component";
+    skos:definition "Element category - point-type facade component"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
@@ -97,19 +98,19 @@
 
 :SemiUnitisedCurtainWall rdf:type owl:Class;
     rdfs:label "Semi Unitised Curtain Wall";
-    rdfs:comment "Semi-unitised curtain wall";
+    skos:definition "Semi-unitised curtain wall"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
 :StickCurtainWall rdf:type owl:Class;
     rdfs:label "Stick Curtain Wall";
-    rdfs:comment "Stick curtain wall";
+    skos:definition "Stick curtain wall"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
 :UnitisedCurtainWall rdf:type owl:Class;
     rdfs:label "Unitised Curtain Wall";
-    rdfs:comment "Unitised curtain wall";
+    skos:definition "Unitised curtain wall"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
@@ -145,27 +146,27 @@
 
 :Firestop rdf:type owl:Class;
     rdfs:label "Firestop";
-    rdfs:comment "Linear seal that closes a gap in a fire-rated construction, such as the joint between a facade and a floor slab, to slow the passage of fire and smoke; a type of linear component.";
+    skos:definition "Linear seal that closes a gap in a fire-rated construction, such as the joint between a facade and a floor slab, to slow the passage of fire and smoke; a type of linear component."@en;
     admeta:exampleImage img:Firestop_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :Gasket rdf:type owl:Class;
     rdfs:label "Gasket";
-    rdfs:comment "Compressible strip, typically elastomeric, fitted between facade parts to seal the joint against air and water; a type of linear component.";
+    skos:definition "Compressible strip, typically elastomeric, fitted between facade parts to seal the joint against air and water; a type of linear component."@en;
     admeta:exampleImage img:Gasket_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :Louvre rdf:type owl:Class;
     rdfs:label "Louvre";
-    rdfs:comment "Fixed or adjustable slatted opening that lets air pass while keeping out rain and direct view; a type of linear component.";
+    skos:definition "Fixed or adjustable slatted opening that lets air pass while keeping out rain and direct view; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :Sealant rdf:type owl:Class;
     rdfs:label "Sealant";
-    rdfs:comment "Soft material applied wet into a joint between facade parts. It cures to seal the joint against air and water; a type of linear component.";
+    skos:definition "Soft material applied wet into a joint between facade parts. It cures to seal the joint against air and water; a type of linear component."@en;
     admeta:exampleImage img:Sealant_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
@@ -207,7 +208,7 @@
 
 :Bracket rdf:type owl:Class;
     rdfs:label "Bracket";
-    rdfs:comment "Connection element that fixes a facade component, such as a curtain-wall frame or a cladding panel, back to the building structure and carries its loads; a type of point component.";
+    skos:definition "Connection element that fixes a facade component, such as a curtain-wall frame or a cladding panel, back to the building structure and carries its loads; a type of point component."@en;
     admeta:exampleImage img:Bracket_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PointComponent.
@@ -224,14 +225,14 @@
 
 :Mullion rdf:type owl:Class;
     rdfs:label "Mullion";
-    rdfs:comment "Vertical frame member of a curtain wall. It carries the glazing or panels and passes wind load to the building structure; a type of curtain-wall frame member.";
+    skos:definition "Vertical frame member of a curtain wall. It carries the glazing or panels and passes wind load to the building structure; a type of curtain-wall frame member."@en;
     admeta:exampleImage img:Mullion_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWFrameMember.
 
 :Transom rdf:type owl:Class;
     rdfs:label "Transom";
-    rdfs:comment "Horizontal frame member of a curtain wall. It spans between mullions and carries the glazing or panels above and below it; a type of curtain-wall frame member.";
+    skos:definition "Horizontal frame member of a curtain wall. It spans between mullions and carries the glazing or panels above and below it; a type of curtain-wall frame member."@en;
     admeta:exampleImage img:Transom_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWFrameMember.
@@ -243,14 +244,14 @@
 
 :ShelfAngle rdf:type owl:Class;
     rdfs:label "Shelf angle";
-    rdfs:comment "Angle section fixed to the edge of a floor slab. It supports facade elements, such as spandrel insulation or a panel, along the slab edge; a type of facade secondary structure.";
+    skos:definition "Angle section fixed to the edge of a floor slab. It supports facade elements, such as spandrel insulation or a panel, along the slab edge; a type of facade secondary structure."@en;
     admeta:exampleImage img:ShelfAngle_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSecondaryStructure.
 
 :CavityBarrier rdf:type owl:Class;
     rdfs:label "Cavity barrier";
-    rdfs:comment "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; modelled here as a kind of gasket.";
+    skos:definition "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; modelled here as a kind of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
@@ -321,7 +322,7 @@
 
 :DGU rdf:type owl:Class ;
     rdfs:label "DGU" ;
-    rdfs:comment "Double glazing unit: two panes of glass held apart by a spacer around a sealed gap. The gap gives the glazing its thermal and acoustic performance." ;
+    skos:definition "Double glazing unit: two panes of glass held apart by a spacer around a sealed gap. The gap gives the glazing its thermal and acoustic performance."@en ;
     admeta:exampleImage img:DGU_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :FacadeCladding .
@@ -348,7 +349,7 @@
 
 :TGU rdf:type owl:Class;
     rdfs:label "TGU";
-    rdfs:comment "Triple Glazed Unit";
+    skos:definition "Triple Glazed Unit"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
@@ -364,7 +365,7 @@
 
 :MineralWool rdf:type owl:Class;
     rdfs:label "Mineral wool";
-    rdfs:comment "Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance, typically behind spandrel panels; a type of insulation.";
+    skos:definition "Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance, typically behind spandrel panels; a type of insulation."@en;
     admeta:exampleImage img:MineralWool_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Insulation.
@@ -411,25 +412,25 @@
 
 :SFS rdf:type owl:Class;
     rdfs:label "SFS";
-    rdfs:comment "Steel Frame System";
+    skos:definition "Steel Frame System"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :BackingWall.
 
 :DeadLoadBracket rdf:type owl:Class;
     rdfs:label "Dead Load Bracket";
-    rdfs:comment "Dead load bracket";
+    skos:definition "Dead load bracket"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
 :HelpingHandBracket rdf:type owl:Class;
     rdfs:label "Helping hand";
-    rdfs:comment "Helping hand bracket";
+    skos:definition "Helping hand bracket"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
 :PrecastRestraintBracket rdf:type owl:Class;
     rdfs:label "Precast restraint";
-    rdfs:comment "Precast restraint bracket";
+    skos:definition "Precast restraint bracket"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
@@ -450,12 +451,12 @@
 
 :CWFrameMemberProperties rdf:type owl:Class;
     rdfs:label "CW frame member properties";
-    rdfs:comment "Specific properties of curtain wall frame members";
+    skos:definition "Specific properties of curtain wall frame members"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean.
 
 :GlazingProperties rdf:type owl:Class;
     rdfs:label "Glazing properties";
-    rdfs:comment "Specific properties of glazing elements";
+    skos:definition "Specific properties of glazing elements"@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean.
 
 :FacadeShape rdf:type owl:Class;

@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- **A term's definition is a `skos:definition`, and `rdfs:comment` is its commentary** ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)). The module's 26 terms that defined themselves in `rdfs:comment` (the facade component and system classes, the curtain-wall types, the brackets, the glazing units, the sealing and fire-stopping components and the two property categories) now carry that text as their `skos:definition`; each comment says only what the term is, so none keeps an `rdfs:comment`. No wording, IRI, axiom or label changes. Downstream consumers that read a term's `rdfs:comment` as its definition may need adjustments. The module's other 70 terms have no description yet ([#87](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87)).
+
 ## [5.0.1] — 2026-11-30
 
 ### Changed
