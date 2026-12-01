@@ -480,8 +480,9 @@ A wall - a vertical structural panel.
 
 ### hasDiscipline {#hasDiscipline}
 
-Links a [Layout](adiro_drawing_metadata.md#Layout) to an AEC discipline. Discipline characterises the Layout itself, not its content type — the two are orthogonal axes.
+Links a [Layout](adiro_drawing_metadata.md#Layout) to an AEC discipline.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#hasDiscipline`
+- **Comment:** Discipline characterises the [Layout](adiro_drawing_metadata.md#Layout) itself, not its content type — the two are orthogonal axes.
 - **Domain:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
 - **Range:** [Discipline](#Discipline)

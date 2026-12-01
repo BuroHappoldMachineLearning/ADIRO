@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- **A term's definition is a `skos:definition`, and `rdfs:comment` is its commentary** ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)). For each of the module's 58 terms that still defined themselves in `rdfs:comment` (the material, section-shape, structural and discipline classes, the property categories and `hasDiscipline`), the opening sentence of its comment, which says what the term is, is now its `skos:definition`, and the rest of the comment stays in `rdfs:comment`; the 57 terms whose comment is only that sentence have a `skos:definition` and no `rdfs:comment`. No wording, IRI, axiom or label changes. Downstream consumers that read a term's `rdfs:comment` as its definition may need adjustments.
+
 ## [5.0.1] — 2026-11-30
 
 ### Changed
