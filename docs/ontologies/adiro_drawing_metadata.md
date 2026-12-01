@@ -103,6 +103,7 @@ Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same cl
 A drawing as issued: the top-level container that holds its title block and its layouts, with any notes, legends, key plans and revision tables printed on it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet`
+- **Comment:** Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing.
 - **Restrictions:**
     - [contains](#contains) exactly 1 [Titleblock](#Titleblock)
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -171,7 +172,7 @@ Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#Inline
 A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site, typically with the relevant area hatched or outlined.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#KeyPlan`
-- **Comment:** A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside [Legend](#Legend) and [RevisionTable](#RevisionTable), not as an asserted title-block property. Contained either by a [Titleblock](#Titleblock), where it is printed inside the title-block strip, or directly by a [DrawingSheet](#DrawingSheet) where it stands alone on the page; both placements occur and both are optional.
+- **Comment:** A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside [Legend](#Legend) and [RevisionTable](#RevisionTable), not as an asserted title-block property. Contained either by a [Titleblock](#Titleblock), where it is printed inside the title-block strip, or directly by a [DrawingSheet](#DrawingSheet) where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **isComputerVisionLabel:** true
 
@@ -301,6 +302,7 @@ Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class d
 A table recording the documented change history of the drawing, with columns for revision number, date, and description of each amendment.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RevisionTable`
+- **Comment:** Corresponds to the revision table of ISO 9431:1990 §5.2.6.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **isComputerVisionLabel:** true
 
@@ -369,7 +371,7 @@ A free-form block of text, such as numbered lists or paragraphs, containing gene
 The region of a drawing that prints the information about the drawing, for example the project name, the drawing title and the drawing number.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Titleblock`
-- **Comment:** May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet).
+- **Comment:** May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet). Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **Restrictions:**
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -390,7 +392,7 @@ The region of a drawing that prints the information about the drawing, for examp
 The organisation commissioning the work — the client or employer — as named by this title block.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsClient`
-- **Comment:** Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from [assertsOriginator](#assertsOriginator), which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value.
+- **Comment:** Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from [assertsOriginator](#assertsOriginator), which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value. Corresponds to the client of ISO 19650-1:2018 §3.2.5.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **extraction hint:** Often the most prominent organisation name on the sheet, sometimes a logo rather than text. Frequently in its own cell above or beside the originator's block.
@@ -410,7 +412,7 @@ Links a titleblock region to the drawing whose metadata it asserts.
 The organisation that produced the drawing, as named by this title block.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsOriginator`
-- **Comment:** It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from [assertsClient](#assertsClient), which names who commissioned the work.
+- **Comment:** It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from [assertsClient](#assertsClient), which names who commissioned the work. It is not the legal owner of ISO 7200:2004 §5.1.2, which names who owns the document.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **extraction hint:** Usually the organisation whose logo sits in or beside the title block, and whose code appears in the drawing-number originator segment.
@@ -555,7 +557,7 @@ The layout that a reference placed in the running text of a drawing names. Depre
 The Person who approved a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having approved it; on a [DrawingRevision](#DrawingRevision) it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having approved it; on a [DrawingRevision](#DrawingRevision) it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.4 (approval person).
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -564,7 +566,7 @@ The Person who approved a drawing or a revision of it.
 The Person who authored a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isAuthoredBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having drawn it; on a [DrawingRevision](#DrawingRevision) it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | [hasRevision](#hasRevision)/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having drawn it; on a [DrawingRevision](#DrawingRevision) it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | [hasRevision](#hasRevision)/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator).
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -573,7 +575,7 @@ The Person who authored a drawing or a revision of it.
 The Person who checked a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isCheckedBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having checked it; on a [DrawingRevision](#DrawingRevision) it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having checked it; on a [DrawingRevision](#DrawingRevision) it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). ISO 7200:2004 defines no separate checker field. Under §5.3.4, specialists who checked the document may be identified in the title block or elsewhere in the document.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -603,7 +605,7 @@ A second (or third) identifier the title block prints for the same drawing, issu
 The identifier of a drawing, e.g. 'ST-201'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#drawingIdentifier`
-- **Comment:** Also known as 'drawing number'.
+- **Comment:** Also known as 'drawing number'. Corresponds to the identification number of ISO 7200:2004 §5.1.3, which identifies a document rather than a drawing.
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -625,6 +627,7 @@ The scale of a [DrawingSheet](#DrawingSheet) as a whole, e.g. '1:50', or a note 
 The title of a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#drawingTitle`
+- **Comment:** Corresponds to ISO 7200:2004 §5.2.2 (title).
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -643,7 +646,7 @@ Scale notation, e.g. '1:50'.
 The date a drawing or a revision of it was issued.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#issueDate`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property.
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue).
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** `xsd:date`
 
@@ -735,6 +738,7 @@ References another Drawing by using a drawing identifier, like a drawing number.
 The code identifying a specific revision, e.g. 'A', 'B', 'P01'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#revisionCode`
+- **Comment:** Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.
 - **Domain:** [DrawingRevision](#DrawingRevision)
 - **Range:** `xsd:string`
 
@@ -743,7 +747,7 @@ The code identifying a specific revision, e.g. 'A', 'B', 'P01'.
 Sheet size designation, e.g. 'A1', 'A0'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#sheetSize`
-- **Comment:** Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term.
+- **Comment:** Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 
