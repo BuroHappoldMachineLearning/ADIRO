@@ -40,7 +40,7 @@
 #################################################################
 
 :MaterialProperties rdf:type owl:Class ;
-    skos:definition "General property category"@en ;
+    skos:definition "A category of properties of a drawing element that concern what it is made of."@en ;
     rdfs:label "Material properties" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -51,7 +51,7 @@
     rdfs:subClassOf :MaterialProperties .
 
 :FunctionalProperties rdf:type owl:Class ;
-    skos:definition "General property category"@en ;
+    skos:definition "A category of properties of a drawing element that concern the role it performs."@en ;
     rdfs:label "Functional properties" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -62,17 +62,17 @@
     rdfs:subClassOf :FunctionalProperties .
 
 :GeometricProperties rdf:type owl:Class ;
-    skos:definition "General property category"@en ;
+    skos:definition "A category of properties of a drawing element that concern its geometry."@en ;
     rdfs:label "Geometric properties" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
 :SectionProperties rdf:type owl:Class ;
-    skos:definition "General property category"@en ;
+    skos:definition "A category of properties of a structural section that concern its cross-section: its shape and its symmetry."@en ;
     rdfs:label "Section properties" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
 :StructuralProperties rdf:type owl:Class ;
-    skos:definition "General property category"@en ;
+    skos:definition "A category of properties that concern how a structure behaves: the loads it carries and how its members are restrained."@en ;
     rdfs:label "Structural properties" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -133,7 +133,8 @@
 #################################################################
 
 :FacingMaterial rdf:type owl:Class ;
-    skos:definition "Can be standalone label - material used for facing"@en ;
+    skos:definition "A material used for the facing of a wall or facade, its visible outer layer."@en ;
+    rdfs:comment "Can be a standalone label." ;
     rdfs:label "Facing material" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -179,54 +180,57 @@
 
 :CHS rdf:type owl:Class ;
     rdfs:label "CHS" ;
-    skos:definition "Circular hollow section - a hollow structural section with a circular profile."@en ;
+    skos:definition "A hollow structural section with a circular profile."@en ;
+    rdfs:comment "CHS stands for circular hollow section." ;
     admeta:exampleImage img:CHS_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :SectionShape .
 
 :ISection rdf:type owl:Class ;
     rdfs:label "I-section" ;
-    skos:definition "I-section - a structural section with an I- or H-shaped profile, such as a universal beam or column."@en ;
+    skos:definition "A structural section with an I- or H-shaped profile."@en ;
+    rdfs:comment "Universal beams and universal columns are I-sections." ;
     admeta:exampleImage img:ISection_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :SectionShape .
 
 :RHS rdf:type owl:Class ;
     rdfs:label "RHS" ;
-    skos:definition "Rectangular hollow section - a hollow structural section with a rectangular profile."@en ;
+    skos:definition "A hollow structural section with a rectangular profile."@en ;
+    rdfs:comment "RHS stands for rectangular hollow section." ;
     admeta:exampleImage img:RHS_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :SectionShape .
 
 :SectionChannel rdf:type owl:Class ;
     rdfs:label "Channel (section)" ;
-    skos:definition "Channel section - a structural section with a C-shaped (channel) profile."@en ;
+    skos:definition "A structural section with a C-shaped (channel) profile."@en ;
     admeta:exampleImage img:SectionChannel_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :SectionShape .
 
 :TopHat rdf:type owl:Class ;
     rdfs:label "Top hat" ;
-    skos:definition "Top-hat section - a cold-formed section with a top-hat-shaped profile."@en ;
+    skos:definition "A cold-formed section with a profile shaped like a top hat."@en ;
     admeta:exampleImage img:TopHat_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :SectionShape .
 
 :Circular rdf:type owl:Class ;
     rdfs:label "Circular" ;
-    skos:definition "A circular shape."@en ;
+    skos:definition "A generic shape whose outline is a circle."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :GenericShapeProperty .
 
 :Rectangular rdf:type owl:Class ;
     rdfs:label "Rectangular" ;
-    skos:definition "A rectangular shape."@en ;
+    skos:definition "A generic shape whose outline is a rectangle."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :GenericShapeProperty .
 
 :Square rdf:type owl:Class ;
     rdfs:label "Square" ;
-    skos:definition "A square shape."@en ;
+    skos:definition "A generic shape whose outline is a square, a rectangle with four equal sides."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :GenericShapeProperty .
 
@@ -248,13 +252,13 @@
 
 :DeadLoad rdf:type owl:Class ;
     rdfs:label "Dead Load" ;
-    skos:definition "Dead load - the permanent, static load of a structure's own weight and fixed components."@en ;
+    skos:definition "The permanent, static load of a structure's own weight and of its fixed components."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :StructuralProperties .
 
 :Restraint rdf:type owl:Class ;
     rdfs:label "Restraint" ;
-    skos:definition "A structural restraint - a support that limits the movement of a member."@en ;
+    skos:definition "A support that limits the movement of a structural member."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :StructuralProperties .
 
@@ -263,7 +267,8 @@
 #################################################################
 
 :StructuralComponent rdf:type owl:Class ;
-    skos:definition "Structural component - part of support type"@en ;
+    skos:definition "A part of a structure that carries or transfers load, such as a member, a cable or a panel."@en ;
+    rdfs:comment "Part of a support type." ;
     rdfs:label "Structural component" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -281,19 +286,19 @@
 
 :StructuralMember rdf:type owl:Class ;
     rdfs:label "Structural member" ;
-    skos:definition "A linear structural member, such as a beam or column."@en ;
+    skos:definition "A rigid linear structural component of a frame or truss, such as a beam, a column or a brace."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :LinearStructuralComponent .
 
 :Beam rdf:type owl:Class ;
     rdfs:label "Beam" ;
-    skos:definition "A beam - a structural member that carries load across a span, usually horizontally."@en ;
+    skos:definition "A structural member that carries load across a span, usually horizontally."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :StructuralMember .
 
 :Column rdf:type owl:Class ;
     rdfs:label "Column" ;
-    skos:definition "A column - a vertical structural member that carries load in compression."@en ;
+    skos:definition "A vertical structural member that carries load in compression."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :StructuralMember .
 
@@ -305,25 +310,25 @@
 
 :Cable rdf:type owl:Class ;
     rdfs:label "Cable" ;
-    skos:definition "A cable - a structural member that carries load in tension."@en ;
+    skos:definition "A linear structural component that carries load in tension only."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :LinearStructuralComponent .
 
 :Slab rdf:type owl:Class ;
     rdfs:label "Slab" ;
-    skos:definition "A slab - a flat horizontal structural panel, such as a floor or roof slab."@en ;
+    skos:definition "A flat, horizontal structural panel, such as a floor or roof slab."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
 :Wall rdf:type owl:Class ;
     rdfs:label "Wall" ;
-    skos:definition "A wall - a vertical structural panel."@en ;
+    skos:definition "A vertical structural panel."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
 :Upstand rdf:type owl:Class ;
     rdfs:label "Upstand" ;
-    skos:definition "An upstand - an upward projection at the edge of a slab or panel, such as a parapet."@en ;
+    skos:definition "An upward projection at the edge of a slab or panel, such as a parapet."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
@@ -352,77 +357,78 @@ admeta:Layout rdfs:subClassOf [
 
 :Architectural rdf:type owl:Class ;
     rdfs:label "Architectural" ;
-    skos:definition "The architectural discipline."@en ;
+    skos:definition "The discipline that designs a building's form, spaces and envelope."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .
 
 :Facade rdf:type owl:Class ;
     rdfs:label "Facade" ;
-    skos:definition "The facade-engineering discipline."@en ;
+    skos:definition "The discipline that designs a building's facade, its external envelope; a specialisation of architectural."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Architectural .
 
 :Structural rdf:type owl:Class ;
     rdfs:label "Structural" ;
-    skos:definition "The structural-engineering discipline."@en ;
+    skos:definition "The discipline that designs the parts of a building that carry its loads."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .
 
 :MEP rdf:type owl:Class ;
     rdfs:label "MEP" ;
-    skos:definition "Mechanical, Electrical, and Plumbing."@en ;
+    skos:definition "The building-services disciplines: mechanical, electrical and plumbing engineering."@en ;
+    rdfs:comment "MEP stands for mechanical, electrical and plumbing." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .
 
 :Mechanical rdf:type owl:Class ;
     rdfs:label "Mechanical" ;
-    skos:definition "The mechanical-engineering discipline, part of MEP."@en ;
+    skos:definition "The discipline that designs a building's mechanical services, such as heating, ventilation and air conditioning; part of MEP."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :MEP .
 
 :Electrical rdf:type owl:Class ;
     rdfs:label "Electrical" ;
-    skos:definition "The electrical-engineering discipline, part of MEP."@en ;
+    skos:definition "The discipline that designs a building's electrical power and its distribution; part of MEP."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :MEP .
 
 :Plumbing rdf:type owl:Class ;
     rdfs:label "Plumbing" ;
-    skos:definition "The plumbing discipline, part of MEP."@en ;
+    skos:definition "The discipline that designs a building's water supply and drainage; part of MEP."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :MEP .
 
 :Lighting rdf:type owl:Class ;
     rdfs:label "Lighting" ;
-    skos:definition "The lighting discipline, a specialisation of electrical."@en ;
+    skos:definition "The discipline that designs a building's lighting; a specialisation of electrical."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Electrical .
 
 :FireLifeSafety rdf:type owl:Class ;
     rdfs:label "Fire life safety" ;
-    skos:definition "The fire and life-safety discipline."@en ;
+    skos:definition "The discipline that protects a building's occupants from fire: means of escape, compartmentation and fire protection."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Architectural .
 
 :Masterplan rdf:type owl:Class ;
     rdfs:label "Masterplan" ;
-    skos:definition "The masterplanning discipline, covering site-wide planning."@en ;
+    skos:definition "The discipline that plans a site or district as a whole: the arrangement of its buildings, spaces and routes."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .
 
 :Civil rdf:type owl:Class ;
     rdfs:label "Civil" ;
-    skos:definition "Civil engineering discipline."@en ;
+    skos:definition "The discipline that designs infrastructure and site works, such as roads, drainage and earthworks."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .

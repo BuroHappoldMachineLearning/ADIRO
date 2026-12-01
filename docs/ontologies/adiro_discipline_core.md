@@ -74,7 +74,7 @@ Aluminium as a construction material.
 
 ### Architectural {#Architectural}
 
-The architectural discipline.
+The discipline that designs a building's form, spaces and envelope.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Architectural`
 - **Sub class of:** [Discipline](#Discipline)
@@ -88,7 +88,7 @@ An asymmetrical section or shape, without an axis of symmetry.
 
 ### Beam {#Beam}
 
-A beam - a structural member that carries load across a span, usually horizontally.
+A structural member that carries load across a span, usually horizontally.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Beam`
 - **Sub class of:** [Structural member](#StructuralMember)
@@ -102,14 +102,14 @@ Brick used as a facing material.
 
 ### Cable {#Cable}
 
-A cable - a structural member that carries load in tension.
+A linear structural component that carries load in tension only.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Cable`
 - **Sub class of:** [Linear structural component](#LinearStructuralComponent)
 
 ### Channel (section) {#SectionChannel}
 
-Channel section - a structural section with a C-shaped (channel) profile.
+A structural section with a C-shaped (channel) profile.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#SectionChannel`
 - **Sub class of:** [Section shape](#SectionShape)
@@ -127,9 +127,10 @@ A chord or bracing member of a truss or braced frame.
 
 ### CHS {#CHS}
 
-Circular hollow section - a hollow structural section with a circular profile.
+A hollow structural section with a circular profile.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#CHS`
+- **Comment:** CHS stands for circular hollow section.
 - **Sub class of:** [Section shape](#SectionShape)
 
 *Example images:*
@@ -138,14 +139,14 @@ Circular hollow section - a hollow structural section with a circular profile.
 
 ### Circular {#Circular}
 
-A circular shape.
+A generic shape whose outline is a circle.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Circular`
 - **Sub class of:** [Generic shape property](#GenericShapeProperty)
 
 ### Civil {#Civil}
 
-Civil engineering discipline.
+The discipline that designs infrastructure and site works, such as roads, drainage and earthworks.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Civil`
 - **Sub class of:** [Discipline](#Discipline)
@@ -159,7 +160,7 @@ Clay as a construction material, e.g. for bricks or tiles.
 
 ### Column {#Column}
 
-A column - a vertical structural member that carries load in compression.
+A vertical structural member that carries load in compression.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Column`
 - **Sub class of:** [Structural member](#StructuralMember)
@@ -173,7 +174,7 @@ Concrete as a construction material.
 
 ### Dead Load {#DeadLoad}
 
-Dead load - the permanent, static load of a structure's own weight and fixed components.
+The permanent, static load of a structure's own weight and of its fixed components.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#DeadLoad`
 - **Sub class of:** [Structural properties](#StructuralProperties)
@@ -186,27 +187,28 @@ The engineering or architectural discipline associated with a [Layout](adiro_dra
 
 ### Electrical {#Electrical}
 
-The electrical-engineering discipline, part of [MEP](#MEP).
+The discipline that designs a building's electrical power and its distribution; part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Electrical`
 - **Sub class of:** [MEP](#MEP)
 
 ### Facade {#Facade}
 
-The facade-engineering discipline.
+The discipline that designs a building's facade, its external envelope; a specialisation of architectural.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Facade`
 - **Sub class of:** [Architectural](#Architectural)
 
 ### Facing material {#FacingMaterial}
 
-Can be standalone label - material used for facing
+A material used for the facing of a wall or facade, its visible outer layer.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FacingMaterial`
+- **Comment:** Can be a standalone label.
 
 ### Fire life safety {#FireLifeSafety}
 
-The fire and life-safety discipline.
+The discipline that protects a building's occupants from fire: means of escape, compartmentation and fire protection.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FireLifeSafety`
 - **Sub class of:** [Architectural](#Architectural)
@@ -220,7 +222,7 @@ The functional role of a drawing element.
 
 ### Functional properties {#FunctionalProperties}
 
-General property category
+A category of properties of a drawing element that concern the role it performs.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FunctionalProperties`
 
@@ -233,7 +235,7 @@ A generic shape descriptor, such as circular, rectangular or square.
 
 ### Geometric properties {#GeometricProperties}
 
-General property category
+A category of properties of a drawing element that concern its geometry.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#GeometricProperties`
 
@@ -246,9 +248,10 @@ Glass as a construction material.
 
 ### I-section {#ISection}
 
-I-section - a structural section with an I- or H-shaped profile, such as a universal beam or column.
+A structural section with an I- or H-shaped profile.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#ISection`
+- **Comment:** Universal beams and universal columns are I-sections.
 - **Sub class of:** [Section shape](#SectionShape)
 
 *Example images:*
@@ -257,7 +260,7 @@ I-section - a structural section with an I- or H-shaped profile, such as a unive
 
 ### Lighting {#Lighting}
 
-The lighting discipline, a specialisation of electrical.
+The discipline that designs a building's lighting; a specialisation of electrical.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Lighting`
 - **Sub class of:** [Electrical](#Electrical)
@@ -271,7 +274,7 @@ A structural component that is essentially linear, such as a beam, column or cab
 
 ### Masterplan {#Masterplan}
 
-The masterplanning discipline, covering site-wide planning.
+The discipline that plans a site or district as a whole: the arrangement of its buildings, spaces and routes.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Masterplan`
 - **Sub class of:** [Discipline](#Discipline)
@@ -285,22 +288,23 @@ A construction material a drawing element is made of.
 
 ### Material properties {#MaterialProperties}
 
-General property category
+A category of properties of a drawing element that concern what it is made of.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#MaterialProperties`
 
 ### Mechanical {#Mechanical}
 
-The mechanical-engineering discipline, part of [MEP](#MEP).
+The discipline that designs a building's mechanical services, such as heating, ventilation and air conditioning; part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Mechanical`
 - **Sub class of:** [MEP](#MEP)
 
 ### MEP {#MEP}
 
-Mechanical, [Electrical](#Electrical), and [Plumbing](#Plumbing).
+The building-services disciplines: mechanical, electrical and plumbing engineering.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#MEP`
+- **Comment:** MEP stands for mechanical, electrical and plumbing.
 - **Sub class of:** [Discipline](#Discipline)
 
 ### Metal {#Metal}
@@ -319,7 +323,7 @@ A structural component that is essentially a panel or plate, such as a slab or w
 
 ### Plumbing {#Plumbing}
 
-The plumbing discipline, part of [MEP](#MEP).
+The discipline that designs a building's water supply and drainage; part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Plumbing`
 - **Sub class of:** [MEP](#MEP)
@@ -340,23 +344,24 @@ Precast concrete, cast off-site in reusable moulds before installation.
 
 ### Rectangular {#Rectangular}
 
-A rectangular shape.
+A generic shape whose outline is a rectangle.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Rectangular`
 - **Sub class of:** [Generic shape property](#GenericShapeProperty)
 
 ### Restraint {#Restraint}
 
-A structural restraint - a support that limits the movement of a member.
+A support that limits the movement of a structural member.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Restraint`
 - **Sub class of:** [Structural properties](#StructuralProperties)
 
 ### RHS {#RHS}
 
-Rectangular hollow section - a hollow structural section with a rectangular profile.
+A hollow structural section with a rectangular profile.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#RHS`
+- **Comment:** RHS stands for rectangular hollow section.
 - **Sub class of:** [Section shape](#SectionShape)
 
 *Example images:*
@@ -365,7 +370,7 @@ Rectangular hollow section - a hollow structural section with a rectangular prof
 
 ### Section properties {#SectionProperties}
 
-General property category
+A category of properties of a structural section that concern its cross-section: its shape and its symmetry.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#SectionProperties`
 
@@ -378,14 +383,14 @@ The cross-sectional profile of a structural section, such as an I-section, [CHS]
 
 ### Slab {#Slab}
 
-A slab - a flat horizontal structural panel, such as a floor or roof slab.
+A flat, horizontal structural panel, such as a floor or roof slab.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Slab`
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Square {#Square}
 
-A square shape.
+A generic shape whose outline is a square, a rectangle with four equal sides.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Square`
 - **Sub class of:** [Generic shape property](#GenericShapeProperty)
@@ -399,27 +404,28 @@ Stone used as a facing material.
 
 ### Structural {#Structural}
 
-The structural-engineering discipline.
+The discipline that designs the parts of a building that carry its loads.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Structural`
 - **Sub class of:** [Discipline](#Discipline)
 
 ### Structural component {#StructuralComponent}
 
-Structural component - part of support type
+A part of a structure that carries or transfers load, such as a member, a cable or a panel.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#StructuralComponent`
+- **Comment:** Part of a support type.
 
 ### Structural member {#StructuralMember}
 
-A linear structural member, such as a beam or column.
+A rigid linear structural component of a frame or truss, such as a beam, a column or a brace.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#StructuralMember`
 - **Sub class of:** [Linear structural component](#LinearStructuralComponent)
 
 ### Structural properties {#StructuralProperties}
 
-General property category
+A category of properties that concern how a structure behaves: the loads it carries and how its members are restrained.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#StructuralProperties`
 
@@ -453,7 +459,7 @@ Timber (wood) as a construction material.
 
 ### Top hat {#TopHat}
 
-Top-hat section - a cold-formed section with a top-hat-shaped profile.
+A cold-formed section with a profile shaped like a top hat.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#TopHat`
 - **Sub class of:** [Section shape](#SectionShape)
@@ -464,14 +470,14 @@ Top-hat section - a cold-formed section with a top-hat-shaped profile.
 
 ### Upstand {#Upstand}
 
-An upstand - an upward projection at the edge of a slab or panel, such as a parapet.
+An upward projection at the edge of a slab or panel, such as a parapet.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Upstand`
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Wall {#Wall}
 
-A wall - a vertical structural panel.
+A vertical structural panel.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Wall`
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
