@@ -119,9 +119,10 @@ Connection element that fixes a facade component back to the building structure 
 
 ### Cavity barrier {#CavityBarrier}
 
-Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; modelled here as a kind of gasket.
+Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CavityBarrier`
+- **Comment:** It is modelled here as a kind of gasket.
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Cavity wall system {#CavityWallSystem}

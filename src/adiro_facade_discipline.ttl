@@ -254,7 +254,8 @@
 
 :CavityBarrier rdf:type owl:Class;
     rdfs:label "Cavity barrier";
-    skos:definition "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; modelled here as a kind of gasket."@en;
+    skos:definition "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity."@en;
+    rdfs:comment "It is modelled here as a kind of gasket.";
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
