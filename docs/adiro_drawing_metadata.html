@@ -571,13 +571,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The region of a drawing that prints the information about the drawing, for example the project name, the drawing title and the drawing number.</p></td>
+              <td><p>The region of a drawing that prints the information about the drawing.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>May itself contain a <a href="#KeyPlan">KeyPlan</a>, <a href="#Legend">Legend</a> or <a href="#RevisionTable">RevisionTable</a>, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the <a href="#DrawingSheet">DrawingSheet</a>. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.</p></td>
+              <td><p>For example, it prints the project name, the drawing title and the drawing number. May itself contain a <a href="#KeyPlan">KeyPlan</a>, <a href="#Legend">Legend</a> or <a href="#RevisionTable">RevisionTable</a>, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the <a href="#DrawingSheet">DrawingSheet</a>. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.</p></td>
             </tr>
             <tr>
               <th>
@@ -813,13 +813,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site, typically with the relevant area hatched or outlined.</p></td>
+              <td><p>A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside <a href="#Legend">Legend</a> and <a href="#RevisionTable">RevisionTable</a>, not as an asserted title-block property. Contained either by a <a href="#Titleblock">Titleblock</a>, where it is printed inside the title-block strip, or directly by a <a href="#DrawingSheet">DrawingSheet</a> where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5.</p></td>
+              <td><p>The relevant area is typically hatched or outlined. A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside <a href="#Legend">Legend</a> and <a href="#RevisionTable">RevisionTable</a>, not as an asserted title-block property. Contained either by a <a href="#Titleblock">Titleblock</a>, where it is printed inside the title-block strip, or directly by a <a href="#DrawingSheet">DrawingSheet</a> where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5.</p></td>
             </tr>
             <tr>
               <th>
@@ -2382,13 +2382,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Direct containment: indicates physical containment of something within a parent thing (e.g. object in a box), or the containment of a text part within a text expression (e.g. a drawing-identifier mention inside an inline reference).</p></td>
+              <td><p>Direct containment: indicates physical containment of something within a parent thing, or the containment of a text part within a text expression.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Min cardinality 0 by default (can contain).</p></td>
+              <td><p>For example, an object in a box, or a drawing-identifier mention inside an inline reference. Min cardinality 0 by default (can contain).</p></td>
             </tr>
             <tr>
               <th>
@@ -2518,7 +2518,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The orientation (an <a href="#Orientation">OrientationValue</a>) of a layout's view, for the content types where it applies, such as a section or a detail.</p></td>
+              <td><p>The orientation (an <a href="#Orientation">OrientationValue</a>) of a layout's view, for the content types where it applies.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>It applies, for example, to a section or a detail.</p></td>
             </tr>
             <tr>
               <th>
@@ -2822,12 +2828,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2871,12 +2877,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3098,13 +3104,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The project this title block names: a claim read off the printed region, like <a href="#assertsClient">assertsClient</a>.</p></td>
+              <td><p>The project this title block names: a claim read off the printed region.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The fact that a drawing is filed under a project is <a href="#belongsToProject">belongsToProject</a>; the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report.</p></td>
+              <td><p>It is a claim of the same kind as <a href="#assertsClient">assertsClient</a>. The fact that a drawing is filed under a project is <a href="#belongsToProject">belongsToProject</a>; the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report.</p></td>
             </tr>
             <tr>
               <th>
@@ -3145,13 +3151,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The drawing package this title block names, when it names one: a claim read off the printed region, like <a href="#assertsProject">assertsProject</a>.</p></td>
+              <td><p>The drawing package this title block names, when it names one: a claim read off the printed region.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is <a href="#belongsToPackage">belongsToPackage</a>; the two can differ, and the difference is what a query can report.</p></td>
+              <td><p>It is a claim of the same kind as <a href="#assertsProject">assertsProject</a>. Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is <a href="#belongsToPackage">belongsToPackage</a>; the two can differ, and the difference is what a query can report.</p></td>
             </tr>
             <tr>
               <th>
@@ -3701,13 +3707,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Sheet size designation, e.g. 'A1', 'A0'.</p></td>
+              <td><p>Sheet size designation.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (<a href="#drawingIdentifier">drawingIdentifier</a>, <a href="#drawingTitle">drawingTitle</a>, <a href="#drawingScale">drawingScale</a>). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.</p></td>
+              <td><p>For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (<a href="#drawingIdentifier">drawingIdentifier</a>, <a href="#drawingTitle">drawingTitle</a>, <a href="#drawingScale">drawingScale</a>). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.</p></td>
             </tr>
             <tr>
               <th>
@@ -3833,13 +3839,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The scale printed in an individual <a href="#Layout">Layout</a>'s own caption, e.g. '1:5' for a detail on a drawing whose plan is drawn at 1:100, or a note such as 'NTS' or 'As shown'.</p></td>
+              <td><p>The scale printed in an individual <a href="#Layout">Layout</a>'s own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout.</p></td>
+              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout.</p></td>
             </tr>
             <tr>
               <th>
@@ -3888,13 +3894,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The code identifying a specific revision, e.g. 'A', 'B', 'P01'.</p></td>
+              <td><p>The code identifying a specific revision.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.</p></td>
+              <td><p>For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.</p></td>
             </tr>
             <tr>
               <th>
@@ -4130,7 +4136,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Display label for the status code, e.g. 'IFC', 'IFR', 'AFC'.</p></td>
+              <td><p>Display label for the status code.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>For example, 'IFC', 'IFR' or 'AFC'.</p></td>
             </tr>
             <tr>
               <th>
@@ -4357,13 +4369,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators, for example a discipline picked as an attribute of a drawing rather than drawn as a shape.</p></td>
+              <td><p>Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
+              <td><p>For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
             </tr>
             <tr>
               <th>
@@ -4390,13 +4402,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing (adjacent captions, cell grouping, formatting).</p></td>
+              <td><p>Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Consumed by the generated extraction profile, not by reasoning.</p></td>
+              <td><p>For example, adjacent captions, cell grouping or formatting. Consumed by the generated extraction profile, not by reasoning.</p></td>
             </tr>
             <tr>
               <th>

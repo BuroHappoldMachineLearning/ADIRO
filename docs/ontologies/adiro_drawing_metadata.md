@@ -169,10 +169,10 @@ Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#Inline
 
 ### Key Plan {#KeyPlan}
 
-A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site, typically with the relevant area hatched or outlined.
+A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#KeyPlan`
-- **Comment:** A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside [Legend](#Legend) and [RevisionTable](#RevisionTable), not as an asserted title-block property. Contained either by a [Titleblock](#Titleblock), where it is printed inside the title-block strip, or directly by a [DrawingSheet](#DrawingSheet) where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5.
+- **Comment:** The relevant area is typically hatched or outlined. A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside [Legend](#Legend) and [RevisionTable](#RevisionTable), not as an asserted title-block property. Contained either by a [Titleblock](#Titleblock), where it is printed inside the title-block strip, or directly by a [DrawingSheet](#DrawingSheet) where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **isComputerVisionLabel:** true
 
@@ -368,10 +368,10 @@ A free-form block of text, such as numbered lists or paragraphs, containing gene
 
 ### Titleblock {#Titleblock}
 
-The region of a drawing that prints the information about the drawing, for example the project name, the drawing title and the drawing number.
+The region of a drawing that prints the information about the drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Titleblock`
-- **Comment:** May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet). Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.
+- **Comment:** For example, it prints the project name, the drawing title and the drawing number. May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet). Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **Restrictions:**
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -419,20 +419,20 @@ The organisation that produced the drawing, as named by this title block.
 
 ### assertsPackage {#assertsPackage}
 
-The drawing package this title block names, when it names one: a claim read off the printed region, like [assertsProject](#assertsProject).
+The drawing package this title block names, when it names one: a claim read off the printed region.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsPackage`
-- **Comment:** Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is [belongsToPackage](#belongsToPackage); the two can differ, and the difference is what a query can report.
+- **Comment:** It is a claim of the same kind as [assertsProject](#assertsProject). Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is [belongsToPackage](#belongsToPackage); the two can differ, and the difference is what a query can report.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [DrawingPackage](#DrawingPackage)
 - **extraction hint:** Present on some title blocks only: a package, volume or submission cell, often next to the project. Do not invent one when the cell is absent.
 
 ### assertsProject {#assertsProject}
 
-The project this title block names: a claim read off the printed region, like [assertsClient](#assertsClient).
+The project this title block names: a claim read off the printed region.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsProject`
-- **Comment:** The fact that a drawing is filed under a project is [belongsToProject](#belongsToProject); the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report.
+- **Comment:** It is a claim of the same kind as [assertsClient](#assertsClient). The fact that a drawing is filed under a project is [belongsToProject](#belongsToProject); the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [Project](#Project)
 - **extraction hint:** The project cell of the title block, a name, a number or both; the same project is named on every drawing of the project.
@@ -465,10 +465,10 @@ Associates a [DrawingSheet](#DrawingSheet) with the [Project](#Project) it belon
 
 ### contains {#contains}
 
-Direct containment: indicates physical containment of something within a parent thing (e.g. object in a box), or the containment of a text part within a text expression (e.g. a drawing-identifier mention inside an inline reference).
+Direct containment: indicates physical containment of something within a parent thing, or the containment of a text part within a text expression.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#contains`
-- **Comment:** Min cardinality 0 by default (can contain).
+- **Comment:** For example, an object in a box, or a drawing-identifier mention inside an inline reference. Min cardinality 0 by default (can contain).
 - **Domain:** `owl:Thing`
 - **Range:** `owl:Thing`
 
@@ -505,9 +505,10 @@ Named characterisation: a [Layout](#Layout) has exactly one [LayoutContentType](
 
 ### hasOrientation {#hasOrientation}
 
-The orientation (an [OrientationValue](#OrientationValue)) of a layout's view, for the content types where it applies, such as a section or a detail.
+The orientation (an [OrientationValue](#OrientationValue)) of a layout's view, for the content types where it applies.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#hasOrientation`
+- **Comment:** It applies, for example, to a section or a detail.
 - **Domain:** ([Section](#Section) or [Detail](#Detail))
 - **Range:** [Orientation](#OrientationValue)
 
@@ -662,10 +663,10 @@ Identifier for a [Layout](#Layout) within its parent [DrawingSheet](#DrawingShee
 
 ### layoutScale {#layoutScale}
 
-The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5' for a detail on a drawing whose plan is drawn at 1:100, or a note such as 'NTS' or 'As shown'.
+The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutScale`
-- **Comment:** Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout.
+- **Comment:** A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout.
 - **Sub property of:** [hasScale](#hasScale)
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
@@ -735,27 +736,28 @@ References another Drawing by using a drawing identifier, like a drawing number.
 
 ### revisionCode {#revisionCode}
 
-The code identifying a specific revision, e.g. 'A', 'B', 'P01'.
+The code identifying a specific revision.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#revisionCode`
-- **Comment:** Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.
+- **Comment:** For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.
 - **Domain:** [DrawingRevision](#DrawingRevision)
 - **Range:** `xsd:string`
 
 ### sheetSize {#sheetSize}
 
-Sheet size designation, e.g. 'A1', 'A0'.
+Sheet size designation.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#sheetSize`
-- **Comment:** Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.
+- **Comment:** For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 
 ### statusLabel {#statusLabel}
 
-Display label for the status code, e.g. 'IFC', 'IFR', 'AFC'.
+Display label for the status code.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#statusLabel`
+- **Comment:** For example, 'IFC', 'IFR' or 'AFC'.
 - **Domain:** [StatusCode](#StatusCode)
 - **Range:** `xsd:string`
 
@@ -776,10 +778,10 @@ Links a class or relationship to an image that shows it.
 
 ### extraction hint {#extractionHint}
 
-Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing (adjacent captions, cell grouping, formatting).
+Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#extractionHint`
-- **Comment:** Consumed by the generated extraction profile, not by reasoning.
+- **Comment:** For example, adjacent captions, cell grouping or formatting. Consumed by the generated extraction profile, not by reasoning.
 - **Range:** `xsd:string`
 
 ### isComputerVisionLabel {#isComputerVisionLabel}
@@ -792,10 +794,10 @@ When true, this class or datatype property can be used as a label by annotators 
 
 ### isComputerVisionOptionalLabel {#isComputerVisionOptionalLabel}
 
-Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators, for example a discipline picked as an attribute of a drawing rather than drawn as a shape.
+Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isComputerVisionOptionalLabel`
-- **Comment:** Independent of [isComputerVisionLabel](#isComputerVisionLabel). Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.
+- **Comment:** For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of [isComputerVisionLabel](#isComputerVisionLabel). Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.
 - **Range:** `xsd:boolean`
 
 ## Named Individuals
@@ -885,10 +887,10 @@ An alternative or external identifier for the drawing - e.g. a client, design-te
 
 #### Discipline Field {#DisciplineField}
 
-The engineering/design discipline the drawing belongs to, e.g. Architecture, Structures, [Mechanical](adiro_discipline_core.md#Mechanical).
+The engineering/design discipline the drawing belongs to.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DisciplineField`
-- **Comment:** No dedicated ADIRO property yet (no [mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)); a candidate to model - possibly reusing adiro_discipline_core:Discipline - tracked with the wider title-block relationship work (GitHub issue #69).
+- **Comment:** For example, Architecture, Structures or [Mechanical](adiro_discipline_core.md#Mechanical). No dedicated ADIRO property yet (no [mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)); a candidate to model - possibly reusing adiro_discipline_core:Discipline - tracked with the wider title-block relationship work (GitHub issue #69).
 - **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Discipline" (en), "Fachbereich" (de)
@@ -995,9 +997,10 @@ The name of the project the drawing belongs to.
 
 #### Revision Code Field {#RevisionCodeField}
 
-The revision identifier of the drawing (or its current revision), e.g. 'A', 'P01', '00'.
+The revision identifier of the drawing (or its current revision).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RevisionCodeField`
+- **Comment:** For example, 'A', 'P01' or '00'.
 - **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Revision Code" (en), "Revisionsstand" (de)
@@ -1034,9 +1037,10 @@ The paper/sheet size designation of the drawing.
 
 #### Status Field {#StatusField}
 
-The issue status / suitability of the drawing, e.g. IFC (Issued for Construction), IFR (Issued for Review), AFC (Approved for Construction).
+The issue status / suitability of the drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatusField`
+- **Comment:** For example, IFC (Issued for Construction), IFR (Issued for Review) or AFC (Approved for Construction).
 - **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Status" (en)

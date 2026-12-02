@@ -71,14 +71,14 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :isComputerVisionOptionalLabel rdf:type owl:AnnotationProperty ;
     rdfs:label "isComputerVisionOptionalLabel" ;
-    skos:definition "Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators, for example a discipline picked as an attribute of a drawing rather than drawn as a shape."@en ;
-    rdfs:comment "Independent of isComputerVisionLabel. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight." ;
+    skos:definition "Presentation hint for computer-vision annotation tooling: when true, the class is presented apart from the required labels (on the trailing side of the label panel rather than the default leading side) and may be left out by annotators."@en ;
+    rdfs:comment "For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of isComputerVisionLabel. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight." ;
     rdfs:range xsd:boolean .
 
 :extractionHint rdf:type owl:AnnotationProperty ;
     rdfs:label "extraction hint"@en ;
-    skos:definition "Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing (adjacent captions, cell grouping, formatting)."@en ;
-    rdfs:comment "Consumed by the generated extraction profile, not by reasoning."@en ;
+    skos:definition "Free-text guidance for an information-extraction model on where and how a field typically appears on a drawing."@en ;
+    rdfs:comment "For example, adjacent captions, cell grouping or formatting. Consumed by the generated extraction profile, not by reasoning."@en ;
     rdfs:range xsd:string .
 
 #################################################################
@@ -87,8 +87,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :contains rdf:type owl:ObjectProperty;
     rdfs:label "contains";
-    skos:definition "Direct containment: indicates physical containment of something within a parent thing (e.g. object in a box), or the containment of a text part within a text expression (e.g. a drawing-identifier mention inside an inline reference)."@en ;
-    rdfs:comment "Min cardinality 0 by default (can contain).";
+    skos:definition "Direct containment: indicates physical containment of something within a parent thing, or the containment of a text part within a text expression."@en ;
+    rdfs:comment "For example, an object in a box, or a drawing-identifier mention inside an inline reference. Min cardinality 0 by default (can contain).";
     rdfs:range owl:Thing;
     rdfs:domain owl:Thing.
 
@@ -101,7 +101,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :hasOrientation rdf:type owl:ObjectProperty;
     rdfs:label "hasOrientation";
-    skos:definition "The orientation (an OrientationValue) of a layout's view, for the content types where it applies, such as a section or a detail."@en;
+    skos:definition "The orientation (an OrientationValue) of a layout's view, for the content types where it applies."@en;
+    rdfs:comment "It applies, for example, to a section or a detail." ;
     rdfs:range :OrientationValue;
     rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( :Section :Detail ) ] .
 
@@ -204,8 +205,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     rdfs:label "assertsProject" ;
     rdfs:domain :Titleblock ;
     rdfs:range :Project ;
-    skos:definition "The project this title block names: a claim read off the printed region, like assertsClient."@en ;
-    rdfs:comment "The fact that a drawing is filed under a project is belongsToProject; the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report." ;
+    skos:definition "The project this title block names: a claim read off the printed region."@en ;
+    rdfs:comment "It is a claim of the same kind as assertsClient. The fact that a drawing is filed under a project is belongsToProject; the two can differ (a drawing filed under another project than its title block names), and the difference is what a query can report." ;
     skos:altLabel "project"@en, "Projekt"@de, "Bauvorhaben"@de ;
     :extractionHint "The project cell of the title block, a name, a number or both; the same project is named on every drawing of the project."@en .
 
@@ -213,8 +214,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     rdfs:label "assertsPackage" ;
     rdfs:domain :Titleblock ;
     rdfs:range :DrawingPackage ;
-    skos:definition "The drawing package this title block names, when it names one: a claim read off the printed region, like assertsProject."@en ;
-    rdfs:comment "Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is belongsToPackage; the two can differ, and the difference is what a query can report." ;
+    skos:definition "The drawing package this title block names, when it names one: a claim read off the printed region."@en ;
+    rdfs:comment "It is a claim of the same kind as assertsProject. Optional: a title block may or may not name a package, so there is no cardinality. The fact that a drawing is filed in a package is belongsToPackage; the two can differ, and the difference is what a query can report." ;
     skos:altLabel "package"@en, "volume"@en, "submission"@en, "Paket"@de ;
     :extractionHint "Present on some title blocks only: a package, volume or submission cell, often next to the project. Do not invent one when the cell is absent."@en .
 
@@ -285,8 +286,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :sheetSize rdf:type owl:DatatypeProperty ;
     rdfs:label "sheetSize" ;
-    skos:definition "Sheet size designation, e.g. 'A1', 'A0'."@en ;
-    rdfs:comment "Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (drawingIdentifier, drawingTitle, drawingScale). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3." ;
+    skos:definition "Sheet size designation."@en ;
+    rdfs:comment "For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (drawingIdentifier, drawingTitle, drawingScale). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3." ;
     rdfs:domain :DrawingSheet ;
     rdfs:range xsd:string ;
     skos:altLabel "drawing size"@en .
@@ -316,8 +317,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :layoutScale rdf:type owl:DatatypeProperty ;
     rdfs:label "layoutScale" ;
-    skos:definition "The scale printed in an individual Layout's own caption, e.g. '1:5' for a detail on a drawing whose plan is drawn at 1:100, or a note such as 'NTS' or 'As shown'."@en ;
-    rdfs:comment "Where a Layout carries one, it is the more specific value and describes that layout; the drawing-level drawingScale is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of hasScale, so every layoutScale value is also a hasScale value of the layout." ;
+    skos:definition "The scale printed in an individual Layout's own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'."@en ;
+    rdfs:comment "A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a Layout carries one, it is the more specific value and describes that layout; the drawing-level drawingScale is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of hasScale, so every layoutScale value is also a hasScale value of the layout." ;
     rdfs:subPropertyOf :hasScale ;
     rdfs:domain :Layout ;
     rdfs:range xsd:string ;
@@ -330,8 +331,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :revisionCode rdf:type owl:DatatypeProperty ;
     rdfs:label "revisionCode" ;
-    skos:definition "The code identifying a specific revision, e.g. 'A', 'B', 'P01'."@en ;
-    rdfs:comment "Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02." ;
+    skos:definition "The code identifying a specific revision."@en ;
+    rdfs:comment "For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02." ;
     rdfs:domain :DrawingRevision ;
     rdfs:range xsd:string .
 
@@ -369,7 +370,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :statusLabel rdf:type owl:DatatypeProperty ;
     rdfs:label "statusLabel" ;
-    skos:definition "Display label for the status code, e.g. 'IFC', 'IFR', 'AFC'."@en ;
+    skos:definition "Display label for the status code."@en ;
+    rdfs:comment "For example, 'IFC', 'IFR' or 'AFC'." ;
     rdfs:domain :StatusCode ;
     rdfs:range xsd:string .
 
@@ -414,8 +416,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
         [ rdf:type owl:Restriction ; owl:onProperty :contains ; owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ; owl:onClass :Legend ],
         [ rdf:type owl:Restriction ; owl:onProperty :contains ; owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ; owl:onClass :RevisionTable ];
     rdfs:label "Titleblock";
-    skos:definition "The region of a drawing that prints the information about the drawing, for example the project name, the drawing title and the drawing number."@en ;
-    rdfs:comment "May itself contain a KeyPlan, Legend or RevisionTable, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the DrawingSheet. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.";
+    skos:definition "The region of a drawing that prints the information about the drawing."@en ;
+    rdfs:comment "For example, it prints the project name, the drawing title and the drawing number. May itself contain a KeyPlan, Legend or RevisionTable, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the DrawingSheet. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.";
     :exampleImage img:Titleblock_01.png ;
     :exampleImage img:Titleblock_02.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
@@ -438,8 +440,8 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :KeyPlan rdf:type owl:Class;
     rdfs:subClassOf :MetadataContainer;
     rdfs:label "Key Plan";
-    skos:definition "A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site, typically with the relevant area hatched or outlined."@en ;
-    rdfs:comment "A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside Legend and RevisionTable, not as an asserted title-block property. Contained either by a Titleblock, where it is printed inside the title-block strip, or directly by a DrawingSheet where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5." ;
+    skos:definition "A small locator diagram on a drawing showing where the drawing's subject sits within the wider building or site."@en ;
+    rdfs:comment "The relevant area is typically hatched or outlined. A graphical region rather than a text field: its value is the diagram, so it is modelled here as a detectable region alongside Legend and RevisionTable, not as an asserted title-block property. Contained either by a Titleblock, where it is printed inside the title-block strip, or directly by a DrawingSheet where it stands alone on the page; both placements occur and both are optional. Corresponds to the location figure of ISO 9431:1990 §5.2.5." ;
     :exampleImage img:KeyPlan_01.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
 
@@ -735,7 +737,8 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 
 :RevisionCodeField rdf:type skos:Concept , adprov:FieldKind ;
     rdfs:label "Revision Code Field" ;
-    skos:definition "The revision identifier of the drawing (or its current revision), e.g. 'A', 'P01', '00'."@en ;
+    skos:definition "The revision identifier of the drawing (or its current revision)."@en ;
+    rdfs:comment "For example, 'A', 'P01' or '00'." ;
     skos:prefLabel "Revision Code"@en , "Revisionsstand"@de ;
     skos:altLabel "Rev."@en , "Revision"@en , "Rev"@en , "Index"@de ;
     skos:example "A" , "P01" , "00" ;
@@ -754,13 +757,13 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 
 :DisciplineField rdf:type skos:Concept , adprov:FieldKind ;
     rdfs:label "Discipline Field" ;
-    skos:definition "The engineering/design discipline the drawing belongs to, e.g. Architecture, Structures, Mechanical."@en ;
+    skos:definition "The engineering/design discipline the drawing belongs to."@en ;
     skos:prefLabel "Discipline"@en , "Fachbereich"@de ;
     skos:altLabel "discipline"@en , "Gewerk"@de ;
     skos:example "A" , "S" , "M" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
-    rdfs:comment "No dedicated ADIRO property yet (no mapsToFieldProperty); a candidate to model - possibly reusing adiro_discipline_core:Discipline - tracked with the wider title-block relationship work (GitHub issue #69)." .
+    rdfs:comment "For example, Architecture, Structures or Mechanical. No dedicated ADIRO property yet (no mapsToFieldProperty); a candidate to model - possibly reusing adiro_discipline_core:Discipline - tracked with the wider title-block relationship work (GitHub issue #69)." .
 
 :ProjectTitleField rdf:type skos:Concept , adprov:FieldKind ;
     rdfs:label "Project Title Field" ;
@@ -801,7 +804,8 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 
 :StatusField rdf:type skos:Concept , adprov:FieldKind ;
     rdfs:label "Status Field" ;
-    skos:definition "The issue status / suitability of the drawing, e.g. IFC (Issued for Construction), IFR (Issued for Review), AFC (Approved for Construction)."@en ;
+    skos:definition "The issue status / suitability of the drawing."@en ;
+    rdfs:comment "For example, IFC (Issued for Construction), IFR (Issued for Review) or AFC (Approved for Construction)." ;
     skos:prefLabel "Status"@en ;
     skos:altLabel "Suitability"@en , "Issue"@en , "status code"@en , "Status"@de ;
     skos:example "IFC" , "IFR" , "AFC" ;
