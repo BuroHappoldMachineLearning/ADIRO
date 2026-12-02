@@ -100,7 +100,8 @@
 
 :Metal rdf:type owl:Class ;
     rdfs:label "Metal" ;
-    skos:definition "Metal as a construction material, such as steel or aluminium."@en ;
+    skos:definition "Metal as a construction material."@en ;
+    rdfs:comment "For example, steel or aluminium." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :Material .
 
@@ -112,7 +113,8 @@
 
 :Polycarbonate rdf:type owl:Class ;
     rdfs:label "Polycarbonate" ;
-    skos:definition "Polycarbonate, a transparent plastic used as a glazing material."@en ;
+    skos:definition "Polycarbonate, a transparent plastic."@en ;
+    rdfs:comment "It is used as a glazing material." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :Material .
 
@@ -124,7 +126,8 @@
 
 :Clay rdf:type owl:Class ;
     rdfs:label "Clay" ;
-    skos:definition "Clay as a construction material, e.g. for bricks or tiles."@en ;
+    skos:definition "Clay as a construction material."@en ;
+    rdfs:comment "It is used, for example, for bricks or tiles." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :Material .
 
@@ -316,7 +319,8 @@
 
 :Slab rdf:type owl:Class ;
     rdfs:label "Slab" ;
-    skos:definition "A flat, horizontal structural panel, such as a floor or roof slab."@en ;
+    skos:definition "A flat, horizontal structural panel."@en ;
+    rdfs:comment "For example, a floor or roof slab." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
@@ -328,7 +332,8 @@
 
 :Upstand rdf:type owl:Class ;
     rdfs:label "Upstand" ;
-    skos:definition "An upward projection at the edge of a slab or panel, such as a parapet."@en ;
+    skos:definition "An upward projection at the edge of a slab or panel."@en ;
+    rdfs:comment "For example, a parapet." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
@@ -386,7 +391,8 @@ admeta:Layout rdfs:subClassOf [
 
 :Mechanical rdf:type owl:Class ;
     rdfs:label "Mechanical" ;
-    skos:definition "The discipline that designs a building's mechanical services, such as heating, ventilation and air conditioning; part of MEP."@en ;
+    skos:definition "The discipline that designs a building's mechanical services; part of MEP."@en ;
+    rdfs:comment "For example, heating, ventilation and air conditioning." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :MEP .
@@ -414,21 +420,24 @@ admeta:Layout rdfs:subClassOf [
 
 :FireLifeSafety rdf:type owl:Class ;
     rdfs:label "Fire life safety" ;
-    skos:definition "The discipline that protects a building's occupants from fire: means of escape, compartmentation and fire protection."@en ;
+    skos:definition "The discipline that protects a building's occupants from fire."@en ;
+    rdfs:comment "It covers means of escape, compartmentation and fire protection." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Architectural .
 
 :Masterplan rdf:type owl:Class ;
     rdfs:label "Masterplan" ;
-    skos:definition "The discipline that plans a site or district as a whole: the arrangement of its buildings, spaces and routes."@en ;
+    skos:definition "The discipline that plans a site or district as a whole."@en ;
+    rdfs:comment "It covers the arrangement of buildings, spaces and routes." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .
 
 :Civil rdf:type owl:Class ;
     rdfs:label "Civil" ;
-    skos:definition "The discipline that designs infrastructure and site works, such as roads, drainage and earthworks."@en ;
+    skos:definition "The discipline that designs infrastructure and site works."@en ;
+    rdfs:comment "For example, roads, drainage and earthworks." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .

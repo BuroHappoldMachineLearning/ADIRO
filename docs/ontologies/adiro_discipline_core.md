@@ -146,16 +146,18 @@ A generic shape whose outline is a circle.
 
 ### Civil {#Civil}
 
-The discipline that designs infrastructure and site works, such as roads, drainage and earthworks.
+The discipline that designs infrastructure and site works.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Civil`
+- **Comment:** For example, roads, drainage and earthworks.
 - **Sub class of:** [Discipline](#Discipline)
 
 ### Clay {#Clay}
 
-Clay as a construction material, e.g. for bricks or tiles.
+Clay as a construction material.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Clay`
+- **Comment:** It is used, for example, for bricks or tiles.
 - **Sub class of:** [Material](#Material)
 
 ### Column {#Column}
@@ -208,9 +210,10 @@ A material used for the facing of a wall or facade, its visible outer layer.
 
 ### Fire life safety {#FireLifeSafety}
 
-The discipline that protects a building's occupants from fire: means of escape, compartmentation and fire protection.
+The discipline that protects a building's occupants from fire.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FireLifeSafety`
+- **Comment:** It covers means of escape, compartmentation and fire protection.
 - **Sub class of:** [Architectural](#Architectural)
 
 ### Function {#Function}
@@ -274,9 +277,10 @@ A structural component that is essentially linear, such as a beam, column or cab
 
 ### Masterplan {#Masterplan}
 
-The discipline that plans a site or district as a whole: the arrangement of its buildings, spaces and routes.
+The discipline that plans a site or district as a whole.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Masterplan`
+- **Comment:** It covers the arrangement of buildings, spaces and routes.
 - **Sub class of:** [Discipline](#Discipline)
 
 ### Material {#Material}
@@ -294,9 +298,10 @@ A category of properties of a drawing element that concern what it is made of.
 
 ### Mechanical {#Mechanical}
 
-The discipline that designs a building's mechanical services, such as heating, ventilation and air conditioning; part of [MEP](#MEP).
+The discipline that designs a building's mechanical services; part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Mechanical`
+- **Comment:** For example, heating, ventilation and air conditioning.
 - **Sub class of:** [MEP](#MEP)
 
 ### MEP {#MEP}
@@ -309,9 +314,10 @@ The building-services disciplines: mechanical, electrical and plumbing engineeri
 
 ### Metal {#Metal}
 
-Metal as a construction material, such as steel or aluminium.
+Metal as a construction material.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Metal`
+- **Comment:** For example, steel or aluminium.
 - **Sub class of:** [Material](#Material)
 
 ### Panel structural component {#PanelStructuralComponent}
@@ -330,9 +336,10 @@ The discipline that designs a building's water supply and drainage; part of [MEP
 
 ### Polycarbonate {#Polycarbonate}
 
-Polycarbonate, a transparent plastic used as a glazing material.
+Polycarbonate, a transparent plastic.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Polycarbonate`
+- **Comment:** It is used as a glazing material.
 - **Sub class of:** [Material](#Material)
 
 ### Precast {#Precast}
@@ -383,9 +390,10 @@ The cross-sectional profile of a structural section, such as an I-section, [CHS]
 
 ### Slab {#Slab}
 
-A flat, horizontal structural panel, such as a floor or roof slab.
+A flat, horizontal structural panel.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Slab`
+- **Comment:** For example, a floor or roof slab.
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Square {#Square}
@@ -470,9 +478,10 @@ A cold-formed section with a profile shaped like a top hat.
 
 ### Upstand {#Upstand}
 
-An upward projection at the edge of a slab or panel, such as a parapet.
+An upward projection at the edge of a slab or panel.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Upstand`
+- **Comment:** For example, a parapet.
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Wall {#Wall}
