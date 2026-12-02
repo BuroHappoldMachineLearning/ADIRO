@@ -87,9 +87,10 @@ graph BT
 
 ### Bracket {#Bracket}
 
-Connection element that fixes a facade component, such as a curtain-wall frame or a cladding panel, back to the building structure and carries its loads; a type of point component.
+Connection element that fixes a facade component back to the building structure and carries its loads; a type of point component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Bracket`
+- **Comment:** The component it fixes is, for example, a curtain-wall frame or a cladding panel.
 - **Sub class of:** [Point component](#PointComponent)
 
 *Example images:*
@@ -249,9 +250,10 @@ Facade system - part of support type; a type of drawing element
 
 ### Firestop {#Firestop}
 
-Linear seal that closes a gap in a fire-rated construction, such as the joint between a facade and a floor slab, to slow the passage of fire and smoke; a type of linear component.
+Linear seal that closes a gap in a fire-rated construction to slow the passage of fire and smoke; a type of linear component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Firestop`
+- **Comment:** For example, the joint between a facade and a floor slab.
 - **Sub class of:** [Linear component](#LinearComponent)
 
 *Example images:*
@@ -353,9 +355,10 @@ Fixed or adjustable slatted opening that lets air pass while keeping out rain an
 
 ### Mineral wool {#MineralWool}
 
-Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance, typically behind spandrel panels; a type of insulation.
+Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance; a type of insulation.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#MineralWool`
+- **Comment:** It is typically placed behind spandrel panels.
 - **Sub class of:** [Insulation](#Insulation)
 
 *Example images:*
@@ -506,9 +509,10 @@ Steel Frame System
 
 ### Shelf angle {#ShelfAngle}
 
-Angle section fixed to the edge of a floor slab. It supports facade elements, such as spandrel insulation or a panel, along the slab edge; a type of facade secondary structure.
+Angle section fixed to the edge of a floor slab. It supports facade elements along the slab edge; a type of facade secondary structure.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#ShelfAngle`
+- **Comment:** The elements it supports are, for example, spandrel insulation or a panel.
 - **Sub class of:** [Facade secondary structure](#FacadeSecondaryStructure)
 
 *Example images:*

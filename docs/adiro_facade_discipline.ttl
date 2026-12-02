@@ -146,7 +146,8 @@
 
 :Firestop rdf:type owl:Class;
     rdfs:label "Firestop";
-    skos:definition "Linear seal that closes a gap in a fire-rated construction, such as the joint between a facade and a floor slab, to slow the passage of fire and smoke; a type of linear component."@en;
+    skos:definition "Linear seal that closes a gap in a fire-rated construction to slow the passage of fire and smoke; a type of linear component."@en;
+    rdfs:comment "For example, the joint between a facade and a floor slab.";
     admeta:exampleImage img:Firestop_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
@@ -208,7 +209,8 @@
 
 :Bracket rdf:type owl:Class;
     rdfs:label "Bracket";
-    skos:definition "Connection element that fixes a facade component, such as a curtain-wall frame or a cladding panel, back to the building structure and carries its loads; a type of point component."@en;
+    skos:definition "Connection element that fixes a facade component back to the building structure and carries its loads; a type of point component."@en;
+    rdfs:comment "The component it fixes is, for example, a curtain-wall frame or a cladding panel.";
     admeta:exampleImage img:Bracket_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PointComponent.
@@ -244,7 +246,8 @@
 
 :ShelfAngle rdf:type owl:Class;
     rdfs:label "Shelf angle";
-    skos:definition "Angle section fixed to the edge of a floor slab. It supports facade elements, such as spandrel insulation or a panel, along the slab edge; a type of facade secondary structure."@en;
+    skos:definition "Angle section fixed to the edge of a floor slab. It supports facade elements along the slab edge; a type of facade secondary structure."@en;
+    rdfs:comment "The elements it supports are, for example, spandrel insulation or a panel.";
     admeta:exampleImage img:ShelfAngle_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSecondaryStructure.
@@ -365,7 +368,8 @@
 
 :MineralWool rdf:type owl:Class;
     rdfs:label "Mineral wool";
-    skos:definition "Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance, typically behind spandrel panels; a type of insulation."@en;
+    skos:definition "Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance; a type of insulation."@en;
+    rdfs:comment "It is typically placed behind spandrel panels.";
     admeta:exampleImage img:MineralWool_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Insulation.
