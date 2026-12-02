@@ -314,10 +314,9 @@ The building-services disciplines: mechanical, electrical and plumbing engineeri
 
 ### Metal {#Metal}
 
-Metal as a construction material.
+Metal as a construction material, such as steel or aluminium.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Metal`
-- **Comment:** For example, steel or aluminium.
 - **Sub class of:** [Material](#Material)
 
 ### Panel structural component {#PanelStructuralComponent}
@@ -390,10 +389,9 @@ The cross-sectional profile of a structural section, such as an I-section, [CHS]
 
 ### Slab {#Slab}
 
-A flat, horizontal structural panel.
+A flat, horizontal structural panel, such as a floor or roof slab.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Slab`
-- **Comment:** For example, a floor or roof slab.
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Square {#Square}
@@ -478,10 +476,9 @@ A cold-formed section with a profile shaped like a top hat.
 
 ### Upstand {#Upstand}
 
-An upward projection at the edge of a slab or panel.
+An upward projection at the edge of a slab or panel, such as a parapet.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Upstand`
-- **Comment:** For example, a parapet.
 - **Sub class of:** [Panel structural component](#PanelStructuralComponent)
 
 ### Wall {#Wall}

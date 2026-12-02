@@ -100,8 +100,7 @@
 
 :Metal rdf:type owl:Class ;
     rdfs:label "Metal" ;
-    skos:definition "Metal as a construction material."@en ;
-    rdfs:comment "For example, steel or aluminium." ;
+    skos:definition "Metal as a construction material, such as steel or aluminium."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :Material .
 
@@ -319,8 +318,7 @@
 
 :Slab rdf:type owl:Class ;
     rdfs:label "Slab" ;
-    skos:definition "A flat, horizontal structural panel."@en ;
-    rdfs:comment "For example, a floor or roof slab." ;
+    skos:definition "A flat, horizontal structural panel, such as a floor or roof slab."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
@@ -332,8 +330,7 @@
 
 :Upstand rdf:type owl:Class ;
     rdfs:label "Upstand" ;
-    skos:definition "An upward projection at the edge of a slab or panel."@en ;
-    rdfs:comment "For example, a parapet." ;
+    skos:definition "An upward projection at the edge of a slab or panel, such as a parapet."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :PanelStructuralComponent .
 
