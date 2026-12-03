@@ -546,7 +546,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     rdfs:subClassOf :LayoutContentType,
     [ rdf:type owl:Restriction ; owl:onProperty :hasOrientation ; owl:onClass :OrientationValue ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ];
     rdfs:label "Detail" ;
-    skos:definition "A large-scale zoomed-in drawing of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions."@en ;
+    skos:definition "A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions."@en ;
     rdfs:comment "Can be vertical or horizontal." ;
     :exampleImage img:Detail_01.png ;
     :isComputerVisionLabel true .
@@ -561,7 +561,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :Perspective rdf:type owl:Class;
     rdfs:subClassOf :LayoutContentType;
     rdfs:label "Perspective";
-    skos:definition "A three-dimensional pictorial view of a building or assembly showing depth and spatial relationships, used where orthographic drawings cannot convey form."@en ;
+    skos:definition "A three-dimensional pictorial view of a building or assembly showing depth and spatial relationships, used where orthographic views cannot convey form."@en ;
     :exampleImage img:Perspective_01.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
 

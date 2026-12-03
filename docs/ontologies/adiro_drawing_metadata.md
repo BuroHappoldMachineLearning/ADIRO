@@ -69,7 +69,7 @@ graph BT
 
 ### Detail {#Detail}
 
-A large-scale zoomed-in drawing of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
+A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Detail`
 - **Comment:** Can be vertical or horizontal.
@@ -260,7 +260,7 @@ The orientation of a view, given with [hasOrientation](#hasOrientation); its val
 
 ### Perspective {#Perspective}
 
-A three-dimensional pictorial view of a building or assembly showing depth and spatial relationships, used where orthographic drawings cannot convey form.
+A three-dimensional pictorial view of a building or assembly showing depth and spatial relationships, used where orthographic views cannot convey form.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Perspective`
 - **Sub class of:** [Layout content type](#LayoutContentType)
