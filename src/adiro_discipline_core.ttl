@@ -135,8 +135,7 @@
 #################################################################
 
 :FacingMaterial rdf:type owl:Class ;
-    skos:definition "A material used for the facing of a wall or facade, its visible outer layer."@en ;
-    rdfs:comment "Can be a standalone label." ;
+    skos:definition "What the facing of a wall or facade, its visible outer layer, is made of."@en ;
     rdfs:label "Facing material" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -270,7 +269,6 @@
 
 :StructuralComponent rdf:type owl:Class ;
     skos:definition "A part of a structure that carries or transfers load, such as a member, a cable or a panel."@en ;
-    rdfs:comment "Part of a support type." ;
     rdfs:label "Structural component" ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean .
 
@@ -288,7 +286,7 @@
 
 :StructuralMember rdf:type owl:Class ;
     rdfs:label "Structural member" ;
-    skos:definition "A rigid linear structural component of a frame or truss, such as a beam, a column or a brace."@en ;
+    skos:definition "A rigid linear structural component, such as a beam, a column or a brace."@en ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :LinearStructuralComponent .
 
@@ -389,7 +387,7 @@ admeta:Layout rdfs:subClassOf [
 :Mechanical rdf:type owl:Class ;
     rdfs:label "Mechanical" ;
     skos:definition "The discipline that designs a building's mechanical services; part of MEP."@en ;
-    rdfs:comment "For example, heating, ventilation and air conditioning." ;
+    rdfs:comment "It covers, for example, heating, ventilation and air conditioning." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :MEP .
@@ -417,7 +415,7 @@ admeta:Layout rdfs:subClassOf [
 
 :FireLifeSafety rdf:type owl:Class ;
     rdfs:label "Fire life safety" ;
-    skos:definition "The discipline that protects a building's occupants from fire."@en ;
+    skos:definition "The discipline that protects a building's occupants from fire; a specialisation of architectural."@en ;
     rdfs:comment "It covers means of escape, compartmentation and fire protection." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
@@ -434,7 +432,7 @@ admeta:Layout rdfs:subClassOf [
 :Civil rdf:type owl:Class ;
     rdfs:label "Civil" ;
     skos:definition "The discipline that designs infrastructure and site works."@en ;
-    rdfs:comment "For example, roads, drainage and earthworks." ;
+    rdfs:comment "It covers, for example, roads, drainage and earthworks." ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     admeta:isComputerVisionOptionalLabel "true"^^xsd:boolean ;
     rdfs:subClassOf :Discipline .

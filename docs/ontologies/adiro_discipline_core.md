@@ -149,7 +149,7 @@ A generic shape whose outline is a circle.
 The discipline that designs infrastructure and site works.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Civil`
-- **Comment:** For example, roads, drainage and earthworks.
+- **Comment:** It covers, for example, roads, drainage and earthworks.
 - **Sub class of:** [Discipline](#Discipline)
 
 ### Clay {#Clay}
@@ -203,14 +203,13 @@ The discipline that designs a building's facade, its external envelope; a specia
 
 ### Facing material {#FacingMaterial}
 
-A material used for the facing of a wall or facade, its visible outer layer.
+What the facing of a wall or facade, its visible outer layer, is made of.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FacingMaterial`
-- **Comment:** Can be a standalone label.
 
 ### Fire life safety {#FireLifeSafety}
 
-The discipline that protects a building's occupants from fire.
+The discipline that protects a building's occupants from fire; a specialisation of architectural.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#FireLifeSafety`
 - **Comment:** It covers means of escape, compartmentation and fire protection.
@@ -301,7 +300,7 @@ A category of properties of a drawing element that concern what it is made of.
 The discipline that designs a building's mechanical services; part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#Mechanical`
-- **Comment:** For example, heating, ventilation and air conditioning.
+- **Comment:** It covers, for example, heating, ventilation and air conditioning.
 - **Sub class of:** [MEP](#MEP)
 
 ### MEP {#MEP}
@@ -420,11 +419,10 @@ The discipline that designs the parts of a building that carry its loads.
 A part of a structure that carries or transfers load, such as a member, a cable or a panel.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#StructuralComponent`
-- **Comment:** Part of a support type.
 
 ### Structural member {#StructuralMember}
 
-A rigid linear structural component of a frame or truss, such as a beam, a column or a brace.
+A rigid linear structural component, such as a beam, a column or a brace.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core#StructuralMember`
 - **Sub class of:** [Linear structural component](#LinearStructuralComponent)
