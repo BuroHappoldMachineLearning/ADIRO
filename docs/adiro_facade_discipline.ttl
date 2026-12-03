@@ -54,25 +54,25 @@
 
 :FacadeSystem rdf:type owl:Class;
     rdfs:label "Facade system";
-    skos:definition "Facade system - part of support type; a type of drawing element"@en;
+    skos:definition "An assembly of facade components that forms all or part of a building's facade, such as a curtain wall; a type of drawing element."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf admeta:DrawingElement, [ rdf:type owl:Restriction ; owl:onProperty admeta:contains ; owl:someValuesFrom :FacadeComponent ].
 
 :LinearComponent rdf:type owl:Class;
     rdfs:label "Linear component";
-    skos:definition "Element category - linear facade component"@en;
+    skos:definition "A facade component that is essentially linear, such as a frame member, a fin or a gasket; a type of facade component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
 :PanelComponent rdf:type owl:Class;
     rdfs:label "Panel component";
-    skos:definition "Element category - panel-type facade component"@en;
+    skos:definition "A facade component that is essentially a panel or sheet, such as cladding, insulation or a membrane; a type of facade component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
 :PointComponent rdf:type owl:Class;
     rdfs:label "Point component";
-    skos:definition "Element category - point-type facade component"@en;
+    skos:definition "A facade component at a discrete point, such as a bracket, a fixing or a localised penetration; a type of facade component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeComponent.
 
@@ -98,19 +98,19 @@
 
 :SemiUnitisedCurtainWall rdf:type owl:Class;
     rdfs:label "Semi Unitised Curtain Wall";
-    skos:definition "Semi-unitised curtain wall"@en;
+    skos:definition "A curtain wall whose frame is erected on site, as in a stick system, and whose glazing or panels are fitted as prefabricated units; a type of curtain-wall system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
 :StickCurtainWall rdf:type owl:Class;
     rdfs:label "Stick Curtain Wall";
-    skos:definition "Stick curtain wall"@en;
+    skos:definition "A curtain wall assembled on site from individual mullions and transoms, into which the glazing or panels are then fitted; a type of curtain-wall system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
 :UnitisedCurtainWall rdf:type owl:Class;
     rdfs:label "Unitised Curtain Wall";
-    skos:definition "Unitised curtain wall"@en;
+    skos:definition "A curtain wall made of prefabricated, factory-glazed units that are hung on the building structure and joined to each other on site; a type of curtain-wall system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CurtainWallSystem.
 
@@ -147,7 +147,7 @@
 :Firestop rdf:type owl:Class;
     rdfs:label "Firestop";
     skos:definition "Linear seal that closes a gap in a fire-rated construction to slow the passage of fire and smoke; a type of linear component."@en;
-    rdfs:comment "For example, the joint between a facade and a floor slab.";
+    rdfs:comment "The gap it closes is, for example, the joint between a facade and a floor slab.";
     admeta:exampleImage img:Firestop_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
@@ -254,7 +254,7 @@
 
 :CavityBarrier rdf:type owl:Class;
     rdfs:label "Cavity barrier";
-    skos:definition "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity."@en;
+    skos:definition "Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; a type of gasket."@en;
     rdfs:comment "It is modelled here as a kind of gasket.";
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
@@ -326,7 +326,8 @@
 
 :DGU rdf:type owl:Class ;
     rdfs:label "DGU" ;
-    skos:definition "Double glazing unit: two panes of glass held apart by a spacer around a sealed gap. The gap gives the glazing its thermal and acoustic performance."@en ;
+    skos:definition "Double glazing unit: two panes of glass held apart by a spacer around a sealed gap."@en ;
+    rdfs:comment "The gap gives the glazing its thermal and acoustic performance." ;
     admeta:exampleImage img:DGU_01.png ;
     admeta:isComputerVisionLabel "false"^^xsd:boolean ;
     rdfs:subClassOf :FacadeCladding .
@@ -353,7 +354,7 @@
 
 :TGU rdf:type owl:Class;
     rdfs:label "TGU";
-    skos:definition "Triple Glazed Unit"@en;
+    skos:definition "Triple glazing unit: three panes of glass held apart by spacers around two sealed gaps."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
@@ -417,25 +418,26 @@
 
 :SFS rdf:type owl:Class;
     rdfs:label "SFS";
-    skos:definition "Steel Frame System"@en;
+    skos:definition "A backing wall framed from light-gauge steel studs and rails, to which the facade's cladding is fixed; a type of backing wall."@en;
+    rdfs:comment "SFS stands for steel frame system.";
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :BackingWall.
 
 :DeadLoadBracket rdf:type owl:Class;
     rdfs:label "Dead Load Bracket";
-    skos:definition "Dead load bracket"@en;
+    skos:definition "A bracket that carries the weight of a facade component to the building structure; a type of bracket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
 :HelpingHandBracket rdf:type owl:Class;
     rdfs:label "Helping hand";
-    skos:definition "Helping hand bracket"@en;
+    skos:definition "An L-shaped bracket fixed to the building structure that holds the rails of a cladding sub-frame off the wall; a type of bracket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
 :PrecastRestraintBracket rdf:type owl:Class;
     rdfs:label "Precast restraint";
-    skos:definition "Precast restraint bracket"@en;
+    skos:definition "A bracket that restrains a precast concrete panel against movement and wind load without carrying its weight; a type of bracket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Bracket.
 
@@ -461,7 +463,7 @@
 
 :GlazingProperties rdf:type owl:Class;
     rdfs:label "Glazing properties";
-    skos:definition "Specific properties of glazing elements"@en;
+    skos:definition "The properties that describe how glazing is made, such as whether it is monolithic, laminated or double laminated."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean.
 
 :FacadeShape rdf:type owl:Class;
