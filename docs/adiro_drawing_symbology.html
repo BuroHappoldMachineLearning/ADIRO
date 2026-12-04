@@ -583,6 +583,17 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="https://w3id.org/profile/ontdoc/inDomainOf" title="Inverse of rdfs:domain. Defined in Ontology Documentation Profile">In Domain Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#referencesLayout">referencesLayout</a>
+                  <sup class="sup-op" title="OWL Object Property">op</sup>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="https://w3id.org/profile/ontdoc/superClassOf" title="Inverse of RDFS' subClassOf. Defined in Ontology Documentation Profile">Super Class Of</a>
               </th>
               <td>
@@ -868,17 +879,6 @@ td {
             </tr>
             <tr>
               <th>
-                <a class="hover_property" href="https://w3id.org/profile/ontdoc/inDomainOf" title="Inverse of rdfs:domain. Defined in Ontology Documentation Profile">In Domain Of</a>
-              </th>
-              <td>
-                <span>
-                  <a href="#referencesLayout">referencesLayout</a>
-                  <sup class="sup-op" title="OWL Object Property">op</sup>
-                </span>
-              </td>
-            </tr>
-            <tr>
-              <th>
                 <a class="hover_property" href="https://w3id.org/profile/ontdoc/inRangeOf" title="Inverse of rdfs:range. Defined in Ontology Documentation Profile">In Range Of</a>
               </th>
               <td>
@@ -977,13 +977,24 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>An accepted target <a href="adiro_drawing_metadata.html#Layout">Layout</a> of an inline reference to layouts and a drawing.</p></td>
+              <td><p>An accepted target <a href="adiro_drawing_metadata.html#Layout">Layout</a> of an inline reference to layouts and a drawing. Deprecated: use <a href="#referencesLayout">referencesLayout</a>, which states the target Layout of every reference.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Multiple supported targets may be asserted; unresolved members do not acquire target edges.</p></td>
+              <td><p>Deprecated: use <a href="#referencesLayout">referencesLayout</a>, whose domain is every <a href="#Referenceexpression">ReferenceExpression</a>, so one property states the target <a href="adiro_drawing_metadata.html#Layout">Layout</a> of a graphical marker and of an inline reference (see GitHub issue #343). This property is a sub-property of referencesLayout, so a statement made with it is also a referencesLayout statement. It is not declared equivalent to referencesLayout: an equivalent property would give every referencesLayout statement this property's domain, and a reasoner would infer that every graphical marker is an inline reference.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subPropertyOf" title="The subject is a subproperty of a property. Defined in The RDF Schema vocabulary (RDFS)">Sub Property Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#referencesLayout">referencesLayout</a>
+                  <sup class="sup-op" title="OWL Object Property">op</sup>
+                </span>
+              </td>
             </tr>
             <tr>
               <th>
@@ -1073,13 +1084,24 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The target <a href="adiro_drawing_metadata.html#Layout">Layout</a> that this <a href="#ReferenceSymbol">ReferenceSymbol</a> points to.</p></td>
+              <td><p>An accepted target <a href="adiro_drawing_metadata.html#Layout">Layout</a> of this reference, whether the reference is a graphical marker or an inline reference to layouts and a drawing.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The target is Layout-level, not DrawingSheet-level. To find the symbols pointing AT a <a href="adiro_drawing_metadata.html#Layout">Layout</a>, use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.</p></td>
+              <td><p>A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with <a href="#denotesDrawingSheet">denotesDrawingSheet</a>. The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a <a href="adiro_drawing_metadata.html#Layout">Layout</a>, use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="https://w3id.org/profile/ontdoc/superPropertyOf" title="Inverse of RDFS' subPropertyOf. Defined in Ontology Documentation Profile">Super Property Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#inlineReferencesLayout">inlineReferencesLayout</a>
+                  <sup class="sup-op" title="OWL Object Property">op</sup>
+                </span>
+              </td>
             </tr>
             <tr>
               <th>
@@ -1087,7 +1109,7 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#ReferenceSymbol">ReferenceSymbol</a>
+                  <a href="#Referenceexpression">Reference expression</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>

@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.13 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.14 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -65,15 +65,17 @@ decisions remain in immutable source evidence; an accepted target edge is assert
 | --------------------- | ----------------- | ----------------- | ---------------------- | ------ | ----------------------- |
 | `hasLayout`            | `DrawingSheet`    | `Layout`          | `adiro_drawing_metadata` | REUSE  | `admeta:contains`     |
 | `hasReferenceSymbol`  | `Layout`          | `ReferenceSymbol` | `adiro_drawing_symbology`   | NEW    | `admeta:contains`     |
-| `referencesLayout`    | `ReferenceSymbol` | `Layout`          | `adiro_drawing_symbology`   | NEW    | (top-level)             |
+| `referencesLayout`    | `ReferenceExpression` | `Layout`          | `adiro_drawing_symbology`   | NEW    | (top-level)             |
 | `denotesDrawingSheet` | `DrawingIdentifierMention` | `DrawingSheet` | `adiro_drawing_symbology` | NEW | (top-level) |
-| `inlineReferencesLayout` | `InlineLayoutDrawingReference` | `Layout` | `adiro_drawing_symbology` | NEW | (top-level) |
+| `inlineReferencesLayout` (deprecated) | `InlineLayoutDrawingReference` | `Layout` | `adiro_drawing_symbology` | NEW | `adsym:referencesLayout` |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
-> **Design note — inverse properties.** ADIRO declares **no** named inverse properties and no `owl:inverseOf` axioms. Only the forward direction of each pair is modelled: `hasReferenceSymbol` (Layout → ReferenceSymbol, ⊂ `admeta:contains`) and `referencesLayout` (ReferenceSymbol → Layout). Reverse navigation uses the SPARQL inverse path, e.g. `?sym ^adsym:hasReferenceSymbol ?layout`, or simply reads the forward triple in the other direction. Decided project-wide in [#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21). *(Changed in [v0.3](#10-version-history).)*
+> **Design note — inverse properties.** ADIRO declares **no** named inverse properties and no `owl:inverseOf` axioms. Only the forward direction of each pair is modelled: `hasReferenceSymbol` (Layout → ReferenceSymbol, ⊂ `admeta:contains`) and `referencesLayout` (ReferenceExpression → Layout). Reverse navigation uses the SPARQL inverse path, e.g. `?sym ^adsym:hasReferenceSymbol ?layout`, or simply reads the forward triple in the other direction. Decided project-wide in [#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21). *(Changed in [v0.3](#10-version-history).)*
 
-`adsym:referencesLayout` keeps its symbol-only domain; inline targets use `adsym:inlineReferencesLayout`.
+`adsym:referencesLayout` states the accepted target Layout of every reference expression, a graphical marker or an
+inline reference; `adsym:inlineReferencesLayout`, which stated it for an inline reference only, is deprecated into it
+and is its sub-property, so data written with it is read as `referencesLayout`. *(Amended in [v0.14](#10-version-history).)*
 `adsym:denotesDrawingSheet` resolves a text occurrence's drawing identity without introducing the general
 `referencesSheet` relation deferred in [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38).
 See the [semantic design note](design-notes/uc03-semantic-references.md) for the model boundaries.
@@ -111,6 +113,7 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
 
 - Source: UC-03
 - Derived terms: `adsym:referencesLayout` (NEW)
+- The same property states the accepted targets of an inline reference (FR 8). *(Amended in [v0.14](#10-version-history).)*
 
 ---
 
@@ -165,7 +168,7 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
 > expression to its accepted Layout targets, while allowing unresolved members to have no target edge.
 
 - Source: UC-03 source-to-target traceability ([#95](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/95))
-- Derived terms: `adsym:denotesDrawingSheet`, `inlineReferencesLayout`
+- Derived terms: `adsym:denotesDrawingSheet`, `adsym:referencesLayout` *(Amended in [v0.14](#10-version-history).)*
 - Detailed component-to-target pairing stays in structured evidence; the graph contains the supported
   target set. This does not add the graphical whole-sheet relation deferred in
   [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) or claim that a PDF hyperlink was emitted.
@@ -291,7 +294,7 @@ PREFIX adsym: <https://w3id.org/adiro/adiro_drawing_symbology#>
 SELECT DISTINCT ?targetLayout WHERE {
   ?inline a adsym:InlineLayoutDrawingReference ;
           admeta:contains ?sheetMention ;
-          adsym:inlineReferencesLayout ?targetLayout .
+          adsym:referencesLayout ?targetLayout .
   ?sheetMention a adsym:DrawingIdentifierMention ;
                 adsym:denotesDrawingSheet ?sheet .
   ?sheet admeta:drawingIdentifier "S601" ;
@@ -299,7 +302,7 @@ SELECT DISTINCT ?targetLayout WHERE {
 }
 ```
 
-The query returns only asserted target edges. It does not invent an edge for every number in the source
+The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* The query returns only asserted target edges. It does not invent an edge for every number in the source
 string; member-level pairings and unresolved decisions require the indexed evidence record. A consumer holding only the graph cannot tell which printed layout number produced which target; the evidence record is intended to be delivered alongside the graph (delivery policy to be confirmed).
 
 ---
@@ -314,14 +317,14 @@ string; member-level pairings and unresolved decisions require the indexed evide
 | `adsym:ReferenceSymbol`      | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2 | FR 1             |
 | `admeta:hasLayout`           | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | (structural)     |
 | `adsym:hasReferenceSymbol`   | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 3.x                       | FR 2             |
-| `adsym:referencesLayout`    | `adiro_drawing_symbology`   | NEW    | CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2       | FR 3             |
+| `adsym:referencesLayout`    | `adiro_drawing_symbology`   | NEW    | CQ 2.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | FR 3, FR 8       |
 | `admeta:drawingIdentifier`       | `adiro_drawing_metadata` | REUSE  | CQ 2.x                               | FR 5 (UC-01 v0.3) |
 | `admeta:layoutIdentifier`        | `adiro_drawing_metadata` | REUSE | CQ 2.x | FR 5 |
 | `adsym:ReferenceExpression` | `adiro_drawing_symbology` | NEW | CQ 4.1 | FR 7 |
 | `adsym:DrawingIdentifierMention` / `LayoutIdentifierMention` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7, FR 8 |
 | `adsym:InlineLayoutDrawingReference` / `StandaloneDrawingReference` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7 |
 | `adsym:denotesDrawingSheet` | `adiro_drawing_symbology` | NEW | CQ 4.2, CQ 4.3 | FR 8 |
-| `adsym:inlineReferencesLayout` | `adiro_drawing_symbology` | NEW | CQ 4.2 | FR 8 |
+| `adsym:inlineReferencesLayout` (deprecated; replaced by `referencesLayout`) | `adiro_drawing_symbology` | NEW | — | — |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
@@ -352,7 +355,7 @@ adiro_provenance                      (foundational, domain-neutral: provenance 
 | Module                 | UC-03 contribution                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `adiro_drawing_metadata` | Reuses `DrawingSheet`, `Layout`, `hasLayout`, `layoutIdentifier` and `drawingIdentifier`; it defines no reference term itself. The IRIs that held the reference expression terms before v0.10 stay there, deprecated and equivalent to the terms of `adiro_drawing_symbology`. |
-| `adiro_drawing_symbology`   | Defines every reference term: `ReferenceSymbol` (graphical), `InlineLayoutDrawingReference` and `StandaloneDrawingReference`, their superclass `ReferenceExpression`, the `DrawingIdentifierMention` and `LayoutIdentifierMention` occurrences, and the properties `hasReferenceSymbol`, `referencesLayout`, `denotesDrawingSheet` and `inlineReferencesLayout` (FR 1–3, FR 7–8). |
+| `adiro_drawing_symbology`   | Defines every reference term: `ReferenceSymbol` (graphical), `InlineLayoutDrawingReference` and `StandaloneDrawingReference`, their superclass `ReferenceExpression`, the `DrawingIdentifierMention` and `LayoutIdentifierMention` occurrences, and the properties `hasReferenceSymbol`, `referencesLayout` and `denotesDrawingSheet`, and the deprecated `inlineReferencesLayout` (FR 1–3, FR 7–8). *(Amended in [v0.14](#10-version-history).)* |
 | `adiro_discipline_core`    | No UC-03 contribution.                                                                                                                                              |
 | `adiro_facade_discipline`    | No UC-03 contribution.                                                                                                                                              |
 
@@ -362,10 +365,13 @@ adiro_provenance                      (foundational, domain-neutral: provenance 
 admeta:contains (existing)
   ├── admeta:hasLayout
   └── adsym:hasReferenceSymbol
+
+adsym:referencesLayout
+  └── adsym:inlineReferencesLayout (deprecated)
 ```
 
-`referencesLayout`, `inlineReferencesLayout` and `denotesDrawingSheet` remain top-level target relations, not
-containment. Because `contains` is the one composition relation (`hasLayout` and `hasReferenceSymbol` specialise it), everything on a layout, including a mention inside a reference symbol or an inline reference, is `?layout admeta:contains+ ?x`; with sub-property entailment the same holds through the specialised properties. The source Layout of any reference expression is read with the inverse path `^admeta:contains`; `hasReferenceSymbol` is its specialisation for a marker. *(Amended in [v0.13](#10-version-history).)*
+`referencesLayout` and `denotesDrawingSheet` remain top-level target relations, not
+containment; the deprecated `inlineReferencesLayout` sits under `referencesLayout`. *(Amended in [v0.14](#10-version-history).)* Because `contains` is the one composition relation (`hasLayout` and `hasReferenceSymbol` specialise it), everything on a layout, including a mention inside a reference symbol or an inline reference, is `?layout admeta:contains+ ?x`; with sub-property entailment the same holds through the specialised properties. The source Layout of any reference expression is read with the inverse path `^admeta:contains`; `hasReferenceSymbol` is its specialisation for a marker. *(Amended in [v0.13](#10-version-history).)*
 
 ---
 
@@ -400,7 +406,15 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.13 (current)
+### v0.14 (current)
+
+Change from v0.13: one property states the target Layout of every reference ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)). MAJOR in substance (a relation is re-scoped and another deprecated); the number stays in the 0.x series because the document is still a draft.
+
+- **`referencesLayout` has the domain `ReferenceExpression`** (it was `ReferenceSymbol`), in §2.3, §6 and §7, so it states the accepted target Layout of an inline reference as well as of a graphical marker. FR 3 says so, FR 8 derives it in place of `inlineReferencesLayout`, and the CQ 4.2 query of §5 names it. The two properties stated the same fact and differed only in the kind of reference they started from; §2.3 had said that `referencesLayout` kept its symbol-only domain, which no longer holds.
+- **`inlineReferencesLayout` is deprecated**, replaced by `referencesLayout`, of which it is a sub-property (§2.3, §6, the sub-property wiring of §7). Data written with it is still read as `referencesLayout`; it is not equivalent to it, because an equivalent property would give every marker the domain of an inline reference.
+- No competency question changes: CQ 4.2 asks the same question, answered with one property instead of two.
+
+### v0.13 (previous)
 
 Corrections from v0.12, found in a consistency sweep of the documentation ([#306](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/306)). MINOR: no entity, attribute, relation or competency question changes.
 
@@ -411,7 +425,7 @@ Corrections from v0.12, found in a consistency sweep of the documentation ([#306
 - **Statements the ontology had overtaken**: §7 described `appearsOnLayout`, removed in v0.7; the source Layout of any reference expression is read with `^admeta:contains`. `ReferenceSymbol` is NEW in §2.1, as in §6 (the class was added for this use case). "The new `StandaloneDrawingReference`" is no longer new. `appearsOn` and `isReferencedBy` were removed from the symbols module when it was `aec_common_symbols`. The "UC-03 Design Debate" note §9 pointed at is the design notes of this use case, now linked.
 - **The *Action* column is explained** under each table: NEW is the LOT step "introduced by this use case", not a release status.
 
-### v0.12 (previous)
+### v0.12
 
 Change from v0.11, made when the prefixes were aligned ([#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)). MINOR: no entity, attribute, relation or competency question changes. The text names the terms with `admeta:`, `adprov:` and `adgeom:` (before `metadata:`, `aprov:` and `geom:`); a prefix is a label, so no IRI changes.
 
