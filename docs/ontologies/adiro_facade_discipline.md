@@ -87,9 +87,10 @@ graph BT
 
 ### Bracket {#Bracket}
 
-Connection element that fixes a facade component, such as a curtain-wall frame or a cladding panel, back to the building structure and carries its loads; a type of point component.
+Connection element that fixes a facade component back to the building structure and carries its loads; a type of point component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Bracket`
+- **Comment:** The component it fixes is, for example, a curtain-wall frame or a cladding panel.
 - **Sub class of:** [Point component](#PointComponent)
 
 *Example images:*
@@ -118,9 +119,10 @@ Connection element that fixes a facade component, such as a curtain-wall frame o
 
 ### Cavity barrier {#CavityBarrier}
 
-Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; modelled here as a kind of gasket.
+Barrier fitted in a ventilated cavity to limit the spread of fire and smoke through the cavity; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CavityBarrier`
+- **Comment:** It is modelled here as a kind of gasket.
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Cavity wall system {#CavityWallSystem}
@@ -171,16 +173,17 @@ Specific properties of curtain wall frame members
 
 ### Dead Load Bracket {#DeadLoadBracket}
 
-Dead load bracket
+A bracket that carries the weight of a facade component to the building structure; a type of bracket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket`
 - **Sub class of:** [Bracket](#Bracket)
 
 ### DGU {#DGU}
 
-Double glazing unit: two panes of glass held apart by a spacer around a sealed gap. The gap gives the glazing its thermal and acoustic performance.
+Double glazing unit: two panes of glass held apart by a spacer around a sealed gap.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#DGU`
+- **Comment:** The gap gives the glazing its thermal and acoustic performance.
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
 *Example images:*
@@ -231,7 +234,7 @@ Component of a facade system; a type of drawing element
 
 ### Facade system {#FacadeSystem}
 
-Facade system - part of support type; a type of drawing element
+An assembly of facade components that forms all or part of a building's facade, such as a curtain wall; a type of drawing element.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FacadeSystem`
 - **Sub class of:** [`admeta:DrawingElement`](adiro_drawing_metadata.md#DrawingElement)
@@ -249,9 +252,10 @@ Facade system - part of support type; a type of drawing element
 
 ### Firestop {#Firestop}
 
-Linear seal that closes a gap in a fire-rated construction, such as the joint between a facade and a floor slab, to slow the passage of fire and smoke; a type of linear component.
+Linear seal that closes a gap in a fire-rated construction to slow the passage of fire and smoke; a type of linear component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Firestop`
+- **Comment:** The gap it closes is, for example, the joint between a facade and a floor slab.
 - **Sub class of:** [Linear component](#LinearComponent)
 
 *Example images:*
@@ -286,7 +290,7 @@ Compressible strip, typically elastomeric, fitted between facade parts to seal t
 
 ### Glazing properties {#GlazingProperties}
 
-Specific properties of glazing elements
+The properties that describe how glazing is made, such as whether it is monolithic, laminated or double laminated.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#GlazingProperties`
 
@@ -302,7 +306,7 @@ Specific properties of glazing elements
 
 ### Helping hand {#HelpingHandBracket}
 
-Helping hand bracket
+An L-shaped bracket fixed to the building structure that holds the rails of a cladding sub-frame off the wall; a type of bracket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#HelpingHandBracket`
 - **Sub class of:** [Bracket](#Bracket)
@@ -324,7 +328,7 @@ Helping hand bracket
 
 ### Linear component {#LinearComponent}
 
-Element category - linear facade component
+A facade component that is essentially linear, such as a frame member, a fin or a gasket; a type of facade component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#LinearComponent`
 - **Sub class of:** [Facade component](#FacadeComponent)
@@ -353,9 +357,10 @@ Fixed or adjustable slatted opening that lets air pass while keeping out rain an
 
 ### Mineral wool {#MineralWool}
 
-Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance, typically behind spandrel panels; a type of insulation.
+Insulation made of spun mineral fibres. In a facade it limits heat loss and, being non-combustible, supports fire performance; a type of insulation.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#MineralWool`
+- **Comment:** It is typically placed behind spandrel panels.
 - **Sub class of:** [Insulation](#Insulation)
 
 *Example images:*
@@ -400,7 +405,7 @@ Vertical frame member of a curtain wall. It carries the glazing or panels and pa
 
 ### Panel component {#PanelComponent}
 
-Element category - panel-type facade component
+A facade component that is essentially a panel or sheet, such as cladding, insulation or a membrane; a type of facade component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PanelComponent`
 - **Sub class of:** [Facade component](#FacadeComponent)
@@ -417,7 +422,7 @@ Element category - panel-type facade component
 
 ### Point component {#PointComponent}
 
-Element category - point-type facade component
+A facade component at a discrete point, such as a bracket, a fixing or a localised penetration; a type of facade component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PointComponent`
 - **Sub class of:** [Facade component](#FacadeComponent)
@@ -429,7 +434,7 @@ Element category - point-type facade component
 
 ### Precast restraint {#PrecastRestraintBracket}
 
-Precast restraint bracket
+A bracket that restrains a precast concrete panel against movement and wind load without carrying its weight; a type of bracket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PrecastRestraintBracket`
 - **Sub class of:** [Bracket](#Bracket)
@@ -487,7 +492,7 @@ Soft material applied wet into a joint between facade parts. It cures to seal th
 
 ### Semi Unitised Curtain Wall {#SemiUnitisedCurtainWall}
 
-Semi-unitised curtain wall
+A curtain wall whose frame is erected on site, as in a stick system, and whose glazing or panels are fitted as prefabricated units; a type of curtain-wall system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
@@ -499,16 +504,18 @@ Semi-unitised curtain wall
 
 ### SFS {#SFS}
 
-Steel Frame System
+A backing wall framed from light-gauge steel studs and rails, to which the facade's cladding is fixed; a type of backing wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SFS`
+- **Comment:** SFS stands for steel frame system.
 - **Sub class of:** [Backing wall](#BackingWall)
 
 ### Shelf angle {#ShelfAngle}
 
-Angle section fixed to the edge of a floor slab. It supports facade elements, such as spandrel insulation or a panel, along the slab edge; a type of facade secondary structure.
+Angle section fixed to the edge of a floor slab. It supports facade elements along the slab edge; a type of facade secondary structure.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#ShelfAngle`
+- **Comment:** The elements it supports are, for example, spandrel insulation or a panel.
 - **Sub class of:** [Facade secondary structure](#FacadeSecondaryStructure)
 
 *Example images:*
@@ -547,14 +554,14 @@ Angle section fixed to the edge of a floor slab. It supports facade elements, su
 
 ### Stick Curtain Wall {#StickCurtainWall}
 
-Stick curtain wall
+A curtain wall assembled on site from individual mullions and transoms, into which the glazing or panels are then fitted; a type of curtain-wall system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
 
 ### TGU {#TGU}
 
-Triple Glazed Unit
+Triple glazing unit: three panes of glass held apart by spacers around two sealed gaps.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#TGU`
 - **Sub class of:** [Facade cladding](#FacadeCladding)
@@ -592,7 +599,7 @@ Horizontal frame member of a curtain wall. It spans between mullions and carries
 
 ### Unitised Curtain Wall {#UnitisedCurtainWall}
 
-Unitised curtain wall
+A curtain wall made of prefabricated, factory-glazed units that are hung on the building structure and joined to each other on site; a type of curtain-wall system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
