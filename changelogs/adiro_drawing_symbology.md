@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- **BREAKING: `referencesLayout` states the target Layout of every reference** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)): its domain is `ReferenceExpression`, not `ReferenceSymbol`, so the target of an inline reference to layouts and a drawing is stated with the same property as the target of a graphical marker. Its definition and comment say so: a reference may have several accepted targets, one for each resolved layout identifier, and the drawing named by a drawing number stays on that number, with `denotesDrawingSheet`. A query for the Layouts a reference points to names one property instead of two. Widening a released domain invalidates no data; with the deprecation below, this release of the module is a MAJOR one.
+
+### Deprecated
+- **`inlineReferencesLayout`, replaced by `referencesLayout`** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)). The two properties stated the same fact, that a whole reference points to a Layout, and differed only in the kind of reference they started from. The IRI stays: `inlineReferencesLayout` carries `owl:deprecated`, `dcterms:isReplacedBy referencesLayout` and its released label, and is a sub-property of `referencesLayout`, so data written with it is still read as `referencesLayout`. It is not declared equivalent, because an equivalent property would give every `referencesLayout` statement its domain, and a reasoner would infer that every graphical marker is an inline reference. Downstream consumers that write `inlineReferencesLayout` should write `referencesLayout` instead; consumers that query `inlineReferencesLayout` without a reasoner should query `referencesLayout`.
+
 ## [6.0.1] — 2026-11-30
 
 ### Changed

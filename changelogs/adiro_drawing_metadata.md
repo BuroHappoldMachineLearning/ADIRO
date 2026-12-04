@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- **The deprecated `inlineReferencesLayout` names `referencesLayout` of `adiro_drawing_symbology` as its replacement** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)), not `inlineReferencesLayout` of that module, which is now deprecated into `referencesLayout` too. Its `dcterms:isReplacedBy` and its comment change; it stays equivalent to `inlineReferencesLayout` of `adiro_drawing_symbology`. No IRI or logical axiom changes.
+
 ## [8.0.1] — 2026-11-30
 
 ### Changed
