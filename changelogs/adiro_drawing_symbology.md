@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **`ReferencedLayoutField` and `ReferencedDrawingField`, the field kinds of the target edges of a reference** ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)). UC-03 writes every target edge of a reference by assertion, acceptance and promotion, as a title-block value is written ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), conventions 1 and 2). An accepted assertion of `ReferencedLayoutField` is promoted to `referencesLayout` on the reference, and one of `ReferencedDrawingField` to `denotesDrawingSheet` on the drawing number's mention; each records its target with `hasValueEntity` and is `assertedBy` the printed number it was read from. They are in no field-kind scheme, because their values are linked to entities in an index rather than looked for on the drawing. Two kinds are enough because `referencesLayout` now covers every reference.
+
 ### Changed
 - **BREAKING: `referencesLayout` states the target Layout of every reference** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)): its domain is `ReferenceExpression`, not `ReferenceSymbol`, so the target of an inline reference to layouts and a drawing is stated with the same property as the target of a graphical marker. Its definition and comment say so: a reference may have several accepted targets, one for each resolved layout identifier, and the drawing named by a drawing number stays on that number, with `denotesDrawingSheet`. A query for the Layouts a reference points to names one property instead of two. Widening a released domain invalidates no data; with the deprecation below, this release of the module is a MAJOR one.
 
