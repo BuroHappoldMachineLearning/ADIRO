@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **`ReferenceMembersField`, the field kind of an assertion about a whole reference** ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)). UC-03 records two cases about a reference as a whole, when no single printed number can be asserted about ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), conventions 10 and 11): the step that reads the numbers of a reference could not settle on any, or it found that a detected `ReferenceSymbol` is not a reference, for a person to confirm. Each is a `FieldAssertion` about the reference with an outcome and no value, and needs a field kind. `ReferenceMembersField` has no `mapsToFieldProperty`, so it is never promoted, and is in no field-kind scheme, so no extraction looks for it, as with `UnidentifiedField` in `adiro_drawing_metadata`. The module now declares the `adprov:` prefix, which it uses for this term.
+
 ## [6.0.1] — 2026-11-30
 
 ### Changed
