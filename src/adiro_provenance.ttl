@@ -498,9 +498,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
-    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition or FieldExtraction."@en ;
+    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
     rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an errorMessage on the step)." ;
-    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction ) .
+    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
@@ -513,6 +513,12 @@ ct:Organisation rdf:type owl:Class ;
 :FieldExtraction rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Field extraction" ;
     skos:definition "A step that turns text or an image into the values of fields (the title, the author, the drawing number), each recorded as a FieldAssertion."@en .
+
+:EntityLinking rdf:type owl:NamedIndividual , :StepKind ;
+    rdfs:label "Entity linking" ;
+    skos:altLabel "Entity resolution" , "Resolution" ;
+    skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
+    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. NotFound after it means that the identifier was read and no entity in the index matched it, not that nothing was read." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;

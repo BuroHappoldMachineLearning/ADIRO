@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **The step kind `EntityLinking`** ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)): a step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a `FieldAssertion` with `hasValueEntity`. UC-03 links each printed drawing and layout number of a reference this way ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347)). It is not called entity resolution, which usually means deduplication; "Entity resolution" and "Resolution" are its `skos:altLabel`s, so it is found under either name. The step records the version of the index it used with `prov:used`. Data or tools that list the step kinds may meet a fourth value, as they met `Failed` among the outcomes in 2.2.0. Downstream consumers that derive labels from this vocabulary may need adjustments.
+
 ## [2.3.2] — 2026-11-30
 
 ### Changed
