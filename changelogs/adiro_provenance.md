@@ -5,6 +5,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Changed
+- **`RegionDetection` covers any method of finding a region** ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)). Its definition no longer implies a detector that reads the page image: matching the page's text against known numbers, such as the numbers of the drawings in a set, also finds regions, each the box of a printed number, as UC-03 does when it finds where a drawing is referenced ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), Q1). Deciding which entity a matched number names is not part of the step. The comment of `StepKind` adds that a step that matches text has not searched a page without a text layer. No IRI or axiom changes.
+- **`FieldKind` is a kind of value read from a drawing, in any field-kind scheme** ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)). It was "a kind of field printed on a drawing", in "the" `TitleblockFieldScheme`, which is now one example: a module can define a scheme for values read elsewhere on a drawing, such as a layout's caption. The promotion query does not test the class of a kind, and the range of `assertsFieldKind` stays `skos:Concept`, so no query changes. No IRI or axiom changes.
+
 ## [2.3.2] — 2026-11-30
 
 ### Changed
