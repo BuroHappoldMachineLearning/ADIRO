@@ -554,7 +554,7 @@ ct:Organisation rdf:type owl:Class ;
 :NotFound rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Not found" ;
     skos:definition "A model searched where the field is expected and matched nothing."@en ;
-    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing." .
+    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. Once the assertion is accepted (hasAcceptance Accepted), a person or a rule has confirmed the absence." .
 
 :Failed rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Failed" ;
