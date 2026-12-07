@@ -225,7 +225,7 @@ Typing stub for the ISO 21597-1 (ICDD) term Person, edition 1. A stub is a name,
 
 ### Step Kind {#StepKind}
 
-What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition) or [FieldExtraction](#FieldExtraction).
+What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition), [FieldExtraction](#FieldExtraction) or [EntityLinking](#EntityLinking).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#StepKind`
 - **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an [errorMessage](#errorMessage) on the step).
@@ -233,6 +233,7 @@ What a step of an extraction did: [RegionDetection](#RegionDetection), [TextReco
     - [Region detection](#RegionDetection)
     - [Text recognition](#TextRecognition)
     - [Field extraction](#FieldExtraction)
+    - [Entity linking](#EntityLinking)
 
 ### Text Reading {#TextReading}
 
@@ -679,6 +680,14 @@ The field is printed on the drawing but holds no value (a blank cell). The groun
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Empty`
 - **Type:** [Assertion Outcome](#AssertionOutcome)
+
+### Entity linking {#EntityLinking}
+
+A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a [FieldAssertion](#FieldAssertion) with [hasValueEntity](#hasValueEntity).
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#EntityLinking`
+- **Comment:** Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with [prov:used](#used), so that its results can be found and linked again when the index changes. [NotFound](#NotFound) after it means that the identifier was read and no entity in the index matched it, not that nothing was read.
+- **Type:** [Step Kind](#StepKind)
 
 ### Failed {#Failed}
 
