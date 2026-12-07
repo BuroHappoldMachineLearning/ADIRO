@@ -980,7 +980,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>A kind of field printed on a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (the <a href="ontologies/adiro_drawing_metadata/#TitleblockFieldScheme">TitleblockFieldScheme</a>, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.</p></td>
+              <td><p>A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (such as the <a href="ontologies/adiro_drawing_metadata/#TitleblockFieldScheme">TitleblockFieldScheme</a>, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.</p></td>
             </tr>
             <tr>
               <th>
@@ -1620,7 +1620,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step).</p></td>
+              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step). A region detection that matches the page's text finds nothing on a page without a text layer, so such a page was not searched by it.</p></td>
             </tr>
             <tr>
               <th>
