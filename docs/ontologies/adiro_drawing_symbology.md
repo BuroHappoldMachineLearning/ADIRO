@@ -224,3 +224,17 @@ The target [Layout](adiro_drawing_metadata.md#Layout) that this [ReferenceSymbol
 - **Comment:** The target is Layout-level, not DrawingSheet-level. To find the symbols pointing AT a [Layout](adiro_drawing_metadata.md#Layout), use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.
 - **Domain:** [ReferenceSymbol](#ReferenceSymbol)
 - **Range:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
+
+## Concepts
+
+### Other concepts
+
+Concepts in no scheme of this ontology.
+
+#### Reference Members Field {#ReferenceMembersField}
+
+The field kind of an assertion about the printed numbers of a reference as a whole, made when no single number can be asserted about: the step that reads them could not settle on any, or found that a detected [ReferenceSymbol](#ReferenceSymbol) is not a reference at all.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferenceMembersField`
+- **Comment:** An assertion of this kind is [assertedAbout](adiro_provenance.md#assertedAbout) and [assertedBy](adiro_provenance.md#assertedBy) the reference (a [ReferenceSymbol](#ReferenceSymbol) or an [InlineLayoutDrawingReference](#InlineLayoutDrawingReference)) and has an outcome instead of a value: one that says the step could not settle on the numbers, or [NotFound](adiro_provenance.md#NotFound) when it found no reference in a detected ReferenceSymbol, for a person to confirm or overturn. It is never promoted (this kind has no [adprov:mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)) and is in no field-kind scheme, so no extraction looks for it, as with [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField). A query that leaves out the detected symbols a person has confirmed are not references matches an accepted NotFound of this kind, not any NotFound about the symbol: a layout number that matched no layout is also a NotFound about the same reference.
+- **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
