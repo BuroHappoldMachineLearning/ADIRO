@@ -240,7 +240,7 @@ def test_an_assertion_does_not_supersede_itself_through_a_chain():
 
 # --- one acceptance status and at most one outcome, each from its published list (#220) ------------------------------
 STATUS = "An acceptance status is Pending, Accepted or Rejected."
-OUTCOME = "An outcome is Empty, Illegible, NotPrinted, NotFound or Failed."
+OUTCOME = "An outcome is Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."
 
 
 def test_an_assertion_accepted_and_rejected_is_reported_even_with_an_agent():
@@ -269,7 +269,7 @@ def test_each_allowed_status_and_outcome_conforms():
     accepted = ':a a adprov:FieldAssertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:Accepted'
     assert check_assertions(accepted + " ; adprov:acceptedBy :reviewer .\n") == []
     assert messages_of(accepted + " .\n") == ["An accepted assertion has an acceptedBy."]
-    for outcome in ("Empty", "Illegible", "NotPrinted", "NotFound", "Failed"):
+    for outcome in ("Empty", "Illegible", "NotPrinted", "NotFound", "Failed", "Inconclusive"):
         assert check_assertions(f":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:{outcome} ; adprov:hasAcceptance adprov:Pending .\n") == []
 
 

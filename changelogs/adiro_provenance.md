@@ -5,6 +5,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **The outcome `Inconclusive`** ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)): the step found something but could not settle on a value, for example when two models disagree or an answer is below the confidence the step requires. Unlike `NotFound`, something was found; unlike `Failed`, the step completed. The detailed reason stays in a record outside the graph that the assertion identifies. UC-03 records an abstention of the step that reads the numbers of a reference this way ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), convention 10). It is for a field assertion only, not for a `TextReading`. Data or tools that list the outcomes may meet a sixth value, as they met `Failed` in 2.2.0. Downstream consumers that derive labels from this vocabulary may need adjustments.
+
+### Changed
+- **The definition of `AssertionOutcome`** ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) reads "when it settled on no value", not "when it found no value", since an `Inconclusive` step found something.
+
 ## [2.3.2] — 2026-11-30
 
 ### Changed
