@@ -88,16 +88,17 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### Assertion Outcome {#AssertionOutcome}
 
-What a search for a field found, when it found no value: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound) or [Failed](#Failed).
+What a search for a field found, when it settled on no value: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound), [Failed](#Failed) or [Inconclusive](#Inconclusive).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#AssertionOutcome`
-- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)).
+- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) is for a field assertion only.
 - **One of:**
     - [Empty](#Empty)
     - [Illegible](#Illegible)
     - [Not printed](#NotPrinted)
     - [Not found](#NotFound)
     - [Failed](#Failed)
+    - [Inconclusive](#Inconclusive)
 
 ### Concept {#Concept}
 
@@ -700,6 +701,14 @@ A step that turns text or an image into the values of fields (the title, the aut
 The field is printed on the drawing but cannot be read. The ground-truth observation status 'illegible'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Illegible`
+- **Type:** [Assertion Outcome](#AssertionOutcome)
+
+### Inconclusive {#Inconclusive}
+
+The step found something but could not settle on a value.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#Inconclusive`
+- **Comment:** Unlike [NotFound](#NotFound), something was found; unlike [Failed](#Failed), the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph that the assertion identifies. It is reviewed. Not a ground-truth observation status: it is the extraction's own.
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
 ### Not found {#NotFound}
