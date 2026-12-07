@@ -1,0 +1,52 @@
+# UC-03: a bare drawing number on its own page is not resolved (#223).
+#
+# A drawing number printed on a drawing without being part of a reference (an echo of the title block, a note that names
+# the drawing itself) is kept as a DrawingIdentifierMention only: the UC-03 application profile does not link it to a
+# drawing. That it is left unresolved is a property of the linking step's scope, stated once in its Configuration, not
+# an assertion per mention (Discussion #347, Q2). This shape reports such a mention that has a target edge anyway.
+#
+# "Bare": the mention is not itself a reference expression (a standalone drawing reference is one) and no reference
+# expression contains it. "Its own page": the drawing it denotes is the drawing it is printed on, or a drawing on the same
+# page of the same file. Both are read from the graph's identities (the drawing, the FilePage), never from the printed
+# string, so a drawing with the same number in another file or revision is a different drawing.
+#
+# Severity: sh:Warning. The edge is not malformed (the number does name that drawing), but the profile does not produce
+# it, so it is reported for review and never fails a run. What is read here is documented in
+# docs/contribute/data-validation.md.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+@prefix dv: <https://w3id.org/adiro/data-validation/uc03-bare-mentions#> .
+
+dv: sh:declare
+    [ sh:prefix "admeta" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_metadata#"^^xsd:anyURI ] ,
+    [ sh:prefix "adsym" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_symbology#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdfs" ; sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ] .
+
+dv:BareSamePageMentionIsNotResolved a sh:NodeShape ;
+    sh:targetClass adsym:DrawingIdentifierMention , admeta:DrawingIdentifierMention ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:severity sh:Warning ;
+        sh:message "A bare drawing number on the page of the drawing it names has a target; the UC-03 profile leaves it unresolved." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this adsym:denotesDrawingSheet|admeta:denotesDrawingSheet ?value .
+                FILTER NOT EXISTS {
+                    $this a/rdfs:subClassOf* ?expression .
+                    FILTER (?expression IN (adsym:ReferenceExpression, admeta:ReferenceExpression))
+                }
+                FILTER NOT EXISTS {
+                    ?parent admeta:contains $this ; a/rdfs:subClassOf* ?expression .
+                    FILTER (?expression IN (adsym:ReferenceExpression, admeta:ReferenceExpression))
+                }
+                ?source (admeta:contains|admeta:hasLayout|adsym:hasReferenceSymbol)+ $this ;
+                    a admeta:DrawingSheet .
+                FILTER (?source = ?value || EXISTS { ?source admeta:isOnPage ?page . ?value admeta:isOnPage ?page })
+            }
+        """
+    ] .

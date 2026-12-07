@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **A warning for a bare drawing number on its own page that has a target** ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)), in the new `uc03-bare-mentions.shacl.ttl`: the UC-03 application profile leaves a drawing number that is not part of a reference unresolved when it names the drawing it is printed on, or a drawing on the same page. Same page is read from the drawing and its `FilePage`, so a drawing with the same number in another file does not count. Data with no such edge is unaffected.
+
 ### Changed
 - **The UC-03 composition shapes follow the reference terms to `adiro_drawing_symbology`** ([#277](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/277), with [#271](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/271)): the inline-reference shape targets `InlineLayoutDrawingReference` of `adiro_drawing_symbology` and, still, the `InlineLayoutSheetReference` of `adiro_drawing_metadata`; the mention counts and the `denotesDrawingSheet` limit read the classes and the property from either module, so data typed with the IRIs the terms had in `adiro_drawing_metadata` is checked as before. Its two messages say "inline layout and drawing reference" instead of "inline layout and sheet reference".
 
