@@ -117,6 +117,28 @@ def test_the_command_line_exits_one_on_a_violation_and_zero_otherwise(tmp_path):
     assert vd.main([]) == 2
 
 
+# --- UC-03: layout numbers are unique within a drawing, a warning (#358) ---------------------------------------------
+DUPLICATE_LAYOUT = "Two layouts of a drawing have the same layout number, so a reference to that number is ambiguous."
+
+
+def test_a_drawing_whose_layouts_have_distinct_numbers_conforms():
+    assert check(""":s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :l1 , :l3 , :unnumbered .
+:l1 admeta:layoutIdentifier "1" . :l3 admeta:layoutIdentifier "3" .
+""") == []
+
+
+def test_two_layouts_of_a_drawing_with_the_same_number_are_one_warning_and_never_fail_a_run(tmp_path):
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c .
+:a admeta:layoutIdentifier "3" . :b admeta:layoutIdentifier "3" . :c admeta:layoutIdentifier "4" .
+:s602 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :d . :d admeta:layoutIdentifier "3" .
+"""
+    results = check(body)
+    assert [(r["severity"], r["message"], r["focus"].rsplit("#", 1)[-1]) for r in results] == [("Warning", DUPLICATE_LAYOUT, "s601")]
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + body, encoding="utf-8")
+    assert vd.main([str(data)]) == 0
+
+
 # --- the shape files themselves --------------------------------------------------------------------------------------
 def test_every_shape_has_a_message_and_a_severity():
     shapes = vd.load_shapes(ROOT, release=True)

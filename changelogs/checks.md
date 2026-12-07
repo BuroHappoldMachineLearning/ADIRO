@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **A warning when two layouts of a drawing have the same layout number** ([#358](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/358)), in `uc03-composition.shacl.ttl`. A layout reference such as "3/S601" is resolved within drawing S601, so two layouts numbered "3" make it ambiguous. A drawing may print two series that both start at "1", so it is a warning, raised when the drawing-set index is reviewed, and never fails a run ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), convention 4).
+
 ### Changed
 - **The UC-03 composition shapes follow the reference terms to `adiro_drawing_symbology`** ([#277](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/277), with [#271](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/271)): the inline-reference shape targets `InlineLayoutDrawingReference` of `adiro_drawing_symbology` and, still, the `InlineLayoutSheetReference` of `adiro_drawing_metadata`; the mention counts and the `denotesDrawingSheet` limit read the classes and the property from either module, so data typed with the IRIs the terms had in `adiro_drawing_metadata` is checked as before. Its two messages say "inline layout and drawing reference" instead of "inline layout and sheet reference".
 
