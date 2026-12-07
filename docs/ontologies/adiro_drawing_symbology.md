@@ -225,3 +225,29 @@ An accepted target [Layout](adiro_drawing_metadata.md#Layout) of this reference,
 - **Comment:** A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with [denotesDrawingSheet](#denotesDrawingSheet). The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a [Layout](adiro_drawing_metadata.md#Layout), use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.
 - **Domain:** [Reference expression](#ReferenceExpression)
 - **Range:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
+
+## Concepts
+
+### Other concepts
+
+Concepts in no scheme of this ontology.
+
+#### Referenced Drawing Field {#ReferencedDrawingField}
+
+The field kind of an assertion that a printed drawing number names a [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), promoted to [denotesDrawingSheet](#denotesDrawingSheet) once accepted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferencedDrawingField`
+- **Comment:** It is [assertedAbout](adiro_provenance.md#assertedAbout) and [assertedBy](adiro_provenance.md#assertedBy) the [DrawingIdentifierMention](#DrawingIdentifierMention), the subject of [denotesDrawingSheet](#denotesDrawingSheet), and records the [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet) with [adprov:hasValueEntity](adiro_provenance.md#hasValueEntity). It is usually made by an entity-linking step against the accepted index of a drawing set. A unique match is accepted by the linking rule; several candidates are several pending assertions, for a person to choose; none is one assertion with the outcome [adprov:NotFound](adiro_provenance.md#NotFound).
+- **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
+- **expectedRange:** [`admeta:DrawingSheet`](adiro_drawing_metadata.md#DrawingSheet)
+- **mapsToFieldProperty:** [denotesDrawingSheet](#denotesDrawingSheet)
+
+#### Referenced Layout Field {#ReferencedLayoutField}
+
+The field kind of an assertion that a reference points to a [Layout](adiro_drawing_metadata.md#Layout), promoted to [referencesLayout](#referencesLayout) once accepted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferencedLayoutField`
+- **Comment:** One assertion per printed layout number: it is [assertedAbout](adiro_provenance.md#assertedAbout) the reference (a [ReferenceExpression](#ReferenceExpression)) and [assertedBy](adiro_provenance.md#assertedBy) the [LayoutIdentifierMention](#LayoutIdentifierMention) it was read from, so which printed number gave which target stays queryable, and it records the [Layout](adiro_drawing_metadata.md#Layout) with [adprov:hasValueEntity](adiro_provenance.md#hasValueEntity). It is usually made by an entity-linking step, within the drawing that the reference's drawing number was accepted as naming. Several candidates are several pending assertions, for a person to choose.
+- **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
+- **expectedRange:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
+- **mapsToFieldProperty:** [referencesLayout](#referencesLayout)
