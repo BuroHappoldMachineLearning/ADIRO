@@ -25,9 +25,10 @@ def members(cls):
 
 def test_the_outcome_is_a_closed_list_that_follows_the_ground_truth_statuses():
     # present is a value; empty, illegible and absent are the ground-truth observation statuses; not found is a model's;
-    # failed is a step that did not complete (#238); inconclusive is a step that could not settle on a value (#352)
+    # failed is a step that did not complete (#238); inconclusive is a step that could not settle on a value (#352); not attempted is a step that did not look,
+    # because a value it depends on is missing or not accepted (#353)
     assert members(APROV.AssertionOutcome) == {
-        APROV.Empty, APROV.Illegible, APROV.NotPrinted, APROV.NotFound, APROV.Failed, APROV.Inconclusive}
+        APROV.Empty, APROV.Illegible, APROV.NotPrinted, APROV.NotFound, APROV.Failed, APROV.Inconclusive, APROV.NotAttempted}
     assert (APROV.Present, None, None) not in G, "a value is its own outcome: there is no 'present' individual"
 
 

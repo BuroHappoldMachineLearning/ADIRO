@@ -6,10 +6,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
+- **The outcome `NotAttempted`** ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)): the step did not look for the value, because a value it depends on is missing or not accepted. In UC-03, a layout number is looked up only within the drawing its reference names, so it is not looked up while that drawing number has no accepted target ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), Q2). The step records the assertion it depended on with `prov:used`. A value that a step leaves out by design gets no assertion: that scope is part of the step's `Configuration`. Without this outcome, a value that was never looked for would read as one that was searched for and not found. Data or tools that list the outcomes may meet a seventh value. Downstream consumers that derive labels from this vocabulary may need adjustments.
 - **The outcome `Inconclusive`** ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)): the step found something but could not settle on a value, for example when two models disagree or an answer is below the confidence the step requires. Unlike `NotFound`, something was found; unlike `Failed`, the step completed. The detailed reason stays in a record outside the graph that the assertion identifies. UC-03 records an abstention of the step that reads the numbers of a reference this way ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), convention 10). It is for a field assertion only, not for a `TextReading`. Data or tools that list the outcomes may meet a sixth value, as they met `Failed` in 2.2.0. Downstream consumers that derive labels from this vocabulary may need adjustments.
 
 ### Changed
 - **The definition of `AssertionOutcome`** ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) reads "when it settled on no value", not "when it found no value", since an `Inconclusive` step found something.
+- **The definition of `AssertionOutcome`** ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)) adds "or why it did not search", for `NotAttempted`.
 
 ## [2.3.2] — 2026-11-30
 
