@@ -10,7 +10,7 @@ documentation, only.
     [#76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76). The rule it applies is
     [External ontology imports](external-ontology-imports.md). The term survey that preceded it is
     [Discussion #70](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/70).
-    **Revised 2026-09-25:** an earlier revision of #76 shipped an optional `aec_dano_alignment` crosswalk
+    **Revised 2026-09-25:** an earlier revision of [#76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76) shipped an optional `aec_dano_alignment` crosswalk
     module; it was withdrawn so ADIRO ships no DAnO artifact and the comparison is documentation-only.
 
 ## Summary
@@ -24,7 +24,7 @@ its own terms and records the correspondence with DAnO here, in documentation �
 artifact.
 
 This page is deliberately explicit about where DAnO is ahead, because the module where that is true
-(`adiro_common_symbols`) is the one due for work next, under UC-03 and UC-07.
+(`adiro_drawing_symbology`) is the one due for work next, under UC-03 and UC-07.
 
 ## 1. What DAnO is
 
@@ -54,12 +54,12 @@ than in the aggregate is the only way to get it right.
 |---|---|---|
 | `adiro_provenance` | `DrawingElementMeta`, `inferredAt/By/From/With`, `hasConfidence` | **Overlapping.** ADIRO supersedes - see §3 |
 | `adiro_drawing_metadata` - sheets, layouts, revisions, projects, parties, title block | `TextField`, `TextElement` only | **Largely complementary.** DAnO models no document structure, no parties, no revisions |
-| `adiro_common_symbols` - `Dimension`, `Grid`, `ReferenceSymbol` | `Dimension`, `DimensionChain`, `DimensionLine`, `AxisLine`, `Terminator`, `SectionSymbol`, `Symbol`, `EquipmentSymbol` | **Directly competing, same layer.** DAnO is currently richer - see §4 |
-| `adiro_domain_common`, `adiro_facade_domain` | none | **No overlap.** DAnO has no discipline or domain modelling |
+| `adiro_drawing_symbology` - `Dimension`, `Grid`, `ReferenceSymbol` | `Dimension`, `DimensionChain`, `DimensionLine`, `AxisLine`, `Terminator`, `SectionSymbol`, `Symbol`, `EquipmentSymbol` | **Directly competing, same layer.** DAnO is currently richer - see §4 |
+| `adiro_discipline_core`, `adiro_facade_discipline` | none | **No overlap.** DAnO has no discipline or domain modelling |
 
 An earlier framing described the two as occupying different layers - DAnO for what was seen, ADIRO for what it
 means. That holds for the title-block vocabulary it was written about, and it does **not** generalise to the
-suite: `adiro_common_symbols` sits squarely in DAnO's layer and models the same objects.
+suite: `adiro_drawing_symbology` sits squarely in DAnO's layer and models the same objects.
 
 The **documented correspondence** (§10) is the best measurement of the overlap: **six** provenance terms, and
 nothing else. Nothing corresponds to sheets, layouts, revisions or parties, because DAnO has no counterpart.
@@ -98,7 +98,7 @@ PROV-aware tooling understands it without bespoke mapping.
 
 ## 4. Where DAnO goes further: drawing-mark decomposition
 
-`adiro_common_symbols` currently declares three classes - `Dimension`, `Grid`, `ReferenceSymbol`. DAnO declares
+`adiro_drawing_symbology` currently declares three classes - `Dimension`, `Grid`, `ReferenceSymbol`. DAnO declares
 eight or so in the same territory, and decomposes a dimension into its parts: `dano:Dimension` is a composite
 of exactly one `DimensionLine`, two `Terminator`s and one `TextElement`, with `DimensionChain` above it and
 `AxisLine` alongside.
@@ -107,7 +107,7 @@ On that ground DAnO is the more developed vocabulary, and any claim that ADIRO i
 would be false there. ADIRO's symbol coverage is thin because the use cases that need it have not been built
 yet, not because a decomposition was considered and rejected.
 
-This matters now rather than later: **UC-03** (Reference Symbol Cross-Sheet Linking) is the highest-priority
+This matters now rather than later: **UC-03** (Reference Symbol Cross-Drawing Linking) is the highest-priority
 open use case and touches `SectionSymbol` / `Terminator` / `refersTo` / `isReferredToBy`, and **UC-07** (Wall
 Orientation and Measurement) needs exactly the dimension and axis-line territory. See §8.
 
@@ -153,12 +153,12 @@ then why even a machine-readable annotation crosswalk was dropped.
 The cheap-looking alternative is `rdfs:subPropertyOf`, so that DAnO-aware consumers understand us. That move is
 unavailable for three separate reasons, worth separating because only the first fails our own CI.
 
-**Type mismatch (fails locally).** `aprov:inferredBy`, `inferredWith` and `inferredFrom` are **object**
+**Type mismatch (fails locally).** `adprov:inferredBy`, `inferredWith` and `inferredFrom` are **object**
 properties; DAnO's are **datatype** properties holding strings. OWL 2 DL has no sub-property axiom crossing
 that boundary, so the axiom is ill-typed and non-DL, and the blocking reasoning gate rejects it. Declaring the
 stub dishonestly as an object property would move the failure downstream onto anyone merging real DAnO.
 
-**Range conflict (fails on merge).** `aprov:inferredAt` has range `xsd:dateTime`; `dano:inferredAt` has range
+**Range conflict (fails on merge).** `adprov:inferredAt` has range `xsd:dateTime`; `dano:inferredAt` has range
 `xsd:date`. The two datatypes are disjoint, so an inherited range makes **every recorded timestamp**
 inconsistent.
 
@@ -182,7 +182,7 @@ shipped, so there is nothing in any ADIRO file for a reasoner to misread and not
 
 ### Why the correspondence is documentation, not a shipped crosswalk
 
-An earlier revision of #76 shipped a machine-readable crosswalk — first with `skos:closeMatch`, then with a
+An earlier revision of [#76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76) shipped a machine-readable crosswalk — first with `skos:closeMatch`, then with a
 minted ADIRO annotation property in an optional `aec_dano_alignment` module. Both were withdrawn on 2026-09-25:
 a crosswalk embedded in the ontology was judged more likely to confuse consumers than to help them, and it
 carried maintenance cost for no current consumer.
@@ -212,9 +212,9 @@ in §10 for a human or a crosswalk author to read.
     for DAnO — only as a documented correspondence. Move B is the right one whenever the external term's own
     axioms are incompatible with ADIRO's.
 
-## 8. Open: `adiro_common_symbols`, and what this strategy does and does not constrain
+## 8. Open: `adiro_drawing_symbology`, and what this strategy does and does not constrain
 
-`adiro_common_symbols` is the one module where ADIRO and DAnO compete, and it is next in line for work. Nothing
+`adiro_drawing_symbology` is the one module where ADIRO and DAnO compete, and it is next in line for work. Nothing
 on this page decides it; the decision is tracked in [#79](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/79). What follows is the procedure it
 inherits.
 
@@ -234,7 +234,7 @@ the external vocabulary from a core module at all; a machine-readable crosswalk,
 optional layer that carries no logical force and consumers opt in. For DAnO even that was judged unnecessary —
 the correspondence is documentation-only.*
 
-**What that permits for `adiro_common_symbols`:**
+**What that permits for `adiro_drawing_symbology`:**
 
 - **Minting ADIRO terms that parallel DAnO's decomposition** - `DimensionLine`, `Terminator`, `AxisLine` and
   so on - and documenting their correspondence to DAnO here (a machine-readable crosswalk remains an option but
@@ -276,7 +276,7 @@ the same failure mode as the domain leakage in §7: an adopted axiom that entail
 because DAnO fails the first two conditions of the test.
 
 **What is not yet known:** whether UC-03 or UC-07 need DAnO's decomposition at all. UC-03 already ships
-`csymbol:ReferenceSymbol` and its own linking properties; UC-07 has no ontology work yet. The question to
+`adsym:ReferenceSymbol` and its own linking properties; UC-07 has no ontology work yet. The question to
 answer when they are picked up is whether DAnO's published decomposition is better than what ADIRO would
 design unaided - and if it is, to adopt the *shape* and mint the terms, which is what ADIRO has already done
 twice with DAnO (see §9).
@@ -292,9 +292,9 @@ None of this required importing anything, and all of it changed ADIRO:
 
 - **It corroborated the reification choice.** ADIRO was holding open RDF-star versus a meta-object for
   per-value provenance. DAnO had already chosen the meta-object. A peer group meeting the same problem the
-  same way is real evidence, and `aprov:InferenceMeta` follows it.
+  same way is real evidence, and `adprov:InferenceMeta` follows it.
 - **It exposed a genuine gap.** ADIRO proposed no extraction timestamp anywhere. `dano:inferredAt` made the
-  omission obvious; `aprov:inferredAt` exists because of it.
+  omission obvious; `adprov:inferredAt` exists because of it.
 - **It corroborated two over-modelling suspicions.** DAnO carries source and model as plain strings, which
   supported the independent finding that `SourceFile` and `MLModel` as classes were heavier than the
   requirements justified.
@@ -305,23 +305,23 @@ This is the pattern worth keeping: **adopt the shape, mint the terms, map the na
 
 | DAnO term | Verdict | Reason |
 |---|---|---|
-| `dano:inferredBy` | Superseded by `aprov:inferredBy` (documented correspondence) | Object/datatype type mismatch; ADIRO's resolves an agent |
-| `dano:inferredWith` | Superseded by `aprov:inferredWith` (documented correspondence) | As above |
-| `dano:inferredFrom` | Superseded by `aprov:inferredFrom` (documented correspondence) | As above; ADIRO's is PROV-aligned |
-| `dano:inferredAt` | Superseded by `aprov:inferredAt` (documented correspondence) | `xsd:date` disjoint from ADIRO's `xsd:dateTime` |
-| `dano:hasConfidence` | Superseded by `aprov:hasConfidence` (documented correspondence) | Domain leakage; ADIRO's is per-assertion |
-| `dano:DrawingElementMeta` | Superseded by `aprov:InferenceMeta` (documented correspondence) | Same pattern, PROV-aligned |
+| `dano:inferredBy` | Superseded by `adprov:inferredBy` (documented correspondence) | Object/datatype type mismatch; ADIRO's resolves an agent |
+| `dano:inferredWith` | Superseded by `adprov:inferredWith` (documented correspondence) | As above |
+| `dano:inferredFrom` | Superseded by `adprov:inferredFrom` (documented correspondence) | As above; ADIRO's is PROV-aligned |
+| `dano:inferredAt` | Superseded by `adprov:inferredAt` (documented correspondence) | `xsd:date` disjoint from ADIRO's `xsd:dateTime` |
+| `dano:hasConfidence` | Superseded by `adprov:hasConfidence` (documented correspondence) | Domain leakage; ADIRO's is per-assertion |
+| `dano:DrawingElementMeta` | Superseded by `adprov:InferenceMeta` (documented correspondence) | Same pattern, PROV-aligned |
 | `dano:depicts` | **Not reused, and no ADIRO counterpart minted yet** | Domain `dano:DisplayElement` is wrong for a class that also covers dimensions and grids. The ADIRO term is unminted because its consumers specify their own - [#80](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/80) |
 | `dano:isDepictedBy` | Not reused | Same as `dano:depicts` - [#80](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/80) |
-| `dano:Dimension`, `DimensionChain`, `DimensionLine`, `AxisLine`, `Terminator`, `SectionSymbol` | **Open**, but reuse of the IRIs is disfavoured | `adiro_common_symbols` / UC-03 / UC-07 - see §8, [#79](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/79). `dano:Dimension`'s exact cardinalities would infer undetected parts into existence on clipped drawings - [#84](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/84) |
+| `dano:Dimension`, `DimensionChain`, `DimensionLine`, `AxisLine`, `Terminator`, `SectionSymbol` | **Open**, but reuse of the IRIs is disfavoured | `adiro_drawing_symbology` / UC-03 / UC-07 - see §8, [#79](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/79). `dano:Dimension`'s exact cardinalities would infer undetected parts into existence on clipped drawings - [#84](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/84) |
 | `dano:DisplayElement` vs `DescriptionElement` | **Open** | The split may be worth minting as ADIRO's own; ADIRO's `DrawingElement` currently spans both - [#83](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/83) |
 | `dano:hasGeometry`, `defaultGeometry` | Deferred | Gated on the GeoSPARQL decision, [#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36) |
 | `dano:hasIfcRepresentation` | Not assessed | Possible cheap alternative to IFC alignment axioms |
 
 **ORSD CQ 5.2 and its open issue OI-1 remain open.** An earlier revision of this work minted a generic
-`metadata:depicts` here; it was withdrawn, because the use cases that need depiction have each already
+`admeta:depicts` here; it was withdrawn, because the use cases that need depiction have each already
 specified their own - UC-06's `depictsMaterial` and UC-07's `depictsElement`, both with domain `Drawing`
-rather than the `metadata:DrawingElement` that CQ 5.2 frames. Minting a parent ahead of them would have
+rather than the `admeta:DrawingElement` that CQ 5.2 frames. Minting a parent ahead of them would have
 pre-empted a decision belonging to those use cases, in a PR scoped to UC-01 and UC-03. Tracked in
 [#80](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/80).
 
@@ -370,7 +370,7 @@ generated specification and explicitly flagged that domains and ranges should be
 before any alignment axiom was written. They now have been, and the recommendation does not survive the check.
 
 **Corrects:** an earlier framing of the two ontologies as occupying different layers. That holds for the
-title-block vocabulary it was written about; it does not hold for `adiro_common_symbols`.
+title-block vocabulary it was written about; it does not hold for `adiro_drawing_symbology`.
 
 **Not claimed:** that DAnO's modelling is wrong for DAnO's purpose. Every objection here concerns what ADIRO
 can safely depend on, given a blocking DL gate and a different set of competency questions.

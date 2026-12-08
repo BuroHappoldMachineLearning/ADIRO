@@ -1,10 +1,18 @@
+---
+search:
+  exclude: true
+---
+
 # Adiro Domain Common
 
 <div class="adiro-actions" markdown="span">
 <details class="adiro-version">
-<summary class="md-button">Version 4.0.0 (latest)</summary>
+<summary class="md-button">Version 4.0.1 (adiro_discipline_core 5.0.1 available)</summary>
 <ul>
-<li><a href="./" class="adiro-version-current" aria-current="page">4.0.0 (latest)</a></li>
+<li><a href="../adiro_discipline_core/">adiro_discipline_core 5.0.1 (latest)</a></li>
+<li><a href="../adiro_discipline_core/5.0.0/">adiro_discipline_core 5.0.0</a></li>
+<li><a href="./" class="adiro-version-current" aria-current="page">4.0.1 (final)</a></li>
+<li><a href="4.0.0/">4.0.0</a></li>
 <li><a href="../aec_domain_common/">aec_domain_common 3.0.1</a></li>
 <li><a href="../aec_domain_common/3.0.0/">aec_domain_common 3.0.0</a></li>
 <li><a href="../aec_domain_common/2.0.2/">aec_domain_common 2.0.2</a></li>
@@ -18,10 +26,14 @@
 [:material-file-code: pyLODE HTML](https://w3id.org/adiro/adiro_domain_common.html){ .md-button }
 </div>
 
+!!! warning "Deprecated"
+
+    This module is deprecated and receives no further changes. It is replaced by [`adiro_discipline_core`](adiro_discipline_core.md), which continues its version numbering. Every release of it stays published at its own IRI.
+
 Concepts shared by several engineering domains. It sits between the common symbols and the discipline-specific modules, holding abstractions that more than one domain reuses, so they are defined once.
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common`
-- **Versioned IRI:** `https://w3id.org/adiro/adiro_domain_common/4.0.0`
+- **Versioned IRI:** `https://w3id.org/adiro/adiro_domain_common/4.0.1`
 - **Imports:** `adiro_drawing_metadata`
 
 ## Interactive view
@@ -35,27 +47,34 @@ Arrows point from an ontology to the ontologies it imports; the current ontology
 ```mermaid
 %%{init: {"themeCSS": ".base .nodeLabel,.base .nodeLabel p,.base text,.base tspan{fill:#9ecbff !important;color:#9ecbff !important}.current .nodeLabel,.current .nodeLabel p,.current text,.current tspan{fill:#16305f !important;color:#16305f !important}"} }%%
 graph BT
-    adiro_provenance["Adiro Provenance"]
-    adiro_geometry["Adiro Geometry"]
-    adiro_drawing_metadata["Adiro Drawing Metadata"]
+    aec_provenance["Aec Provenance"]
+    aec_geometry["Aec Geometry"]
+    aec_drawing_metadata["Aec Drawing Metadata"]
     adiro_common_symbols["Adiro Common Symbols"]
+    aec_common_symbols["Aec Common Symbols"]
     adiro_domain_common["Adiro Domain Common"]
+    aec_domain_common["Aec Domain Common"]
     adiro_facade_domain["Adiro Facade Domain"]
-    adiro_geometry --> adiro_provenance
-    adiro_drawing_metadata --> adiro_geometry
-    adiro_drawing_metadata --> adiro_provenance
-    adiro_common_symbols --> adiro_drawing_metadata
-    adiro_domain_common --> adiro_drawing_metadata
+    aec_facade_domain["Aec Facade Domain"]
+    aec_geometry --> aec_provenance
+    aec_drawing_metadata --> aec_geometry
+    aec_drawing_metadata --> aec_provenance
+    aec_common_symbols --> aec_drawing_metadata
+    aec_domain_common --> aec_drawing_metadata
     adiro_facade_domain --> adiro_domain_common
-    adiro_facade_domain --> adiro_drawing_metadata
-    click adiro_provenance "../adiro_provenance/" "Adiro Provenance reference page"
-    click adiro_geometry "../adiro_geometry/" "Adiro Geometry reference page"
-    click adiro_drawing_metadata "../adiro_drawing_metadata/" "Adiro Drawing Metadata reference page"
+    aec_facade_domain --> aec_domain_common
+    aec_facade_domain --> aec_drawing_metadata
+    click aec_provenance "../aec_provenance/" "Aec Provenance reference page"
+    click aec_geometry "../aec_geometry/" "Aec Geometry reference page"
+    click aec_drawing_metadata "../aec_drawing_metadata/" "Aec Drawing Metadata reference page"
     click adiro_common_symbols "../adiro_common_symbols/" "Adiro Common Symbols reference page"
+    click aec_common_symbols "../aec_common_symbols/" "Aec Common Symbols reference page"
     click adiro_domain_common "../adiro_domain_common/" "Adiro Domain Common reference page"
+    click aec_domain_common "../aec_domain_common/" "Aec Domain Common reference page"
     click adiro_facade_domain "../adiro_facade_domain/" "Adiro Facade Domain reference page"
+    click aec_facade_domain "../aec_facade_domain/" "Aec Facade Domain reference page"
     classDef base fill:#16305f,stroke:#0e2247,stroke-width:2px,color:#9ecbff;
-    class adiro_provenance,adiro_geometry,adiro_drawing_metadata,adiro_common_symbols,adiro_facade_domain base;
+    class aec_provenance,aec_geometry,aec_drawing_metadata,adiro_common_symbols,aec_common_symbols,aec_domain_common,adiro_facade_domain,aec_facade_domain base;
     classDef current fill:#f58a1f,stroke:#16305f,stroke-width:3px,color:#16305f;
     class adiro_domain_common current;
 ```
@@ -183,7 +202,7 @@ The engineering or architectural discipline associated with a Layout.
 
 ### Electrical {#Electrical}
 
-The electrical-engineering discipline, part of MEP.
+The electrical-engineering discipline, part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common#Electrical`
 - **Sub class of:** [MEP](#MEP)
@@ -288,14 +307,14 @@ General property category
 
 ### Mechanical {#Mechanical}
 
-The mechanical-engineering discipline, part of MEP.
+The mechanical-engineering discipline, part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common#Mechanical`
 - **Sub class of:** [MEP](#MEP)
 
 ### MEP {#MEP}
 
-Mechanical, Electrical, and Plumbing.
+Mechanical, [Electrical](#Electrical), and [Plumbing](#Plumbing).
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common#MEP`
 - **Sub class of:** [Discipline](#Discipline)
@@ -316,7 +335,7 @@ A structural component that is essentially a panel or plate, such as a slab or w
 
 ### Plumbing {#Plumbing}
 
-The plumbing discipline, part of MEP.
+The plumbing discipline, part of [MEP](#MEP).
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common#Plumbing`
 - **Sub class of:** [MEP](#MEP)
@@ -368,7 +387,7 @@ General property category
 
 ### Section shape {#SectionShape}
 
-The cross-sectional profile of a structural section, such as an I-section, CHS or RHS.
+The cross-sectional profile of a structural section, such as an I-section, [CHS](#CHS) or [RHS](#RHS).
 
 - **IRI:** `https://w3id.org/adiro/adiro_domain_common#SectionShape`
 - **Sub class of:** [Section properties](#SectionProperties)

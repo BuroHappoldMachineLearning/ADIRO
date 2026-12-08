@@ -44,3 +44,16 @@ def test_every_file_the_cut_changes_is_staged_by_the_workflow(tmp_path):
     staged = staged_paths()
     unstaged = sorted(p for p in changed if not any(p == s or p.startswith(s.rstrip("/") + "/") for s in staged))
     assert not unstaged, f"the cut changes {unstaged} but .github/workflows/release-pr.yml does not stage them (git add -A {' '.join(staged)})"
+
+
+def test_releases_are_published_apart_so_zenodo_archives_each_one():
+    """#275: Zenodo lost releases published a second apart (it creates their versions in parallel); the workflow
+    waits between two publications, and not before the first or for a Release that already exists."""
+    text = (ROOT / ".github" / "workflows" / "release-pr.yml").read_text(encoding="utf-8")
+    step = text.split("- name: Complete merged release cuts")[1].split("- name:")[0]
+    spacing = re.search(r"RELEASE_SPACING_SECONDS: (\d+)", step)
+    assert spacing and int(spacing.group(1)) >= 60
+    create = step.index('gh release create "$tag"')
+    assert step.index('if [ "$published" -gt 0 ]; then sleep "$RELEASE_SPACING_SECONDS"; fi') < create
+    assert step.index("published=$((published + 1))") > create
+    assert step.index('re-dispatching backup-version.yml') < step.index("sleep"), "no wait for a Release that exists"

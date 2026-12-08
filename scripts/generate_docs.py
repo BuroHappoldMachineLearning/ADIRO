@@ -6,13 +6,14 @@ This script discovers all .ttl files in the root directory and uses pyLODE
 to generate HTML documentation for each one.
 """
 
+import html as htmllib
 import sys
 import shutil
 import re
 from pathlib import Path
 from pylode.profiles.ontpub import OntPub
-from rdflib import Graph
-from rdflib.namespace import RDF, RDFS, OWL
+from rdflib import Graph, Literal, URIRef
+from rdflib.namespace import RDF, RDFS, OWL, SKOS
 from rdflib.namespace import split_uri
 
 # ttl2md is a self-contained package that lives in this repository (see the
@@ -85,9 +86,9 @@ def sort_by_dependency(ttl_files: list[Path]) -> list[Path]:
         'adiro_provenance': 0,
         'adiro_geometry': 1,       # foundational, imports adiro_provenance
         'adiro_drawing_metadata': 2,
-        'adiro_common_symbols': 3,
-        'adiro_domain_common': 4,
-        'adiro_facade_domain': 5,
+        'adiro_drawing_symbology': 3,
+        'adiro_discipline_core': 4,
+        'adiro_facade_discipline': 5,
     }
     
     def get_order(file_path: Path) -> int:
@@ -165,15 +166,170 @@ def maintain_page(ttl_file: Path, html_file: Path, module: str, version: str | N
 
     Used for a page just generated and for an earlier release's page that is kept: the links are added to it without
     regenerating pyLODE's output. Returns False, after saying why, when the page shows the wrong IRI or heading.
+    The links from the names of terms in its definitions are added later, by ``link_pylode_pages`` (#252).
     """
     page = html_file.read_text(encoding="utf-8")
-    with_links = pylode_metadata.add_deprecation(pylode_metadata.add_links(page, module, version), ttl_file)
+    with_links = pylode_metadata.separate_definitions(
+        pylode_metadata.add_deprecation(pylode_metadata.add_links(page, module, version), ttl_file))
     if with_links != page:
         html_file.write_text(with_links, encoding="utf-8")
     problems = pylode_metadata.check(with_links, ttl_file)
     for problem in problems:
         print(f"  [ERROR] {html_file}: {problem}", file=sys.stderr)
     return not problems
+
+
+def suite_terms(ttl_files: list[Path]) -> dict[str, tuple[str, str, bool]]:
+    """Every term the current modules define in their own namespace: IRI -> (module, local name, is an individual) (#252).
+
+    The links from a definition to a term of another module point at the page of that module's latest release. A
+    deprecated module (#171) is left out once its successor is among the modules, so its terms, which share their local
+    names with their successors', are never linked from another module. Until the successor is there (a module is
+    deprecated for its final release first, #281), nothing else has those terms: they stay linkable. A deprecated term
+    (#277), such as the IRI a term had before it moved to another module, is never linked either: it shares its local
+    name with the term that replaced it.
+    """
+    terms: dict[str, tuple[str, str, bool]] = {}
+    modules = {f.stem for f in ttl_files}
+    for ttl_file in ttl_files:
+        replaced_by = pylode_metadata.replacements(ttl_file)
+        if replaced_by is not None and any(name in modules for name in replaced_by):
+            continue
+        graph = Graph().parse(str(ttl_file), format="turtle")
+        ontology = next((str(o) for o in graph.subjects(RDF.type, OWL.Ontology)), None)
+        if ontology is None:
+            continue
+        documented = (OWL.Class, RDFS.Class, OWL.ObjectProperty, OWL.DatatypeProperty, OWL.AnnotationProperty)
+        for kind in (*documented, OWL.NamedIndividual, SKOS.Concept, SKOS.ConceptScheme):  # concepts too (#255)
+            for subject in graph.subjects(RDF.type, kind):
+                iri = str(subject)
+                if iri in terms or not (iri.startswith(ontology) and iri[len(ontology):][:1] in ("#", "/")):
+                    continue
+                if (subject, OWL.deprecated, Literal(True)) in graph:
+                    continue
+                # an individual that is also a class or a property (punning) has an entry on the pyLODE page too
+                individual = not any((subject, RDF.type, k) in graph for k in documented)
+                terms[iri] = (ttl_file.stem, ttl2md.local_name(iri), individual)
+    return terms
+
+
+def own_local_names(ttl_file: Path) -> set[str]:
+    """The local names of the terms a module file defines in its own namespace."""
+    graph = Graph().parse(str(ttl_file), format="turtle")
+    ontology = next((str(o) for o in graph.subjects(RDF.type, OWL.Ontology)), None)
+    return {ttl2md.local_name(str(s)) for s in graph.subjects() if ontology and isinstance(s, URIRef)
+            and str(s).startswith(ontology) and str(s)[len(ontology):][:1] in ("#", "/")}
+
+
+def elsewhere_links(suite: dict | None, ttl_file: Path, module: str, prefix: str) -> dict[str, str]:
+    """IRI -> URL of the terms of the other modules on their latest Markdown page, from a page ``prefix`` away (#252).
+
+    ttl2md gives every entry its local name as its anchor. The page of a deprecated module links only within itself. A name
+    that a term of this page's own ontology also has is left out (#277): when a term moves to another module, the page of the
+    release that defined it keeps the old term under the same local name, and a definition on that page names its own term.
+    """
+    if not suite or pylode_metadata.replacements(ttl_file) is not None:
+        return {}
+    own = own_local_names(ttl_file)
+    return {iri: f"{prefix}{other}.md#{name}" for iri, (other, name, _) in suite.items() if other != module and name not in own}
+
+
+_ENTITY_DIV = re.compile(r'<div class="property entity" id="([^"]+)">')
+_ENTITY_IRI = re.compile(r"<th>IRI</th>\s*<td>\s*<code>([^<]+)</code>")
+_DESCRIPTION_CELL = re.compile(r'(>(?:Description|Definition|Comment)</a>\s*</th>\s*<td>)(.*?)(</td>)', re.DOTALL)
+
+
+def pylode_ids(page: str) -> dict[str, str]:
+    """IRI -> the ``id`` of its entry on a pyLODE page.
+
+    pyLODE makes the id from the label when it can (the class ``LayoutContentType``, labelled "Layout content type", is
+    ``#Layoutcontenttype``) and from the IRI when that id is taken, so it is read from the page, never computed. A term
+    with no entry (pyLODE documents no named individuals) is not in the result.
+    """
+    parts = _ENTITY_DIV.split(page)  # [before, id, chunk, id, chunk, ...]
+    ids: dict[str, str] = {}
+    for i in range(1, len(parts), 2):
+        match = _ENTITY_IRI.search(parts[i + 1])
+        if match:
+            ids.setdefault(htmllib.unescape(match.group(1)).strip(), parts[i])
+    return ids
+
+
+def link_html_definitions(page: str, ttl_file: Path, elsewhere: dict[str, str], markdown_page: str | None = None) -> str:
+    """The pyLODE page with the names of terms in each definition linked to their documentation (#252).
+
+    The same rules as the Markdown pages (``ttl2md.crosslinks``): a term with an entry on this page links to it, a term
+    in ``elsewhere`` (IRI -> URL) to that URL. A term of this module that pyLODE shows no entry for (a named individual,
+    a SKOS concept) links to its entry on the module's Markdown page, ``markdown_page`` (#255). Running it again changes
+    nothing, because a name inside a link is never linked.
+    """
+    graph = Graph().parse(str(ttl_file), format="turtle")
+    ids = pylode_ids(page)
+    iri_of = {fid: iri for iri, fid in ids.items()}
+    ontology = next((str(o) for o in graph.subjects(RDF.type, OWL.Ontology)), None)
+    elsewhere = dict(elsewhere)
+    if markdown_page and ontology:
+        for kind in (OWL.NamedIndividual, SKOS.Concept, SKOS.ConceptScheme):
+            for subject in graph.subjects(RDF.type, kind):
+                iri = str(subject)
+                if iri not in ids and iri.startswith(ontology) and iri[len(ontology):][:1] in ("#", "/"):
+                    elsewhere[iri] = f"{markdown_page}#{ttl2md.local_name(iri)}"
+    targets = ttl2md.targets_for(graph, ontology, {iri: f"#{fid}" for iri, fid in ids.items()}, elsewhere)
+    if not targets:
+        return page
+
+    parts = _ENTITY_DIV.split(page)
+    for i in range(1, len(parts), 2):
+        iri = iri_of.get(parts[i])
+        own = {ttl2md.local_name(iri), ttl2md.prefixed_name(graph, iri)} if iri else set()
+        parts[i + 1] = _DESCRIPTION_CELL.sub(
+            lambda m: m.group(1) + ttl2md.link_names(m.group(2), targets, ttl2md.html_link, skip=own) + m.group(3),
+            parts[i + 1])
+        parts[i] = f'<div class="property entity" id="{parts[i]}">'
+    return "".join(parts)
+
+
+def link_pylode_pages(ttl_files: list[Path], repo_root: Path, output_dir: Path) -> int:
+    """Link the names of terms in the definitions of every pyLODE page, the latest and the earlier releases' (#252).
+
+    Run once every page is generated, because a link to another module's latest page takes its id from that page
+    (``pylode_ids``). A term that pyLODE shows no entry for (a named individual, a SKOS concept) links to its entry on
+    the Markdown page instead (#255): the module's own page of the same version, or another module's latest page. A kept
+    page of an earlier release gets the links without pyLODE being run again; its links to other modules go to their
+    latest pages, like its dependency diagram. Returns the number of pages changed.
+    """
+    suite = suite_terms(ttl_files)
+    latest = {f.stem: output_dir / f"{f.stem}.html" for f in ttl_files}
+    ids = {module: pylode_ids(page.read_text(encoding="utf-8")) for module, page in latest.items() if page.is_file()}
+
+    # (the Turtle of the page, the page, the way up to docs/, the version of an earlier release's page)
+    pages: list[tuple[Path, Path, str, str | None]] = [(f, latest[f.stem], "", None) for f in ttl_files]
+    for ttl_file in ttl_files:
+        module_dir = output_dir / ttl_file.stem
+        for page in sorted(module_dir.glob(f"*/{ttl_file.stem}.html")) if module_dir.is_dir() else []:
+            snapshot = repo_root / "versions" / ttl_file.stem / page.parent.name / f"{ttl_file.stem}.ttl"
+            if SEMVER_RE.match(page.parent.name) and snapshot.is_file():
+                pages.append((snapshot, page, "../../", page.parent.name))
+
+    changed = 0
+    for ttl_file, page_file, prefix, version in pages:
+        if not page_file.is_file():
+            continue
+        module = page_file.stem
+        # the site serves docs/ontologies/<module>.md at ontologies/<module>/ (and <module>/<version>.md one level down)
+        own = own_local_names(ttl_file)  # a name this page's own term has wins over a moved term's (#277)
+        elsewhere = {} if pylode_metadata.replacements(ttl_file) is not None else {
+            iri: f"{prefix}{other}.html#{ids[other][iri]}" if iri in ids.get(other, {})
+            else f"{prefix}ontologies/{other}/#{name}"
+            for iri, (other, name, _) in suite.items() if other != module and name not in own
+        }
+        markdown_page = f"{prefix}ontologies/{module}/" + (f"{version}/" if version else "")
+        page = page_file.read_text(encoding="utf-8")
+        linked = link_html_definitions(page, ttl_file, elsewhere, markdown_page)
+        if linked != page:
+            page_file.write_text(linked, encoding="utf-8")
+            changed += 1
+    return changed
 
 
 def _local_name(term_iri: str) -> str | None:
@@ -461,6 +617,9 @@ def generate_index(ttl_files: list[Path], output_dir: Path) -> None:
     lines.append("")
     lines.append('![ADIRO](img/adiro_banner.png){ .adiro-banner }')
     lines.append("")
+    # The DOI of the repository on Zenodo (#275): the concept DOI, which always resolves to the latest archived release
+    lines.append("[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24319134.svg)](https://doi.org/10.5281/zenodo.24319134)")
+    lines.append("")
     lines.append(
         "ADIRO (*AEC Drawing Information Representation Ontologies*) is a set of "
         "ontologies for AEC (*Architecture, Engineering, and Construction*) drawing "
@@ -493,7 +652,7 @@ def generate_index(ttl_files: list[Path], output_dir: Path) -> None:
         "users and uses, and the functional/non-functional requirements."
     )
     lines.append("")
-    lines.append("    [:octicons-arrow-right-24: ORSD](specification/ORSD_v1.4.md)")
+    lines.append("    [:octicons-arrow-right-24: ORSD](specification/ORSD_v1.6.md)")
     lines.append("")
     lines.append("-   :material-clipboard-list-outline: __Use Cases__")
     lines.append("")
@@ -638,7 +797,7 @@ def deprecation_notice(ttl_file: Path, ttl_files: list[Path], earlier: bool) -> 
 
 def _ontology_page(ttl_file: Path, ttl_files: list[Path], title: str, selected: str | None, versions: list[str],
                    renamed_from: list = (), all_files: list[Path] | None = None, unlisted: bool = False,
-                   replaced_by: list = ()) -> str:
+                   replaced_by: list = (), suite: dict | None = None) -> str:
     """The Markdown page of one version of one ontology (#124).
 
     ``selected`` is the version the page documents; ``versions`` is every version of the module, newest first.
@@ -665,7 +824,9 @@ def _ontology_page(ttl_file: Path, ttl_files: list[Path], title: str, selected: 
 
     # Pages live below docs/ontologies/, so relative image references (if any) resolve via the depth prefix;
     # absolute image URLs (the ADIRO case, resolved against @base) are left untouched by ttl2md.
-    body = ttl2md.convert_file(ttl_file, title=page_title, asset_prefix=depth)
+    # The names of terms in a definition link to their entries, on this page or another module's latest page (#252).
+    elsewhere = elsewhere_links(suite, ttl_file, stem, "../" if earlier else "")
+    body = ttl2md.convert_file(ttl_file, title=page_title, asset_prefix=depth, external_links=elsewhere)
 
     links_block = (
         f"[![OntoCanvas]({ONTOCANVAS_ICON_URL}){{ .ontocanvas-icon }} Open in OntoCanvas]"
@@ -733,6 +894,7 @@ def generate_ontology_markdown_pages(ttl_files: list[Path], output_dir: Path, re
     retiring = module_renames.superseded(module_renames.load(repo_root), [f.stem for f in ttl_files])
     listed = [f for f in ttl_files if f.stem not in retiring]
     retired_files = [f for f in ttl_files if f.stem in retiring]
+    suite = suite_terms(ttl_files)
 
     index_lines: list[str] = [
         "# Ontologies",
@@ -770,7 +932,7 @@ def generate_ontology_markdown_pages(ttl_files: list[Path], output_dir: Path, re
 
         page_file = ontologies_dir / f"{stem}.md"
         page_file.write_text(_ontology_page(ttl_file, peers, title, latest, versions, renamed_from, ttl_files,
-                                            unlisted=stem in retiring, replaced_by=replaced_by), encoding="utf-8")
+                                            unlisted=stem in retiring, replaced_by=replaced_by, suite=suite), encoding="utf-8")
         print(f"  [OK] Generated ontology page: {page_file}")
 
         version_dir = ontologies_dir / stem
@@ -783,7 +945,7 @@ def generate_ontology_markdown_pages(ttl_files: list[Path], output_dir: Path, re
             version_dir.mkdir(parents=True, exist_ok=True)
             version_file = version_dir / f"{version}.md"
             version_file.write_text(_ontology_page(snapshot, diagram_files, title, version, versions, renamed_from, ttl_files,
-                                                   replaced_by=replaced_by),
+                                                   replaced_by=replaced_by, suite=suite),
                                     encoding="utf-8")
             print(f"  [OK] Generated ontology page: {version_file}")
 
@@ -809,7 +971,7 @@ def generate_ontology_markdown_pages(ttl_files: list[Path], output_dir: Path, re
 
     # Order the left-nav sidebar (awesome-pages `.pages`) to follow the module
     # dependency chain — adiro_provenance, adiro_geometry, adiro_drawing_metadata,
-    # adiro_common_symbols, adiro_domain_common, adiro_facade_domain — rather than the
+    # adiro_drawing_symbology, adiro_discipline_core, adiro_facade_discipline — rather than the
     # default alphabetical order, so the nav mirrors the `owl:imports` graph.
     # ttl_files is already dependency-sorted. See AGENTS.md / the deploy skill.
     pages_lines = ["nav:", "  - index.md"]
@@ -865,6 +1027,9 @@ def main():
     refresh_modules = {args[i + 1] for i, a in enumerate(args[:-1]) if a == "--refresh-module"}
     version_failures = generate_version_documentation(ttl_files, repo_root, output_dir,
                                                       refresh=True if "--refresh-versions" in args else refresh_modules)
+
+    # The names of terms in the definitions of every pyLODE page, once all of them exist (#252)
+    print(f"  [OK] Linked the definitions of {link_pylode_pages(ttl_files, repo_root, output_dir)} pyLODE page(s)")
     
     # Generate index.html
     print("-" * 60)

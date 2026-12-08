@@ -5,6 +5,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [3.1.2] — 2026-11-30
+
+### Changed
+- **The module is licensed CC BY 4.0** ([#276](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/276)), not GPL-3.0: `dcterms:license` names <https://creativecommons.org/licenses/by/4.0/>. Reuse needs attribution only, so another ontology can import or extend its terms under its own licence. Every earlier release, which states GPL-3.0, is also licensed CC BY 4.0 ([#333](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/333)). `LICENSING.md` says what in the repository is under which licence. No IRI, axiom or term changes.
+- **The header carries the metadata vocabulary catalogues read** ([#284](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)): `vann:preferredNamespacePrefix` and `vann:preferredNamespaceUri`, `dcterms:issued` (the first release under this name) and `dcterms:modified` (the latest release, which the release cut now keeps up to date). `dcterms:description` is the module's introduction, the same text as its `rdfs:comment`; it was an older, shorter text that said something else. No IRI, axiom or term changes.
+
+## [3.1.1] — 2026-11-26
+
+### Changed
+- **A term's definition is a `skos:definition`, and `rdfs:comment` is its commentary** ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)). For each of the module's twelve terms (`BoundingBox`, `CoordinateFrame` and their properties) the first sentence of its comment, which says what the term is, is now its `skos:definition`, and the rest of the comment stays in `rdfs:comment`; `profileRef`, whose comment is one sentence, has a `skos:definition` and no `rdfs:comment`. Three definitions are adjusted so that each stands alone on the page's *Definition* row: `CoordinateFrame` names its three datatype properties (`coordinateSpace`, `unit`, `profileRef`) instead of saying "below", and the examples in the definitions of `BoundingBox` and `coversRegion` (a title-block field's caption; "usually `page_display_pt`") move to the start of their comments. No IRI, axiom or label changes. The definitions are tagged `@en`; the comments, like those of the other modules, carry no language tag. Downstream consumers that read a term's `rdfs:comment` as its definition may need adjustments. A comment now continues its definition: where it starts with "this" or "it" (the comments of `hasBoundingBox` and `inCoordinateFrame`), the word refers to the term the definition has just named, so read a comment together with its definition. The `Geometry` stub of the GeoSPARQL class is not ADIRO's to define and is unchanged.
+- **The prefix of the module's names is `adgeom:`** ([#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)), not `geom:`, and the module's own use of the provenance prefix is `adprov:`. A prefix is a label: no IRI changes.
+
 ## [3.1.0] — 2026-10-29
 
 ### Added

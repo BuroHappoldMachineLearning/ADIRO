@@ -10,6 +10,7 @@ This script parses ontology files and checks for:
 """
 
 import html
+import json
 import os
 import subprocess
 import sys
@@ -25,15 +26,16 @@ import module_renames
 
 
 # Every ADIRO term must carry a human-readable description. ADIRO's definition
-# vocabulary is rdfs:comment - NOT the OBO convention IAO:0000115 that ROBOT's
-# built-in `missing_definition` rule looks for. See
-# docs/specification/design-decisions/usage-of-annotation-properties.md for why.
+# vocabulary is skos:definition, with rdfs:comment kept for commentary (#273) - NOT the
+# OBO convention IAO:0000115 that ROBOT's built-in `missing_definition` rule looks for.
+# See docs/specification/design-decisions/usage-of-annotation-properties.md for why.
 #
-# skos:definition and dcterms:description are accepted too: those are the other
-# properties pyLODE normalises into a rendered description, so a term carrying
-# one of them still documents itself on the published site.
+# While the modules are split one by one (#273), a term that still defines itself in
+# rdfs:comment counts as described, as does one with dcterms:description (the other
+# property pyLODE normalises into a rendered description); find_unsplit_terms reports
+# the terms whose definition is not yet a skos:definition.
 ADIRO_NS = "https://w3id.org/adiro/"
-DESCRIPTION_PROPS = (RDFS.comment, SKOS.definition, DCTERMS.description)
+DESCRIPTION_PROPS = (SKOS.definition, RDFS.comment, DCTERMS.description)
 TERM_TYPES = (OWL.Class, OWL.ObjectProperty, OWL.DatatypeProperty,
               OWL.AnnotationProperty, OWL.NamedIndividual,
               # a field-kind vocabulary is SKOS, and its concepts are terms a
@@ -191,6 +193,52 @@ def find_internal_names(repo_root: Path) -> list[str]:
     return findings
 
 
+def is_own_term(graph, term) -> bool:
+    """
+    Whether `term` is in the namespace of the module the graph holds. A declaration of another module's term
+    (`adsym:x a owl:ObjectProperty`, made so a reader that does not load that module can read an
+    `owl:equivalentProperty`) is a name, not a term to define here: its definition is in its own module.
+    A graph with no `owl:Ontology` has no namespace to compare with, so every term is its own.
+    """
+    modules = [str(o) + "#" for o in graph.subjects(RDF.type, OWL.Ontology) if isinstance(o, URIRef)]
+    return not modules or any(str(term).startswith(m) for m in modules)
+
+
+def is_deprecated(graph, node) -> bool:
+    """Whether `node` (a term or an `owl:Ontology`) says `owl:deprecated true`."""
+    return any(str(v).lower() == "true" for v in graph.objects(node, OWL.deprecated))
+
+
+def in_deprecated_module(graph, term) -> bool:
+    """
+    Whether `term` belongs to a module whose `owl:Ontology` is deprecated (#298). Such a module had its final release
+    and cannot be released again, so its backlog is one nobody can act on; it is its successor's to clear.
+    """
+    return any(str(term).startswith(str(o) + "#") for o in graph.subjects(RDF.type, OWL.Ontology)
+               if isinstance(o, URIRef) and is_deprecated(graph, o))
+
+
+def find_unsplit_terms(graph) -> list[str]:
+    """
+    ADIRO-namespace terms whose definition is still an rdfs:comment: they have an rdfs:comment and no skos:definition (#273).
+
+    A term with neither is reported by find_undescribed_terms; a term with a skos:definition is split, whatever
+    commentary it also carries. A deprecated term is skipped, and so is every term of a deprecated module (#298): a
+    stub's comment ("Deprecated: use …") points to its replacement and is no definition to split.
+    """
+    unsplit = []
+    for term_type in TERM_TYPES:
+        for term in graph.subjects(RDF.type, term_type):
+            if not isinstance(term, URIRef) or not str(term).startswith(ADIRO_NS) or not is_own_term(graph, term):
+                continue
+            if is_deprecated(graph, term) or in_deprecated_module(graph, term):
+                continue
+            if (term, SKOS.definition, None) in graph or (term, RDFS.comment, None) not in graph:
+                continue
+            unsplit.append(str(term).split("#")[-1])
+    return sorted(set(unsplit))
+
+
 def find_undescribed_terms(graph) -> list[str]:
     """
     ADIRO-namespace terms with no human-readable description.
@@ -199,11 +247,16 @@ def find_undescribed_terms(graph) -> list[str]:
     as a local stub is a name, not a definition - the definition lives at the
     source, which is what its rdfs:isDefinedBy points at. Describing it here
     would be asserting someone else's definition.
+
+    The terms of a deprecated module are skipped (#298). A deprecated term of a live module is not: a stub with no
+    text at all should still say what replaces it.
     """
     undescribed = []
     for term_type in TERM_TYPES:
         for term in graph.subjects(RDF.type, term_type):
-            if not isinstance(term, URIRef) or not str(term).startswith(ADIRO_NS):
+            if not isinstance(term, URIRef) or not str(term).startswith(ADIRO_NS) or not is_own_term(graph, term):
+                continue
+            if in_deprecated_module(graph, term):
                 continue
             if any((term, prop, None) in graph for prop in DESCRIPTION_PROPS):
                 continue
@@ -399,10 +452,10 @@ def validate_ontology(ttl_file: Path) -> tuple[bool, list[str], list[str]]:
 
         undescribed = find_undescribed_terms(graph)
         if undescribed:
-            head = ", ".join(undescribed[:8])
-            more = f" ... and {len(undescribed) - 8} more" if len(undescribed) > 8 else ""
-            msg = (f"{len(undescribed)} term(s) have no rdfs:comment "
-                   f"(nor skos:definition / dcterms:description): {head}{more}. "
+            head = ", ".join(undescribed)  # every name: the list sits in a collapsed block (#300)
+            more = ""
+            msg = (f"{len(undescribed)} term(s) have no skos:definition "
+                   f"(nor rdfs:comment / dcterms:description): {head}{more}. "
                    "Backlog: [#87](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87); "
                    "`LIST_UNDESCRIBED=1 uv run python scripts/validate_ontology.py` lists every term.")
             if os.environ.get("ENFORCE_DESCRIPTIONS") == "1":
@@ -411,6 +464,20 @@ def validate_ontology(ttl_file: Path) -> tuple[bool, list[str], list[str]]:
                 warnings.append(msg)
                 if os.environ.get("LIST_UNDESCRIBED") == "1":
                     warnings.extend(f"  undescribed: {t}" for t in undescribed)
+
+        # A definition is a skos:definition and rdfs:comment is commentary (#273). Advisory while the modules are split
+        # one by one; ENFORCE_DEFINITIONS=1 makes it blocking once the last is.
+        unsplit = find_unsplit_terms(graph)
+        if unsplit:
+            head = ", ".join(unsplit)
+            more = ""
+            msg = (f"{len(unsplit)} term(s) still carry their definition in rdfs:comment and have no skos:definition: "
+                   f"{head}{more}. Move the definition to skos:definition and keep rdfs:comment for commentary "
+                   "([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)).")
+            if os.environ.get("ENFORCE_DEFINITIONS") == "1":
+                errors.append(msg)
+            else:
+                warnings.append(msg)
 
         return len(errors) == 0, errors, warnings
 
@@ -488,7 +555,59 @@ def _findings_cell(errors: list[str], warnings: list[str], err_marker: str, warn
     return f"<details><summary>Show</summary>{body}</details>"
 
 
-def write_markdown(results: list[tuple[str, list[str], list[str]]], out_path: Path) -> None:
+def suite_order(ttl_files: list[Path]) -> list[Path]:
+    """The modules in the order of the suite, deprecated ones last (#300), so the QC table reads like the navigation.
+
+    The order is the one `scripts/generate_docs.py` keeps for the navigation, the index and the diagrams, read from it so
+    there is one list. Without the docs dependencies the files are sorted by name, still a stable order.
+    """
+    try:
+        from generate_docs import sort_by_dependency
+        ordered = sort_by_dependency(list(ttl_files))
+    except Exception:  # noqa: BLE001 - an order is a convenience, never a reason for the validator to fail
+        ordered = sorted(ttl_files)
+
+    def deprecated(path: Path) -> bool:
+        try:
+            graph = Graph().parse(str(path), format="turtle")
+        except Exception:  # noqa: BLE001 - a file that does not parse is reported by validate_ontology
+            return False
+        return any(str(v).lower() == "true" for o in graph.subjects(RDF.type, OWL.Ontology)
+                   for v in graph.objects(o, OWL.deprecated))
+
+    return sorted(ordered, key=deprecated)  # stable: the order within each group is kept
+
+
+def write_json(results: list[tuple[str, list[str], list[str]]], out_path: Path) -> None:
+    """The findings per module, for a later run to compare with (#311)."""
+    data = [{"module": name, "errors": errs, "warnings": warns} for name, errs, warns in results]
+    out_path.write_text(json.dumps(data, indent=1), encoding="utf-8")
+
+
+def read_base_findings(path: Path) -> dict[str, tuple[list[str], list[str]]] | None:
+    """The base branch's findings written by `--json`, or None when there are none to read."""
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return {row["module"]: (list(row["errors"]), list(row["warnings"])) for row in data}
+    except (OSError, ValueError, KeyError, TypeError):
+        return None
+
+
+def base_for(module: str, base: dict, renames: dict) -> tuple[list[str], list[str]] | None:
+    """The base findings of `module`, or of the module it replaced (#171, #281) with its names rewritten; None for a new module."""
+    if module in base:
+        return base[module]
+    old = module_renames.predecessor(renames, module)
+    if old is None or old not in base:
+        return None
+    rename = lambda text: re.sub(rf"\b{re.escape(old)}\b", module, module_renames.rewrite_text(text, renames))
+    errs, warns = base[old]
+    return [rename(e) for e in errs], [rename(w) for w in warns]
+
+
+def write_markdown(results: list[tuple[str, list[str], list[str]]], out_path: Path,
+                   base: dict[str, tuple[list[str], list[str]]] | None = None, renames: dict | None = None,
+                   base_missing: bool = False) -> None:
     """
     Render this script's findings as a markdown section for the PR comment.
 
@@ -498,9 +617,19 @@ def write_markdown(results: list[tuple[str, list[str], list[str]]], out_path: Pa
     quality check". The findings of a module sit in its own row, in a column of
     their own that expands in place, so a reader never has to match a count to a
     list further down.
+
+    With the base branch's findings (`base`, #311) the table shows only what the pull request changed: a module has a row
+    when its findings differ from the base or it has an error (errors block), and the warnings it did not change go
+    into one collapsed backlog block. `base_missing` says the comparison was asked for but did not run.
     """
+    if base is not None:
+        out_path.write_text(_markdown_against_base(results, base, renames or {}), encoding="utf-8")
+        return
     OK, WARN, ERR = "\u2705", "\u26a0\ufe0f", "\u26d4"
+    results, checks = _split(results)
     lines = ["### Important checks", ""]
+    if base_missing:
+        lines += ["The comparison with the base branch did not run, so every module is listed.", ""]
     total_err = sum(len(e) for _, e, _ in results)
     total_warn = sum(len(w) for _, _, w in results)
 
@@ -514,8 +643,85 @@ def write_markdown(results: list[tuple[str, list[str], list[str]]], out_path: Pa
             # a non-breaking space keeps the status icon with the module name when a wide Findings cell squeezes this column
             lines.append("| %s&nbsp;`%s` | %d | %d | %s |" % (mark, name, len(errs), len(warns), _findings_cell(errs, warns, ERR, WARN)))
         lines.append("")
+    lines += _check_lines(checks)
 
     out_path.write_text("\n".join(lines), encoding="utf-8")
+
+
+def _is_module(name: str) -> bool:
+    """A module's row is named for its file; a check that is not a module has a name in words (\"public-repo names\")."""
+    return bool(re.fullmatch(r"[a-z0-9_]+", name))
+
+
+def _split(results):
+    """The module rows, and the checks that are not modules, which go on lines of their own under the table (#300)."""
+    return [r for r in results if _is_module(r[0])], [r for r in results if not _is_module(r[0])]
+
+
+def _check_lines(checks) -> list[str]:
+    """One line per check that is not a module: its name and a mark, with its findings collapsed when it has any."""
+    OK, WARN, ERR = "\u2705", "\u26a0\ufe0f", "\u26d4"
+    out = []
+    for name, errs, warns in checks:
+        mark = ERR if errs else (WARN if warns else OK)
+        findings = _findings_cell(errs, warns, ERR, WARN)
+        out.append(f"- {mark} {name[0].upper()}{name[1:]}" + (f": {findings}" if findings else ""))
+    return out + [""] if out else []
+
+
+def _markdown_against_base(results, base, renames) -> str:
+    """The Important checks section of `write_markdown` when the base branch's findings are known (#311)."""
+    OK, WARN, ERR, NEW, DONE = "✅", "⚠️", "⛔", "\U0001f195", "✔️"
+    results, checks = _split(results)
+    rows, backlog = [], []
+    for name, errs, warns in results:
+        before = base_for(name, base, renames)
+        b_errs, b_warns = before if before is not None else ([], [])
+        new_warns = [w for w in warns if w not in b_warns]
+        resolved = [x for x in b_errs + b_warns if x not in errs + warns]
+        kept = [w for w in warns if w in b_warns]
+        if kept:
+            backlog.append((name, kept))
+        if not errs and not new_warns and not resolved:
+            continue
+        count = lambda now, was: str(now) if now == was else f"{was} → {now}"
+        items = ([f"{ERR}{' ' + NEW if e not in b_errs else ''} {_escape_cell(e)}" for e in errs]
+                 + [f"{WARN} {NEW} {_escape_cell(w)}" for w in new_warns]
+                 + [f"{DONE} resolved: {_escape_cell(x)}" for x in resolved])
+        if kept:
+            items.append(f"and {len(kept)} unchanged warning(s), in the backlog below")
+        mark = ERR if errs else (WARN if new_warns else OK)
+        rows.append("| %s&nbsp;`%s` | %s | %s | <details><summary>Show</summary>%s</details> |"
+                    % (mark, name, count(len(errs), len(b_errs)), count(len(warns), len(b_warns)), "<br>".join(items)))
+
+    # A base module the pull request removed (one that is not replaced by a renamed module): its findings are gone with it,
+    # which the table says rather than letting the backlog shrink without a word (review of #312).
+    present = {name for name, _, _ in results}
+    replaced = {module_renames.predecessor(renames, name) for name in present}
+    for name in sorted(n for n in set(base) - present - replaced if _is_module(n)):
+        b_errs, b_warns = base[name]
+        if b_errs or b_warns:
+            items = [f"{DONE} gone with the module: {_escape_cell(x)}" for x in b_errs + b_warns]
+            rows.append("| %s&nbsp;`%s` | %d → 0 | %d → 0 | <details><summary>Show</summary>%s</details> |"
+                        % (OK, name, len(b_errs), len(b_warns), "<br>".join(items)))
+
+    # A check that is not a module follows the rule of the table: shown when it changed or has an error.
+    changed_checks = [(n, e, w) for n, e, w in checks if e or set(e + w) != set(sum(base.get(n, ([], [])), []))]
+    lines = ["### Important checks", ""]
+    if rows:
+        lines += ["Only what this pull request changed, and every error.", "",
+                  "| Module | Errors | Warnings | Findings |", "|---|--:|--:|:--|", *rows, ""]
+    else:
+        lines += [OK + " This pull request changes no finding, and there is no error.", ""]
+    lines += _check_lines(changed_checks)
+    if backlog:
+        total = sum(len(kept) for _, kept in backlog)
+        lines += [f"<details><summary>Backlog, unchanged by this pull request: {total} warning(s) in {len(backlog)} "
+                  "module(s)</summary>", "", "| Module | Warnings | Findings |", "|---|--:|:--|"]
+        lines += ["| %s&nbsp;`%s` | %d | %s |" % (WARN, name, len(kept), _findings_cell([], kept, ERR, WARN))
+                  for name, kept in backlog]
+        lines += ["", "</details>", ""]
+    return "\n".join(lines)
 
 
 def main():
@@ -525,11 +731,19 @@ def main():
 
     # --markdown <path> emits a PR-comment section alongside the console output.
     argv = sys.argv[1:]
-    markdown_path = None
-    if "--markdown" in argv:
-        i = argv.index("--markdown")
-        markdown_path = Path(argv[i + 1])
+    # --json <path> writes the findings per module; --base-findings <path> reads the base branch's, so the markdown
+    # shows only what changed (#311).
+    def option(flag):
+        if flag not in argv:
+            return None
+        i = argv.index(flag)
+        value = Path(argv[i + 1])
         del argv[i:i + 2]
+        return value
+
+    markdown_path = option("--markdown")
+    json_path = option("--json")
+    base_path = option("--base-findings")
     sys.argv = [sys.argv[0]] + argv
 
     if len(sys.argv) < 2:
@@ -537,7 +751,9 @@ def main():
         print("No files specified. Validating all .ttl files in src/ directory...")
         src_dir = repo_root / "src"
         if src_dir.exists():
-            ttl_files = list(src_dir.glob("*.ttl"))
+            ttl_files = sorted(src_dir.glob("*.ttl"))
+            if markdown_path is not None or json_path is not None:  # the order is for the QC comment only (#300)
+                ttl_files = suite_order(ttl_files)
         else:
             ttl_files = []
         if not ttl_files:
@@ -618,8 +834,13 @@ def main():
             print(f"  [WARN] {msg}")
         all_valid = all_valid and not budget_errors
 
+    if json_path is not None:
+        write_json(results, json_path)
+        print(f"Wrote the findings to {json_path}")
     if markdown_path is not None:
-        write_markdown(results, markdown_path)
+        base = read_base_findings(base_path) if base_path is not None else None
+        write_markdown(results, markdown_path, base=base, renames=module_renames.load(repo_root),
+                       base_missing=base_path is not None and base is None)
         print(f"Wrote markdown summary to {markdown_path}")
 
     if not all_valid:

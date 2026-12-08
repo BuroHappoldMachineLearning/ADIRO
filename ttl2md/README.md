@@ -56,6 +56,8 @@ markdown = conv.render(doc)
 ## What it renders
 
 - Ontology metadata: title, IRI, `owl:versionInfo`, `owl:imports`.
+- **A term's description** (a class, a property, an individual or a concept): its definition first (`skos:definition`, or the
+  `rdfs:comment` of a term not yet split), then its commentary (`rdfs:comment`) as a **Comment** row.
 - **Classes** — description, `rdfs:subClassOf` (named super-classes as intra-page
   links), OWL **restrictions** with cardinalities (`min`/`max`/`exactly`,
   qualified and unqualified), `owl:equivalentClass`, `owl:oneOf` enumerations.
@@ -63,12 +65,28 @@ markdown = conv.render(doc)
   sub-property-of, inverse-of, and property characteristics (functional,
   transitive, symmetric, …).
 - **Named individuals** — with their class memberships.
+- **Concepts** — SKOS concept schemes, each followed by its concepts (a
+  concept in several schemes is entered under the first, and listed by the
+  others under "Also includes"; one in no scheme of the ontology is under
+  "Other concepts"): the classes besides
+  `skos:Concept`, the scheme, the preferred and alternative labels with their
+  language, examples, scope notes and notes, and any other statement about the
+  concept (an annotation pointing at a property is linked to it). A concept is
+  listed here even when it is also an `owl:NamedIndividual`.
 - **Class expressions** — unions (`A or B`), intersections (`A and B`),
   enumerations (`{a, b}`) and complements (`not A`), rendered recursively.
 - **Example images** — any annotation property whose local name is
   `exampleImage` (case-insensitive) is rendered as an inline image preview,
   reproducing the HTML post-processing previously applied to pyLODE output.
   Configurable via `example_image_predicates`.
+- **Links in definitions** — the name of a term written in a definition
+  (`FieldAssertion`, or a prefixed name such as `prov:Activity`) links to the
+  term's entry on the page, or to another page given in `external_links`
+  (IRI -> URL). A single capitalised word is linked only mid-sentence and not
+  inside a capitalised phrase, a single lowercase word never, and each term once
+  per definition; URLs, code spans and existing links are left alone. The rules
+  are in `ttl2md.crosslinks` (`link_names`, `targets_for`), which takes any link
+  syntax, so an HTML page can link the same names (`html_link`).
 
 Headings carry explicit `{#localName}` anchors (via the `attr_list` Markdown
 extension) so intra-ontology references resolve regardless of heading

@@ -30,9 +30,9 @@ Ontology sources live in `src/` as independently versioned modules (dependency o
    GeoSPARQL `geo:Geometry`) + `CoordinateFrame` (a page of a file read in one coordinate convention: named space, unit, profile). Imports
    `adiro_provenance`, which holds the page; used by UC-01 and UC-03.
 3. `adiro_drawing_metadata` — drawing/layout/document structure (titleblock, legend, revision table, drawing types…).
-4. `adiro_common_symbols` — cross-discipline reusable symbols (dimensions, callouts, grids, levels…).
-5. `adiro_domain_common` — concepts shared across a set of domains.
-6. `adiro_facade_domain` — facade-engineering discipline-specific concepts (`:FacadeComponent`, `:DGU`, …).
+4. `adiro_drawing_symbology` — the symbols, marks and text a drawing uses, shared by every discipline (dimensions, grids, the reference symbol and the reference expressions, levels…).
+5. `adiro_discipline_core` — the shared base of the discipline modules: materials, section shapes, structural components and loads, and the `Discipline` classes.
+6. `adiro_facade_discipline` — facade-engineering discipline-specific concepts (`:FacadeComponent`, `:DGU`, …).
 
 The modules were called `aec_*` until their final releases (`aec_provenance` 1.1.0, `aec_geometry` 2.0.0,
 `aec_drawing_metadata` 6.0.0, `aec_common_symbols` 4.0.1, `aec_domain_common` 3.0.1, `aec_facade_domain` 3.0.1), which are
@@ -42,6 +42,15 @@ site, generated from each final release (`generate_docs.find_ttl_files` adds it 
 "Deprecated" warning and row, out of the navigation, the index, the diagrams and the search. `migration/aec_to_adiro.ttl` and
 `scripts/migrate_aec_to_adiro.py` move data and links to the new IRIs (`docs/migrating-from-aec.md`), and
 `tests/test_rename_to_adiro.py` checks that each new module is its predecessor's final release under the new names.
+
+Three of the `adiro_*` modules were renamed in turn ([#281](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/281)): `adiro_common_symbols` to `adiro_drawing_symbology`, `adiro_domain_common` to
+`adiro_discipline_core` and `adiro_facade_domain` to `adiro_facade_discipline`. Each was released once more as deprecated (`owl:deprecated true`,
+`dcterms:isReplacedBy` its successor), and its successor entered `src/` as a copy of that final release under the new names (the history of each
+module now runs through three names, `aec_*`, `adiro_*` and the new one, which `config/module_renames.json` allows as a chain). The old files stayed in
+`src/` for one release cycle and then left it ([#323](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/323)); their releases stay, and their pages are generated from each final release, as
+for the `aec_*` modules (`module_renames.retired` follows the chain, so the `aec_*` predecessors of the three stay retired too). The compatibility diff reads a successor as a MAJOR change of its predecessor
+(`MODULE_RENAMED`) and the old module, when it leaves `src/`, as `MODULE_RETIRED`. The prefixes follow: `adsym:` for `adiro_drawing_symbology` (formerly
+`csymbol:`) and `adcore:` for `adiro_discipline_core` (formerly `dcommon:`). `docs/migrating-from-aec.md` explains how to move data and links.
 
 DAnO is **not** part of the suite: ADIRO ships no DAnO artifact — no module, no import, no annotation-level
 crosswalk. The comparison with DAnO, and the reasons ADIRO mints its own terms rather than importing or aligning
@@ -53,7 +62,7 @@ all, and the optional-compatibility-layer pattern ADIRO does not currently use).
 doc, a PR description, a comparison with another ontology, or an answer to a question — check it against
 **every** module, not the one in front of you. Two real errors came from ignoring this: a DAnO comparison
 asserted that ADIRO and DAnO occupy "different layers", true of the title-block vocabulary it was written
-about but false for `aec_common_symbols` (now `adiro_common_symbols`); and UC-03's design decision 1 placed provenance "upstream/elsewhere",
+about but false for `aec_common_symbols` (now `adiro_drawing_symbology`); and UC-03's design decision 1 placed provenance "upstream/elsewhere",
 a correct statement about one query-layer module read as though it settled the matter for the whole suite.
 
 ## Stack
@@ -66,7 +75,9 @@ a correct statement about one query-layer module read as though it settled the m
 Material-for-MkDocs static site → GitHub Pages at **https://burohappoldmachinelearning.github.io/ADIRO/**.
 
 - **Deploy workflow:** `.github/workflows/generate-deploy-docs.yml`. Triggers on push to `main`/`master` and
-  manual `workflow_dispatch`. Jobs: `validate` + `test-ttl2md` + `test-docs` → `generate-docs` → `deploy`. Its runs are
+  manual `workflow_dispatch`. Jobs: `validate` + `test-ttl2md` + `test-docs` → `generate-docs` → `deploy`. `generate-docs` uploads the Pages artifact, a job
+  before `deploy` uses it, and `deploy` tries `deploy-pages` a second time after a pause: uploaded a second earlier, the artifact was sometimes
+  not yet listed ([#319](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/319)). Its runs are
   serialised; the checks of the published site run after it in **`post-deploy-checks.yml`** ([#217](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/217)): started by
   `workflow_run` when a deploy of `main` succeeds, with its own queue (a newer successful deploy cancels the checks of an older one; a failed one cancels nothing), so a
   deploy never waits for the previous deploy's checks. Its jobs are `check-links` (lychee, external links of the built site,
@@ -80,6 +91,7 @@ Material-for-MkDocs static site → GitHub Pages at **https://burohappoldmachine
   the ADIRO Bot as a bypass actor (mode "always"). Their commits carry `[skip actions]` so the push does not start the other
   workflows again. Check this before changing the ruleset, and after a failed release run
   `gh workflow run backup-version.yml -f tag=<module>-v<semver>` for each tag of the release.
+- **A term's definition and commentary on the pyLODE page** ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)): left alone, pyLODE shows `skos:definition` and `rdfs:comment` together under a single *Description* label, so `scripts/pylode_metadata.py` shows them apart: a labelled *Definition* row, then a labelled *Comment* row (it marks each `skos:definition` before pyLODE runs and builds the two rows from the mark; a term with no `skos:definition` keeps *Description*); the links from names in a definition reach both rows.
 - **The pyLODE Metadata block** ([#146](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/146)): pyLODE reads a `skos:ConceptScheme` as a second ontology and would show
   its IRI and title, so `scripts/pylode_metadata.py` hands it the module's graph without that type (the Turtle is untouched), adds a **TTL source** and a **Documentation** row
   (`w3id.org/adiro/<module>.ttl`, `w3id.org/adiro/ontologies/<module>/`; an earlier release's own files) to every page, and checks that the IRI row and the heading are the
@@ -93,7 +105,15 @@ Material-for-MkDocs static site → GitHub Pages at **https://burohappoldmachine
   `docs/ontologies/.pages` (for the `awesome-pages` plugin) so the nav follows the `owl:imports` chain rather
   than alphabetical order. Each ontology page also embeds an **OntoCanvas `<iframe>`** (`## Interactive view`,
   after the intro, before `## Dependencies`); the page's intro is the module's `owl:Ontology` `rdfs:comment`,
-  which should be a short, plain-language paragraph about the module's *role* (not a list of its classes). The
+  which should be a short, plain-language paragraph about the module's *role* (not a list of its classes).
+  **The names of terms in a definition are links** ([#252](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/252)): a name written in a term's `skos:definition` or `rdfs:comment` (its local name, or a
+  prefixed name) links to the term's entry on the page, or to the latest page of the module that defines it, on the Markdown
+  page and on the pyLODE page alike. One implementation, `ttl2md/src/ttl2md/crosslinks.py`, holds the rules (which words are
+  not linked, so an ordinary word is not); `generate_docs.py` applies it to the pyLODE HTML (`link_pylode_pages`, once every page exists,
+  with the ids pyLODE gave the entries: it makes them from labels, so they are read from the pages, never computed), including
+  the kept pages of earlier releases. `tests/test_definition_links.py` checks that every such link in `docs/` reaches an entry. The Turtle stays plain text: write a term's name exactly as its IRI's local name and it is linked. pyLODE shows no entry for a named
+  individual or a SKOS concept, so a pyLODE page links those to their entry on the Markdown page, where `ttl2md` documents SKOS
+  concepts in a **Concepts** section, each scheme followed by its concepts ([#255](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/255)). The
   external resource links (TTL source, pyLODE HTML, OntoCanvas) point at the permanent **`w3id.org/adiro`** front
   door — which 302-redirects to the Pages host with permissive CORS — not the `github.io` host directly. Do the same when you reference an ontology IRI, a versioned IRI (`…/adiro/<module>/<semver>`)
 or the docs in an issue, PR, changelog, release note or message: use `w3id.org/adiro`; the `github.io` host is only the
@@ -121,12 +141,16 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   modularization write-ups) in `docs/specification/design-decisions/`.
 
 ## Validation & YouTrack-sync CI
-- **`.github/workflows/validate-ontology.yml`** — on PRs to any branch; runs `scripts/validate_ontology.py`
+- **`.github/workflows/validate-ontology.yml`** — on PRs to any branch that change what it reads (`src/`, `versions/`, `assets/`,
+  `changelogs/`, `config/`, the scripts it runs and imports, the dependencies; [#316](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/316)); runs `scripts/validate_ontology.py`
   over `src/*.ttl` (parse check, circular-subclass detection, ensures an `owl:Ontology` declaration, and
   per-module version consistency — `owl:versionInfo` == `owl:versionIRI` tail == ontology IRI + version), plus
   `scripts/compat_diff.py` (RES-67, *warn* mode) which flags when a module's declared SemVer bump is smaller
-  than its change requires. The same validate step gates the deploy workflow. The workflow also runs the repository's
-  `tests/` (`pytest`) on the PR; they used to run only on a push to `main`, after a failing test could already have merged. On a PR (`BASE_REF` set) it also
+  than its change requires. It compares SKOS concepts and schemes too, as individuals: their classes and everything said of
+  them, so a change to a field kind is released ([#254](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/254)). The same validate step gates the deploy workflow. The repository's `tests/` (`pytest`) run on **every** PR in their own
+  check, **`tests.yml`** ("Tests", [#316](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/316)); they used to run only on a push to `main`, after a failing test could already have merged, and then as a step of
+  this workflow, where a failing test read as an ontology failure. The validator's check for internal tool names, which reads files outside
+  the paths above, is also a test of the real repository (`tests/test_internal_names.py`), so it runs on every PR. On a PR (`BASE_REF` set) it also
   warns when `src/<module>.ttl` changed but `changelogs/<module>.md` did not
   ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)); advisory, and `ENFORCE_CHANGELOG=1`
   makes it blocking. The warning appears in the QC comment (`ontology-reasoning.yml`). It also requires every module's
@@ -139,9 +163,9 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   the gate is the warn step above. Each listed change names what changed (for an annotation change, which annotation)
   and links to its line in the PR diff (`diff`) and in `src/<module>.ttl` at the PR's head commit (`file`)
   ([#181](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/181), [#183](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/183));
-  the link context comes from `COMPAT_LINK_REPO` / `COMPAT_LINK_SHA` / `COMPAT_LINK_PR` / `COMPAT_LINK_BASE_REPO`, so a local run lists the changes without links.
+  the link context comes from `COMPAT_LINK_REPO` / `COMPAT_LINK_SHA` / `COMPAT_LINK_PR` / `COMPAT_LINK_BASE_REPO`, so a local run lists the changes without links. A module with more than 5 changes has its list collapsed behind `<details>` (the module's line, its count and its bump level stay visible; the threshold is the guidance comment's, [#297](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/297)).
 - **`.github/workflows/ontology-reasoning.yml`** — on PRs touching `src/**.ttl` (RES-36), runs an OWL 2 DL
-  reasoner (**HermiT**) + ROBOT `report` over the whole suite at latest and posts a sticky comment (built by `scripts/qc_comment.py`: the verdict, then **Important checks** (the repository's own, from `validate_ontology.py`, with each module's findings in an expandable Findings column), then **Minor checks** (ROBOT: a row per rule with a grouped preview, the full rows kept as a run artifact), and the introduction collapsed at the bottom, with no internal tracker IDs). The
+  reasoner (**HermiT**) + ROBOT `report` over the whole suite at latest and posts a sticky comment (built by `scripts/qc_comment.py`: the verdict, then **Important checks** (the repository's own, from `validate_ontology.py`, with each module's findings in an expandable Findings column, every name listed, the modules in the order of the suite (`generate_docs.py`'s, deprecated ones last) and the checks that are not modules (public-repo names, the image budget) on lines of their own under the table, [#300](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/300); compared with the base branch, whose findings the workflow computes with the base's own script (`--json`), so the table lists only the modules whose findings the pull request changed (new ones marked, resolved ones listed) and every error, and the unchanged warnings go into a collapsed "Backlog" block; a renamed module is compared with its predecessor, and without base findings every module is listed, [#311](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/311)), then **Minor checks** (ROBOT: a row per rule with a grouped preview, the full rows kept as a run artifact), and the introduction collapsed at the bottom, with no internal tracker IDs). The
   **reasoner is a blocking gate** — a PR that makes the merged suite inconsistent / unsatisfiable / non-DL (the script also validates the OWL 2 DL profile with ROBOT, because the reasoner accepts illegal punning; the standing "undeclared term" violations are left out, [#157](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/157))
   fails the check; ROBOT `report` stays **advisory** (warn-only). It calls `scripts/run_reasoning.sh` — the
   *same* script you run locally (below) — so CI and local match. Imports resolve offline via `src/catalog-v001.xml`.
@@ -167,14 +191,17 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   label, which the README's "Build status" column counts (`docs/contribute/build-status.md` explains each badge).
 - **`.github/workflows/worklog-conflicts.yml`** ([#206](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/206)) — every
   pull request adds a worklog entry at the top of `docs/ai/worklog.md`, so two open pull requests conflict there once one merges. After
-  every push to `main` (and when a pull request is opened or pushed to, through `pull_request_target`, which runs even on a conflicting pull
+  every push to `main` (once a day too, in case GitHub drops an event, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296); and when a pull request is opened or pushed to, through `pull_request_target`, which runs even on a conflicting pull
   request and always runs `main`'s copy of the workflow), the **ADIRO Bot** merges `main` into each open same-repository
-  pull request whose **only** conflicting file is the worklog and whose two sides only *add* lines to it, keeping both entries (the pull
-  request's first), and pushes the merge commit, which starts the checks again. It pushes only after the validation and the tests pass on
-  the merged tree; if one fails, it pushes nothing and says so in a comment on the pull request. It pushes the merge with the `main`
+  pull request whose **only** conflicting files are the worklog and the module changelogs (`changelogs/*.md`, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)) and whose two sides only *add* lines to them, keeping both entries (the pull
+  request's first; not in a changelog where either side adds a version heading, a release cut, or both add the same heading), and pushes the merge commit, which starts the checks again. It pushes only after the validation and the tests pass on
+  the merged tree; if one fails, it pushes nothing and says so in a comment on the pull request. So **Tests**, **Validate Ontology** and the
+  guidance comment skip its merge commits (`github.actor` is the bot, except on `release/next`), and its verification runs the validator
+  with the same `ENFORCE_*` flags as `validate-ontology.yml` (`tests/test_ci_split.py`, [#316](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/316)); the reasoner, a gate the bot does not run,
+  still runs. It pushes the merge with the `main`
   commit it verified, even when `main` has moved on since, because the docs deploy commits to `main` about a minute after every merge
   ([#224](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/224)), and accepts that commit only if it is a commit of `main`;
-  the next run merges the rest. The run summary says, for each pull request (forks included), what it did or why it did not push; a push that fails for another reason than a moved branch fails the job, with git's error. Any other conflict, a fork pull request
+  the next run merges the rest. The run summary says, for each pull request (forks included), what it did or why it did not push; a push that fails for another reason than a moved branch fails the job, with git's error. Any other conflict (the bot then comments on the pull request with the conflicting files and, for the worklog, a generated page and a changelog, what to do with each, and removes the comment when a push to the branch leaves it mergeable; not on `release/next`, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)), a fork pull request
   and a branch that moved during the run are left to the author (the push is leased on the head the run saw). The job that runs the pull request's code
   has no secrets; the job that pushes runs only `main`'s `scripts/worklog_conflicts.py` and pushes only the tree that was verified.
 
@@ -218,7 +245,7 @@ commands directly, but Git Bash is simpler.
 - **`.github/workflows/pr-guidance.yml`** — on every same-repo PR (opened/edited/pushed), the **ADIRO Bot** posts a
   separate, human-readable sticky comment ([#106](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/106)),
   built by `scripts/pr_guidance.py`: a to-do list for **this PR's own changes**, grouped by issue type ([#144](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/144): each type's advice is said once, and more than 5 items are collapsed; a new check adds one `Kind` in the script) (a touched term with no
-  `rdfs:comment`, a label shared with another term, a `.ttl` change with no changelog change (the
+  description (a `skos:definition`, or an `rdfs:comment` until its module is split), a label shared with another term, a `.ttl` change with no changelog change (the
   `validate_ontology.py` check below, rendered in plain language), an unused `@prefix`/`owl:imports` the PR
   introduced, a `Closes #N` GitHub did not register), titled "Required improvements", with an OntoCanvas preview link
   per touched module that declares classes listed beneath it. **The comment exists only while something needs fixing**
@@ -228,7 +255,7 @@ commands directly, but Git Bash is simpler.
   rare, serious findings rendered as a red `[!CAUTION]` alert (the first one is removing or renaming the `exampleImage`
   property), a registry in `scripts/pr_guidance.py` like the issue types; a caution or a suggestion alone is enough for
   the comment to exist. All three PR comments (version impact, QC, guidance) are posted as the
-  ADIRO Bot through `.github/actions/sticky-comment`; a same-repo PR is handled by each workflow itself; a **fork PR** (no access to the app secrets) is handled by
+  ADIRO Bot through `.github/actions/sticky-comment` (a report over GitHub's 65,536-character limit is cut at a line, with the full report in the run summary, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)); a same-repo PR is handled by each workflow itself; a **fork PR** (no access to the app secrets) is handled by
   `.github/workflows/pr-comments-fork.yml` (`pull_request_target`), which posts the version-impact and guidance
   comments from **base-branch code only**, reading the fork's `src/` and `changelogs/` as data (never run
   anything from the fork there). The QC report for a fork PR is in the `reason` job's summary; the reasoner still gates.
@@ -241,7 +268,7 @@ commands directly, but Git Bash is simpler.
 
 ## Versioning
 **Per-module SemVer** — each `src/*.ttl` is versioned independently via its own `owl:versionIRI` +
-`owl:versionInfo` (currently `adiro_provenance` 2.2.0; `adiro_geometry` 3.1.0; `adiro_drawing_metadata` 7.0.1; `adiro_common_symbols` 5.0.0; `adiro_domain_common` 4.0.0; `adiro_facade_domain` 4.0.0). The full scheme — IRI
+`owl:versionInfo` (currently `adiro_provenance` 2.3.2; `adiro_geometry` 3.1.2; `adiro_drawing_metadata` 8.0.1; `adiro_drawing_symbology` 6.0.1; `adiro_discipline_core` 5.0.1; `adiro_facade_discipline` 5.0.1). The full scheme — IRI
 strategy, bump rules (compatibility-diff spec), imports policy, deprecation, the tag-driven release flow, and
 changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
 [DATA-A-10](https://bhmlrnd.youtrack.cloud/articles/DATA-A-10); plan/decisions in
@@ -251,7 +278,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   everything unreleased — bumps from `scripts/compat_diff.py`, `owl:versionInfo`/`owl:versionIRI`, changelog
   moves, the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
   open Release PR means a release is pending**; merging it releases (the workflow then tags each module and
-  publishes its GitHub Release, which starts `backup-version.yml`). It is a draft while a pending module's
+  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module's
   `[Unreleased]` is empty. It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or
@@ -264,7 +291,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   change, its terms compared under the new names), its `owl:priorVersion` lines name the old module's releases by their own IRIs, and
   the old module, released once more as deprecated, is `MODULE_RETIRED` when it leaves `src/`. Full rules:
   `docs/contribute/versioning/index.md` ("Renaming a module").
-- **Releases are per-module:** tag `<module>-v<semver>` (e.g. `adiro_common_symbols-v5.1.0`) →
+- **Releases are per-module:** tag `<module>-v<semver>` (e.g. `adiro_drawing_symbology-v5.1.0`) →
   `.github/workflows/backup-version.yml` snapshots that module to `versions/<module>/<semver>/` (the `.ttl` and its
   `<module>.display.json` at the tag, via `scripts/archive_display_config.py`,
   [#140](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/140)), then
@@ -273,6 +300,11 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   The dispatch is **unconditional** — it also runs when the snapshot already exists, so re-running the job for a
   tag (`gh workflow run backup-version.yml -f tag=<module>-v<semver>`) repairs a release whose deploy was missed;
   the cost is one extra docs build, and the deploy publishes `main`, not the tagged commit.
+- **A suite release archives the repository on Zenodo** ([#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)).
+  Zenodo's GitHub integration archives the whole repository at each published GitHub Release, under one concept DOI for the
+  repository (`CITATION.cff` holds its metadata and names no module or version, so renames and releases leave it correct).
+  A release that exists only to archive the repository is tagged `suite-<date>` (not `<module>-v<semver>`) and is skipped by
+  `backup-version.yml`, which snapshots modules; a module release is archived by the same integration as a version of the same DOI.
 - **Changelogs:** per-module `changelogs/<module>.md` (source of truth, `[Unreleased]` section) + a top-level
   `CHANGELOG.md` rollup. Bump `owl:versionInfo` / `owl:versionIRI` **only at a release cut**, not per edit.
 - **CI enforces per-module version consistency** (`scripts/validate_ontology.py`, [RES-66](https://bhmlrnd.youtrack.cloud/issue/RES-66)).
@@ -281,6 +313,8 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   release cut performs the bump. *(Supersedes the earlier "hold pending ratification".)*
 
 ## Ontology authoring conventions
+- **A module's prefix is "ad" and its role** ([#281](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/281), [#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)): `adprov:` (`adiro_provenance`), `adgeom:` (`adiro_geometry`), `admeta:` (`adiro_drawing_metadata`), and `adsym:`, `adcore:` and `adfacade:` for the three modules being renamed. A prefix is only a label, so changing one changes no IRI; "ad" marks a name as ADIRO's in a query that mixes vocabularies, and `dcore:` would read as Dublin Core. A module declares in its Turtle only the prefixes it uses.
+- **A module's header carries what catalogues read** ([#284](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)): `dcterms:title`, an `rdfs:comment` introduction and the same text as `dcterms:description`, `vann:preferredNamespacePrefix` (its prefix) and `vann:preferredNamespaceUri` (its namespace), `dcterms:issued` (its first release under its name) and `dcterms:modified` (its latest release, which the release cut, `scripts/prepare_release.py`, sets). `tests/test_module_headers.py` checks them.
 - **Say "drawing", not "sheet".** In prose, in a definition, in a competency question and in a PR or an issue, the thing
   ADIRO describes is a *drawing*. "Sheet" means only the paper format (an A1 sheet, a sheet of paper). The existing class
   `DrawingSheet` and the names built on it (`denotesDrawingSheet`, `assertsMetadataFor` with range `DrawingSheet`) keep their
@@ -299,7 +333,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   published docs (pyLODE / ttl2md) and label-based search display `rdfs:label`, so duplicates confuse a human
   reader — and because for `owl:oneOf` **enumeration values** the `rdfs:label` *is* the option a
   person picks in the annotation tool. Enforced by ROBOT `report` `duplicate_label` ([RES-36](https://bhmlrnd.youtrack.cloud/issue/RES-36)),
-  as a **warning** (exceptions allowed). Legacy-label conformance is tracked in
+  as a **warning** (exceptions allowed; a deprecated term and the term that replaces it share their label on purpose, and the guidance bot does not list that pair, [#290](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/290)). Legacy-label conformance is tracked in
   [RES-92](https://bhmlrnd.youtrack.cloud/issue/RES-92).
 - **Annotation label text comes from the IRI, not `rdfs:label`.** The downstream annotation pipeline builds each
   *class* label from the class **IRI local name** (fragment after `#`), normalised by its own rules; it does **not**
@@ -316,7 +350,8 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   placeholder `removed/after-v<x.y.z>.png` there, [#154](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/154)). The images are committed once, in `assets/`; the docs
   build stages a git-ignored copy into `docs/<module>/exampleImage/`. The images of every module are synthetic,
   drawn by `scripts/synthetic_example_images.py` ([#149](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/149), [#152](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/152));
-  never publish a drawing from a real project unless its owner has cleared it and every name, logo and seal is removed. `scripts/example_images.py` holds the checks that
+  never publish a drawing from a real project unless its owner has cleared it for publication under CC BY 4.0 (the licence of
+  the images, `LICENSING.md`) and every name, logo and seal is removed. `scripts/example_images.py` holds the checks that
   `validate_ontology.py` reports (advisory for the older values, blocking for the limits on files; `ENFORCE_EXAMPLE_IMAGES=1`
   makes all of it blocking; the check that every address an archived release names is still served is blocking, via
   `ENFORCE_ARCHIVED_IMAGES=1` in `validate-ontology.yml`, since the first release cycle after [#154](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/154)
@@ -330,7 +365,7 @@ For anyone changing an ontology, agent or person. The sections below give the de
 1. **Edit `src/<module>.ttl`** and validate it straight away (`uv run python scripts/validate_ontology.py`).
 2. **Record the change** under `[Unreleased]` in `changelogs/<module>.md`, in the same PR. That entry becomes the
    release notes, so write it for a reader of the release.
-3. **Give every new or edited term an `rdfs:comment`**, in your own words (see "Every ADIRO term needs an `rdfs:comment`").
+3. **Give every new or edited term a `skos:definition`**, in your own words, and keep `rdfs:comment` for commentary (see "Every ADIRO term needs a `skos:definition`").
 4. **Regenerate the docs and bring the hand-written specification into line**, as the "Keep in sync" rules say.
 5. **Open the PR** following "Pull-request description", then **read the ADIRO Bot's comments and act on them**. "Required
    improvements" lists what to fix in this PR's own changes (a missing definition, a missing changelog change, a
@@ -363,7 +398,7 @@ For anyone changing an ontology, agent or person. The sections below give the de
   `docs/index.md` landing pages. Whenever a `.ttl` changes — and **especially when you add a new `src/*.ttl`
   module, which MUST get its own `docs/ontologies/<module>.md`** (and an entry in the ontologies index +
   dependency diagram, **and a latest-release badge in `README.md`** — `tests/test_readme_badges.py` fails without
-  it) — regenerate in the same change: `uv run python scripts/generate_docs.py`, and let
+  it; every step a new module needs, and what fails without each, is in `docs/contribute/adding-ontologies.md`, which `tests/test_adding_a_module_guide.py` keeps complete, [#304](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/304)) — regenerate in the same change: `uv run python scripts/generate_docs.py`, and let
   `generate-deploy-docs.yml` publish. Do **not** hand-edit any generated page under `docs/` (including
   `docs/ontologies/`) — they are overwritten on the next run; change the `.ttl` (or the generator) instead.
 - **A closed-world rule needs a shape.** A competency question or requirement that the ontology cannot enforce (a required field, a
@@ -382,12 +417,15 @@ For anyone changing an ontology, agent or person. The sections below give the de
     silently adding untraceable terms — see `titleblock-vocabulary-review.md` §2.4.
   - **Do the module-hierarchy diagrams still hold?** UC-01 §7 and UC-03 §7 each embed one.
   - **Version the document you edited.** The specification documents are versioned in their own text, and a
-    change that is not versioned is invisible to anyone reading the published site:
+    change that is not versioned is invisible to anyone reading the published site (`tests/test_docs_navigation.py`
+    checks, on the pull request, that the navigation names existing files, that the ORSD and each use case state one
+    version everywhere they state it, that every reference to the ORSD file is current and that relative links reach a
+    file, [#295](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/295)):
       - **ORSD** — bump the semantic version and **rename the file to match** (`ORSD_v<major>.<minor>.md`;
         the version is part of the filename, and renaming on a bump is the established convention). Update the
         `# …  — vX.Y` heading and the `**Version:**` line, add an entry to its **Version history** section
         saying what changed and why, and fix every reference to the old filename —
-        `scripts/generate_docs.py` (it writes the landing-page link), `README.md`, and any doc that links it.
+        `scripts/generate_docs.py` (it writes the landing-page link), `README.md`, and any doc that links it (`docs/specification/.pages` names the ORSD by the pattern `ORSD_*.md`, so a rename needs no edit there, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)).
       - **Use-case ORSDs** (`UC-*/UC-*.md`) — bump **both** places: the `**Version:**` field in the header
         line at the top of the file, **and** a new entry in the final *Version History* section listing the
         changes and stating whether the revision is MAJOR or MINOR. Then update that use case's row in
@@ -432,7 +470,7 @@ For anyone changing an ontology, agent or person. The sections below give the de
     tracked or pending, check the issue before leaving the sentence in place; decisions are often recorded in
     a comment rather than by closing the issue.
   - **Do not add terms no in-scope use case needs.** A public `w3id.org` IRI is hard to withdraw; an issue is
-    cheap. PR #76 minted and then withdrew `metadata:depicts` for exactly this reason.
+    cheap. PR #76 minted and then withdrew `admeta:depicts` for exactly this reason.
 - **Adding a quality check? It must surface in the PR comment.** A check whose output only reaches a CI job
   log is a check nobody reads — we already had 130 undescribed terms sitting invisibly in one while a
   different job's comment showed 23 rows of something else. There is **one** sticky comment for ontology QC,
@@ -455,12 +493,27 @@ For anyone changing an ontology, agent or person. The sections below give the de
     classes declared as local stubs (PROV, GeoSPARQL) are not ours to classify. It only produced a standing list of root
     classes nobody acts on. **Do not assert `rdfs:subClassOf owl:Thing` to silence it**: `owl:Thing` is implicit for every
     class, and the compatibility diff reads an added superclass as a change (a potentially breaking, MAJOR one).
-- **Every ADIRO term needs an `rdfs:comment`.** That is ADIRO's definition vocabulary — deliberately
+  - **`missing_obsolete_label` is deliberately absent too** ([#299](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/299)).
+    It is an OBO convention (a deprecated term's label starts with "obsolete") that ADIRO's deprecation policy does not
+    follow: a deprecated term keeps its released label, beside `owl:deprecated` and `dcterms:isReplacedBy`. For the same
+    reason `scripts/qc_comment.py` leaves out of the QC comment, and counts in its "About these checks" note, the
+    findings that only record a deprecation: a stub's own axioms, its restrictions included (`deprecated_class_reference`,
+    `deprecated_property_reference`), its equivalence to its
+    replacement (`equivalent_pair`) and their shared label (`duplicate_label`). A live term that refers to a deprecated
+    class is still shown.
+- **Every ADIRO term needs a `skos:definition`.** A term's **definition** (what it is, one to three sentences, in your
+  own words, `@en`) is a `skos:definition`, and **`rdfs:comment` is the commentary**: rationale, examples, the standard a
+  term corresponds to and how it differs, links to issues ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273), decided in
+  [Discussion #265](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/265)). The modules are split one at a time:
+  until a module is, a term whose definition is still an `rdfs:comment` counts as described, and the validator lists it
+  as "not yet split" (`ENFORCE_DEFINITIONS=1` makes that blocking). The definition is deliberately
   **not** the OBO `IAO:0000115` that ROBOT's `missing_definition` rule looks for, which is why that rule is
   **absent** from `config/robot_report_profile.txt` (a profile lists the checks that run; omitting one
   disables it, and the file format accepts no comments to say so). Reasons in
   `docs/specification/design-decisions/usage-of-annotation-properties.md`. `scripts/validate_ontology.py` reports
-  ADIRO-namespace terms that lack one (external stubs exempt — their definitions live at the source). It is
+  ADIRO-namespace terms that lack a description (external stubs exempt — their definitions live at the source; so are
+  the terms of a deprecated module, and a deprecated stub is not asked to split its "Deprecated: use …" comment,
+  [#298](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/298)). It is
   advisory while the backlog in [#87](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87) is
   cleared; `ENFORCE_DESCRIPTIONS=1` makes it blocking, `LIST_UNDESCRIBED=1` lists every term.
 - **Versioning.** Record any change to a module's semantics under that module's `changelogs/<module>.md`
@@ -489,6 +542,11 @@ under `docs/`. The former YouTrack KB articles for the title-block work (`RES-A-
 `RES-A-23`) are **frozen**, each carrying a pointer to its Discussion; do not edit or cite them. YouTrack
 remains the **issue tracker** (and the KB for material that must stay internal — e.g. anything carrying client,
 project or security-classification detail, which must not be published to this public repo).
+
+**Licensing** ([#276](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/276)). The ontologies and what is published with them (the documentation, the data checks, the migration mapping, the example images, the display configurations) are CC BY 4.0 (`LICENSES/CC-BY-4.0.txt`); the code (`scripts/`, `ttl2md/`, `tests/`, `.github/`) is GPL-3.0 (`LICENSE`). `LICENSING.md` holds the map; each module's `dcterms:license` follows it, `CITATION.cff` names CC BY 4.0 alone (Zenodo reads that file at
+  each release and fails on a list of licences, so the code's GPL-3.0 is stated in `LICENSING.md` only), and `tests/test_licensing.py` keeps them in step. Every earlier release of a module is also licensed CC BY 4.0, in addition to the GPL-3.0 it states ([#333](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/333));
+  its file is not edited (a version's address serves what was released), `LICENSING.md` states the grant, and every
+  GitHub release says so (`scripts/release_notes.py`). A new module declares CC BY 4.0.
 
 **Publishing standards content.** ISO / DIN / IEC / ASME documents are licensed. Published pages may cite clause
 numbers and reproduce **field names and obligation status** where that is the minimum needed to record how ADIRO
@@ -526,7 +584,7 @@ the questions, and what is out of scope. It is not a proposal to add terms. When
 A validator warning, a ROBOT finding or a bot's advice reports what it can see, and it cannot see intent. Before you delete or change
 what one flags (an `owl:imports` called "unused", an unused prefix, a term nobody seems to use), find out why it is there: the pin
 `config/module_imports.json` (each module's imports and the reason), `git log -S`, the ORSD and design pages, the changelogs, the tests.
-An import can be a dependency used as a **data pattern** (a property with no domain, such as `geom:hasBoundingBox` on a `Titleblock`):
+An import can be a dependency used as a **data pattern** (a property with no domain, such as `adgeom:hasBoundingBox` on a `Titleblock`):
 then state the use with an axiom and keep it. A removal made only because a check complained is not a reason; a reason is a statement
 that it is not needed, with the evidence. Say in the pull request and the changelog what you removed and why, and update every place
 that names it. Changing an import means editing the pin in the same pull request, with the reason (`tests/test_module_imports.py`

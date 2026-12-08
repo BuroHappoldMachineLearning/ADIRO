@@ -6,8 +6,7 @@ deliberately *doesn't*.
 !!! info "Where the decision lives"
     The reasoning, evidence and references behind this page are in
     **[Discussion #74](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/74)**
-    (ported from the internal KB note RES-A-12, now frozen). Implementation is tracked in
-    [RES-68](https://bhmlrnd.youtrack.cloud/issue/RES-68). This page is the short, normative version.
+    This page is the short, normative version.
 
 ## The rule
 
@@ -61,7 +60,7 @@ MIREOT's third URI asserts a **local superclass**. It does **not** rewrite an ex
 `rdfs:range`.
 
 So if an external property's domain is too narrow for us — for example `dano:depicts` is asserted with
-`rdfs:domain dano:DisplayElement`, narrower than ADIRO's `metadata:DrawingElement` — that is **not** a MIREOT
+`rdfs:domain dano:DisplayElement`, narrower than ADIRO's `admeta:DrawingElement` — that is **not** a MIREOT
 case. It is an **option 1B** case: mint an ADIRO property and relate it.
 
 !!! warning "And relate it with an *annotation*, not `rdfs:subPropertyOf`"
@@ -157,5 +156,5 @@ PROV-O IRI.
 |---|---|
 | **PROV-O** | Option 1A (external IRI reused as a local stub) in `adiro_provenance`, referenced from the core. |
 | **GeoSPARQL** | **Reused as a local stub (option 1A)** in `adiro_geometry`: `geo:Geometry` is the supertype of `adiro_geometry:BoundingBox`. No `owl:imports` — declared locally, resolved offline via `catalog-v001.xml` (the same pattern as PROV-O). WKT serialisation and spatial queries remain deferred ([#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36)). |
-| **DAnO** | **Decided: no import, no extraction, and no compatibility layer.** ADIRO mints its own terms; the comparison is documentation-only. Coverage of `adiro_common_symbols` is still open. See the [DAnO comparison](dano-comparison.md) and [#77](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/77). |
+| **DAnO** | **Decided: no import, no extraction, and no compatibility layer.** ADIRO mints its own terms; the comparison is documentation-only. Coverage of `adiro_drawing_symbology` is still open. See the [DAnO comparison](dano-comparison.md) and [#77](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/77). |
 | **ifcOWL / BEO** | Surveyed only — see [Discussion #70](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/70). |

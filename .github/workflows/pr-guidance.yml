@@ -1,7 +1,7 @@
 name: PR guidance
 
 # #106. The ADIRO Bot's human-readable guidance for a PR: what the author should do about THEIR OWN
-# changes (new terms without an rdfs:comment, label clashes, a .ttl change with no changelog entry,
+# changes (terms without a skos:definition or rdfs:comment, label clashes, a .ttl change with no changelog entry,
 # a `Closes #N` that did not register) plus an OntoCanvas preview link per touched module. The machine
 # report stays in the QC comment (ontology-reasoning.yml); this is a separate sticky comment on purpose.
 # All logic is scripts/pr_guidance.py; this file only runs it and posts the result.
@@ -22,7 +22,11 @@ concurrency:
 
 jobs:
   guidance:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    # Not on a merge commit the worklog bot pushed (#316): merging main does not change this pull request's own
+    # changes, which are all this comment is about. The Release PR's branch, also pushed by the bot, keeps it.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      (github.actor != 'adiro-bot[bot]' || github.head_ref == 'release/next')
     runs-on: ubuntu-latest
     steps:
       - name: Create ADIRO Bot token

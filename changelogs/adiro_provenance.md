@@ -5,11 +5,25 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
-### Added
-- **A run that continues an interrupted one** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). The PROV-O property `prov:wasInformedBy` is declared as a typing stub, with no axioms: a run restarted after an interruption is `prov:wasInformedBy` the earlier run, whose recorded work it used to decide what to skip. It links two runs; a step stays part of its run (`dcterms:isPartOf`).
+## [2.3.2] — 2026-11-30
 
 ### Changed
-- **When runs and steps start and end** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). The `prov:startedAtTime` stub's comment says a step may record it as well as a run, so a step that also records `inferredAt` has a processing time; `InferenceMeta`'s definition says so, and that a run records `prov:endedAtTime` only when it completed its work.
+- **The module is licensed CC BY 4.0** ([#276](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/276)), not GPL-3.0: `dcterms:license` names <https://creativecommons.org/licenses/by/4.0/>. Reuse needs attribution only, so another ontology can import or extend its terms under its own licence. Every earlier release, which states GPL-3.0, is also licensed CC BY 4.0 ([#333](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/333)). `LICENSING.md` says what in the repository is under which licence. No IRI, axiom or term changes.
+- **The header carries the metadata vocabulary catalogues read** ([#284](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)): `vann:preferredNamespacePrefix` and `vann:preferredNamespaceUri`, `dcterms:issued` (the first release under this name) and `dcterms:modified` (the latest release, which the release cut now keeps up to date). `dcterms:description` is the module's introduction, the same text as its `rdfs:comment`; it was an older, shorter text that said something else. No IRI, axiom or term changes.
+
+## [2.3.1] — 2026-11-26
+
+### Changed
+- **A term's definition is a `skos:definition`, and `rdfs:comment` is its commentary** ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273)). For each of the module's 69 terms that had a comment (the classes, the properties and the individuals of the three closed lists) the part of the comment that says what the term is, one to three sentences and always ending at a full stop, is now its `skos:definition`, and the rest stays in `rdfs:comment`; a term whose comment is only a definition has no `rdfs:comment` left. Nothing is reworded: the definition and the comment together are the old comment, word for word. No IRI, axiom or label changes. Downstream consumers that read a term's `rdfs:comment` as its definition may need adjustments. The stubs of the ISO 21597-1 terms are not ADIRO's to define and are unchanged.
+- **The prefix of the module's names, in other modules and in the documentation, is `adprov:`** ([#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)), not `aprov:`: the "ad" marks a name as ADIRO's, as `adsym:`, `adcore:` and `adfacade:` will. A prefix is a label: no IRI changes.
+
+## [2.3.0] — 2026-11-19
+
+### Added
+- **`FieldKind`, the class of a field kind** ([#254](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/254)). A field kind (the scale, the client, who drew the drawing) is kept as data: an individual in a field-kind scheme, which an assertion names with `assertsFieldKind`. `FieldKind` is a subclass of `skos:Concept` whose definition explains the pattern: the names a field is printed under, the type of its value (`expectedRange`) and the property an accepted value is promoted to (`mapsToFieldProperty`), whose domain is the class of the subject the value is about. The range of `assertsFieldKind` stays `skos:Concept`. `skos:Concept` is declared as a typing stub, like the PROV-O terms.
+
+### Changed
+- **The definitions of `assertsFieldKind`, `expectedRange` and `mapsToFieldProperty`** ([#254](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/254)) name `FieldKind`, and `mapsToFieldProperty` says that the domain of the property it names is the class of the subject a promoted value is about (`Titleblock` for `assertsClient`, `Project` for `projectNumber`).
 
 ## [2.2.0] — 2026-10-29
 
