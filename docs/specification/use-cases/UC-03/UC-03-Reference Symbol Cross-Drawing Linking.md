@@ -277,12 +277,14 @@ SELECT ?sym ?targetLayout WHERE {
   ?targetSheet  admeta:drawingIdentifier "ST-201" ;
                 admeta:hasLayout     ?targetLayout .
   ?targetLayout admeta:layoutIdentifier  "2" .
-  ?sym adsym:referencesLayout ?targetLayout .
+  ?sym a adsym:ReferenceSymbol ;
+       adsym:referencesLayout ?targetLayout .
 }
 ```
 
 This demonstrates FR 5: parse the composite label into drawing and layout identifiers, then retrieve symbols
-with an **accepted** edge to the resolved Layout. The query does not prove what text was printed inside any
+with an **accepted** edge to the resolved Layout. The type pattern keeps the answer to graphical markers, since
+`referencesLayout` also states the targets of an inline reference. *(Amended in [v0.14](#10-version-history).)* The query does not prove what text was printed inside any
 particular symbol; inspect that symbol's source evidence for a text comparison.
 
 **CQ 4.2 (accepted inline targets) example:**
@@ -412,7 +414,8 @@ Change from v0.13: one property states the target Layout of every reference ([#3
 
 - **`referencesLayout` has the domain `ReferenceExpression`** (it was `ReferenceSymbol`), in §2.3, §6 and §7, so it states the accepted target Layout of an inline reference as well as of a graphical marker. FR 3 says so, FR 8 derives it in place of `inlineReferencesLayout`, and the CQ 4.2 query of §5 names it. The two properties stated the same fact and differed only in the kind of reference they started from; §2.3 had said that `referencesLayout` kept its symbol-only domain, which no longer holds.
 - **`inlineReferencesLayout` is deprecated**, replaced by `referencesLayout`, of which it is a sub-property (§2.3, §6, the sub-property wiring of §7). Data written with it is still read as `referencesLayout`; it is not equivalent to it, because an equivalent property would give every marker the domain of an inline reference.
-- No competency question changes: CQ 4.2 asks the same question, answered with one property instead of two.
+- **The CQ 2.1 query of §5 types `?sym` as a `ReferenceSymbol`**: with the wider domain, the untyped query would also return an inline reference whose accepted target is the same Layout, while CQ 2.1 asks for the symbol.
+- No competency question changes: CQ 4.2 asks the same question, answered with one property instead of two, and CQ 2.1 still asks for the symbol.
 
 ### v0.13 (previous)
 

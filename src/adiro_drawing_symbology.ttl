@@ -89,7 +89,7 @@
     rdfs:subClassOf :ReferenceExpression;
     rdfs:label "Inline Layout and Drawing Reference";
     skos:definition "A complete inline textual expression relating layout identifier(s) to a drawing identifier, such as '1, 3, 5 & 7/S601'."@en;
-    rdfs:comment "The component mentions retain their own identities; accepted Layout targets are connected separately by inlineReferencesLayout. Expected composition: one DrawingIdentifierMention and at least one LayoutIdentifierMention, attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing.";
+    rdfs:comment "The component mentions retain their own identities; accepted Layout targets are connected separately by referencesLayout. Expected composition: one DrawingIdentifierMention and at least one LayoutIdentifierMention, attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing.";
     admeta:exampleImage img:InlineLayoutDrawingReference_02.png;
     admeta:exampleImage img:InlineLayoutDrawingReference_03.png;
     admeta:isComputerVisionLabel "true"^^xsd:boolean.
