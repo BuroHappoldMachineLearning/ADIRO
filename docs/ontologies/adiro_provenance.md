@@ -145,10 +145,10 @@ A single reified assertion that some source makes a value-claim about a field ki
 
 ### Field Kind {#FieldKind}
 
-A kind of field printed on a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.
+A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldKind`
-- **Comment:** A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about.
+- **Comment:** A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata.
 - **Sub class of:** [Concept](#Concept)
 
 ### File Page {#FilePage}
@@ -228,7 +228,7 @@ Typing stub for the ISO 21597-1 (ICDD) term Person, edition 1. A stub is a name,
 What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition), [FieldExtraction](#FieldExtraction) or [EntityLinking](#EntityLinking).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#StepKind`
-- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
+- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched. After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
 - **One of:**
     - [Region detection](#RegionDetection)
     - [Text recognition](#TextRecognition)
@@ -748,9 +748,10 @@ Not yet accepted or rejected: the assertion is the extraction's record and its v
 
 ### Region detection {#RegionDetection}
 
-A step that finds regions on a page, such as the title block, and gives each its bounding box.
+A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#RegionDetection`
+- **Comment:** A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step.
 - **Type:** [Step Kind](#StepKind)
 
 ### Rejected {#Rejected}

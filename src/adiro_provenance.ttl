@@ -130,9 +130,10 @@ skos:Concept rdf:type owl:Class ;
 #################################################################
 #    Annotation Properties - field-kind metadata
 #
-#    A field kind (FieldKind, below) is a kind of field printed on a drawing,
-#    kept as data in a field-kind scheme that the importing module defines
-#    (the TitleblockFieldScheme in adiro_drawing_metadata). These annotations
+#    A field kind (FieldKind, below) is a kind of value read from a drawing,
+#    kept as data, usually in a field-kind scheme that the importing module
+#    defines (such as the TitleblockFieldScheme in adiro_drawing_metadata);
+#    a kind can also be kept out of every scheme. These annotations
 #    describe a field kind; they carry no reasoning weight.
 #################################################################
 
@@ -169,8 +170,8 @@ skos:Concept rdf:type owl:Class ;
 
 :FieldKind rdf:type owl:Class ;
     rdfs:label "Field Kind" ;
-    skos:definition "A kind of field printed on a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (the TitleblockFieldScheme, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property."@en ;
-    rdfs:comment "A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about." ;
+    skos:definition "A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the TitleblockFieldScheme, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property."@en ;
+    rdfs:comment "A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as UnidentifiedField is in adiro_drawing_metadata." ;
     rdfs:subClassOf skos:Concept .
 
 :Configuration rdf:type owl:Class ;
@@ -509,12 +510,13 @@ ct:Organisation rdf:type owl:Class ;
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
     skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
-    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an errorMessage on the step). After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
+    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched. After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
     owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
-    skos:definition "A step that finds regions on a page, such as the title block, and gives each its bounding box."@en .
+    skos:definition "A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box."@en ;
+    rdfs:comment "A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step." .
 
 :TextRecognition rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Text recognition" ;
