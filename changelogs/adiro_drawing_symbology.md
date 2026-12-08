@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **`ReferenceIdentifiersField`, the field kind of an assertion about the identifiers of a whole reference** ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)). When the step that reads the identifiers printed in a reference (numbers, letters or grid coordinates) cannot settle on any single one, UC-03 records it as a `FieldAssertion` about the reference as a whole, with an outcome and no value, for a person to confirm ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), convention 10). That assertion needs a field kind. `ReferenceIdentifiersField` has no `mapsToFieldProperty`, so it is never promoted, and is in no field-kind scheme, so no extraction looks for it, as with `UnidentifiedField` in `adiro_drawing_metadata`. The module now declares the `adprov:` prefix, which it uses for this term.
+
 ## [6.0.1] — 2026-11-30
 
 ### Changed
