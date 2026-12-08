@@ -1,0 +1,176 @@
+name: Quality assessment
+
+# #370, #372. Assesses every released module with OOPS! (modelling pitfalls) and FOOPS! (FAIR checks), regenerates the
+# results page from the results and the triage file (config/quality_triage.json), and opens or updates ONE pull request
+# with them (branch quality/next). A finding nobody has triaged yet is reported in ONE tracking issue, which closes itself
+# when nothing is left untriaged.
+#
+# Never on a pull request, and it never blocks anything: both tools assess what is published, and some findings are
+# deliberate choices, so a gate would fail on unrelated changes or for good. It runs after a deploy of main that follows a
+# release (the deploy is what publishes a release's IRIs, which FOOPS! resolves), once a month, and by hand.
+#
+# Both tools are pinned: OOPS! is built from a commit of its repository and run offline on each released file; FOOPS! is
+# its released server, run locally. A tool that cannot run records "not assessed" for that input; the run does not fail.
+
+on:
+  workflow_run:
+    workflows: [Post-deploy checks]
+    types: [completed]
+  schedule:
+    - cron: "41 6 3 * *"   # the 3rd of each month
+  push:
+    # A merged triage only re-counts the untriaged findings (no tool runs), so the tracking issue follows it at once.
+    branches: [main]
+    paths: ['config/quality_triage.json']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-assessment
+  cancel-in-progress: false
+
+env:
+  FOOPS_VERSION: "0.4.0"
+  FOOPS_SHA256: ed7db9f6fd029f933726f9305a6464583f30f8f590b07a6f87e499cfacc4f393
+  OOPS_COMMIT: 11572ea6b31cba29dd3f8a443e24311652f059de
+  BRANCH: quality/next
+  ISSUE_TITLE: Quality assessment has untriaged findings
+
+jobs:
+  assess:
+    # After a deploy, only when it succeeded on the default branch; a scheduled or manual run always.
+    if: >-
+      github.event_name != 'workflow_run' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == github.event.repository.default_branch)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v5
+
+      - name: Decide whether to assess
+        id: gate
+        run: |
+          # After a deploy, assess only when a module has a release the results do not cover yet: most deploys follow a
+          # merge that releases nothing. A scheduled or manual run always assesses (a tool or a published page may change).
+          # A push of the triage file runs no tool: it only re-counts the untriaged findings for the tracking issue.
+          # `run`: run the tools; `track`: re-count the untriaged findings and update the tracking issue.
+          case "${{ github.event_name }}" in
+            push) run=false ;;
+            workflow_run)
+              run="$(uv run --no-project --with rdflib python scripts/quality_assessment.py stale)"
+              echo "Released versions differ from the assessed ones: $run" ;;
+            *) run=true ;;
+          esac
+          if [ "${{ github.event_name }}" = "push" ] || [ "$run" = "true" ]; then track=true; else track=false; fi
+          { echo "run=$run"; echo "track=$track"; } >> "$GITHUB_OUTPUT"
+
+      - name: Set up Java (Temurin 17)
+        if: steps.gate.outputs.run == 'true'
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Start FOOPS! (pinned release, run locally)
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          curl -sSL -o "$RUNNER_TEMP/foops.jar" \
+            "https://github.com/oeg-upm/fair_ontologies/releases/download/v${FOOPS_VERSION}/fair_ontologies-${FOOPS_VERSION}.jar"
+          echo "${FOOPS_SHA256}  $RUNNER_TEMP/foops.jar" | sha256sum -c -
+          nohup java -Dserver.port=8095 -jar "$RUNNER_TEMP/foops.jar" > "$RUNNER_TEMP/foops.log" 2>&1 &
+          for i in $(seq 1 60); do curl -sf -o /dev/null http://localhost:8095/swagger-ui/index.html && exit 0; sleep 2; done
+          echo "::warning::FOOPS! did not start; its checks are recorded as not assessed."
+
+      - name: Build OOPS! (pinned commit)
+        if: steps.gate.outputs.run == 'true'
+        continue-on-error: true   # a failed build is recorded as "not assessed", never a failed run
+        run: |
+          git clone -q https://github.com/oeg-upm/OOPS.git "$RUNNER_TEMP/oops"
+          git -C "$RUNNER_TEMP/oops" checkout -q "$OOPS_COMMIT"
+          mvn -q -f "$RUNNER_TEMP/oops/pom.xml" package -Dmaven.test.skip=true
+
+      - name: Assess
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          uv run --no-project --with rdflib python scripts/quality_assessment.py assess \
+            --foops-endpoint http://localhost:8095 --oops-dir "$RUNNER_TEMP/oops"
+
+      - name: Write the results page and count the untriaged findings
+        if: steps.gate.outputs.track == 'true'
+        run: |
+          count="$(uv run --no-project --with rdflib python scripts/quality_assessment.py report --untriaged-out "$RUNNER_TEMP/untriaged.md")"
+          echo "UNTRIAGED=$count" >> "$GITHUB_ENV"
+          {
+            echo "## Quality assessment"
+            echo ""
+            echo "Untriaged findings: **$count**. The page is \`docs/specification/quality-assessment.md\`."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Create ADIRO Bot token
+        if: steps.gate.outputs.track == 'true'
+        id: app-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ADIRO_BOT_APP_ID }}
+          private-key: ${{ secrets.ADIRO_BOT_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+          permission-issues: write
+
+      - name: Open or update the results pull request
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          git config user.name "adiro-bot[bot]"
+          git config user.email "adiro-bot[bot]@users.noreply.github.com"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          if git diff --quiet -- docs/quality/results.json docs/specification/quality-assessment.md; then
+            echo "The results and the page are unchanged; no pull request needed."
+            exit 0
+          fi
+          git checkout -B "$BRANCH"
+          git add docs/quality/results.json docs/specification/quality-assessment.md
+          git commit -q -m "docs: quality assessment of the released modules (OOPS!, FOOPS!)" \
+            -m "Generated by quality-assessment.yml (#372). Triage new findings in config/quality_triage.json."
+          git push --force origin "$BRANCH"
+          {
+            echo "The latest OOPS! and FOOPS! assessment of the released modules ([#370](https://github.com/${{ github.repository }}/issues/370), [#372](https://github.com/${{ github.repository }}/issues/372)), generated by \`quality-assessment.yml\`."
+            echo ""
+            echo "Untriaged findings: **$UNTRIAGED**. Triage them in \`config/quality_triage.json\` (on this branch or in a pull request of its own), then rerun the report: \`uv run python scripts/quality_assessment.py report\`."
+            echo ""
+            echo "Do not edit the page by hand; this branch is rebuilt on the next run."
+          } > body.md
+          num="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$num" ]; then
+            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
+              --title "Quality assessment of the released modules" --body-file body.md
+          else
+            gh pr edit "$num" --body-file body.md
+          fi
+
+      - name: Track untriaged findings in one issue
+        if: steps.gate.outputs.track == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          num="$(gh issue list --state open --search "\"$ISSUE_TITLE\" in:title" --json number,title \
+                 --jq "[.[] | select(.title == \"$ISSUE_TITLE\")][0].number // empty")"
+          if [ "$UNTRIAGED" != "0" ]; then
+            if [ -n "$num" ]; then
+              gh issue edit "$num" --body-file "$RUNNER_TEMP/untriaged.md"
+            else
+              gh issue create --title "$ISSUE_TITLE" --body-file "$RUNNER_TEMP/untriaged.md"
+            fi
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --comment "Every finding of the latest assessment is triaged."
+          fi
