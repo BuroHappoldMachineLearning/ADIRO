@@ -29,20 +29,20 @@ JOBS = """@prefix prov: <http://www.w3.org/ns/prov#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 :runA a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T09:30:00Z"^^xsd:dateTime .
-:a1 a aprov:InferenceMeta ; dcterms:isPartOf :runA ; prov:startedAtTime "2026-10-28T09:00:10Z"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T09:00:40Z"^^xsd:dateTime .
-:a2 a aprov:InferenceMeta ; dcterms:isPartOf :runA ; prov:startedAtTime "2026-10-28T09:10:00Z"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T09:11:00Z"^^xsd:dateTime .
-:a3 a aprov:InferenceMeta ; dcterms:isPartOf :runA ; aprov:inferredAt "2026-10-28T09:20:00Z"^^xsd:dateTime .
+:a1 a adprov:InferenceMeta ; dcterms:isPartOf :runA ; prov:startedAtTime "2026-10-28T09:00:10Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T09:00:40Z"^^xsd:dateTime .
+:a2 a adprov:InferenceMeta ; dcterms:isPartOf :runA ; prov:startedAtTime "2026-10-28T09:10:00Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T09:11:00Z"^^xsd:dateTime .
+:a3 a adprov:InferenceMeta ; dcterms:isPartOf :runA ; adprov:inferredAt "2026-10-28T09:20:00Z"^^xsd:dateTime .
 
 :runB a prov:Activity ; prov:startedAtTime "2026-10-28T22:00:00+01:00"^^xsd:dateTime .
-:b1 a aprov:InferenceMeta ; dcterms:isPartOf :runB ; prov:startedAtTime "2026-10-28T21:00:00Z"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .
-:b2 a aprov:InferenceMeta ; dcterms:isPartOf :runB ; prov:startedAtTime "2026-10-28T22:10:00+01:00"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T21:12:00Z"^^xsd:dateTime .
+:b1 a adprov:InferenceMeta ; dcterms:isPartOf :runB ; prov:startedAtTime "2026-10-28T21:00:00Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .
+:b2 a adprov:InferenceMeta ; dcterms:isPartOf :runB ; prov:startedAtTime "2026-10-28T22:10:00+01:00"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:12:00Z"^^xsd:dateTime .
 :runC a prov:Activity ; prov:wasInformedBy :runB ; prov:startedAtTime "2026-10-28T23:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T23:30:00Z"^^xsd:dateTime .
-:c1 a aprov:InferenceMeta ; dcterms:isPartOf :runC ; prov:startedAtTime "2026-10-28T23:01:00Z"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T23:02:00Z"^^xsd:dateTime .
+:c1 a adprov:InferenceMeta ; dcterms:isPartOf :runC ; prov:startedAtTime "2026-10-28T23:01:00Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T23:02:00Z"^^xsd:dateTime .
 :runD a prov:Activity ; prov:wasInformedBy :runC ; prov:startedAtTime "2026-10-31T23:59:30Z"^^xsd:dateTime .
-:d1 a aprov:InferenceMeta ; dcterms:isPartOf :runD ; prov:startedAtTime "2026-10-31T23:59:40Z"^^xsd:dateTime ; aprov:inferredAt "2026-11-01T00:00:20Z"^^xsd:dateTime .
+:d1 a adprov:InferenceMeta ; dcterms:isPartOf :runD ; prov:startedAtTime "2026-10-31T23:59:40Z"^^xsd:dateTime ; adprov:inferredAt "2026-11-01T00:00:20Z"^^xsd:dateTime .
 
 :runE a prov:Activity ; prov:startedAtTime "2028-02-28T23:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2028-03-01T01:00:00Z"^^xsd:dateTime .
-:e1 a aprov:InferenceMeta ; dcterms:isPartOf :runE ; aprov:inferredAt "2028-03-01T00:30:00Z"^^xsd:dateTime .
+:e1 a adprov:InferenceMeta ; dcterms:isPartOf :runE ; adprov:inferredAt "2028-03-01T00:30:00Z"^^xsd:dateTime .
 """
 
 

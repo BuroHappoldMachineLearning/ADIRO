@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **A run that continues an interrupted one** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). The PROV-O property `prov:wasInformedBy` is declared as a typing stub, with no axioms: a run restarted after an interruption is `prov:wasInformedBy` the earlier run, whose recorded work it used to decide what to skip. It links two runs; a step stays part of its run (`dcterms:isPartOf`).
+- **A version of an index names the version it revises** ([#371](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/371)). The PROV-O property `prov:wasRevisionOf` is declared as a typing stub, with no axioms: a new version of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03, records the version it revises, so the results linked against an earlier version can be found and linked again.
+
+### Changed
+- **When runs and steps start and end** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). The `prov:startedAtTime` stub's comment says a step may record it as well as a run, so a step that also records `inferredAt` has a processing time; `InferenceMeta`'s comment says so, and that a run records `prov:endedAtTime` only when it completed its work.
+
 ## [2.3.2] — 2026-11-30
 
 ### Changed

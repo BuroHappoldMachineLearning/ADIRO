@@ -513,8 +513,8 @@ def check_times(body):
 def test_a_run_and_a_step_with_ordered_times_conform():
     body = """:run a prov:Activity ; prov:startedAtTime "2026-10-28T22:00:00+01:00"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T21:30:00Z"^^xsd:dateTime .
 :interrupted a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime .
-:step a aprov:InferenceMeta ; prov:startedAtTime "2026-10-28T21:00:00Z"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T21:00:00Z"^^xsd:dateTime .
-:endOnly a aprov:InferenceMeta ; aprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .
+:step a adprov:InferenceMeta ; prov:startedAtTime "2026-10-28T21:00:00Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:00:00Z"^^xsd:dateTime .
+:endOnly a adprov:InferenceMeta ; adprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .
 """
     assert check_times(body) == []
 
@@ -524,8 +524,8 @@ def test_a_run_and_a_step_with_ordered_times_conform():
      "A run or a step has at most one prov:startedAtTime."),
     (':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T08:59:59Z"^^xsd:dateTime .\n',
      "A run does not end (prov:endedAtTime) before it starts (prov:startedAtTime)."),
-    (':s a aprov:InferenceMeta ; prov:startedAtTime "2026-10-28T22:10:00+01:00"^^xsd:dateTime ; aprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .\n',
-     "A step does not end (aprov:inferredAt) before it starts (prov:startedAtTime)."),
+    (':s a adprov:InferenceMeta ; prov:startedAtTime "2026-10-28T22:10:00+01:00"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .\n',
+     "A step does not end (adprov:inferredAt) before it starts (prov:startedAtTime)."),
 ])
 def test_a_run_or_step_with_two_starts_or_ending_before_it_starts_is_reported(body, message):
     assert check_times(body) == [message]
