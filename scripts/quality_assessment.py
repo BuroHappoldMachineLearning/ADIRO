@@ -10,19 +10,21 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
     assess --foops-endpoint URL --oops-dir DIR   run both tools on every released module; write docs/quality/results.json
     report [--untriaged-out FILE]                write the results page from the results and the triage; print the
                                                  number of untriaged findings (and write them to FILE as Markdown)
-    stale                                        print "true" when a module's released version is not the one assessed
+    stale [--also FILE]                          print "true" when a module's released version is not the one assessed
+                                                 (with --also, only when FILE, the results of the pending pull request,
+                                                 does not cover it either)
 
 A tool that cannot be run (a service down, a build that failed) is recorded as "not assessed" for that input, never as a
 pass. The results page is generated: change the triage file or this script, never the page.
 """
 import argparse
 import datetime
+import http.client
 import json
 import os
 import subprocess
 import sys
 import tempfile
-import urllib.error
 import urllib.request
 from pathlib import Path
 
@@ -111,8 +113,10 @@ def run_foops(iri, endpoint, timeout=300):
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return parse_foops(json.loads(response.read().decode("utf-8")))
-    except (urllib.error.URLError, TimeoutError, ValueError, KeyError) as error:
-        return {"status": "not-assessed", "reason": f"FOOPS! did not answer: {error}"}
+    except (OSError, http.client.HTTPException, ValueError, KeyError) as error:
+        # OSError covers URLError, a timeout and a connection the server dropped mid-request (RemoteDisconnected,
+        # ConnectionResetError); HTTPException an incomplete answer; ValueError and KeyError an answer that is not FOOPS!'s.
+        return {"status": "not-assessed", "reason": f"FOOPS! did not answer: {type(error).__name__}: {error}"}
 
 
 def oops_classpath(oops_dir):
@@ -142,7 +146,9 @@ def run_oops(graph, oops_dir, timeout=900):
             result = parse_oops((Path(work) / "tstOut.model.ttl").read_text(encoding="utf-8"))
             result["checks_crashed"] = (done.stdout + done.stderr).count("General/unknown error occurred during checking")
             return result
-        except (subprocess.SubprocessError, OSError, StopIteration) as error:
+        except Exception as error:  # noqa: BLE001 - a build, run or output that fails is "not assessed", never a failed run
+            # SubprocessError and OSError (no Java, a crash, a timeout, no output file), StopIteration (no build), and a
+            # parser error from rdflib when the model OOPS! wrote is malformed.
             return {"status": "not-assessed", "reason": f"OOPS! did not run: {type(error).__name__}"}
 
 
@@ -165,6 +171,13 @@ def assess(root, foops_endpoint, oops_dir):
         results["modules"][module["module"]] = entry
     results["suite"] = {"oops": run_oops(suite, oops_dir)}
     return results
+
+
+def is_stale(modules, candidates):
+    """True when none of the results in `candidates` covers the released version of every module: main's results, and
+    those of the open results pull request, so a release is assessed once even before that pull request is merged."""
+    current = {m["module"]: m["version"] for m in modules}
+    return all({m: e["version"] for m, e in r.get("modules", {}).items()} != current for r in candidates)
 
 
 # --- findings and triage ------------------------------------------------------------------------------------------------
@@ -325,7 +338,8 @@ def main(argv=None):
     run.add_argument("--oops-dir", required=True)
     rep = sub.add_parser("report")
     rep.add_argument("--untriaged-out")
-    sub.add_parser("stale")
+    stale = sub.add_parser("stale")
+    stale.add_argument("--also", help="the results of the pending pull request: not stale when they cover the release")
     args = parser.parse_args(argv)
 
     if args.command == "assess":
@@ -336,9 +350,10 @@ def main(argv=None):
         return 0
     results = json.loads((ROOT / RESULTS).read_text(encoding="utf-8"))
     if args.command == "stale":
-        assessed = {m: e["version"] for m, e in results["modules"].items()}
-        current = {m["module"]: m["version"] for m in released_modules(ROOT)}
-        print("true" if assessed != current else "false")
+        candidates = [results]
+        if args.also and Path(args.also).is_file():
+            candidates.append(json.loads(Path(args.also).read_text(encoding="utf-8")))
+        print("true" if is_stale(released_modules(ROOT), candidates) else "false")
         return 0
     triage = load_triage(ROOT / TRIAGE)
     (ROOT / PAGE).write_text(render_page(results, triage), encoding="utf-8")

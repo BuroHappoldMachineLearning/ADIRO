@@ -1,6 +1,8 @@
 """The OOPS! and FOOPS! assessment (#370, #372): parsing each tool's output, triage, the results page and the workflow."""
+import http.client
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -49,6 +51,37 @@ def test_a_pitfall_about_a_group_says_its_members_are_not_listed():
     assert "not list their members" in by_check["P31"]["detail"]
     assert "oops.linkeddata.es/data" not in by_check["P31"]["detail"]
     assert "hasBoundingBox" in by_check["P11"]["detail"]
+
+
+# --- a tool that fails records "not assessed" ------------------------------------------------------------------------------
+
+@pytest.mark.parametrize("error", [http.client.RemoteDisconnected("closed"), ConnectionResetError("reset"),
+                                   http.client.IncompleteRead(b""), TimeoutError("slow")])
+def test_a_foops_server_that_drops_the_request_is_recorded_as_not_assessed(monkeypatch, error):
+    def fail(*args, **kwargs):
+        raise error
+    monkeypatch.setattr(qa.urllib.request, "urlopen", fail)
+    result = qa.run_foops("https://w3id.org/adiro/adiro_geometry", "http://localhost:1")
+    assert result["status"] == "not-assessed" and type(error).__name__ in result["reason"]
+
+
+def test_a_malformed_oops_output_is_recorded_as_not_assessed(monkeypatch):
+    def fake_run(command, cwd, **kwargs):
+        (Path(cwd) / "tstOut.model.ttl").write_text("this is @not turtle .", encoding="utf-8")
+        return subprocess.CompletedProcess(command, 0, "", "")
+    monkeypatch.setattr(qa, "oops_classpath", lambda oops_dir: "unused")
+    monkeypatch.setattr(qa.subprocess, "run", fake_run)
+    result = qa.run_oops(qa.Graph(), "unused")
+    assert result["status"] == "not-assessed" and result["reason"].startswith("OOPS! did not run:")
+
+
+def test_a_release_is_assessed_once_even_before_its_results_are_merged():
+    modules = [{"module": "adiro_geometry", "version": "3.2.0"}]
+    on_main = {"modules": {"adiro_geometry": {"version": "3.1.2"}}}
+    pending = {"modules": {"adiro_geometry": {"version": "3.2.0"}}}
+    assert qa.is_stale(modules, [on_main])
+    assert not qa.is_stale(modules, [on_main, pending])
+    assert qa.is_stale(modules, [on_main, on_main])
 
 
 # --- findings, triage and the page ----------------------------------------------------------------------------------------
@@ -132,3 +165,16 @@ def test_a_failed_oops_build_does_not_fail_the_run_and_the_bot_writes_the_pr_and
         body = text[text.index(step):]
         body = body[:body.find("\n      - name:", 1) if body.find("\n      - name:", 1) > 0 else len(body)]
         assert "steps.app-token.outputs.token" in body and "github.token" not in body, step
+
+
+def test_the_push_uses_the_bot_token_and_never_overwrites_someone_elses_commits():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    checkout = text[text.index("- name: Checkout main"):text.index("- name: Set up uv")]
+    # A stored GITHUB_TOKEN (read-only here) would be sent before the bot token in the push URL.
+    assert "persist-credentials: false" in checkout and "fetch-depth: 0" in checkout
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Track untriaged")]
+    assert "--force-with-lease" in step and "git push --force " not in step
+    assert "--no-merges --format=%an" in step and "gh pr comment" in step
+    assert "x-access-token:[^@]*@#***@#g" in step
+    gate = text[text.index("- name: Decide whether to assess"):text.index("- name: Set up Java")]
+    assert "stale --also" in gate
