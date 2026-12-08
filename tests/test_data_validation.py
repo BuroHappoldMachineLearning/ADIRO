@@ -368,6 +368,46 @@ def test_the_cli_reports_the_cases_of_the_issue(tmp_path, capsys):
     assert "4 result(s), 4 violation(s)" in out
 
 
+# --- the value of a type assertion is a class of the suite (#377) -----------------------------------------------------
+# The field kind that promotes to rdf:type is added by #376; until it is in src/, the test graphs declare it themselves.
+TYPE_FIELD = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+adprov:TypeField a adprov:FieldKind ; adprov:mapsToFieldProperty rdf:type .
+"""
+NOT_A_CLASS = "The value of a type assertion is a class declared in an ADIRO module: {} is not."
+
+
+def type_assertion(value):
+    return TYPE_FIELD + f":t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:TypeField ; adprov:hasValueEntity {value} .\n"
+
+
+def test_a_type_assertion_whose_value_is_a_class_of_the_suite_conforms():
+    assert check_assertions(type_assertion("adsym:ReferenceSymbol")) == []
+    assert check_assertions(type_assertion("admeta:Titleblock")) == []
+
+
+@pytest.mark.parametrize("value, iri", [
+    ("adsym:ReferenceSymbl", "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl"),  # misspelt
+    ("adprov:Accepted", "https://w3id.org/adiro/adiro_provenance#Accepted"),  # an individual of the suite
+    (":det7", "https://ex.org/d#det7"),  # an individual of the data
+    ("owl:Thing", "http://www.w3.org/2002/07/owl#Thing"),  # a reserved IRI (condition 2 of #348)
+])
+def test_a_type_assertion_whose_value_is_not_a_class_of_the_suite_is_reported(value, iri):
+    results = check_assertions(type_assertion(value))
+    assert [(r["severity"], r["message"]) for r in results] == [("Violation", NOT_A_CLASS.format(iri))]
+
+
+def test_a_class_the_data_declares_outside_the_suite_is_not_a_class_of_the_suite():
+    own = type_assertion(":MyThing") + ":MyThing a owl:Class .\n"
+    assert [r["message"] for r in check_assertions(own)] == [NOT_A_CLASS.format("https://ex.org/d#MyThing")]
+
+
+def test_only_an_assertion_promoted_to_rdf_type_is_checked():
+    # a field kind promoted to another property may take an individual as its value
+    other = ":k a adprov:FieldKind ; adprov:mapsToFieldProperty admeta:assertsClient .\n:a a adprov:FieldAssertion ; adprov:assertsFieldKind :k ; adprov:hasValueEntity :acme .\n"
+    assert check_assertions(other) == []
+
+
 def messages_of(body):
     return [r["message"] for r in check_assertions(body)]
 

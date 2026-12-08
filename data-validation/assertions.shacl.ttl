@@ -1,5 +1,6 @@
 # Rules for field assertions: one allowed acceptance status and outcome (#220, Failed added by #238), a value or an outcome, an accepted assertion
-# has an agent, a superseding assertion is about the same thing (#187), no assertion supersedes itself through a chain (#221).
+# has an agent, a superseding assertion is about the same thing (#187), no assertion supersedes itself through a chain (#221), the
+# value of a type assertion is a class of the suite (#377).
 #
 # They check DATA (what an extraction pipeline or a ground-truth import produces), not the ontology: OWL cannot say "never both"
 # or "if accepted, then by someone", under the open-world assumption. What is read here is documented in
@@ -12,7 +13,9 @@
 @prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
 @prefix dv: <https://w3id.org/adiro/data-validation/assertions#> .
 
-dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] .
+dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
 
 # An assertion has a value or an outcome, never both. (An assertion with neither is allowed: it may still be being filled in.)
 dv:ValueOrOutcome a sh:NodeShape ;
@@ -95,5 +98,31 @@ dv:NoSupersessionCycle a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this WHERE { $this adprov:supersedes+ $this }
+        """
+    ] .
+
+# The value of a type assertion is a class of the suite (#377, condition 4 of #348). A type assertion is one whose field kind
+# is promoted to rdf:type (mapsToFieldProperty), so its value becomes the class of the thing it is about. The reasoner check
+# reads src/ only and never sees data, and a misspelt class there would be promoted unnoticed. The value must be declared an
+# owl:Class in an ADIRO module: the modules are read as background (scripts/validate_data.py), and a class outside the
+# w3id.org/adiro namespace (owl:Thing, an external stub, a class the data declares itself) does not count. An individual is
+# not a class. "No class could be decided" is an outcome, not a value.
+# It serves no competency question of its own: it guards the types that promotion writes and that UC-03 CQ 7.5 reads.
+dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion is a class declared in an ADIRO module: {?value} is not." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this adprov:assertsFieldKind ?kind ; adprov:hasValueEntity ?value .
+                ?kind adprov:mapsToFieldProperty rdf:type .
+                FILTER NOT EXISTS {
+                    ?value a owl:Class .
+                    FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                }
+            }
         """
     ] .
