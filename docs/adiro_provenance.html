@@ -900,7 +900,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the <a href="#Activity">prov:Activity</a> that produced the assertion, NOT a <a href="#Entity">prov:Entity</a>. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (<a href="#isPartOf">dcterms:isPartOf</a>), itself a prov:Activity; the <a href="#Configuration">Configuration</a> a step used (a prompt, rendering settings) is recorded with <a href="#used">prov:used</a>.</p></td>
+              <td><p>Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the <a href="#Activity">prov:Activity</a> that produced the assertion, NOT a <a href="#Entity">prov:Entity</a>. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (<a href="#isPartOf">dcterms:isPartOf</a>), itself a prov:Activity; the <a href="#Configuration">Configuration</a> a step used (a prompt, rendering settings) is recorded with <a href="#used">prov:used</a>. A step may record when it started (<a href="#startedAtTime">prov:startedAtTime</a>) as well as when it ended (<a href="#inferredAt">inferredAt</a>). A run records <a href="#endedAtTime">prov:endedAtTime</a> only when it completed its work, a run that continues an interrupted one is <a href="#wasInformedBy">prov:wasInformedBy</a> it, and each run is part of (dcterms:isPartOf) the extraction job it belongs to.</p></td>
             </tr>
             <tr>
               <th>
@@ -1934,6 +1934,60 @@ td {
             </tr>
           </table>
         </div>
+        <div class="property entity" id="wasRevisionOf">
+          <h3>wasRevisionOf
+            <sup class="sup-op" title="OWL Object Property">op</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>http://www.w3.org/ns/prov#wasRevisionOf</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#isDefinedBy" title="The definition of the subject resource. Defined in The RDF Schema vocabulary (RDFS)">Is Defined By</a>
+              </th>
+              <td>
+                <a href="http://www.w3.org/ns/prov#">W3C Provenance Ontology</a>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
+              </th>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Entity">prov:Entity</a>, rdfs:range prov:Entity; in PROV-O a sub-property of <a href="#wasDerivedFrom">prov:wasDerivedFrom</a>). ADIRO uses it between two versions of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03: a new version records the version it revises, so the results linked against an earlier version, which may now be wrong, can be found and linked again (GitHub issue #371). A version that no other version revises is the latest.</p></td>
+            </tr>
+          </table>
+        </div>
+        <div class="property entity" id="wasInformedBy">
+          <h3>wasInformedBy
+            <sup class="sup-op" title="OWL Object Property">op</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>http://www.w3.org/ns/prov#wasInformedBy</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#isDefinedBy" title="The definition of the subject resource. Defined in The RDF Schema vocabulary (RDFS)">Is Defined By</a>
+              </th>
+              <td>
+                <a href="http://www.w3.org/ns/prov#">W3C Provenance Ontology</a>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
+              </th>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Activity">prov:Activity</a>, rdfs:range prov:Activity). ADIRO uses it between two extraction runs: a run that continues an interrupted one was informed by it, because it used what the earlier run recorded to decide what to skip. It links two runs, each a whole; a step is part of its run (<a href="#isPartOf">dcterms:isPartOf</a>), not informed by it.</p></td>
+            </tr>
+          </table>
+        </div>
         <div class="property entity" id="isPartOf">
           <h3>isPartOf
             <sup class="sup-op" title="OWL Object Property">op</sup>
@@ -1957,7 +2011,7 @@ td {
               <th>
                 <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an <a href="#InferenceMeta">InferenceMeta</a>, such as detecting the title block or reading its text) is part of the run (a <a href="#Activity">prov:Activity</a>) it was performed in.</p></td>
+              <td><p>Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an <a href="#InferenceMeta">InferenceMeta</a>, such as detecting the title block or reading its text) is part of the run (a <a href="#Activity">prov:Activity</a>) it was performed in. A run is in turn part of the extraction job it belongs to (a prov:Activity): the runs that together extract one input with the same settings, a run that continues an interrupted one included, as does a run started again with the same settings after one that recorded nothing.</p></td>
             </tr>
           </table>
         </div>
@@ -2781,7 +2835,7 @@ td {
               <th>
                 <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Activity">prov:Activity</a>, rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started; its steps record when each ended with <a href="#inferredAt">inferredAt</a>.</p></td>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Activity">prov:Activity</a>, rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started, and for when an extraction job started; a step may record it too, as PROV-O allows, and records when it ended with <a href="#inferredAt">inferredAt</a>.</p></td>
             </tr>
           </table>
         </div>
@@ -4065,6 +4119,12 @@ td {
             </li>
             <li>
               <a href="#wasDerivedFrom">wasDerivedFrom</a>
+            </li>
+            <li>
+              <a href="#wasRevisionOf">wasRevisionOf</a>
+            </li>
+            <li>
+              <a href="#wasInformedBy">wasInformedBy</a>
             </li>
             <li>
               <a href="#isPartOf">isPartOf</a>
