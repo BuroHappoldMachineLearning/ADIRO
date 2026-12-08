@@ -117,6 +117,74 @@ def test_the_command_line_exits_one_on_a_violation_and_zero_otherwise(tmp_path):
     assert vd.main([]) == 2
 
 
+# --- UC-03: layout numbers are unique within a drawing, a warning (#358) ---------------------------------------------
+def duplicate_layout(number):
+    return f'Two layouts of a drawing have the same layout number "{number}", so a reference to that number is ambiguous.'
+
+
+def duplicates(body):
+    return [(r["severity"], r["message"], r["focus"].rsplit("#", 1)[-1]) for r in check(body)]
+
+
+DUPLICATE_LAYOUT = duplicate_layout("3")
+
+
+def test_a_drawing_whose_layouts_have_distinct_numbers_conforms():
+    assert check(""":s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :l1 , :l3 , :unnumbered .
+:l1 admeta:layoutIdentifier "1" . :l3 admeta:layoutIdentifier "3" .
+""") == []
+
+
+def test_three_layouts_sharing_a_number_are_one_warning():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c .
+:a admeta:layoutIdentifier "3" . :b admeta:layoutIdentifier "3" . :c admeta:layoutIdentifier "3" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+
+
+def test_two_duplicated_numbers_are_two_warnings_that_name_the_number():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c , :d .
+:a admeta:layoutIdentifier "1" . :b admeta:layoutIdentifier "1" . :c admeta:layoutIdentifier "2" . :d admeta:layoutIdentifier "2" .
+"""
+    assert sorted(duplicates(body)) == [("Warning", duplicate_layout("1"), "s601"), ("Warning", duplicate_layout("2"), "s601")]
+
+
+def test_layouts_a_drawing_contains_are_checked_and_so_is_an_untyped_drawing():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:contains :a , :b , :titleblock .
+:a a admeta:Layout ; admeta:layoutIdentifier "3" . :b a admeta:Layout ; admeta:layoutIdentifier "3" .
+:titleblock admeta:layoutIdentifier "3" .
+:s602 admeta:hasLayout :c , :d . :c admeta:layoutIdentifier "5" . :d admeta:layoutIdentifier "5" .
+"""
+    assert sorted(duplicates(body)) == [("Warning", DUPLICATE_LAYOUT, "s601"), ("Warning", duplicate_layout("5"), "s602")]
+
+
+def test_a_contained_node_not_typed_layout_is_not_a_layout():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a ; admeta:contains :x .
+:a admeta:layoutIdentifier "3" . :x admeta:layoutIdentifier "3" .
+"""
+    assert check(body) == []
+
+
+def test_numbers_differing_only_in_surrounding_space_are_the_same_but_case_and_leading_zeros_are_not():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c , :d , :e , :f .
+:a admeta:layoutIdentifier " 3" . :b admeta:layoutIdentifier "3\\t" .
+:c admeta:layoutIdentifier "A" . :d admeta:layoutIdentifier "a" .
+:e admeta:layoutIdentifier "03" . :f admeta:layoutIdentifier "4" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+
+
+def test_two_layouts_of_a_drawing_with_the_same_number_are_one_warning_and_never_fail_a_run(tmp_path):
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c .
+:a admeta:layoutIdentifier "3" . :b admeta:layoutIdentifier "3" . :c admeta:layoutIdentifier "4" .
+:s602 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :d . :d admeta:layoutIdentifier "3" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + body, encoding="utf-8")
+    assert vd.main([str(data)]) == 0
+
+
 # --- the shape files themselves --------------------------------------------------------------------------------------
 def test_every_shape_has_a_message_and_a_severity():
     shapes = vd.load_shapes(ROOT, release=True)
