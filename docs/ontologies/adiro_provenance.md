@@ -164,7 +164,7 @@ One page of one [DrawingFile](#DrawingFile), counted from 1; a single-page or ra
 Provenance metadata for an inferred or extracted assertion: what produced it ([inferredBy](#inferredBy) / [inferredWith](#inferredWith)), the source it was derived from ([inferredFrom](#inferredFrom)), and when ([inferredAt](#inferredAt)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#InferenceMeta`
-- **Comment:** Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the [prov:Activity](#Activity) that produced the assertion, NOT a [prov:Entity](#Entity). PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run ([dcterms:isPartOf](#isPartOf)), itself a prov:Activity; the [Configuration](#Configuration) a step used (a prompt, rendering settings) is recorded with [prov:used](#used).
+- **Comment:** Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the [prov:Activity](#Activity) that produced the assertion, NOT a [prov:Entity](#Entity). PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run ([dcterms:isPartOf](#isPartOf)), itself a prov:Activity; the [Configuration](#Configuration) a step used (a prompt, rendering settings) is recorded with [prov:used](#used). A step may record when it started ([prov:startedAtTime](#startedAtTime)) as well as when it ended ([inferredAt](#inferredAt)). A run records [prov:endedAtTime](#endedAtTime) only when it completed its work, a run that continues an interrupted one is [prov:wasInformedBy](#wasInformedBy) it, and each run is part of (dcterms:isPartOf) the extraction job it belongs to.
 - **Sub class of:** [Activity](#Activity)
 
 ### Inferred Entity {#InferredEntity}
@@ -385,7 +385,7 @@ The algorithm or model (ideally with version) used to produce this inference. Di
 
 ### isPartOf {#isPartOf}
 
-Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an [InferenceMeta](#InferenceMeta), such as detecting the title block or reading its text) is part of the run (a [prov:Activity](#Activity)) it was performed in.
+Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an [InferenceMeta](#InferenceMeta), such as detecting the title block or reading its text) is part of the run (a [prov:Activity](#Activity)) it was performed in. A run is in turn part of the extraction job it belongs to (a prov:Activity): the runs that together extract one input with the same settings, a run that continues an interrupted one included, as does a run started again with the same settings after one that recorded nothing.
 
 - **IRI:** `http://purl.org/dc/terms/isPartOf`
 
@@ -429,6 +429,18 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range [prov:Activity](#Activity))
 
 - **IRI:** `http://www.w3.org/ns/prov#wasGeneratedBy`
+
+### wasInformedBy {#wasInformedBy}
+
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range prov:Activity). ADIRO uses it between two extraction runs: a run that continues an interrupted one was informed by it, because it used what the earlier run recorded to decide what to skip. It links two runs, each a whole; a step is part of its run ([dcterms:isPartOf](#isPartOf)), not informed by it.
+
+- **IRI:** `http://www.w3.org/ns/prov#wasInformedBy`
+
+### wasRevisionOf {#wasRevisionOf}
+
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity; in PROV-O a sub-property of [prov:wasDerivedFrom](#wasDerivedFrom)). ADIRO uses it between two versions of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03: a new version records the version it revises, so the results linked against an earlier version, which may now be wrong, can be found and linked again (GitHub issue #371). A version that no other version revises is the latest.
+
+- **IRI:** `http://www.w3.org/ns/prov#wasRevisionOf`
 
 ## Datatype Properties
 
@@ -637,7 +649,7 @@ The page at the file's origin that describes it, such as a catalogue record or a
 
 ### startedAtTime {#startedAtTime}
 
-Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started; its steps record when each ended with [inferredAt](#inferredAt).
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started, and for when an extraction job started; a step may record it too, as PROV-O allows, and records when it ended with [inferredAt](#inferredAt).
 
 - **IRI:** `http://www.w3.org/ns/prov#startedAtTime`
 
