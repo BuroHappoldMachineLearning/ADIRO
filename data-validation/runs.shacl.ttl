@@ -1,0 +1,67 @@
+# Rules for the times of extraction runs and their steps (#249).
+#
+# A run records when it started (prov:startedAtTime) and, only when it completed its work, when it ended
+# (prov:endedAtTime); a step records when it ended (adprov:inferredAt) and may record when it started. Each has at most
+# one start, and the start is not after the end. The ontology cannot say so under the open-world assumption. What is read
+# here is documented in docs/contribute/data-validation.md and the vocabulary is that of adiro_provenance and PROV-O.
+#
+# Severity: sh:Violation. A run or a step with two starts, or one that ends before it starts, is a recording error: the
+# order of the runs of a job (CQ 10.6) is read from their starts.
+#
+# A time records its time zone ("Z" or an offset such as "+01:00"): two times are compared as instants only when both have
+# one. A time with no zone cannot be ordered against one with a zone, and sh:lessThanOrEquals then reports the pair as
+# though it were in the wrong order; the time-zone warning below names the real cause. A warning, so data that passed still
+# passes.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix dv: <https://w3id.org/adiro/data-validation/runs#> .
+
+# Anything that records a start: a run, or a step.
+dv:Start a sh:NodeShape ;
+    sh:targetSubjectsOf prov:startedAtTime ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path prov:startedAtTime ;
+        sh:maxCount 1 ;
+        sh:message "A run or a step has at most one prov:startedAtTime." ;
+        sh:severity sh:Violation ;
+    ] , [
+        sh:path prov:startedAtTime ;
+        sh:lessThanOrEquals prov:endedAtTime ;
+        sh:message "A run does not end (prov:endedAtTime) before it starts (prov:startedAtTime)." ;
+        sh:severity sh:Violation ;
+    ] .
+
+# A step ends with inferredAt.
+dv:StepTimes a sh:NodeShape ;
+    sh:targetClass adprov:InferenceMeta ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path prov:startedAtTime ;
+        sh:lessThanOrEquals adprov:inferredAt ;
+        sh:message "A step does not end (adprov:inferredAt) before it starts (prov:startedAtTime)." ;
+        sh:severity sh:Violation ;
+    ] .
+
+# Every start and end records its time zone.
+dv:TimeZone a sh:NodeShape ;
+    sh:targetSubjectsOf prov:startedAtTime , prov:endedAtTime , adprov:inferredAt ;
+    sh:severity sh:Warning ;
+    sh:property [
+        sh:path prov:startedAtTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: prov:startedAtTime has none." ;
+        sh:severity sh:Warning ;
+    ] , [
+        sh:path prov:endedAtTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: prov:endedAtTime has none." ;
+        sh:severity sh:Warning ;
+    ] , [
+        sh:path adprov:inferredAt ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: adprov:inferredAt has none." ;
+        sh:severity sh:Warning ;
+    ] .

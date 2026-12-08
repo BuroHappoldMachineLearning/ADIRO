@@ -117,6 +117,74 @@ def test_the_command_line_exits_one_on_a_violation_and_zero_otherwise(tmp_path):
     assert vd.main([]) == 2
 
 
+# --- UC-03: layout numbers are unique within a drawing, a warning (#358) ---------------------------------------------
+def duplicate_layout(number):
+    return f'Two layouts of a drawing have the same layout number "{number}", so a reference to that number is ambiguous.'
+
+
+def duplicates(body):
+    return [(r["severity"], r["message"], r["focus"].rsplit("#", 1)[-1]) for r in check(body)]
+
+
+DUPLICATE_LAYOUT = duplicate_layout("3")
+
+
+def test_a_drawing_whose_layouts_have_distinct_numbers_conforms():
+    assert check(""":s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :l1 , :l3 , :unnumbered .
+:l1 admeta:layoutIdentifier "1" . :l3 admeta:layoutIdentifier "3" .
+""") == []
+
+
+def test_three_layouts_sharing_a_number_are_one_warning():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c .
+:a admeta:layoutIdentifier "3" . :b admeta:layoutIdentifier "3" . :c admeta:layoutIdentifier "3" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+
+
+def test_two_duplicated_numbers_are_two_warnings_that_name_the_number():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c , :d .
+:a admeta:layoutIdentifier "1" . :b admeta:layoutIdentifier "1" . :c admeta:layoutIdentifier "2" . :d admeta:layoutIdentifier "2" .
+"""
+    assert sorted(duplicates(body)) == [("Warning", duplicate_layout("1"), "s601"), ("Warning", duplicate_layout("2"), "s601")]
+
+
+def test_layouts_a_drawing_contains_are_checked_and_so_is_an_untyped_drawing():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:contains :a , :b , :titleblock .
+:a a admeta:Layout ; admeta:layoutIdentifier "3" . :b a admeta:Layout ; admeta:layoutIdentifier "3" .
+:titleblock admeta:layoutIdentifier "3" .
+:s602 admeta:hasLayout :c , :d . :c admeta:layoutIdentifier "5" . :d admeta:layoutIdentifier "5" .
+"""
+    assert sorted(duplicates(body)) == [("Warning", DUPLICATE_LAYOUT, "s601"), ("Warning", duplicate_layout("5"), "s602")]
+
+
+def test_a_contained_node_not_typed_layout_is_not_a_layout():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a ; admeta:contains :x .
+:a admeta:layoutIdentifier "3" . :x admeta:layoutIdentifier "3" .
+"""
+    assert check(body) == []
+
+
+def test_numbers_differing_only_in_surrounding_space_are_the_same_but_case_and_leading_zeros_are_not():
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c , :d , :e , :f .
+:a admeta:layoutIdentifier " 3" . :b admeta:layoutIdentifier "3\\t" .
+:c admeta:layoutIdentifier "A" . :d admeta:layoutIdentifier "a" .
+:e admeta:layoutIdentifier "03" . :f admeta:layoutIdentifier "4" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+
+
+def test_two_layouts_of_a_drawing_with_the_same_number_are_one_warning_and_never_fail_a_run(tmp_path):
+    body = """:s601 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :a , :b , :c .
+:a admeta:layoutIdentifier "3" . :b admeta:layoutIdentifier "3" . :c admeta:layoutIdentifier "4" .
+:s602 a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasLayout :d . :d admeta:layoutIdentifier "3" .
+"""
+    assert duplicates(body) == [("Warning", DUPLICATE_LAYOUT, "s601")]
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + body, encoding="utf-8")
+    assert vd.main([str(data)]) == 0
+
+
 # --- the shape files themselves --------------------------------------------------------------------------------------
 def test_every_shape_has_a_message_and_a_severity():
     shapes = vd.load_shapes(ROOT, release=True)
@@ -499,3 +567,53 @@ def test_a_relative_storage_location_conforms_but_is_never_released():
             ' adprov:storageLocation "crops/page-1-titleblock.png"^^xsd:anyURI .\n')
     assert check_files(body) == []
     assert [r["path"].rsplit("#", 1)[-1] for r in released(body)] == ["storageLocation"]
+
+
+# --- the times of runs and steps: one start, not after the end (#249) -----------------------------------------------------
+TIMES = "@prefix prov: <http://www.w3.org/ns/prov#> .\n@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .\n"
+
+
+def check_times(body):
+    graph = Graph().parse(data=PREFIXES + APROV + TIMES + body, format="turtle")
+    return sorted({r["message"] for r in vd.validate(graph, ROOT)})
+
+
+def test_a_run_and_a_step_with_ordered_times_conform():
+    body = """:run a prov:Activity ; prov:startedAtTime "2026-10-28T22:00:00+01:00"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T21:30:00Z"^^xsd:dateTime .
+:interrupted a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime .
+:step a adprov:InferenceMeta ; prov:startedAtTime "2026-10-28T21:00:00Z"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:00:00Z"^^xsd:dateTime .
+:endOnly a adprov:InferenceMeta ; adprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .
+"""
+    assert check_times(body) == []
+
+
+@pytest.mark.parametrize("body, message", [
+    (':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime , "2026-10-28T10:00:00Z"^^xsd:dateTime .\n',
+     "A run or a step has at most one prov:startedAtTime."),
+    (':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T08:59:59Z"^^xsd:dateTime .\n',
+     "A run does not end (prov:endedAtTime) before it starts (prov:startedAtTime)."),
+    (':s a adprov:InferenceMeta ; prov:startedAtTime "2026-10-28T22:10:00+01:00"^^xsd:dateTime ; adprov:inferredAt "2026-10-28T21:05:00Z"^^xsd:dateTime .\n',
+     "A step does not end (adprov:inferredAt) before it starts (prov:startedAtTime)."),
+])
+def test_a_run_or_step_with_two_starts_or_ending_before_it_starts_is_reported(body, message):
+    assert check_times(body) == [message]
+
+
+ZONE = "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: {} has none."
+
+
+def test_a_time_with_no_time_zone_is_a_warning_that_names_it():
+    body = ':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T10:00:00"^^xsd:dateTime .\n'
+    graph = Graph().parse(data=PREFIXES + APROV + TIMES + body, format="turtle")
+    results = vd.validate(graph, ROOT)
+    assert {(r["severity"], r["message"]) for r in results} == {
+        ("Warning", ZONE.format("prov:startedAtTime")), ("Warning", ZONE.format("prov:endedAtTime"))}
+
+
+def test_a_time_with_no_zone_against_one_with_a_zone_names_the_missing_zone():
+    """sh:lessThanOrEquals reports two incomparable times as though out of order; the warning says why (review of #250)."""
+    body = (':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime ; prov:endedAtTime "2026-10-28T10:00:00"^^xsd:dateTime .\n'
+            ':s a adprov:InferenceMeta ; adprov:inferredAt "2026-10-28T10:00:00"^^xsd:dateTime .\n')
+    messages = check_times(body)
+    assert ZONE.format("prov:endedAtTime") in messages and ZONE.format("adprov:inferredAt") in messages
+    assert ZONE.format("prov:startedAtTime") not in messages
