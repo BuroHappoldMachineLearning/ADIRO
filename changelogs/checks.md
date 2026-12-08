@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **Interrupted runs and the runs of an extraction job** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). Queries `cq-10-5.rq` (the runs with no end recorded, their last recorded work and the run that continued each) and `cq-10-6.rq` (the runs of each extraction job, read from `dcterms:isPartOf`, with the run each continues), and the shape file `runs.shacl.ttl` (a run or a step has at most one start, not after its end; a start or an end with no time zone is a warning). A run that recorded no step is found as what is part of its job without being a step, so the only run of a job that failed at once is listed too. Nothing that passed fails, except data with two starts or an end before the start.
+
 ### Changed
 - **The UC-03 composition shapes follow the reference terms to `adiro_drawing_symbology`** ([#277](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/277), with [#271](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/271)): the inline-reference shape targets `InlineLayoutDrawingReference` of `adiro_drawing_symbology` and, still, the `InlineLayoutSheetReference` of `adiro_drawing_metadata`; the mention counts and the `denotesDrawingSheet` limit read the classes and the property from either module, so data typed with the IRIs the terms had in `adiro_drawing_metadata` is checked as before. Its two messages say "inline layout and drawing reference" instead of "inline layout and sheet reference".
 

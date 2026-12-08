@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.24 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.25 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -265,12 +265,14 @@ Each FR describes one representational capability the ontology must have, in imp
 
 **FR 10 — How a Value Was Produced** *(Added in [v0.17](#9-version-history).)*
 
-> The ontology MUST say which run of an extraction produced a recorded value, which step of that run and which model, with which configuration, what image of the page it saw (its resolution, and the region when it saw only part of the page), and which versions of the ontology the run used, such that a value can be traced to the process that produced it and two runs can be compared. *(Amended in [v0.19](#9-version-history).)*
+> The ontology MUST say which run of an extraction produced a recorded value, which step of that run and which model, with which configuration, what image of the page it saw (its resolution, and the region when it saw only part of the page), and which versions of the ontology the run used; and whether each run completed its work or was interrupted, which earlier run it continues, which extraction job it belongs to, and when each run started and ended; such that a value can be traced to the process that produced it, two runs can be compared, and the runs of one extraction can be gathered. *(Amended in [v0.19](#9-version-history) and [v0.25](#9-version-history).)*
 
 - Source: UC-01 (every value read from a title block is produced by an extraction, and a reviewer must be able to see how)
-- Derived terms: `adprov:InferenceMeta` (REUSE: a step), `adprov:inferredWith` (REUSE: the model of a step), `adprov:Configuration` and `adprov:configurationContent` (NEW), with the typing stubs `dcterms:isPartOf` (NEW: a step is part of its run), `prov:startedAtTime` (NEW: when a run started) and `prov:used` (REUSE: the configuration and the frame a step used, and the ontology versions a run used); `adgeom:CoordinateFrame` (REUSE: the image a step saw), `adgeom:resolutionDpi`, `adgeom:coversRegion` and `adgeom:imageOf` (NEW)
+- Derived terms: `adprov:InferenceMeta` (REUSE: a step), `adprov:inferredWith` (REUSE: the model of a step), `adprov:Configuration` and `adprov:configurationContent` (NEW), with the typing stubs `dcterms:isPartOf` (NEW: a step is part of its run), `prov:startedAtTime` (NEW: when a run started) and `prov:used` (REUSE: the configuration and the frame a step used, and the ontology versions a run used); `adgeom:CoordinateFrame` (REUSE: the image a step saw), `adgeom:resolutionDpi`, `adgeom:coversRegion` and `adgeom:imageOf` (NEW); `prov:wasInformedBy` (NEW typing stub: a run that continues an interrupted one), `prov:endedAtTime` (REUSE: when a run completed), `adprov:inferredAt` (REUSE: when a step ended) and `dcterms:isPartOf` (REUSE: a run is part of its extraction job) *(Amended in [v0.25](#9-version-history).)*
 
 > **Design note — runs and steps.** An extraction run is a `prov:Activity`. Each of its steps (detecting the title block, reading its text, extracting the fields) is an `InferenceMeta` with the model it used (`inferredWith`), and is part of the run (`dcterms:isPartOf`). A value's assertion points to the step that produced it (`hasInferenceMeta`). What the step used besides its model is a `Configuration` (`prov:used`): a prompt, rendering settings, size limits, kept as text whose format ADIRO does not model, with no credentials in it. A configuration is identified by its content, so one used on every page of a run is one individual. The recommended IRI is built from a hash of the content: the SHA-256 of the UTF-8 bytes of `configurationContent` exactly as recorded, with no normalisation, in lowercase hexadecimal, appended to the producer's own namespace (for example `<producer namespace>/configuration/sha256-9f2c…`). So that the same configuration gives the same text, and the same IRI, whichever producer writes it, the producer writes the text with `\n` line endings and no trailing newline, and writes settings as JSON with sorted keys and no insignificant whitespace. The hash is not recorded: the content is, and anyone can compute it again. Where a configuration varies from page to page, the `InferenceMeta` of that page records it, so one step of a run can be several `InferenceMeta` with the same model; two runs are compared by run and model, not by the IRI of a step. The run records the ADIRO versions it used as `prov:used` their version IRIs (for example `<https://w3id.org/adiro/adiro_provenance/2.1.0>`), written in that form, which is how a query tells them from anything else the run used. The resolution a page was rendered at is not a configuration: coordinates depend on it, so it is recorded on the coordinate frame it gives. Every image a step feeds to its model is a pixel `CoordinateFrame` of the page with its resolution (`resolutionDpi`), and a crop is a frame limited to a region (`coversRegion`, a `BoundingBox` in another frame of the page); the step records the frame it used (`prov:used`), so the data says what each model saw without the image being kept. Between a frame and the page there is only a uniform scale, so no transform is recorded ([#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93) holds the general case). An image that is kept, for a viewer, is a `DrawingFile` that is an image of its frame (`imageOf`), with its `contentHash`, `mediaType` and a `storageLocation` that may be relative to the root of the dataset. *(Amended in [v0.19](#9-version-history).)* UC-03's provenance profile ([#96](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/96)) uses the same pattern. *(Added in [v0.17](#9-version-history).)*
+
+> **Design note — interrupted runs and extraction jobs.** A long extraction can be interrupted by a cause outside it (a machine stops, a connection is lost) and is then restarted as a new run, which skips the pages the interrupted run had already recorded. The new run records that it continues the earlier one with `prov:wasInformedBy`: it used what that run recorded to decide what to skip. That links two runs, each a whole; a step stays part of its run (`dcterms:isPartOf`). A run records `prov:startedAtTime`, and `prov:endedAtTime` **only when it completed its work**, so a run with no end was interrupted or is still running, and the time of its last recorded work is the latest `inferredAt` of its steps. This reads the data as written, as the other UC-01 queries read an absence. An **extraction job** is the work of one extraction on its input with the same settings: a `prov:Activity` with its own start, which each of its runs is part of (`dcterms:isPartOf`). It holds a run that continues an interrupted one, and also a run started again with the same settings after a run that was stopped before it recorded anything, which therefore continues no run. A run that records no job is read as a job of its own. A step may record when it started (`prov:startedAtTime`) as well as when it ended (`inferredAt`), as PROV-O allows. How long a job or a step took is not asked here: durations, cost and failure rates describe how the process performed, which is outside ADIRO's scope ([Discussion #251](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/251)) and is left to the tools that run the extraction. A shape checks that a run or a step has at most one start, not after its end (`data-validation/runs.shacl.ttl`). *(Added in [v0.25](#9-version-history).)*
 
 ---
 
@@ -514,6 +516,8 @@ SELECT ?file ?origin ?sourceLocation ?sourcePage WHERE {
 | CQ 10.2 | Which versions of the ADIRO ontologies did each extraction run use, and when did it start? *(Added in [v0.17](#9-version-history).)* |
 | CQ 10.3 | For the title of drawing "ST-101": which assertions were made, by which model or person, when, and how was each reviewed (pending, accepted, rejected, superseded by a correction)? *(Added in [v0.18](#9-version-history).)* |
 | CQ 10.4 | For the title of drawing "ST-101": what image did the step that read each value see: at which resolution, which region of the page, and where is the image kept, if it is? *(Added in [v0.19](#9-version-history).)* |
+| CQ 10.5 | Which runs were interrupted or are still running (no end recorded), when was their last recorded work, and which run continued them? *(Added in [v0.25](#9-version-history).)* |
+| CQ 10.6 | Which runs make up each extraction job, with each run's start, its end or last recorded work, whether it completed, and which run it continues? *(Added in [v0.25](#9-version-history).)* |
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -605,6 +609,70 @@ SELECT ?assertion ?value ?step ?frame ?dpi ?region ?box ?image ?location WHERE {
 ```
 
 A frame is recognised by its type, so the page, the configuration and the model, which the step also used, are not taken for one. A frame with no region shows the whole page; `?box` is the region in the coordinates of its own frame (usually `page_display_pt`). A frame whose image was not kept has no `?image`: what the model saw is recorded either way. A value whose step recorded no frame (typed by a person, or read by a step that does not record one) is listed with the frame columns empty, as CQ 10.1 lists a value with no run.
+
+```sparql
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 10.5: the runs with no end recorded, their last recorded work, and the run that continued each
+SELECT DISTINCT ?run ?started ?lastWork ?continuedBy WHERE {
+  # a run: what a step is part of, or, when it recorded no step, what is part of a job without being a step
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?parent .
+    ?parent a prov:Activity .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
+  FILTER NOT EXISTS { ?run prov:endedAtTime ?ended }
+  OPTIONAL { ?run prov:startedAtTime ?started }
+  OPTIONAL {
+    SELECT ?run (MAX(?at) AS ?lastWork) WHERE {
+      ?s a adprov:InferenceMeta ;
+         dcterms:isPartOf ?run ;
+         adprov:inferredAt ?at .
+    }
+    GROUP BY ?run
+  }
+  OPTIONAL { ?continuedBy prov:wasInformedBy ?run }
+}
+```
+
+```sparql
+PREFIX adprov:   <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 10.6: the runs of each extraction job, each with its start, its end or last recorded work, whether it completed, and the run it continues
+SELECT DISTINCT ?job ?run ?started ?end ?completed ?continues WHERE {
+  # a run: what a step is part of, or, when it recorded no step, what is part of a job without being a step
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?parent .
+    ?parent a prov:Activity .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
+  # the job a run is part of; a run that records none is a job of its own
+  OPTIONAL { ?run dcterms:isPartOf ?jobOfRun }
+  BIND (COALESCE(?jobOfRun, ?run) AS ?job)
+  OPTIONAL { ?run prov:startedAtTime ?started }
+  OPTIONAL { ?run prov:endedAtTime ?ended }
+  OPTIONAL {
+    SELECT ?run (MAX(?at) AS ?last) WHERE {
+      ?s a adprov:InferenceMeta ;
+         dcterms:isPartOf ?run ;
+         adprov:inferredAt ?at .
+    }
+    GROUP BY ?run
+  }
+  OPTIONAL { ?run prov:wasInformedBy ?continues }
+  BIND (COALESCE(?ended, ?last) AS ?end)
+  BIND (BOUND(?ended) AS ?completed)
+}
+ORDER BY ?job ?started
+```
+
+The queries read the data as written, with no inference. A run is recognised by its steps, as in CQ 10.2, or, when it was stopped before it recorded a step (a model that would not load, refused credentials), as what is part of its job without being a step, which also finds the only run of a job that failed at once; such a run is listed with no last work and as not completed. This relies on a job being typed `prov:Activity`, and on nothing but a step or a run being `dcterms:isPartOf` an activity. A step, which may also record `prov:startedAtTime`, is never taken for a run, nor is a job, which has runs and no steps of its own. A run's job is read from `dcterms:isPartOf` and not from `prov:wasInformedBy`, so a run started again with the same settings after one that recorded nothing is in the job too, and a run that records no job is listed as a job of its own.
 
 ### CQ Group 11 — Text Read from a Drawing (validates FR 11)
 
@@ -884,6 +952,8 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `adprov:inferredAt`, `adprov:hasAcceptance`, `adprov:supersedes` | `adiro_provenance` | REUSE | CQ 10.3 | FR 10 |
 | `adgeom:CoordinateFrame`, `adgeom:bboxXYXY`, `adprov:storageLocation` | `adiro_geometry`, `adiro_provenance` | REUSE | CQ 10.4 | FR 10 |
 | `adgeom:resolutionDpi`, `adgeom:coversRegion`, `adgeom:imageOf` | `adiro_geometry` | NEW | CQ 10.4 | FR 10 |
+| `prov:wasInformedBy` (typing stub) | `adiro_provenance` | NEW | CQ 10.5, CQ 10.6 | FR 10 |
+| `prov:endedAtTime` (typing stub), `adprov:inferredAt`, `dcterms:isPartOf` between a run and its job | `adiro_provenance` | REUSE | CQ 10.5, CQ 10.6 | FR 10 |
 | `adprov:TextReading`, `adprov:isReadingOf`, `adprov:readText`, `adprov:hasReadingOutcome`, `adprov:errorMessage` | `adiro_provenance` | NEW | CQ 11.1, CQ 11.2, CQ 11.3 | FR 11 |
 | `adprov:StepKind` (`RegionDetection`, `TextRecognition`, `FieldExtraction`), `adprov:hasStepKind` | `adiro_provenance` | NEW | CQ 11.4 | FR 11 |
 | `adprov:Configuration`, `adprov:configurationContent` | `adiro_provenance` | NEW | CQ 10.1 | FR 10 |
@@ -978,7 +1048,16 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.24 (current — draft)
+### v0.25 (current — draft)
+
+Changes from v0.24, made when interrupted runs and their continuation were modelled for UC-01 ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). MAJOR in substance (a requirement amended and competency questions added); the number stays in the 0.x series because the document is still a draft:
+
+- **FR 10 amended** (§3): whether a run completed or was interrupted, which run it continues, which extraction job it belongs to, and when runs started and ended. A design note under FR 10 states the reading: a run records `prov:endedAtTime` only when it completed, a run that continues an interrupted one is `prov:wasInformedBy` it, a job is a `prov:Activity` its runs are part of (`dcterms:isPartOf`), as the data an extraction writes already has it, and a step may record its start.
+- **CQ 10.5 and CQ 10.6 added** (§4), with their queries: interrupted runs and their last recorded work, and the runs of each job.
+- **Durations are out of scope** ([Discussion #251](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/251)): how long a job or a step took describes how the process performed, which is left to the tools that run the extraction, so no question asks it.
+- **`prov:wasInformedBy` added** as a typing stub (§6); a shape checks the start and the end of runs and steps (`data-validation/runs.shacl.ttl`).
+
+### v0.24 (draft)
 
 Corrections from v0.23, found in a consistency sweep of the documentation ([#306](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/306)). MINOR: no entity, attribute, relation or competency question changes.
 
