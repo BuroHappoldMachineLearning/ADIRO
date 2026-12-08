@@ -18,6 +18,9 @@ release (`…/aec_x/1.0.0`), which keeps naming that release, and every IRI outs
 
 A class or property renamed inside an adiro_* module (config/term_renames.json, #271) or moved from one to another (#277) is
 mapped too, so data written against the old IRI of such a term, in an aec_* or an earlier adiro_* release, ends up at the new one.
+When the term it was renamed or moved to has since been deprecated, the old IRI is mapped to the term that replaces it,
+following dcterms:isReplacedBy in src/ to a term that is not deprecated (#374); config/term_renames.json keeps each move as
+it happened.
 
 Data written against an aec_* release older than the final one may also use terms that the final release moved or removed
 (see the changelogs); those are not rewritten here.
@@ -56,6 +59,41 @@ def term_renames(root=ROOT):
     return {f"{mr.BASE}{e['module']}#{e['from']}": f"{mr.BASE}{e.get('to_module', e['module'])}#{e['to']}" for e in entries}
 
 
+def replacements(root=ROOT):
+    """{deprecated term IRI: the IRI it isReplacedBy}, read from src/: a term deprecated after it was moved or renamed."""
+    from rdflib import Graph, Literal, URIRef
+    from rdflib.namespace import DCTERMS, OWL
+
+    graph = Graph()
+    for path in sorted((Path(root) / "src").glob("*.ttl")):
+        graph.parse(str(path), format="turtle")
+    replaced = {}
+    for term in set(graph.subjects(OWL.deprecated, Literal(True))):
+        targets = sorted(str(t) for t in graph.objects(term, DCTERMS.isReplacedBy) if isinstance(t, URIRef))
+        if len(targets) > 1:
+            raise SystemExit(f"{term} isReplacedBy more than one term ({', '.join(targets)}); the migration needs one")
+        if targets:
+            replaced[str(term)] = targets[0]
+    return replaced
+
+
+def final_replacement(iri, replaced):
+    """`iri`, or the term it is replaced by, followed until a term that is not deprecated (#374). A cycle fails."""
+    chain = [iri]
+    while iri in replaced:
+        iri = replaced[iri]
+        if iri in chain:
+            raise SystemExit("dcterms:isReplacedBy runs in a cycle: " + " -> ".join(chain + [iri]))
+        chain.append(iri)
+    return iri
+
+
+def migration_terms(root=ROOT):
+    """term_renames, with each new IRI followed to its final replacement: what the mapping and the rewrite send data to."""
+    replaced = replacements(root)
+    return {old: final_replacement(new, replaced) for old, new in term_renames(root).items()}
+
+
 def rename_terms_in_text(text, terms):
     """`text` with each renamed term's IRI replaced by its new IRI (an IRI that only starts the same way is left alone)."""
     if not terms:
@@ -65,11 +103,13 @@ def rename_terms_in_text(text, terms):
 
 
 def mapping_pairs(root=ROOT):
-    """(old IRI, new IRI), sorted: each renamed module's ontology and every term its final release defines."""
+    """(old IRI, new IRI), sorted: each renamed module's ontology and every term its final release defines. A new IRI that
+    src/ has since deprecated is followed to its final replacement, so no data lands on a deprecated term (#374)."""
     from rdflib import Graph, URIRef
 
     renames = mr.load(root)
-    terms = term_renames(root)
+    replaced = replacements(root)
+    terms = migration_terms(root)
     pairs = set(terms.items())
     for new, old in sorted(renames.items()):
         snapshot = final_release(root, old)
@@ -80,7 +120,7 @@ def mapping_pairs(root=ROOT):
         for term in set(graph.subjects()) | set(graph.objects()):
             if isinstance(term, URIRef) and (str(term) == base or str(term).startswith(base + "#")):
                 renamed = mr.rename_iri(str(term), renames)
-                pairs.add((str(term), terms.get(renamed, renamed)))
+                pairs.add((str(term), final_replacement(terms.get(renamed, renamed), replaced)))
     return sorted(pairs)
 
 
@@ -124,7 +164,7 @@ def rewrite_graph_file(source, target, root=ROOT):
     if fmt is None:
         raise SystemExit(f"{source}: unknown RDF format; use `links` to rewrite it as text")
     renames = mr.load(root)
-    terms = term_renames(root)
+    terms = migration_terms(root)
     if fmt in DATASET_FORMATS:
         data, out = Dataset(), Dataset()
         data.parse(str(source), format=fmt)
@@ -145,7 +185,7 @@ def rewrite_graph_file(source, target, root=ROOT):
 
 def rewrite_text(text, root=ROOT):
     """The text with every old ontology, term and image address of a renamed module replaced; version IRIs are kept."""
-    return rename_terms_in_text(mr.rewrite_text(text, mr.load(root)), term_renames(root))
+    return rename_terms_in_text(mr.rewrite_text(text, mr.load(root)), migration_terms(root))
 
 
 def default_target(source):

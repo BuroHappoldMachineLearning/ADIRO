@@ -1,3 +1,9 @@
+## 2026-12-08 - migration: the mapping follows `isReplacedBy` to the final replacement ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374))
+
+`scripts/migrate_aec_to_adiro.py`: `replacements()` reads every `owl:deprecated` term of `src/` with its `dcterms:isReplacedBy` (more than one fails), and `final_replacement()` follows it until a term that is not deprecated (a cycle fails with the chain). The mapping applies it to every target, and the `rewrite` and `links` commands use the same targets (`migration_terms()`), so the three agree; `config/term_renames.json` and `term_renames()` stay the history. `docs/migrating-from-aec.md` says so. Tests: no target of the mapping is deprecated; a chain A -> B -> C maps to C; a cycle fails; a term that is not deprecated is not followed; the two `inlineReferencesLayout` rows land on `adsym:referencesLayout` (skipped until [#344](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/344) deprecates the symbology property).
+- Verified: on `main` the regenerated mapping is unchanged (no target is deprecated yet); in a throwaway worktree with #344 merged, the two rows move to `referencesLayout` and the skipped test runs and passes. The tests as CI runs them.
+- Next: once #344 is merged, merge `main` here and regenerate `migration/aec_to_adiro.ttl` (or let whichever lands second do it); the published-mapping test fails until then, which is the reminder.
+
 ## 2026-12-08 - [#362](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/362): `ReferenceMembersField` renamed `ReferenceIdentifiersField`, and the review applied ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356))
 
 Applied the maintainer's [decision](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/362#issuecomment-7517815901) and the [review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/362#pullrequestreview-6241522594) on the author's branch, after merging `main` (no conflict).

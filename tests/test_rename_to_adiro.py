@@ -239,3 +239,53 @@ def test_a_term_moved_to_another_module_keeps_its_name_and_changes_its_namespace
     text = f"<{DM}ReferenceExpression> <{DM}denotesDrawingSheet> <{DM}DrawingSheet> <{W3ID}aec_drawing_metadata#LayoutIdentifierMention>"
     assert mig.rewrite_text(text, ROOT).split() == [
         f"<{CS}ReferenceExpression>", f"<{CS}denotesDrawingSheet>", f"<{DM}DrawingSheet>", f"<{CS}LayoutIdentifierMention>"]
+
+
+# --- the mapping lands on the final replacement, never on a deprecated term (#374) ------------------------------------
+def deprecated_in_src():
+    graph = Graph()
+    for path in (ROOT / "src").glob("*.ttl"):
+        graph.parse(str(path), format="turtle")
+    return {str(term) for term in graph.subjects(OWL.deprecated, Literal(True))}
+
+
+def test_no_target_of_the_published_mapping_is_a_deprecated_term():
+    deprecated = deprecated_in_src()
+    landing = {new for _, new in mig.mapping_pairs(ROOT) if new in deprecated}
+    assert not landing, f"the mapping sends data to deprecated terms: {sorted(landing)}"
+
+
+def write_src(tmp_path, statements):
+    (tmp_path / "src").mkdir()
+    (tmp_path / "src" / "x.ttl").write_text(
+        "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n@prefix dcterms: <http://purl.org/dc/terms/> .\n"
+        "@prefix : <https://ex.org/x#> .\n" + statements, encoding="utf-8")
+    return mig.replacements(tmp_path)
+
+
+def test_a_chain_of_replacements_is_followed_to_its_end(tmp_path):
+    replaced = write_src(tmp_path, ":A owl:deprecated true ; dcterms:isReplacedBy :B .\n"
+                                   ":B owl:deprecated true ; dcterms:isReplacedBy :C .\n:C a owl:Class .\n")
+    assert mig.final_replacement("https://ex.org/x#A", replaced) == "https://ex.org/x#C"
+    assert mig.final_replacement("https://ex.org/x#C", replaced) == "https://ex.org/x#C"
+
+
+def test_a_cycle_of_replacements_fails_with_the_chain(tmp_path):
+    replaced = write_src(tmp_path, ":A owl:deprecated true ; dcterms:isReplacedBy :B .\n"
+                                   ":B owl:deprecated true ; dcterms:isReplacedBy :A .\n")
+    with pytest.raises(SystemExit, match="cycle: https://ex.org/x#A -> https://ex.org/x#B -> https://ex.org/x#A"):
+        mig.final_replacement("https://ex.org/x#A", replaced)
+
+
+def test_a_term_that_is_not_deprecated_is_not_followed(tmp_path):
+    replaced = write_src(tmp_path, ":A dcterms:isReplacedBy :B .\n")
+    assert mig.final_replacement("https://ex.org/x#A", replaced) == "https://ex.org/x#A"
+
+
+def test_the_inline_references_layout_rows_land_on_references_layout():
+    if CS + "inlineReferencesLayout" not in deprecated_in_src():
+        pytest.skip("adsym:inlineReferencesLayout is deprecated by #343 (PR #344); this runs once it is merged")
+    pairs = dict(mig.mapping_pairs(ROOT))
+    for old in (W3ID + "aec_drawing_metadata#inlineReferencesLayout", DM + "inlineReferencesLayout"):
+        assert pairs[old] == CS + "referencesLayout"
+    assert mig.rewrite_text(f"<{DM}inlineReferencesLayout>", ROOT) == f"<{CS}referencesLayout>"
