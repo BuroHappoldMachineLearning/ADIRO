@@ -69,23 +69,32 @@ dv:MentionTarget a sh:NodeShape ;
 # "3" within drawing S601, so two layouts of S601 numbered "3" make it ambiguous. A drawing may print two series that both
 # start at "1", and then the printed reference is ambiguous to a reader too: a warning, raised when the drawing-set index is
 # reviewed, not a violation. It reads the layouts and numbers as they are, that is, the accepted and promoted ones.
+# A drawing is a DrawingSheet or anything with a hasLayout (its domain, which a run does not infer). Its layouts are those
+# linked by hasLayout, or by contains (which hasLayout specialises) to a node typed Layout. Two numbers are the same when
+# their lexical forms are equal once the white space around them is removed, whatever their datatype or language tag:
+# " 3" and "3" are the same number. Case and leading zeros are kept: "A" and "a", "03" and "3" are different numbers, since
+# a drawing may print both. There is one result per drawing and duplicated number, however many layouts share it, and the
+# message names the number.
 dv: sh:declare [ sh:prefix "admeta" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_metadata#"^^xsd:anyURI ] .
 
 dv:LayoutNumbersUniqueWithinADrawing a sh:NodeShape ;
     sh:targetClass admeta:DrawingSheet ;
+    sh:targetSubjectsOf admeta:hasLayout ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
         sh:severity sh:Warning ;
-        sh:message "Two layouts of a drawing have the same layout number, so a reference to that number is ambiguous." ;
+        sh:message "Two layouts of a drawing have the same layout number \"{?value}\", so a reference to that number is ambiguous." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?value WHERE {
-                $this admeta:hasLayout ?a , ?b .
+            SELECT DISTINCT $this ?value WHERE {
+                { $this admeta:hasLayout ?a } UNION { $this admeta:contains ?a . ?a a admeta:Layout }
+                { $this admeta:hasLayout ?b } UNION { $this admeta:contains ?b . ?b a admeta:Layout }
                 FILTER (STR(?a) < STR(?b))
-                ?a admeta:layoutIdentifier ?value .
-                ?b admeta:layoutIdentifier ?other .
-                FILTER (STR(?value) = STR(?other))
+                ?a admeta:layoutIdentifier ?first .
+                ?b admeta:layoutIdentifier ?second .
+                BIND (REPLACE(STR(?first), "^\\\\s+|\\\\s+$", "") AS ?value)
+                FILTER (?value = REPLACE(STR(?second), "^\\\\s+|\\\\s+$", ""))
             }
         """
     ] .
