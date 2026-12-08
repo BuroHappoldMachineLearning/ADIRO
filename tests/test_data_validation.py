@@ -549,3 +549,73 @@ def test_a_time_with_no_zone_against_one_with_a_zone_names_the_missing_zone():
     messages = check_times(body)
     assert ZONE.format("prov:endedAtTime") in messages and ZONE.format("adprov:inferredAt") in messages
     assert ZONE.format("prov:startedAtTime") not in messages
+
+
+# --- UC-03: the target edges of a reference and their assertions (#355) ------------------------------------------------
+TARGETS = """:S601 admeta:hasLayout :S601-3 , :S601-4 . :S602 admeta:hasLayout :S602-3 .
+:ref a adsym:InlineLayoutDrawingReference ; admeta:contains :dn , :l3 , :l4 .
+:dn a adsym:DrawingIdentifierMention . :l3 a adsym:LayoutIdentifierMention . :l4 a adsym:LayoutIdentifierMention .
+:d1 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    adprov:hasValueEntity :S601 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
+:b3 a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l3 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+    adprov:hasValueEntity :S601-3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
+:b4 a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l4 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+    adprov:hasValueEntity :S601-4 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
+"""
+TWO_DRAWINGS = "A drawing identifier mention has at most one accepted ReferencedDrawingField assertion in force: supersede or reject the other."
+WRONG_DRAWING = "An accepted ReferencedLayoutField assertion in force targets a Layout of the drawing the reference's drawing number is accepted as naming."
+WRONG_DRAWING_EDGE = "A reference's referencesLayout target is a Layout of the drawing its drawing number denotes."
+OTHER_NUMBER = "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (assertedBy)."
+
+
+def target_messages(body):
+    return sorted(r["message"] for r in check_assertions(TARGETS + body) if r["severity"] == "Violation")
+
+
+def test_a_reference_with_one_drawing_and_a_layout_target_per_number_conforms():
+    assert target_messages("") == []
+
+
+def test_two_accepted_drawing_targets_in_force_for_one_mention_are_reported():
+    second = """:d2 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    adprov:hasValueEntity :S602 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
+"""
+    assert target_messages(second).count(TWO_DRAWINGS) == 2
+    # Pending, the same drawing again, or superseding the first: no conflict.
+    assert TWO_DRAWINGS not in target_messages(second.replace("adprov:Accepted ; adprov:acceptedBy :reviewer", "adprov:Pending"))
+    assert target_messages(second.replace(":S602 ;", ":S601 ;")) == []
+    assert TWO_DRAWINGS not in target_messages(second.replace(":S602 ;", ":S602 ; adprov:supersedes :d1 ;"))
+
+
+def test_a_layout_target_left_on_a_drawing_the_reference_no_longer_names_is_reported():
+    correction = """:d2 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    adprov:hasValueEntity :S602 ; adprov:supersedes :d1 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
+"""
+    assert target_messages(correction) == [WRONG_DRAWING, WRONG_DRAWING]
+    # Rejecting the layout assertions made within the old drawing clears it.
+    rejected = (TARGETS + correction).replace("adprov:hasValueEntity :S601-3 ; adprov:hasAcceptance adprov:Accepted",
+                                              "adprov:hasValueEntity :S601-3 ; adprov:hasAcceptance adprov:Rejected")
+    rejected = rejected.replace("adprov:hasValueEntity :S601-4 ; adprov:hasAcceptance adprov:Accepted",
+                                "adprov:hasValueEntity :S601-4 ; adprov:hasAcceptance adprov:Rejected")
+    assert [r for r in check_assertions(rejected) if r["severity"] == "Violation"] == []
+
+
+def test_the_edge_rule_reports_a_promoted_layout_of_another_drawing():
+    edges = """:ref a adsym:InlineLayoutDrawingReference ; admeta:contains :dn , :l3 ; adsym:referencesLayout :S601-3 .
+:dn a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :S602 . :l3 a adsym:LayoutIdentifierMention .
+:S601 admeta:hasLayout :S601-3 . :S602 admeta:hasLayout :S602-3 .
+"""
+    assert [r["message"] for r in check(edges) if r["severity"] == "Violation"] == [WRONG_DRAWING_EDGE]
+    assert [r for r in check(edges.replace("denotesDrawingSheet :S602", "denotesDrawingSheet :S601")) if r["severity"] == "Violation"] == []
+    # A marker that names no drawing is not checked.
+    marker = ":sym a adsym:ReferenceSymbol ; adsym:referencesLayout :S601-3 .\n:S601 admeta:hasLayout :S601-3 .\n"
+    assert [r for r in check(marker) if r["severity"] == "Violation"] == []
+
+
+def test_a_layout_target_supersedes_only_one_read_from_the_same_printed_number():
+    other_number = TARGETS.replace("adprov:hasValueEntity :S601-4 ;", "adprov:hasValueEntity :S601-4 ; adprov:supersedes :b3 ;")
+    assert [r["message"] for r in check_assertions(other_number) if r["severity"] == "Violation"] == [OTHER_NUMBER]
+    same_number = """:b3new a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l3 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+    adprov:hasValueEntity :S601-3 ; adprov:supersedes :b3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
+"""
+    assert target_messages(same_number) == []
