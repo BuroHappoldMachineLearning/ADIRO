@@ -14,6 +14,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ### Changed
 - **The definition of `AssertionOutcome`** ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) reads "when it settled on no value", not "when it found no value", since an `Inconclusive` step found something.
 - **The definition of `AssertionOutcome`** ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)) adds "or why it did not search", for `NotAttempted`.
+- **The definition of `hasOutcome`** ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)) reads like that of `AssertionOutcome`: what the search for the field found, when it settled on no value, or why it did not search, since a `NotAttempted` step did not search.
 - **Runs, the extraction job they belong to, and when they start and end** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249), scope decided in [Discussion #251](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/251)). The `prov:startedAtTime` stub's comment says it records when a run and when a job started, and that a step may record it too; the `dcterms:isPartOf` stub's comment says a run is part of the extraction job it belongs to (a `prov:Activity`), including a run started again with the same settings after one that recorded nothing; `InferenceMeta`'s comment says a run records `prov:endedAtTime` only when it completed its work. How long a job or a step took is left out of scope.
 
 ## [2.3.2] — 2026-11-30

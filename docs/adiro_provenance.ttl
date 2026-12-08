@@ -534,11 +534,13 @@ ct:Organisation rdf:type owl:Class ;
 #    Classes - the outcome and the acceptance of an assertion
 #
 #    Two independent axes. The OUTCOME says what a search for a field found
-#    when it found no value; an assertion that has a value needs none. The
-#    ACCEPTANCE says whether the assertion was taken into the direct
-#    properties (see mapsToFieldProperty). The values of the outcome follow
-#    the ground-truth observation statuses (present, empty, illegible,
-#    absent). Both lists are closed enumerations.
+#    when it settled on no value, or why it did not search; an assertion
+#    that has a value needs none. The ACCEPTANCE says whether the assertion
+#    was taken into the direct properties (see mapsToFieldProperty). Empty,
+#    Illegible and NotPrinted follow the ground-truth observation statuses
+#    (empty, illegible, absent; present is a value); NotFound, Failed,
+#    Inconclusive and NotAttempted are the extraction's own. Both lists are
+#    closed enumerations.
 #################################################################
 
 :AssertionOutcome rdf:type owl:Class ;
@@ -604,7 +606,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasOutcome rdf:type owl:ObjectProperty ;
     rdfs:label "hasOutcome" ;
-    skos:definition "What the search for this field found, when it found no value (an AssertionOutcome)."@en ;
+    skos:definition "What the search for this field found, when it settled on no value, or why it did not search (an AssertionOutcome)."@en ;
     rdfs:comment "An assertion with a hasLiteralValue or a hasValueEntity has no outcome." ;
     rdfs:domain :FieldAssertion ;
     rdfs:range :AssertionOutcome .

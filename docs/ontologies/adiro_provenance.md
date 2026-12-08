@@ -325,7 +325,7 @@ Links an inferred entity (a [FieldAssertion](#FieldAssertion), a [BoundingBox](a
 
 ### hasOutcome {#hasOutcome}
 
-What the search for this field found, when it found no value (an [AssertionOutcome](#AssertionOutcome)).
+What the search for this field found, when it settled on no value, or why it did not search (an [AssertionOutcome](#AssertionOutcome)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasOutcome`
 - **Comment:** An assertion with a [hasLiteralValue](#hasLiteralValue) or a [hasValueEntity](#hasValueEntity) has no outcome.
