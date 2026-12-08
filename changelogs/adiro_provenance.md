@@ -5,6 +5,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **A run that continues an interrupted one** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). The PROV-O property `prov:wasInformedBy` is declared as a typing stub, with no axioms: a run restarted after an interruption is `prov:wasInformedBy` the earlier run, whose recorded work it used to decide what to skip. It links two runs; a step stays part of its run (`dcterms:isPartOf`).
+- **A version of an index names the version it revises** ([#371](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/371)). The PROV-O property `prov:wasRevisionOf` is declared as a typing stub, with no axioms: a new version of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03, records the version it revises, so the results linked against an earlier version can be found and linked again.
+
+### Changed
+- **Runs, the extraction job they belong to, and when they start and end** ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249), scope decided in [Discussion #251](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/251)). The `prov:startedAtTime` stub's comment says it records when a run and when a job started, and that a step may record it too; the `dcterms:isPartOf` stub's comment says a run is part of the extraction job it belongs to (a `prov:Activity`), including a run started again with the same settings after one that recorded nothing; `InferenceMeta`'s comment says a run records `prov:endedAtTime` only when it completed its work. How long a job or a step took is left out of scope.
+
 ## [2.3.2] — 2026-11-30
 
 ### Changed
