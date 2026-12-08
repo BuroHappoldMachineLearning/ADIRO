@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.25 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.26 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -73,7 +73,7 @@ WHERE {
 }
 ```
 
-An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history).)*
+An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`, `Failed`, `Inconclusive`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history) and [v0.26](#9-version-history).)*
 
 **Supersession takes effect when the superseding assertion is accepted.** An assertion that `supersedes` another proposes to replace it; until it is accepted, the earlier one stays in force, so an unreviewed re-extraction does not remove a reviewed value. A person's correction is an assertion that person accepts, so it takes effect at once. A value known to be wrong is withdrawn by rejecting its own assertion, whether or not a replacement is ready. An accepted assertion withdraws every assertion it supersedes, directly or through a chain, even when an assertion in between was never accepted, so a chain gives at most one value. Every assertion stays as a record, and no timestamp decides. *(Added in [v0.16](#9-version-history).)*
 
@@ -345,7 +345,7 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 4.3 | For drawing "ST-101 Rev C", who was the approving authority?   |
 | CQ 4.4 | Which drawings have no recorded author, neither their own nor a revision's? *(Added in [v0.8](#9-version-history).)* |
 | CQ 4.5 | Which drawings have no recorded checker, or no recorded approver? *(Added in [v0.8](#9-version-history).)* |
-| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history) and [v0.18](#9-version-history).)* |
+| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history) and [v0.26](#9-version-history).)* |
 
 CQ 3.4 and CQ 4.4 as queries (CQ 4.5 is the same pattern with `isCheckedBy` or `isApprovedBy` alone, without the path through the revisions, which is for the author only):
 
@@ -400,7 +400,7 @@ SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 
 The query reads the assertions about the drawing and about each of its revisions, following the reading convention of CQ 4.4, and gives one row per assertion, with its subject, so the causes of several revisions stay apart. An assertion has one value or one outcome, and one acceptance; one that records two (malformed data) gives a row for each, so the disagreement is visible. An assertion superseded by an accepted one is not read, as in the promotion; one superseded only by a pending or rejected assertion is still in force and has its row. The acceptance and the outcome are separate columns; an assertion with no acceptance recorded is `Pending`. The reason:
 
-- `NotPrinted` is a defect of the drawing; `NotFound` and `Failed` (a step that did not complete) are retried; `Empty` and `Illegible` are reviewed. The acceptance column says whether that finding was accepted or still awaits review.
+- `NotPrinted` is a defect of the drawing; `NotFound` and `Failed` (a step that did not complete) are retried; `Empty`, `Illegible` and `Inconclusive` (a step that found something but settled on no value) are reviewed. The acceptance column says whether that finding was accepted or still awaits review.
 - `Pending` is a value found and awaiting acceptance.
 - `Rejected` is an assertion a person or a rule rejected; its value or outcome is in its columns for inspection, and it is neither a finding nor awaiting review.
 - `AcceptedNotPromoted` is an accepted value that the [promotion](#21-entities) has not yet turned into `isAuthoredBy`.
@@ -969,7 +969,7 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:revisionCode`        | `adiro_drawing_metadata` | NEW    | CQ 3.1, CQ 3.3                                 | FR 3                               |
 | `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ-I 1                         | FR 3                               |
 | `adprov:Person`                 | `adiro_provenance`       | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
-| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 4, FR 11 |
+| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 4, FR 11 |
 | `adprov:AcceptanceStatus` (`Pending`, `Accepted`, `Rejected`), `adprov:hasAcceptance` | `adiro_provenance` | NEW | CQ 4.6 | FR 4 |
 | `adprov:supersedes`             | `adiro_provenance`       | NEW    | CQ 4.6                                         | FR 4                               |
 | `adprov:acceptedBy` | `adiro_provenance` | NEW | CQ 10.3 | FR 4 |
@@ -1048,7 +1048,15 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.25 (current — draft)
+### v0.26 (current — draft)
+
+Changes from v0.25, made when the outcome `Inconclusive` was added to `adiro_provenance` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)). MINOR: the released CQ 4.6 query already returns any outcome as its reason, so no requirement or question changes what it asks; the page now names the new value.
+
+- **CQ 4.6 gains the reason `Inconclusive`** (§4): a step that found something but settled on no value, reviewed like `Empty` and `Illegible`. A test pins it (`tests/test_uc01_competency_queries.py`).
+- **The outcome-only assertions the promotion leaves out** (§2.1) are listed in full: `Failed`, missing since v0.18, and `Inconclusive`.
+- **The `AssertionOutcome` row of §6** lists `Inconclusive`.
+
+### v0.25 (draft)
 
 Changes from v0.24, made when interrupted runs and their continuation were modelled for UC-01 ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). MAJOR in substance (a requirement amended and competency questions added); the number stays in the 0.x series because the document is still a draft:
 

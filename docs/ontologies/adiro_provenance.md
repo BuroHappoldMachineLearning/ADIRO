@@ -720,7 +720,7 @@ The field is printed on the drawing but cannot be read. The ground-truth observa
 The step found something but could not settle on a value.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Inconclusive`
-- **Comment:** Unlike [NotFound](#NotFound), something was found; unlike [Failed](#Failed), the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph that the assertion identifies. It is reviewed. Not a ground-truth observation status: it is the extraction's own.
+- **Comment:** Unlike [NotFound](#NotFound), something was found; unlike [Failed](#Failed), the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own.
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
 ### Not found {#NotFound}
