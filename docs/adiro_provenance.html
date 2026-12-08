@@ -1620,7 +1620,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step).</p></td>
+              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step). After an <a href="ontologies/adiro_provenance/#EntityLinking">EntityLinking</a> step, <a href="ontologies/adiro_provenance/#NotFound">NotFound</a> means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.</p></td>
             </tr>
             <tr>
               <th>
@@ -2612,7 +2612,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>What kind of step of an extraction this <a href="#InferenceMeta">InferenceMeta</a> is (a <a href="#StepKind">StepKind</a>): a region detection, a text recognition or a field extraction.</p></td>
+              <td><p>What kind of step of an extraction this <a href="#InferenceMeta">InferenceMeta</a> is: one of the values of <a href="#StepKind">StepKind</a>.</p></td>
             </tr>
             <tr>
               <th>
@@ -3741,12 +3741,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#InferredEntity">Inferred Entity</a>
+                  <a href="#InferenceMeta">Inference Meta</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#InferenceMeta">Inference Meta</a>
+                  <a href="#InferredEntity">Inferred Entity</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>

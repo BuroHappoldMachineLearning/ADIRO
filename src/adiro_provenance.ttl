@@ -509,7 +509,7 @@ ct:Organisation rdf:type owl:Class ;
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
     skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
-    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an errorMessage on the step)." ;
+    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an errorMessage on the step). After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
     owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
@@ -528,7 +528,7 @@ ct:Organisation rdf:type owl:Class ;
     rdfs:label "Entity linking" ;
     skos:altLabel "Entity resolution" , "Resolution" ;
     skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
-    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. NotFound after it means that the identifier was read and no entity in the index matched it, not that nothing was read." .
+    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;
@@ -569,7 +569,7 @@ ct:Organisation rdf:type owl:Class ;
 :NotFound rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Not found" ;
     skos:definition "A model searched where the field is expected and matched nothing."@en ;
-    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing." .
+    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step (hasStepKind): after an EntityLinking step, it is an entry of the index, not the field on the drawing." .
 
 :Failed rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Failed" ;
@@ -621,7 +621,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasStepKind rdf:type owl:ObjectProperty ;
     rdfs:label "hasStepKind" ;
-    skos:definition "What kind of step of an extraction this InferenceMeta is (a StepKind): a region detection, a text recognition or a field extraction."@en ;
+    skos:definition "What kind of step of an extraction this InferenceMeta is: one of the values of StepKind."@en ;
     rdfs:domain :InferenceMeta ;
     rdfs:range :StepKind .
 

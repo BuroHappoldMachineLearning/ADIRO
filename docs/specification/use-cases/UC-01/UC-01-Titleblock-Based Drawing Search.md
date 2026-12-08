@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.25 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.26 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -36,7 +36,7 @@ Things that exist independently and will become OWL Classes.
 | `FilePage`          | `adiro_provenance`                    | NEW    | One page of a file, counted from 1; the drawing is on a page, not on a file. *(Added in [v0.9](#9-version-history).)* |
 | `Configuration`     | `adiro_provenance`                    | NEW    | The settings a step of an extraction used (a prompt, rendering settings), kept as text. *(Added in [v0.17](#9-version-history).)* |
 | `TextReading`       | `adiro_provenance`                    | NEW    | The text a step read from a title block or a whole page, or why it read none. *(Added in [v0.18](#9-version-history).)* |
-| `StepKind`          | `adiro_provenance`                    | NEW    | What a step of an extraction did: region detection, text recognition or field extraction. *(Added in [v0.18](#9-version-history).)* |
+| `StepKind`          | `adiro_provenance`                    | NEW    | What a step of an extraction did. UC-01 uses region detection, text recognition and field extraction; the list has other values, such as entity linking, which UC-01 does not use. *(Added in [v0.18](#9-version-history); amended in [v0.26](#9-version-history).)* |
 | `Discipline`        | `adiro_discipline_core`                 | REUSE  | Existing class hierarchy (`Structural`, `MEP`, `Architectural`, …).                      |
 | `StatusCode`        | `adiro_drawing_metadata`              | NEW    | Approval state (IFC, IFR, AFC…) expressed as a controlled vocabulary.                    |
 | `DrawingPackage`    | `adiro_drawing_metadata`              | NEW    | Drawings are grouped into volumes or packages within a project.                          |
@@ -1048,7 +1048,13 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.25 (current — draft)
+### v0.26 (current — draft)
+
+Correction from v0.25, made when the step kind `EntityLinking` was added to `adiro_provenance` ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)). MINOR: no entity, attribute, relation or competency question changes.
+
+- **The `StepKind` row of §2.1** read as the full list of step kinds (region detection, text recognition, field extraction). It now says these are the kinds UC-01 uses and that the list has others, such as entity linking, which UC-03 uses. The terms UC-01 derives (FR 11, §6) are unchanged.
+
+### v0.25 (draft)
 
 Changes from v0.24, made when interrupted runs and their continuation were modelled for UC-01 ([#249](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/249)). MAJOR in substance (a requirement amended and competency questions added); the number stays in the 0.x series because the document is still a draft:
 
