@@ -7,6 +7,11 @@
 #
 # Severity: sh:Violation. A run or a step with two starts, or one that ends before it starts, is a recording error: the
 # order of the runs of a job (CQ 10.6) is read from their starts.
+#
+# A time records its time zone ("Z" or an offset such as "+01:00"): two times are compared as instants only when both have
+# one. A time with no zone cannot be ordered against one with a zone, and sh:lessThanOrEquals then reports the pair as
+# though it were in the wrong order; the time-zone warning below names the real cause. A warning, so data that passed still
+# passes.
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
@@ -38,4 +43,25 @@ dv:StepTimes a sh:NodeShape ;
         sh:lessThanOrEquals adprov:inferredAt ;
         sh:message "A step does not end (adprov:inferredAt) before it starts (prov:startedAtTime)." ;
         sh:severity sh:Violation ;
+    ] .
+
+# Every start and end records its time zone.
+dv:TimeZone a sh:NodeShape ;
+    sh:targetSubjectsOf prov:startedAtTime , prov:endedAtTime , adprov:inferredAt ;
+    sh:severity sh:Warning ;
+    sh:property [
+        sh:path prov:startedAtTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: prov:startedAtTime has none." ;
+        sh:severity sh:Warning ;
+    ] , [
+        sh:path prov:endedAtTime ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: prov:endedAtTime has none." ;
+        sh:severity sh:Warning ;
+    ] , [
+        sh:path adprov:inferredAt ;
+        sh:pattern "(Z|[+-][0-9]{2}:[0-9]{2})$" ;
+        sh:message "A time records its time zone (Z or an offset such as +01:00), so it can be compared with other times: adprov:inferredAt has none." ;
+        sh:severity sh:Warning ;
     ] .

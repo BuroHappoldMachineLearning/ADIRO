@@ -617,8 +617,15 @@ PREFIX dcterms:  <http://purl.org/dc/terms/>
 
 # CQ 10.5: the runs with no end recorded, their last recorded work, and the run that continued each
 SELECT DISTINCT ?run ?started ?lastWork ?continuedBy WHERE {
-  ?step a adprov:InferenceMeta ;
-        dcterms:isPartOf ?run .
+  # a run: what a step is part of, or, when it recorded no step, what shares its job with a run that did
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?sharedJob .
+    ?sibling dcterms:isPartOf ?sharedJob .
+    ?siblingStep a adprov:InferenceMeta ;
+                 dcterms:isPartOf ?sibling .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
   FILTER NOT EXISTS { ?run prov:endedAtTime ?ended }
   OPTIONAL { ?run prov:startedAtTime ?started }
   OPTIONAL {
@@ -640,8 +647,15 @@ PREFIX dcterms:  <http://purl.org/dc/terms/>
 
 # CQ 10.6: the runs of each extraction job, each with its start, its end or last recorded work, whether it completed, and the run it continues
 SELECT DISTINCT ?job ?run ?started ?end ?completed ?continues WHERE {
-  ?step a adprov:InferenceMeta ;
-        dcterms:isPartOf ?run .
+  # a run: what a step is part of, or, when it recorded no step, what shares its job with a run that did
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?sharedJob .
+    ?sibling dcterms:isPartOf ?sharedJob .
+    ?siblingStep a adprov:InferenceMeta ;
+                 dcterms:isPartOf ?sibling .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
   # the job a run is part of; a run that records none is a job of its own
   OPTIONAL { ?run dcterms:isPartOf ?jobOfRun }
   BIND (COALESCE(?jobOfRun, ?run) AS ?job)
@@ -662,7 +676,7 @@ SELECT DISTINCT ?job ?run ?started ?end ?completed ?continues WHERE {
 ORDER BY ?job ?started
 ```
 
-The queries read the data as written, with no inference. A run is recognised by its steps, as in CQ 10.2, so a step, which may also record `prov:startedAtTime`, is never taken for a run, nor is a job, which has runs and no steps of its own. A run's job is read from `dcterms:isPartOf` and not from `prov:wasInformedBy`, so a run started again with the same settings after one that recorded nothing is in the job too, and a run that records no job is listed as a job of its own.
+The queries read the data as written, with no inference. A run is recognised by its steps, as in CQ 10.2, or, when it was stopped before it recorded a step (a model that would not load, refused credentials), by the job it shares with a run that recorded one; such a run is listed with no last work and as not completed. A step, which may also record `prov:startedAtTime`, is never taken for a run, nor is a job, which has runs and no steps of its own. A run's job is read from `dcterms:isPartOf` and not from `prov:wasInformedBy`, so a run started again with the same settings after one that recorded nothing is in the job too, and a run that records no job is listed as a job of its own.
 
 ### CQ Group 11 — Text Read from a Drawing (validates FR 11)
 
