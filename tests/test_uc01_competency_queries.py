@@ -255,6 +255,21 @@ def test_the_promotion_gives_a_direct_statement_only_for_an_accepted_assertion_w
     assert promoted == {("d1", "drawingTitle", "Ground floor plan"), ("d1", "isAuthoredBy", "jsmith"), ("d4", "drawingTitle", "Corrected title")}
 
 
+def test_the_promotion_writes_the_type_of_a_detection_only_from_an_accepted_type_assertion():
+    """TypeField maps to rdf:type, so the same promotion query writes a detected entity's type (#348, #376)."""
+    from rdflib import RDF
+
+    data = """@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+:accepted a adprov:FieldAssertion ; adprov:assertedAbout :det1 ; adprov:assertsFieldKind adprov:TypeField ; adprov:hasAcceptance adprov:Accepted ; adprov:hasValueEntity admeta:Titleblock .
+:pending a adprov:FieldAssertion ; adprov:assertedAbout :det2 ; adprov:assertsFieldKind adprov:TypeField ; adprov:hasAcceptance adprov:Pending ; adprov:hasValueEntity adsym:ReferenceSymbol .
+:rejected a adprov:FieldAssertion ; adprov:assertedAbout :det3 ; adprov:assertsFieldKind adprov:TypeField ; adprov:hasAcceptance adprov:Rejected ; adprov:hasValueEntity adsym:ReferenceSymbol .
+"""
+    graph = Graph().parse(str(ROOT / "src" / "adiro_provenance.ttl"), format="turtle")
+    graph.parse(data=PREFIXES + data, format="turtle")
+    promoted = {(str(s).rsplit("#", 1)[-1], p, str(o).rsplit("#", 1)[-1]) for s, p, o in graph.query(recorded_query("# Promotion"))}
+    assert promoted == {("det1", RDF.type, "Titleblock")}
+
+
 # --- supersession takes effect when the superseding assertion is accepted, through a chain (#221) --------------------
 TITLE = ":kindTitle adprov:mapsToFieldProperty admeta:drawingTitle .\n"
 ACCEPTED = "adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer"

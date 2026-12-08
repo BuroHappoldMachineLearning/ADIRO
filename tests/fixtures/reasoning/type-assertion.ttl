@@ -1,0 +1,59 @@
+# A reasoning fixture: the type of a detection recorded as a type assertion and promoted (#348, #376).
+#
+# It owl:imports every module, so the properties below parse as the object and datatype properties they are. Without
+# the imports they parse as annotation properties and the OWL 2 DL check fails for that reason alone ("Cannot pun
+# between properties"), whatever the pattern (#348, condition 5). tests/test_reasoning_fixtures.py checks the imports.
+#
+# Run the same checks as scripts/run_reasoning.sh over it, from the repository root:
+#   java -jar .tools/robot.jar merge --catalog src/catalog-v001.xml --input tests/fixtures/reasoning/type-assertion.ttl \
+#     reason --reasoner hermit validate-profile --profile DL
+
+@prefix :       <https://w3id.org/adiro/tests/type-assertion#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix adgeom: <https://w3id.org/adiro/adiro_geometry#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#> .
+
+<https://w3id.org/adiro/tests/type-assertion> a owl:Ontology ;
+    owl:imports <https://w3id.org/adiro/adiro_provenance> ,
+                <https://w3id.org/adiro/adiro_geometry> ,
+                <https://w3id.org/adiro/adiro_drawing_metadata> ,
+                <https://w3id.org/adiro/adiro_drawing_symbology> ,
+                <https://w3id.org/adiro/adiro_discipline_core> ,
+                <https://w3id.org/adiro/adiro_facade_discipline> .
+
+:step a adprov:InferenceMeta ;
+    adprov:hasStepKind adprov:RegionDetection .
+
+# Accepted at the confidence gate: the type assertion, and the type that promotion wrote.
+:det1 adgeom:hasBoundingBox :box1 ;
+    a adsym:ReferenceSymbol .
+:box1 a adgeom:BoundingBox .
+:typeOfDet1 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det1 ;
+    adprov:assertsFieldKind adprov:TypeField ;
+    adprov:hasValueEntity adsym:ReferenceSymbol ;
+    adprov:hasConfidence "0.91"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Accepted .
+# Its runner-up class, kept as a second, pending assertion.
+:runnerUpOfDet1 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det1 ;
+    adprov:assertsFieldKind adprov:TypeField ;
+    adprov:hasValueEntity admeta:Titleblock ;
+    adprov:hasConfidence "0.06"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Pending .
+
+# Rejected by a person: the detected entity is never typed.
+:det2 adgeom:hasBoundingBox :box2 .
+:box2 a adgeom:BoundingBox .
+:typeOfDet2 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det2 ;
+    adprov:assertsFieldKind adprov:TypeField ;
+    adprov:hasValueEntity adsym:ReferenceSymbol ;
+    adprov:hasConfidence "0.55"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Rejected .

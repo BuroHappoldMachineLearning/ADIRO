@@ -352,7 +352,7 @@ What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is (a [S
 For object-valued field kinds, the entity that is the asserted value - e.g. a [Person](#Person) or [Organisation](#Organisation).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasValueEntity`
-- **Comment:** Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable.
+- **Comment:** Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of [TypeField](#TypeField), whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### inferredBy {#inferredBy}
@@ -758,3 +758,19 @@ A step that reads the text of a region or of a whole page, as it is printed, int
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#TextRecognition`
 - **Type:** [Step Kind](#StepKind)
+
+## Concepts
+
+### Other concepts
+
+Concepts in no scheme of this ontology.
+
+#### Type Field {#TypeField}
+
+The field kind of an assertion that the entity it is about ([assertedAbout](#assertedAbout)) is an individual of a class, the class being the assertion's value ([hasValueEntity](#hasValueEntity)); an accepted assertion of this kind is promoted to rdf:type.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#TypeField`
+- **Comment:** Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an [InferredEntity](#InferredEntity), and the box itself is not given the detected class. The value is a named class of the suite, never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome ([hasOutcome](#hasOutcome)) and no value. An uncertain detection may keep its runner-up class as a second, [Pending](#Pending) assertion. A later step that reads detected types reads the assertions that are [Accepted](#Accepted) or Pending. The kind is kept out of every field-kind scheme, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is, so an extraction never looks for it on a drawing.
+- **Type:** [Field Kind](#FieldKind)
+- **expectedRange:** `owl:Class`
+- **mapsToFieldProperty:** `rdf:type`
