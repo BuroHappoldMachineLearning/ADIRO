@@ -163,14 +163,14 @@
     rdfs:range admeta:Layout .
 
 #################################################################
-#    Field kind — UC-03 the printed numbers of a reference
+#    Field kind — UC-03 the identifiers printed in a reference
 #
-#    The field kind of an assertion about a whole reference, when no
-#    single printed number can be asserted about. Never promoted, and in
-#    no field-kind scheme, so it is never looked for.
+#    The field kind of an assertion about the identifiers of a whole
+#    reference, when no single identifier can be asserted about. Never
+#    promoted, and in no field-kind scheme, so it is never looked for.
 #################################################################
 
-:ReferenceMembersField rdf:type skos:Concept , adprov:FieldKind ;
-    rdfs:label "Reference Members Field" ;
-    skos:definition "The field kind of an assertion about the printed numbers of a reference as a whole, made when no single number can be asserted about: the step that reads them could not settle on any, or found that a detected ReferenceSymbol is not a reference at all."@en ;
-    rdfs:comment "An assertion of this kind is assertedAbout and assertedBy the reference (a ReferenceSymbol or an InlineLayoutDrawingReference) and has an outcome instead of a value: one that says the step could not settle on the numbers, or NotFound when it found no reference in a detected ReferenceSymbol, for a person to confirm or overturn. It is never promoted (this kind has no adprov:mapsToFieldProperty) and is in no field-kind scheme, so no extraction looks for it, as with UnidentifiedField. A query that leaves out the detected symbols a person has confirmed are not references matches an accepted NotFound of this kind, not any NotFound about the symbol: a layout number that matched no layout is also a NotFound about the same reference." .
+:ReferenceIdentifiersField rdf:type skos:Concept , adprov:FieldKind ;
+    rdfs:label "Reference Identifiers Field" ;
+    skos:definition "The field kind of an assertion about the identifiers printed in a reference as a whole, made when the step that reads them could not settle on any single identifier."@en ;
+    rdfs:comment "An identifier printed in a reference may be a number, a letter or a grid coordinate (see LayoutIdentifierMention and DrawingIdentifierMention). An assertion of this kind is assertedAbout and assertedBy the reference (a ReferenceSymbol or an InlineLayoutDrawingReference) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no adprov:mapsToFieldProperty) and is in no field-kind scheme, so no extraction looks for it, as with UnidentifiedField." .

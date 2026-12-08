@@ -231,10 +231,10 @@ The target [Layout](adiro_drawing_metadata.md#Layout) that this [ReferenceSymbol
 
 Concepts in no scheme of this ontology.
 
-#### Reference Members Field {#ReferenceMembersField}
+#### Reference Identifiers Field {#ReferenceIdentifiersField}
 
-The field kind of an assertion about the printed numbers of a reference as a whole, made when no single number can be asserted about: the step that reads them could not settle on any, or found that a detected [ReferenceSymbol](#ReferenceSymbol) is not a reference at all.
+The field kind of an assertion about the identifiers printed in a reference as a whole, made when the step that reads them could not settle on any single identifier.
 
-- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferenceMembersField`
-- **Comment:** An assertion of this kind is [assertedAbout](adiro_provenance.md#assertedAbout) and [assertedBy](adiro_provenance.md#assertedBy) the reference (a [ReferenceSymbol](#ReferenceSymbol) or an [InlineLayoutDrawingReference](#InlineLayoutDrawingReference)) and has an outcome instead of a value: one that says the step could not settle on the numbers, or [NotFound](adiro_provenance.md#NotFound) when it found no reference in a detected ReferenceSymbol, for a person to confirm or overturn. It is never promoted (this kind has no [adprov:mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)) and is in no field-kind scheme, so no extraction looks for it, as with [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField). A query that leaves out the detected symbols a person has confirmed are not references matches an accepted NotFound of this kind, not any NotFound about the symbol: a layout number that matched no layout is also a NotFound about the same reference.
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferenceIdentifiersField`
+- **Comment:** An identifier printed in a reference may be a number, a letter or a grid coordinate (see [LayoutIdentifierMention](#LayoutIdentifierMention) and [DrawingIdentifierMention](#DrawingIdentifierMention)). An assertion of this kind is [assertedAbout](adiro_provenance.md#assertedAbout) and [assertedBy](adiro_provenance.md#assertedBy) the reference (a [ReferenceSymbol](#ReferenceSymbol) or an [InlineLayoutDrawingReference](#InlineLayoutDrawingReference)) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no [adprov:mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)) and is in no field-kind scheme, so no extraction looks for it, as with [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField).
 - **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
