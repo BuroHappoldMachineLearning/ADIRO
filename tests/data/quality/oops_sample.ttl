@@ -1,0 +1,26 @@
+# A trimmed output model of the OOPS! command line (tstOut.model.ttl), in its own vocabulary, for tests/test_quality_assessment.py.
+PREFIX oops: <http://oops.linkeddata.es/def#>
+
+<http://oops.linkeddata.es/data/aaaa> a oops:pitfall ;
+    oops:hasAffectedElement "https://w3id.org/adiro/adiro_geometry#hasBoundingBox"^^<http://www.w3.org/2001/XMLSchema#anyURI> ,
+                            "https://w3id.org/adiro/adiro_geometry#inCoordinateFrame"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+    oops:hasCode "P11 - Missing domain or range in properties" ;
+    oops:hasDescription "Object and/or datatype properties without domain or range (or none of them) are included in the ontology." ;
+    oops:hasImportanceLevel "IMPORTANT" ;
+    oops:hasName "Missing domain or range in properties" ;
+    oops:hasNumberAffectedElements 2 .
+
+<http://oops.linkeddata.es/data/bbbb> a oops:pitfall ;
+    oops:hasAffectedElement "http://oops.linkeddata.es/data/cccc"^^<http://www.w3.org/2001/XMLSchema#anyURI> ;
+    oops:hasCode "P31 - Defining wrong equivalent classes" ;
+    oops:hasDescription "Two classes are defined as equivalent, using owl:equivalentClass, when they are not necessarily equivalent." ;
+    oops:hasImportanceLevel "CRITICAL" ;
+    oops:hasName "Defining wrong equivalent classes" ;
+    oops:hasNumberAffectedElements 1 .
+
+<http://oops.linkeddata.es/data/dddd> a oops:pitfall ;
+    oops:hasCode "P10 - Missing disjoint-ness" ;
+    oops:hasDescription "The ontology lacks disjoint axioms between classes or between properties that should be defined as disjoint." ;
+    oops:hasImportanceLevel "IMPORTANT" ;
+    oops:hasName "Missing disjoint-ness" ;
+    oops:hasNumberAffectedElements 1 .
