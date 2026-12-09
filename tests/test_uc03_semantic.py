@@ -153,3 +153,48 @@ SELECT ?e WHERE {{ ?e a/<{RDFS.subClassOf}>* cs:ReferenceExpression . ?e ^md:con
         )
     }
     assert found == {"standalone", "marker"}
+
+
+PROV = Namespace("https://w3id.org/adiro/adiro_provenance#")
+SKOS_IN_SCHEME = Namespace("http://www.w3.org/2004/02/skos/core#").inScheme
+UC01_ORSD = ROOT / "docs/specification/use-cases/UC-01/UC-01-Titleblock-Based Drawing Search.md"
+
+
+def promotion_query() -> str:
+    """The promotion query recorded in the UC-01 ORSD, which UC-03 reuses (#347, convention 1)."""
+    for block in re.findall(r"```sparql\n(.*?)```", UC01_ORSD.read_text(encoding="utf-8"), re.S):
+        if "# Promotion" in block:
+            return block
+    raise AssertionError("the UC-01 ORSD records no promotion query")
+
+
+def test_the_reference_identifiers_field_is_a_field_kind_in_no_scheme_and_with_no_property() -> None:
+    """#356: the kind of an assertion about a whole reference is never looked for and never promoted."""
+    graph = load_semantic_modules()
+    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.FieldKind) in graph
+    assert not list(graph.objects(CS.ReferenceIdentifiersField, PROV.mapsToFieldProperty))
+    assert not list(graph.objects(CS.ReferenceIdentifiersField, SKOS_IN_SCHEME))
+
+
+def test_the_promotion_adds_no_reference_target_for_an_assertion_of_the_reference_identifiers_kind() -> None:
+    """#356: an accepted assertion of this kind about a ReferenceSymbol gives no referencesLayout edge, where the same
+    assertion of a kind mapped to referencesLayout does, so the test fails if the kind is removed or gains a mapping."""
+    graph = load_semantic_modules()
+    graph.parse(data="""
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix : <https://example.org/adiro/uc03-check#> .
+:mappedKind a adprov:FieldKind ; adprov:mapsToFieldProperty adsym:referencesLayout .
+:layout a admeta:Layout .
+:unsettled a adsym:ReferenceSymbol .
+:settled a adsym:ReferenceSymbol .
+:identifiers a adprov:FieldAssertion ; adprov:assertedAbout :unsettled ; adprov:assertedBy :unsettled ;
+    adprov:assertsFieldKind adsym:ReferenceIdentifiersField ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
+:target a adprov:FieldAssertion ; adprov:assertedAbout :settled ; adprov:assertedBy :settled ;
+    adprov:assertsFieldKind :mappedKind ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
+""", format="turtle")
+    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.FieldKind) in graph
+    promoted = set(graph.query(promotion_query()))
+    assert (EX.settled, CS.referencesLayout, EX.layout) in promoted
+    assert not {triple for triple in promoted if triple[0] == EX.unsettled}

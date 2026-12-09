@@ -5,6 +5,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **`ReferenceIdentifiersField`, the field kind of an assertion about the identifiers of a whole reference** ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)). When the step that reads the identifiers printed in a reference (numbers, letters or grid coordinates) cannot settle on any single one, UC-03 records it as a `FieldAssertion` about the reference as a whole, with an outcome and no value, for a person to confirm ([#347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), convention 10). That assertion needs a field kind. `ReferenceIdentifiersField` has no `mapsToFieldProperty`, so it is never promoted, and is in no field-kind scheme, so no extraction looks for it, as with `UnidentifiedField` in `adiro_drawing_metadata`. The module now declares the `adprov:` prefix, which it uses for this term.
+
 ### Changed
 - **BREAKING: `referencesLayout` states the target Layout of every reference** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)): its domain is `ReferenceExpression`, not `ReferenceSymbol`, so the target of an inline reference to layouts and a drawing is stated with the same property as the target of a graphical marker. Its definition and comment say so: a reference may have several accepted targets, one for each resolved layout identifier, and the drawing named by a drawing number stays on that number, with `denotesDrawingSheet`. A query for the Layouts a reference points to names one property instead of two. Widening a released domain invalidates no data; with the deprecation below, this release of the module is a MAJOR one.
 
