@@ -5,6 +5,15 @@
 - The three details of the interim Q3 treatment are those proposed in #347 and await the maintainer's confirmation there.
 - Verified: the tests; `mkdocs build --strict`.
 - Next: link each new term once its pull request (#361–#367) is merged; then ready for review.
+## 2026-12-09 - Use-case numbering: a marker with no entry is reported, and angle-bracket links are numbered ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391))
+
+From the review of [#393](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/393#pullrequestreview-6266014250). `use_case_versions.py check` now fails a pull request that adds an `Unreleased` marker, in a use case's document (`MARKER`) or in one of its design notes (`NOTE_MARKER`), when that use case has no `unreleased/` entry: `number` reaches a use case only through an entry, so the marker would have stayed "Unreleased" on the published page. Only the markers the pull request adds count (more than on the base), so an old one does not block an unrelated change. `NOTE_MARKER` also accepts a link in angle brackets (`[Unreleased](<../UC-09 Example.md#9-version-history>)`). The new-use-case test's document no longer carries the fixture's marker (a new use case states its own first version, and the check would now report it, rightly). `AGENTS.md` says so.
+- Verified: `tests/test_use_case_versions.py` (23, five new); `check --base origin/main` on this branch passes.
+
+## 2026-12-09 - Use-case numbering also numbers the design notes' markers ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391), follow-up of [#392](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/392))
+
+Found while converting the open pull requests to #391: #344 and #368 mark amendments in UC-03's design notes with links to the document's history (`[v0.14](../UC-03-….md#10-version-history)`, and once `[UC-03 v0.14](…)`). `number` rewrote only the document's own `[Unreleased](#…)` markers, so these would have stayed "Unreleased". It now also rewrites, in the use case's other pages (not its `unreleased/` entries), `[Unreleased](…#N-version-history)` and `[UC-NN Unreleased](…)`. `AGENTS.md` says so.
+- Verified: `tests/test_use_case_versions.py` (18; the new test fails without the change).
 
 ## 2026-12-09 - Use-case versions are numbered on merge, not in each pull request ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391))
 
