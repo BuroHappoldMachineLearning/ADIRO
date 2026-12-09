@@ -30,6 +30,26 @@ carry without the two blurring. It was decided in
 definition in `rdfs:comment`, and the validator reports it. The `owl:Ontology` header keeps its `rdfs:comment`, which is the
 module's introduction and not a term's definition. *(Amended: the definition was an `rdfs:comment` until [#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273).)*
 
+**Examples in a definition.** A definition may keep one inline clause naming kinds of the term itself or the form of a
+value, if the definition is complete without it. Any other example, such as instances of a related thing or a typical
+application or place, goes in `rdfs:comment`, as a sentence of its own; the definition only loses the clause. A function that
+tells the term apart from others is part of the definition, not an example. Decided in
+[Discussion #337](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/337) and applied in
+[#339](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/339).
+
+| Kind of example | Where |
+|---|---|
+| Sample values of a datatype property (`'1:50'`) | The definition, as one short clause; several values or a list go to the comment |
+| Kinds of the term itself (`Layout`: "such as a plan, a section or a detail") | The definition, if it passes the removal test |
+| Typical instances, or instances of a related thing (`ISection`: "such as a universal beam or column") | `rdfs:comment` |
+| A typical application or place (`Clay`: "for bricks or tiles") | `rdfs:comment` |
+| A separate sentence of examples | `rdfs:comment` |
+
+Two tests decide the borderline cases. **Kind or instance:** "⟨example⟩ is a ⟨term⟩" must be true for the clause to stay
+(a plan is a layout; a curtain-wall frame is not a bracket). **Function or use:** remove the clause; if the rest no longer
+tells the term apart from neighbouring terms, the clause is a defining function and stays (`Sealant`'s "to seal the joint
+against air and water"). *(Added with [#339](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/339).)*
+
 ADIRO deliberately does **not**
 use `IAO:0000115`, the OBO Foundry definition annotation that ROBOT's `report` command looks for in its
 built-in `missing_definition` rule. That rule is therefore **not listed** in

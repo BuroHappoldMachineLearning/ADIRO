@@ -365,7 +365,7 @@ For anyone changing an ontology, agent or person. The sections below give the de
 1. **Edit `src/<module>.ttl`** and validate it straight away (`uv run python scripts/validate_ontology.py`).
 2. **Record the change** under `[Unreleased]` in `changelogs/<module>.md`, in the same PR. That entry becomes the
    release notes, so write it for a reader of the release.
-3. **Give every new or edited term a `skos:definition`**, in your own words, and keep `rdfs:comment` for commentary (see "Every ADIRO term needs a `skos:definition`").
+3. **Give every new or edited term a `skos:definition`**, in your own words, and keep `rdfs:comment` for commentary (see "Every ADIRO term needs a `skos:definition`"). A definition keeps an inline example only when it names kinds of the term or the form of a value; other examples go in `rdfs:comment` ([#339](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/339)).
 4. **Regenerate the docs and bring the hand-written specification into line**, as the "Keep in sync" rules say.
 5. **Open the PR** following "Pull-request description", then **read the ADIRO Bot's comments and act on them**. "Required
    improvements" lists what to fix in this PR's own changes (a missing definition, a missing changelog change, a
@@ -504,7 +504,11 @@ For anyone changing an ontology, agent or person. The sections below give the de
 - **Every ADIRO term needs a `skos:definition`.** A term's **definition** (what it is, one to three sentences, in your
   own words, `@en`) is a `skos:definition`, and **`rdfs:comment` is the commentary**: rationale, examples, the standard a
   term corresponds to and how it differs, links to issues ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273), decided in
-  [Discussion #265](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/265)). The modules are split one at a time:
+  [Discussion #265](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/265)). A definition keeps an inline example only
+  when it names kinds of the term itself or the form of a value and is complete without it; any other example (an instance of a
+  related thing, a typical use or place) goes in `rdfs:comment` as a sentence of its own ([#339](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/339), decided in
+  [Discussion #337](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/337); the two tests for borderline cases are on the
+  `usage-of-annotation-properties.md` design-decision page). The modules are split one at a time:
   until a module is, a term whose definition is still an `rdfs:comment` counts as described, and the validator lists it
   as "not yet split" (`ENFORCE_DEFINITIONS=1` makes that blocking). The definition is deliberately
   **not** the OBO `IAO:0000115` that ROBOT's `missing_definition` rule looks for, which is why that rule is

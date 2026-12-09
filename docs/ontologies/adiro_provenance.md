@@ -145,10 +145,10 @@ A single reified assertion that some source makes a value-claim about a field ki
 
 ### Field Kind {#FieldKind}
 
-A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.
+A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme, so a new kind is a new individual and not a new class or property.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldKind`
-- **Comment:** A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata.
+- **Comment:** The [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata, is one such scheme. A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata.
 - **Sub class of:** [Concept](#Concept)
 
 ### File Page {#FilePage}
@@ -236,10 +236,10 @@ What a step of an extraction did: [RegionDetection](#RegionDetection), [TextReco
 
 ### Text Reading {#TextReading}
 
-The text a step read from one region, such as a title block, or from a whole page ([isReadingOf](#isReadingOf)), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it.
+The text a step read from one region, or from a whole page ([isReadingOf](#isReadingOf)), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#TextReading`
-- **Comment:** The text is [readText](#readText), with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead ([hasReadingOutcome](#hasReadingOutcome)): the region holds no text ([Empty](#Empty)), it cannot be read ([Illegible](#Illegible)), or the step failed ([Failed](#Failed), with its [errorMessage](#errorMessage)). A kind of [InferredEntity](#InferredEntity): each reading has the step that produced it ([hasInferenceMeta](#hasInferenceMeta)), so two runs that read the same region keep two readings.
+- **Comment:** The region is, for example, a title block. The text is [readText](#readText), with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead ([hasReadingOutcome](#hasReadingOutcome)): the region holds no text ([Empty](#Empty)), it cannot be read ([Illegible](#Illegible)), or the step failed ([Failed](#Failed), with its [errorMessage](#errorMessage)). A kind of [InferredEntity](#InferredEntity): each reading has the step that produced it ([hasInferenceMeta](#hasInferenceMeta)), so two runs that read the same region keep two readings.
 - **Sub class of:** [Inferred Entity](#InferredEntity)
 
 ## Object Properties
@@ -262,18 +262,18 @@ The subject the claim is ABOUT - the thing a validated assertion is promoted ont
 
 ### assertedBy {#assertedBy}
 
-The source that makes this assertion - typically the drawing region it was read from (e.g. a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout)).
+The source that makes this assertion - typically the drawing region it was read from.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedBy`
-- **Comment:** This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.
+- **Comment:** The region is, for example, a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout). This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### assertsFieldKind {#assertsFieldKind}
 
-The field kind this assertion is about: a [FieldKind](#FieldKind) in a field-kind scheme, such as the title-block field for the scale or for the client.
+The field kind this assertion is about: a [FieldKind](#FieldKind) in a field-kind scheme.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertsFieldKind`
-- **Comment:** Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is [skos:Concept](#Concept), the superclass of [FieldKind](#FieldKind).
+- **Comment:** For example, the title-block field for the scale or for the client. Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is [skos:Concept](#Concept), the superclass of [FieldKind](#FieldKind).
 - **Domain:** [Field Assertion](#FieldAssertion)
 - **Range:** [Concept](#Concept)
 
@@ -349,10 +349,10 @@ What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is (a [S
 
 ### hasValueEntity {#hasValueEntity}
 
-For object-valued field kinds, the entity that is the asserted value - e.g. a [Person](#Person) or [Organisation](#Organisation).
+For object-valued field kinds, the entity that is the asserted value.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasValueEntity`
-- **Comment:** Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable.
+- **Comment:** For example, a [Person](#Person) or an [Organisation](#Organisation). Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable.
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### inferredBy {#inferredBy}
@@ -367,9 +367,10 @@ The actor, organisation or software that produced this inference: a person (an a
 
 ### inferredFrom {#inferredFrom}
 
-The source the value was derived from - e.g. the origin file, page or region. Aligned to [prov:used](#used) - the activity used this source.
+The source the value was derived from. Aligned to [prov:used](#used) - the activity used this source.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#inferredFrom`
+- **Comment:** For example, the origin file, page or region.
 - **Sub property of:** [used](#used)
 - **Domain:** [Inference Meta](#InferenceMeta)
 
@@ -390,10 +391,10 @@ Typing stub for the DCMI Metadata Terms property of the same name, declared loca
 
 ### isReadingOf {#isReadingOf}
 
-What a [TextReading](#TextReading) read: a region, such as a title block (admeta:Titleblock), or a whole page (a [FilePage](#FilePage)).
+What a [TextReading](#TextReading) read: a region, or a whole page (a [FilePage](#FilePage)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#isReadingOf`
-- **Comment:** No range is declared, because the regions are defined by the modules that use this one.
+- **Comment:** The region is, for example, a title block (admeta:Titleblock). No range is declared, because the regions are defined by the modules that use this one.
 - **Domain:** [Text Reading](#TextReading)
 
 ### supersedes {#supersedes}
@@ -462,10 +463,10 @@ An IRI naming the versioned policy under which this assertion was accepted: a co
 
 ### capturedCaption {#capturedCaption}
 
-The caption/label text exactly as printed on the drawing for this assertion (e.g. 'Verfasser', 'Dwg. Desc.').
+The caption/label text exactly as printed on the drawing for this assertion.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#capturedCaption`
-- **Comment:** Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.
+- **Comment:** For example, 'Verfasser' or 'Dwg. Desc.'. Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.
 - **Domain:** [Field Assertion](#FieldAssertion)
 - **Range:** `xsd:string`
 
@@ -589,9 +590,10 @@ The time the inference was produced. Aligned to [prov:endedAtTime](#endedAtTime)
 
 ### mediaType {#mediaType}
 
-The IANA media type of the file, for example application/pdf or image/tiff.
+The IANA media type of the file.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#mediaType`
+- **Comment:** For example, application/pdf or image/tiff.
 - **Domain:** [Drawing File](#DrawingFile)
 - **Range:** `xsd:string`
 
@@ -665,9 +667,10 @@ Where a copy of the file is stored: an address in a document-management or cloud
 
 ### expectedRange {#expectedRange}
 
-On a [FieldKind](#FieldKind): the type of its value, a datatype (such as xsd:string or xsd:date) or a class (such as [Person](#Person) or [Organisation](#Organisation)). It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
+On a [FieldKind](#FieldKind): the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#expectedRange`
+- **Comment:** For example, the datatype xsd:string or xsd:date, or the class [Person](#Person) or [Organisation](#Organisation).
 
 ### mapsToFieldProperty {#mapsToFieldProperty}
 
@@ -739,10 +742,10 @@ Not yet accepted or rejected: the assertion is the extraction's record and its v
 
 ### Region detection {#RegionDetection}
 
-A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box.
+A step that finds regions on a page by any method, and gives each its bounding box.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#RegionDetection`
-- **Comment:** A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step.
+- **Comment:** The regions it finds are, for example, the title block or a printed number. A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step.
 - **Type:** [Step Kind](#StepKind)
 
 ### Rejected {#Rejected}
