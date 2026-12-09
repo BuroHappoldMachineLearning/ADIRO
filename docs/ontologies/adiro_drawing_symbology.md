@@ -232,6 +232,14 @@ An accepted target [Layout](adiro_drawing_metadata.md#Layout) of this reference,
 
 Concepts in no scheme of this ontology.
 
+#### Reference Identifiers Field {#ReferenceIdentifiersField}
+
+The field kind of an assertion about the identifiers printed in a reference as a whole, made when the step that reads them could not settle on any single identifier.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#ReferenceIdentifiersField`
+- **Comment:** An identifier printed in a reference may be a number, a letter or a grid coordinate (see [LayoutIdentifierMention](#LayoutIdentifierMention) and [DrawingIdentifierMention](#DrawingIdentifierMention)). An assertion of this kind is [assertedAbout](adiro_provenance.md#assertedAbout) and [assertedBy](adiro_provenance.md#assertedBy) the reference (a [ReferenceSymbol](#ReferenceSymbol) or an [InlineLayoutDrawingReference](#InlineLayoutDrawingReference)) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no [adprov:mapsToFieldProperty](adiro_provenance.md#mapsToFieldProperty)) and is in no field-kind scheme, so no extraction looks for it, as with [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField).
+- **Type:** [`adprov:FieldKind`](adiro_provenance.md#FieldKind)
+
 #### Referenced Drawing Field {#ReferencedDrawingField}
 
 The field kind of an assertion that a printed drawing number names a [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), promoted to [denotesDrawingSheet](#denotesDrawingSheet) once accepted.

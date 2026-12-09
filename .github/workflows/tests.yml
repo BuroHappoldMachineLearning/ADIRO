@@ -40,6 +40,11 @@ jobs:
       - name: Install dependencies
         run: uv sync --python 3.12 --no-install-project
 
+      - name: Use-case versions are given on main, not by the pull request
+        # #391: a pull request writes its use-case history entry to UC-NN/unreleased/<name>.md; the deploy after the merge
+        # gives the version. Two open pull requests can then no longer claim the same version and conflict on it.
+        run: uv run --python 3.12 --no-project python scripts/use_case_versions.py check --base "origin/${{ github.base_ref }}"
+
       - name: Run the repository tests
         # `tests/` used to run only on a push to main (generate-deploy-docs.yml), so a failing test could merge and
         # break the deploy afterwards. Run them on the PR too; the command is the one the deploy workflow uses.

@@ -25,9 +25,17 @@ def members(cls):
 
 def test_the_outcome_is_a_closed_list_that_follows_the_ground_truth_statuses():
     # present is a value; empty, illegible and absent are the ground-truth observation statuses; not found is a model's;
-    # failed is a step that did not complete (#238)
-    assert members(APROV.AssertionOutcome) == {APROV.Empty, APROV.Illegible, APROV.NotPrinted, APROV.NotFound, APROV.Failed}
+    # failed is a step that did not complete (#238); inconclusive is a step that could not settle on a value (#352)
+    assert members(APROV.AssertionOutcome) == {
+        APROV.Empty, APROV.Illegible, APROV.NotPrinted, APROV.NotFound, APROV.Failed, APROV.Inconclusive}
     assert (APROV.Present, None, None) not in G, "a value is its own outcome: there is no 'present' individual"
+
+
+def test_entity_linking_is_a_step_kind_found_under_entity_resolution_too():
+    # #351, named in #347: entity linking, not entity resolution, which usually means deduplication
+    assert members(APROV.StepKind) == {APROV.RegionDetection, APROV.TextRecognition, APROV.FieldExtraction, APROV.EntityLinking}
+    assert {str(label) for label in G.objects(APROV.EntityLinking, SKOS.altLabel)} == {"Entity resolution", "Resolution"}
+    assert "deduplication" in described(APROV.EntityLinking) and "prov:used" in described(APROV.EntityLinking)
 
 
 def test_the_acceptance_is_a_closed_list_of_three():

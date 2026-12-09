@@ -187,3 +187,16 @@
     rdfs:comment "A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with denotesDrawingSheet. The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a Layout, use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge." ;
     rdfs:domain :ReferenceExpression ;
     rdfs:range admeta:Layout .
+
+#################################################################
+#    Field kind — UC-03 the identifiers printed in a reference
+#
+#    The field kind of an assertion about the identifiers of a whole
+#    reference, when no single identifier can be asserted about. Never
+#    promoted, and in no field-kind scheme, so it is never looked for.
+#################################################################
+
+:ReferenceIdentifiersField rdf:type skos:Concept , adprov:FieldKind ;
+    rdfs:label "Reference Identifiers Field" ;
+    skos:definition "The field kind of an assertion about the identifiers printed in a reference as a whole, made when the step that reads them could not settle on any single identifier."@en ;
+    rdfs:comment "An identifier printed in a reference may be a number, a letter or a grid coordinate (see LayoutIdentifierMention and DrawingIdentifierMention). An assertion of this kind is assertedAbout and assertedBy the reference (a ReferenceSymbol or an InlineLayoutDrawingReference) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no adprov:mapsToFieldProperty) and is in no field-kind scheme, so no extraction looks for it, as with UnidentifiedField." .

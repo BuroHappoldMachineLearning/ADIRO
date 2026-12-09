@@ -49,7 +49,7 @@ a sub-property of `contains`), and read from the expression's side with the inve
 declares no named inverse properties ([#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)). One property, `adsym:referencesLayout`, states the
 accepted target Layout of every reference expression; its domain is `ReferenceExpression`, so stating the target of an
 inline reference with it does not infer that the reference is a graphical symbol. `adsym:inlineReferencesLayout`, which
-stated it for an inline reference only, is deprecated into it and is its sub-property. *(Amended in [UC-03 v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* Source membership is left unset when the evidence supports only a page location. *(Amended in
+stated it for an inline reference only, is deprecated into it and is its sub-property. *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* Source membership is left unset when the evidence supports only a page location. *(Amended in
 [UC-03 v0.7](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): a second source-membership property, `appearsOnLayout`, was removed, as `contains` already states it.)*
 
 ## Worked examples
