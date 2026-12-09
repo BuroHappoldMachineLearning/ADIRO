@@ -1,0 +1,111 @@
+# UC-03 rules for the target edges of a reference and the assertions they are promoted from (#355, conventions 1 and 2 of
+# Discussion #347).
+#
+# A target edge (referencesLayout on a reference, denotesDrawingSheet on a drawing number's mention) is written by promoting an
+# accepted FieldAssertion of ReferencedLayoutField or ReferencedDrawingField. The edge rules of uc03-composition.shacl.ttl read
+# only the promoted graph, so the rules here read the assertions too: a graph is reported before promotion writes a conflict.
+# "In force" means what the promotion query reads: accepted, and superseded by no accepted assertion, directly or through a chain.
+#
+# The layout rules compare a reference's Layouts with the drawing it names, so they run over the data together with the index
+# the targets were linked against (the drawings and their admeta:hasLayout). A reference with no drawing number of its own (a
+# marker that names no drawing) is not checked by them.
+#
+# Severity: sh:Violation. A graph that breaks one gives a reference two drawings, or a Layout of a drawing it does not name.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+@prefix dv: <https://w3id.org/adiro/data-validation/uc03-targets#> .
+
+dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] ,
+               [ sh:prefix "adsym" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_symbology#"^^xsd:anyURI ] ,
+               [ sh:prefix "admeta" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_metadata#"^^xsd:anyURI ] .
+
+# The assertion form of MentionTarget (uc03-composition.shacl.ttl): two accepted drawing targets in force for one mention would be
+# promoted to two denotesDrawingSheet edges. Two accepted assertions of the same drawing give one edge, and are allowed.
+dv:OneDrawingTargetInForce a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A drawing identifier mention has at most one accepted ReferencedDrawingField assertion in force: supersede or reject the other." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                      adprov:assertedAbout ?mention ; adprov:hasValueEntity ?drawing .
+                ?other adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                       adprov:assertedAbout ?mention ; adprov:hasValueEntity ?otherDrawing .
+                FILTER (?other != $this && ?otherDrawing != ?drawing)
+                FILTER NOT EXISTS { ?newer adprov:supersedes+ $this ; adprov:hasAcceptance adprov:Accepted }
+                FILTER NOT EXISTS { ?newerOther adprov:supersedes+ ?other ; adprov:hasAcceptance adprov:Accepted }
+            }
+        """
+    ] .
+
+# A layout target in force is a Layout of the drawing in force for the reference's drawing number. A correction of the drawing
+# (an accepted assertion that supersedes the old one) leaves the layout assertions made within the old drawing in force; this rule
+# reports them, to be rejected or superseded. The reference's drawing number is a mention it contains, or the reference itself
+# when it is one (a StandaloneDrawingReference).
+dv:LayoutTargetAssertionOnTheNamedDrawing a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "An accepted ReferencedLayoutField assertion in force targets a Layout of the drawing the reference's drawing number is accepted as naming." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?layout ?drawing WHERE {
+                $this adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasAcceptance adprov:Accepted ;
+                      adprov:assertedAbout ?reference ; adprov:hasValueEntity ?layout .
+                FILTER NOT EXISTS { ?newer adprov:supersedes+ $this ; adprov:hasAcceptance adprov:Accepted }
+                ?reference admeta:contains? ?mention .
+                ?drawingAssertion adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                                  adprov:assertedAbout ?mention ; adprov:hasValueEntity ?drawing .
+                FILTER NOT EXISTS { ?newerDrawing adprov:supersedes+ ?drawingAssertion ; adprov:hasAcceptance adprov:Accepted }
+                FILTER NOT EXISTS { ?drawing admeta:hasLayout ?layout }
+            }
+        """
+    ] .
+
+# The same rule over the edges, for a promoted graph or data that states the edges directly. The deprecated
+# inlineReferencesLayout of either module and the denotesDrawingSheet of adiro_drawing_metadata are read too, as in
+# uc03-composition.shacl.ttl.
+dv:LayoutTargetOnTheNamedDrawing a sh:NodeShape ;
+    sh:targetSubjectsOf adsym:referencesLayout , adsym:inlineReferencesLayout , admeta:inlineReferencesLayout ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A reference's referencesLayout target is a Layout of the drawing its drawing number denotes." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?layout ?drawing WHERE {
+                $this adsym:referencesLayout|adsym:inlineReferencesLayout|admeta:inlineReferencesLayout ?layout .
+                $this admeta:contains? ?mention .
+                ?mention adsym:denotesDrawingSheet|admeta:denotesDrawingSheet ?drawing .
+                FILTER NOT EXISTS { ?drawing admeta:hasLayout ?layout }
+            }
+        """
+    ] .
+
+# ReferencedLayoutField gives a reference one target per printed layout number, so a subject and a field kind no longer identify
+# one value: the printed number it was read from (assertedBy) does. An assertion of this kind supersedes only one read from the
+# same printed number; otherwise accepting it would withdraw the target of another number. (SupersedesTheSameThing in
+# assertions.shacl.ttl still requires the same subject and field kind.)
+dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (assertedBy)." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this adprov:supersedes ?other ; adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:assertedBy ?number .
+                ?other adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:assertedBy ?otherNumber .
+                FILTER (?number != ?otherNumber)
+            }
+        """
+    ] .

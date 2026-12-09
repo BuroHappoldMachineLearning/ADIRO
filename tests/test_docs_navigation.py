@@ -153,11 +153,14 @@ def hand_written_pages():
 def broken_links(path, docs=DOCS):
     """Relative links of a page whose target is not a file inside `docs`: the build rejects a link that leaves it."""
     root = docs.resolve()
+    # A use case's unreleased entry (#391) is moved into the use case's document by the deploy, so its links are written
+    # for, and resolved from, the document's folder, not unreleased/.
+    base = path.parent.parent if path.parent.name == "unreleased" else path.parent
     broken = []
     for target in link_targets(read(path)):
         if not target:
             continue
-        resolved = (path.parent / target).resolve()
+        resolved = (base / target).resolve()
         if not (resolved.exists() and root in resolved.parents):
             broken.append(target)
     return broken
@@ -178,3 +181,14 @@ def test_a_link_to_a_file_outside_docs_or_a_missing_file_is_broken(tmp_path):
     page.write_text("[ok](../other.md) [anchor](../other.md#a) [web](https://x.org/a.md) "
                     "[outside](../../README.md) [missing](../gone.md)", encoding="utf-8")
     assert broken_links(page, docs) == ["../../README.md", "../gone.md"]
+
+
+def test_an_unreleased_entry_links_from_the_folder_of_the_document_it_is_moved_into(tmp_path):
+    """A use-case entry in UC-NN/unreleased/ (#391) is pasted into UC-NN's document, so `design-notes/x.md` is right."""
+    docs = tmp_path / "docs"
+    (docs / "UC-09" / "design-notes").mkdir(parents=True)
+    (docs / "UC-09" / "unreleased").mkdir()
+    (docs / "UC-09" / "design-notes" / "x.md").write_text("x", encoding="utf-8")
+    entry = docs / "UC-09" / "unreleased" / "1-change.md"
+    entry.write_text("[note](design-notes/x.md) [wrong](../design-notes/x.md)", encoding="utf-8")
+    assert broken_links(entry, docs) == ["../design-notes/x.md"]
