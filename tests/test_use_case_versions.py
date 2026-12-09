@@ -111,9 +111,20 @@ def test_a_pull_request_that_numbers_a_version_itself_fails_with_the_way_to_do_i
     assert message in problem
 
 
-def test_a_new_use_case_states_its_own_first_version():
+def test_a_new_use_case_states_its_own_first_version_in_its_document_and_its_readme_cells():
+    """Review of #392: the new use case's ORSD Status row and its milestone column are its own first version."""
     new = f"{ucv.USE_CASES.as_posix()}/UC-10/UC-10 New.md"
-    assert ucv.check({P: DOC, R: README}, {P: DOC, R: README, new: DOC.replace("UC-09", "UC-10")}) == []
+    readme = (README.replace("| ORSD (Use Case → CQs) | ✅ v0.5 | ✅ v0.27 |", "| ORSD (Use Case → CQs) | ✅ v0.5 | ✅ v0.27 | ⚠️ v0.1 |")
+              .replace("| Milestone | UC-08 | UC-09 |", "| Milestone | UC-08 | UC-09 | UC-10 |")
+              .replace("|---|:---:|:---:|", "|---|:---:|:---:|:---:|")
+              + "| **ORSD Status** | ⚠️ [Draft (v0.1)](<UC-10/UC-10 New.md>) |\n")
+    assert ucv.check({P: DOC, R: README}, {P: DOC, R: readme, new: DOC.replace("UC-09", "UC-10")}) == []
+
+
+def test_an_edit_to_a_readme_row_that_moves_no_version_passes():
+    """Review of #392: only the vX.Y values are compared, not the rest of the row."""
+    readme = README.replace("✅ [Completed (v0.27)]", "🔎 [In review (v0.27)]").replace("✅ v0.5", "🔎 v0.5")
+    assert ucv.check({P: DOC, R: README}, {P: DOC, R: readme}) == []
 
 
 def test_the_unreleased_entries_are_not_published():

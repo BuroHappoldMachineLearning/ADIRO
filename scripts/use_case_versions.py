@@ -156,9 +156,21 @@ def versions_of(text):
 
 
 def readme_versions(readme):
-    """Every version the use-cases README states, in order: what a pull request must not change."""
-    return [line for line in readme.splitlines()
-            if ("ORSD Status" in line or MILESTONE_ROW.match(line)) and re.search(r"v\d+\.\d+", line)]
+    """The versions the use-cases README states, by use case: those of its ORSD Status row (found by the document it
+    links) and of its column in the milestone table. Only the `vX.Y` values, so editing the rest of a row is no change."""
+    found, columns = {}, None
+    for line in readme.splitlines():
+        if "ORSD Status" in line:
+            link = re.search(r"\]\(<?(UC-\d+)/", line)
+            if link:
+                found.setdefault(link.group(1), {})["status"] = re.findall(r"\(v(\d+\.\d+)\)", line)
+        elif MILESTONE_HEADER.match(line):
+            columns = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        elif columns and MILESTONE_ROW.match(line):
+            for column, cell in zip(columns, line.strip().strip("|").split("|")):
+                if re.fullmatch(r"UC-\d+", column):
+                    found.setdefault(column, {})["milestone"] = re.findall(r"v(\d+\.\d+)", cell)
+    return found
 
 
 def check(base_files, head_files):
@@ -171,9 +183,12 @@ def check(base_files, head_files):
         # A use case added by the pull request states its own first version.
         if is_document(path) and path in base_files and versions_of(text) != versions_of(base_files[path]):
             problems.append(f"{path}: the pull request changes the version (its header or its history headings); {advice}")
-    if README.as_posix() in base_files and README.as_posix() in head_files and \
-            readme_versions(head_files[README.as_posix()]) != readme_versions(base_files[README.as_posix()]):
-        problems.append(f"{README.as_posix()}: the pull request changes a use case's version cell; {advice}")
+    if README.as_posix() in base_files and README.as_posix() in head_files:
+        # Only the use cases that already have a document: a new one adds its own row and column with its first version.
+        before, after = readme_versions(base_files[README.as_posix()]), readme_versions(head_files[README.as_posix()])
+        for uc_id in sorted({use_case_id(p) for p in base_files if is_document(p)}):
+            if before.get(uc_id) != after.get(uc_id):
+                problems.append(f"{README.as_posix()}: the pull request changes {uc_id}'s version cell; {advice}")
     for path, text in sorted(head_files.items()):
         if f"/{UNRELEASED}/" not in path:
             continue
