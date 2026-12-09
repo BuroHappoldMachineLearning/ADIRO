@@ -441,8 +441,9 @@ For anyone changing an ontology, agent or person. The sections below give the de
         (`scripts/use_case_versions.py number`, in `generate-deploy-docs.yml`) gives the next version, moves the entry into
         the history, turns the `Unreleased` markers into it and sets the header and both README cells. Two open pull
         requests then never claim the same version, and never conflict on it. The **Tests** check
-        (`use_case_versions.py check`) fails a pull request that changes a use case's version itself. A **new** use case
-        states its own first version as before.
+        (`use_case_versions.py check`) fails a pull request that changes a use case's version itself, and one that adds an
+        `Unreleased` marker (in the document or a design note) to a use case with no `unreleased/` entry, which the deploy
+        would never number. A **new** use case states its own first version as before.
       - MAJOR when an entity, attribute, relation or competency question is added, removed, renamed or
         re-scoped; MINOR for clarifications, design notes, corrections and new open issues.
       - **Keep the amendment story OUT of the body.** The body of a specification page must stay readable as
