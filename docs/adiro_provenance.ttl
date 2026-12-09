@@ -558,18 +558,20 @@ ct:Organisation rdf:type owl:Class ;
 #    Classes - the outcome and the acceptance of an assertion
 #
 #    Two independent axes. The OUTCOME says what a search for a field found
-#    when it found no value; an assertion that has a value needs none. The
-#    ACCEPTANCE says whether the assertion was taken into the direct
-#    properties (see mapsToFieldProperty). The values of the outcome follow
-#    the ground-truth observation statuses (present, empty, illegible,
-#    absent). Both lists are closed enumerations.
+#    when it settled on no value, or why it did not search; an assertion
+#    that has a value needs none. The ACCEPTANCE says whether the assertion
+#    was taken into the direct properties (see mapsToFieldProperty). Empty,
+#    Illegible and NotPrinted follow the ground-truth observation statuses
+#    (empty, illegible, absent; present is a value); NotFound, Failed,
+#    Inconclusive and NotAttempted are the extraction's own. Both lists are
+#    closed enumerations.
 #################################################################
 
 :AssertionOutcome rdf:type owl:Class ;
     rdfs:label "Assertion Outcome" ;
-    skos:definition "What a search for a field found, when it settled on no value: Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."@en ;
-    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome); Inconclusive is for a field assertion only." ;
-    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed :Inconclusive ) .
+    skos:definition "What a search for a field found, when it settled on no value, or why it did not search: Empty, Illegible, NotPrinted, NotFound, Failed, Inconclusive or NotAttempted."@en ;
+    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome); Inconclusive and NotAttempted are for a field assertion only." ;
+    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed :Inconclusive :NotAttempted ) .
 
 :Empty rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Empty" ;
@@ -599,6 +601,11 @@ ct:Organisation rdf:type owl:Class ;
     skos:definition "The step found something but could not settle on a value."@en ;
     rdfs:comment "Unlike NotFound, something was found; unlike Failed, the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own." .
 
+:NotAttempted rdf:type owl:NamedIndividual , :AssertionOutcome ;
+    rdfs:label "Not attempted" ;
+    skos:definition "The step did not look for the value, because a value it depends on is missing or not accepted."@en ;
+    rdfs:comment "For example, a layout number is looked up only within the drawing its reference names, so it is not looked up while that drawing number has no accepted target. The step records the assertion it depended on with prov:used, so the cause is one step away, and the value is looked for again once that assertion is accepted. Not used for a value that a step leaves out by design: that scope is part of the step's Configuration, and no assertion is written for such a value. Not a ground-truth observation status: it is the extraction's own." .
+
 :AcceptanceStatus rdf:type owl:Class ;
     rdfs:label "Acceptance Status" ;
     skos:definition "Whether an assertion was taken into the direct properties of its subject: Pending (not yet decided), Accepted or Rejected."@en ;
@@ -623,7 +630,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasOutcome rdf:type owl:ObjectProperty ;
     rdfs:label "hasOutcome" ;
-    skos:definition "What the search for this field found, when it found no value (an AssertionOutcome)."@en ;
+    skos:definition "What the search for this field found, when it settled on no value, or why it did not search (an AssertionOutcome)."@en ;
     rdfs:comment "An assertion with a hasLiteralValue or a hasValueEntity has no outcome." ;
     rdfs:domain :FieldAssertion ;
     rdfs:range :AssertionOutcome .

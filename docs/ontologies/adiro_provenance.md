@@ -88,10 +88,10 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### Assertion Outcome {#AssertionOutcome}
 
-What a search for a field found, when it settled on no value: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound), [Failed](#Failed) or [Inconclusive](#Inconclusive).
+What a search for a field found, when it settled on no value, or why it did not search: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound), [Failed](#Failed), [Inconclusive](#Inconclusive) or [NotAttempted](#NotAttempted).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#AssertionOutcome`
-- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) is for a field assertion only.
+- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) and [NotAttempted](#NotAttempted) are for a field assertion only.
 - **One of:**
     - [Empty](#Empty)
     - [Illegible](#Illegible)
@@ -99,6 +99,7 @@ What a search for a field found, when it settled on no value: [Empty](#Empty), [
     - [Not found](#NotFound)
     - [Failed](#Failed)
     - [Inconclusive](#Inconclusive)
+    - [Not attempted](#NotAttempted)
 
 ### Concept {#Concept}
 
@@ -325,7 +326,7 @@ Links an inferred entity (a [FieldAssertion](#FieldAssertion), a [BoundingBox](a
 
 ### hasOutcome {#hasOutcome}
 
-What the search for this field found, when it found no value (an [AssertionOutcome](#AssertionOutcome)).
+What the search for this field found, when it settled on no value, or why it did not search (an [AssertionOutcome](#AssertionOutcome)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasOutcome`
 - **Comment:** An assertion with a [hasLiteralValue](#hasLiteralValue) or a [hasValueEntity](#hasValueEntity) has no outcome.
@@ -730,6 +731,14 @@ The step found something but could not settle on a value.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Inconclusive`
 - **Comment:** Unlike [NotFound](#NotFound), something was found; unlike [Failed](#Failed), the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own.
+- **Type:** [Assertion Outcome](#AssertionOutcome)
+
+### Not attempted {#NotAttempted}
+
+The step did not look for the value, because a value it depends on is missing or not accepted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#NotAttempted`
+- **Comment:** For example, a layout number is looked up only within the drawing its reference names, so it is not looked up while that drawing number has no accepted target. The step records the assertion it depended on with [prov:used](#used), so the cause is one step away, and the value is looked for again once that assertion is accepted. Not used for a value that a step leaves out by design: that scope is part of the step's [Configuration](#Configuration), and no assertion is written for such a value. Not a ground-truth observation status: it is the extraction's own.
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
 ### Not found {#NotFound}
