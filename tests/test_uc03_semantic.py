@@ -35,8 +35,20 @@ def test_reference_forms_keep_symbol_and_inline_domains_distinct() -> None:
     assert CS.ReferenceSymbol not in graph.transitive_objects(
         CS.InlineLayoutDrawingReference, RDFS.subClassOf
     )
-    assert (CS.inlineReferencesLayout, RDFS.domain, CS.InlineLayoutDrawingReference) in graph
-    assert (CS.referencesLayout, RDFS.domain, CS.ReferenceSymbol) in graph
+    # one target property for every reference (#343): its domain must not make an inline reference a symbol
+    assert set(graph.objects(CS.referencesLayout, RDFS.domain)) == {CS.ReferenceExpression}
+
+
+def test_inline_references_layout_is_deprecated_into_references_layout_without_equivalence() -> None:
+    """Data written with the old property is read as referencesLayout; an equivalence would give every marker its domain (#343)."""
+    graph = load_semantic_modules()
+
+    assert (CS.inlineReferencesLayout, OWL.deprecated, Literal(True)) in graph
+    assert (CS.inlineReferencesLayout, DCTERMS.isReplacedBy, CS.referencesLayout) in graph
+    assert (CS.inlineReferencesLayout, RDFS.subPropertyOf, CS.referencesLayout) in graph
+    assert (CS.inlineReferencesLayout, RDFS.label, Literal("inlineReferencesLayout")) in graph
+    assert (CS.inlineReferencesLayout, OWL.equivalentProperty, None) not in graph
+    assert (None, OWL.equivalentProperty, CS.referencesLayout) not in graph
 
 
 def test_the_reference_terms_released_in_drawing_metadata_are_deprecated_and_equivalent_to_those_of_drawing_symbology() -> None:
@@ -47,7 +59,9 @@ def test_the_reference_terms_released_in_drawing_metadata_are_deprecated_and_equ
                "LayoutIdentifierMention": "LayoutIdentifierMention", "InlineLayoutSheetReference": "InlineLayoutDrawingReference",
                "StandaloneSheetReference": "StandaloneDrawingReference"}
     properties = {"denotesDrawingSheet": "denotesDrawingSheet", "inlineReferencesLayout": "inlineReferencesLayout"}
-    for old, new in {**classes, **properties}.items():
+    # inlineReferencesLayout of drawing symbology is itself deprecated, so the old IRI names its replacement (#343)
+    replacements = {**classes, **properties, "inlineReferencesLayout": "referencesLayout"}
+    for old, new in replacements.items():
         assert (MD[old], OWL.deprecated, Literal(True)) in graph
         assert (MD[old], DCTERMS.isReplacedBy, CS[new]) in graph
         assert (MD[old], MD.isComputerVisionLabel, None) not in graph
@@ -87,7 +101,7 @@ def test_published_inline_query_returns_only_accepted_targets() -> None:
     graph.add((EX.sheet_mention, CS.denotesDrawingSheet, EX.sheet))
     graph.add((EX.inline, MD.contains, EX.layout_number_1))
     graph.add((EX.inline, MD.contains, EX.layout_number_3))
-    graph.add((EX.inline, CS.inlineReferencesLayout, EX.layout1))
+    graph.add((EX.inline, CS.referencesLayout, EX.layout1))
 
     page = (
         ROOT
@@ -98,7 +112,7 @@ def test_published_inline_query_returns_only_accepted_targets() -> None:
 
     rows = list(graph.query(match.group(1)))
     assert rows == [(EX.layout1,)]
-    assert (EX.inline, CS.inlineReferencesLayout, EX.layout3) not in graph
+    assert (EX.inline, CS.referencesLayout, EX.layout3) not in graph
 
 
 def test_unrelated_symbols_keep_drawing_element_superclass() -> None:
