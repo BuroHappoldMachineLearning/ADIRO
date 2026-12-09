@@ -89,6 +89,24 @@ def test_number_deletes_the_entries_and_leaves_a_use_case_with_none_alone(tmp_pa
     assert ucv.number(tmp_path) == {}
 
 
+def test_number_also_numbers_the_markers_of_the_use_cases_design_notes(tmp_path):
+    """A design note links its amendment to the use case's history; it is numbered with the document, with or without
+    the use case named in the marker. Another use case's notes and the unreleased entries are left alone."""
+    uc = ucv.USE_CASES
+    write(tmp_path, uc / "README.md", README)
+    write(tmp_path, uc / "UC-09" / "UC-09 Example.md", DOC)
+    write(tmp_path, uc / "UC-09" / "unreleased" / "a.md", "First.\n")
+    link = "../UC-09%20Example.md#9-version-history"
+    write(tmp_path, uc / "UC-09" / "design-notes" / "note.md",
+          f"One *(Amended in [Unreleased]({link}).)* Two *(Amended in [UC-09 Unreleased]({link}).)*\n")
+    other = f"*(Amended in [Unreleased](../UC-08%20Other.md#9-version-history).)*\n"
+    write(tmp_path, uc / "UC-08" / "design-notes" / "note.md", other)
+    ucv.number(tmp_path)
+    note = (tmp_path / uc / "UC-09" / "design-notes" / "note.md").read_text(encoding="utf-8")
+    assert note == f"One *(Amended in [v0.28]({link}).)* Two *(Amended in [UC-09 v0.28]({link}).)*\n"
+    assert (tmp_path / uc / "UC-08" / "design-notes" / "note.md").read_text(encoding="utf-8") == other
+
+
 P = f"{ucv.USE_CASES.as_posix()}/UC-09/UC-09 Example.md"
 R = ucv.README.as_posix()
 
@@ -118,7 +136,9 @@ def test_a_new_use_case_states_its_own_first_version_in_its_document_and_its_rea
               .replace("| Milestone | UC-08 | UC-09 |", "| Milestone | UC-08 | UC-09 | UC-10 |")
               .replace("|---|:---:|:---:|", "|---|:---:|:---:|:---:|")
               + "| **ORSD Status** | ⚠️ [Draft (v0.1)](<UC-10/UC-10 New.md>) |\n")
-    assert ucv.check({P: DOC, R: README}, {P: DOC, R: readme, new: DOC.replace("UC-09", "UC-10")}) == []
+    # A new use case states its own first version, so it has no Unreleased marker (one would be reported: nothing numbers it).
+    new_doc = DOC.replace("UC-09", "UC-10").replace(" *(Amended in [Unreleased](#9-version-history).)*", "")
+    assert ucv.check({P: DOC, R: README}, {P: DOC, R: readme, new: new_doc}) == []
 
 
 def test_an_edit_to_a_readme_row_that_moves_no_version_passes():
@@ -137,3 +157,33 @@ def test_the_deploy_numbers_before_the_site_is_built_and_the_tests_check_pull_re
     assert deploy.index("use_case_versions.py number") < deploy.index("mkdocs build --strict")
     tests = (ROOT / ".github/workflows/tests.yml").read_text(encoding="utf-8")
     assert "use_case_versions.py check --base" in tests
+
+
+NOTE = f"{ucv.USE_CASES.as_posix()}/UC-09/design-notes/note.md"
+NOTE_LINK = "../UC-09%20Example.md#9-version-history"
+
+
+@pytest.mark.parametrize("path, before, after", [
+    (P, DOC, DOC.replace("The latest change.", "The latest change.")
+     .replace("A passage.", "A second passage. *(Amended in [Unreleased](#9-version-history).)* A passage.")),
+    (NOTE, "One.\n", f"One. *(Amended in [Unreleased]({NOTE_LINK}).)*\n"),
+    (NOTE, "One.\n", f"One. *(Amended in [UC-09 Unreleased](<../UC-09 Example.md#9-version-history>).)*\n"),
+])
+def test_a_marker_the_pull_request_adds_needs_an_unreleased_entry(path, before, after):
+    """Review of #393: the deploy numbers a use case only when it has an entry, so a new marker without one would stay
+    "Unreleased" on the published page; with an entry, the same change passes."""
+    base = {P: DOC, R: README, path: before}
+    (problem,) = ucv.check(base, {**base, path: after})
+    assert path in problem and "no entry" in problem
+    entry = f"{ucv.USE_CASES.as_posix()}/UC-09/unreleased/my-change.md"
+    assert ucv.check(base, {**base, path: after, entry: "Changes from v{previous}."}) == []
+
+
+def test_a_marker_already_on_the_base_is_not_the_pull_requests_to_answer_for():
+    base = {P: DOC, R: README}
+    assert ucv.check(base, {P: DOC.replace("The latest change.", "The latest change, reworded."), R: README}) == []
+
+
+def test_a_note_marker_linked_in_angle_brackets_is_numbered():
+    text = "*(Amended in [Unreleased](<../UC-09 Example.md#9-version-history>).)*"
+    assert ucv.number_note(text, "0.28") == "*(Amended in [v0.28](<../UC-09 Example.md#9-version-history>).)*"
