@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.14 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.13 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -400,15 +400,7 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.14 (current)
-
-Change from v0.13, made when the provenance of UC-03 was aligned with UC-01 ([Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359)). MINOR: no entity, attribute, relation or competency question of this document changes; the requirements and questions that follow from the decided model are [#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360).
-
-- **The [provenance profile](design-notes/uc03-provenance-profile.md) states the decided model**: how each step of finding and linking a reference is recorded with the `adiro_provenance` terms UC-01 uses, conventions 1–11 of #347, what is recorded when a reference has no target and why, and the interim treatment of a detection later found wrong ([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348) decides it for the suite). It has an example, with a diagram, of one match recorded as `RegionDetection` and then `EntityLinking`. Its sections on the accepted graph, the evidence and the delivery manifest are replaced: target edges are promoted from accepted field assertions, and the model, configuration, input file, page size and rotation are in the graph.
-- **"Status of the checks"** in the profile no longer says the composition shapes are not implemented; they are, since [#168](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/168).
-- **The [three-layer model](design-notes/uc03-three-layer-model.md)** names the provenance terms and the record layer in its table and its data path.
-
-### v0.13 (previous)
+### v0.13 (current)
 
 Corrections from v0.12, found in a consistency sweep of the documentation ([#306](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/306)). MINOR: no entity, attribute, relation or competency question changes.
 
@@ -419,7 +411,7 @@ Corrections from v0.12, found in a consistency sweep of the documentation ([#306
 - **Statements the ontology had overtaken**: §7 described `appearsOnLayout`, removed in v0.7; the source Layout of any reference expression is read with `^admeta:contains`. `ReferenceSymbol` is NEW in §2.1, as in §6 (the class was added for this use case). "The new `StandaloneDrawingReference`" is no longer new. `appearsOn` and `isReferencedBy` were removed from the symbols module when it was `aec_common_symbols`. The "UC-03 Design Debate" note §9 pointed at is the design notes of this use case, now linked.
 - **The *Action* column is explained** under each table: NEW is the LOT step "introduced by this use case", not a release status.
 
-### v0.12
+### v0.12 (previous)
 
 Change from v0.11, made when the prefixes were aligned ([#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)). MINOR: no entity, attribute, relation or competency question changes. The text names the terms with `admeta:`, `adprov:` and `adgeom:` (before `metadata:`, `aprov:` and `geom:`); a prefix is a label, so no IRI changes.
 

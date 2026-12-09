@@ -85,9 +85,19 @@ prov:wasDerivedFrom rdf:type owl:ObjectProperty ;
     rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Entity, rdfs:range prov:Entity). ADIRO uses it between two DrawingFiles: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a sourceLocation." ;
     rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
 
+prov:wasRevisionOf rdf:type owl:ObjectProperty ;
+    rdfs:label "wasRevisionOf" ;
+    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Entity, rdfs:range prov:Entity; in PROV-O a sub-property of prov:wasDerivedFrom). ADIRO uses it between two versions of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03: a new version records the version it revises, so the results linked against an earlier version, which may now be wrong, can be found and linked again (GitHub issue #371). A version that no other version revises is the latest." ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+
 prov:startedAtTime rdf:type owl:DatatypeProperty ;
     rdfs:label "startedAtTime" ;
-    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Activity, rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started; its steps record when each ended with inferredAt." ;
+    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Activity, rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started, and for when an extraction job started; a step may record it too, as PROV-O allows, and records when it ended with inferredAt." ;
+    rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
+
+prov:wasInformedBy rdf:type owl:ObjectProperty ;
+    rdfs:label "wasInformedBy" ;
+    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Activity, rdfs:range prov:Activity). ADIRO uses it between two extraction runs: a run that continues an interrupted one was informed by it, because it used what the earlier run recorded to decide what to skip. It links two runs, each a whole; a step is part of its run (dcterms:isPartOf), not informed by it." ;
     rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
 
 prov:endedAtTime rdf:type owl:DatatypeProperty ;
@@ -103,7 +113,7 @@ prov:endedAtTime rdf:type owl:DatatypeProperty ;
 
 dcterms:isPartOf rdf:type owl:ObjectProperty ;
     rdfs:label "isPartOf" ;
-    rdfs:comment "Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an InferenceMeta, such as detecting the title block or reading its text) is part of the run (a prov:Activity) it was performed in." ;
+    rdfs:comment "Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an InferenceMeta, such as detecting the title block or reading its text) is part of the run (a prov:Activity) it was performed in. A run is in turn part of the extraction job it belongs to (a prov:Activity): the runs that together extract one input with the same settings, a run that continues an interrupted one included, as does a run started again with the same settings after one that recorded nothing." ;
     rdfs:isDefinedBy <http://purl.org/dc/terms/> .
 
 #################################################################
@@ -120,9 +130,10 @@ skos:Concept rdf:type owl:Class ;
 #################################################################
 #    Annotation Properties - field-kind metadata
 #
-#    A field kind (FieldKind, below) is a kind of field printed on a drawing,
-#    kept as data in a field-kind scheme that the importing module defines
-#    (the TitleblockFieldScheme in adiro_drawing_metadata). These annotations
+#    A field kind (FieldKind, below) is a kind of value read from a drawing,
+#    kept as data, usually in a field-kind scheme that the importing module
+#    defines (such as the TitleblockFieldScheme in adiro_drawing_metadata);
+#    a kind can also be kept out of every scheme. These annotations
 #    describe a field kind; they carry no reasoning weight.
 #################################################################
 
@@ -154,13 +165,13 @@ skos:Concept rdf:type owl:Class ;
 :InferenceMeta rdf:type owl:Class ;
     rdfs:label "Inference Meta" ;
     skos:definition "Provenance metadata for an inferred or extracted assertion: what produced it (inferredBy / inferredWith), the source it was derived from (inferredFrom), and when (inferredAt)."@en ;
-    rdfs:comment "Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the prov:Activity that produced the assertion, NOT a prov:Entity. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (dcterms:isPartOf), itself a prov:Activity; the Configuration a step used (a prompt, rendering settings) is recorded with prov:used." ;
+    rdfs:comment "Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the prov:Activity that produced the assertion, NOT a prov:Entity. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (dcterms:isPartOf), itself a prov:Activity; the Configuration a step used (a prompt, rendering settings) is recorded with prov:used. A step may record when it started (prov:startedAtTime) as well as when it ended (inferredAt). A run records prov:endedAtTime only when it completed its work, a run that continues an interrupted one is prov:wasInformedBy it, and each run is part of (dcterms:isPartOf) the extraction job it belongs to." ;
     rdfs:subClassOf prov:Activity .
 
 :FieldKind rdf:type owl:Class ;
     rdfs:label "Field Kind" ;
-    skos:definition "A kind of field printed on a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (the TitleblockFieldScheme, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property."@en ;
-    rdfs:comment "A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about." ;
+    skos:definition "A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the TitleblockFieldScheme, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property."@en ;
+    rdfs:comment "A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as UnidentifiedField is in adiro_drawing_metadata." ;
     rdfs:subClassOf skos:Concept .
 
 :Configuration rdf:type owl:Class ;
@@ -498,13 +509,14 @@ ct:Organisation rdf:type owl:Class ;
 
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
-    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition or FieldExtraction."@en ;
-    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an errorMessage on the step)." ;
-    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction ) .
+    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
+    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched. After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
+    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
-    skos:definition "A step that finds regions on a page, such as the title block, and gives each its bounding box."@en .
+    skos:definition "A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box."@en ;
+    rdfs:comment "A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step." .
 
 :TextRecognition rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Text recognition" ;
@@ -513,6 +525,12 @@ ct:Organisation rdf:type owl:Class ;
 :FieldExtraction rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Field extraction" ;
     skos:definition "A step that turns text or an image into the values of fields (the title, the author, the drawing number), each recorded as a FieldAssertion."@en .
+
+:EntityLinking rdf:type owl:NamedIndividual , :StepKind ;
+    rdfs:label "Entity linking" ;
+    skos:altLabel "Entity resolution" , "Resolution" ;
+    skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
+    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;
@@ -533,9 +551,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :AssertionOutcome rdf:type owl:Class ;
     rdfs:label "Assertion Outcome" ;
-    skos:definition "What a search for a field found, when it found no value: Empty, Illegible, NotPrinted, NotFound or Failed."@en ;
-    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome)." ;
-    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed ) .
+    skos:definition "What a search for a field found, when it settled on no value: Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."@en ;
+    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome); Inconclusive is for a field assertion only." ;
+    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed :Inconclusive ) .
 
 :Empty rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Empty" ;
@@ -553,12 +571,17 @@ ct:Organisation rdf:type owl:Class ;
 :NotFound rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Not found" ;
     skos:definition "A model searched where the field is expected and matched nothing."@en ;
-    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing." .
+    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step (hasStepKind): after an EntityLinking step, it is an entry of the index, not the field on the drawing." .
 
 :Failed rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Failed" ;
     skos:definition "The step did not complete: an error, a timeout or an unreadable input stopped it, so it searched nothing and says nothing about the drawing."@en ;
     rdfs:comment "It is retried. The error is recorded with errorMessage. Not a ground-truth observation status: it is the extraction's own." .
+
+:Inconclusive rdf:type owl:NamedIndividual , :AssertionOutcome ;
+    rdfs:label "Inconclusive" ;
+    skos:definition "The step found something but could not settle on a value."@en ;
+    rdfs:comment "Unlike NotFound, something was found; unlike Failed, the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own." .
 
 :AcceptanceStatus rdf:type owl:Class ;
     rdfs:label "Acceptance Status" ;
@@ -605,7 +628,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasStepKind rdf:type owl:ObjectProperty ;
     rdfs:label "hasStepKind" ;
-    skos:definition "What kind of step of an extraction this InferenceMeta is (a StepKind): a region detection, a text recognition or a field extraction."@en ;
+    skos:definition "What kind of step of an extraction this InferenceMeta is: one of the values of StepKind."@en ;
     rdfs:domain :InferenceMeta ;
     rdfs:range :StepKind .
 

@@ -5,7 +5,7 @@ This profile says how UC-03 records where each reference, each mention and each 
 competing module. The model was decided in [Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347);
 the first version of this profile ([#96](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/96)) was written
 before `adiro_provenance` had the file and the page, the runs and steps of an extraction, text readings and step kinds.
-*(Amended in [v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
+*(Amended in [Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
 The new terms named below are each added in their own pull request:
 `EntityLinking` ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)),
@@ -194,7 +194,7 @@ lineage; a local rerun gets a new step and records which delivery adopts it.
 
 Bounding boxes carry one exact artifact/page frame, `page_display_pt`, `pt`, top-left origin, x right and
 y down. The effective page size and rotation are recorded on the `FilePage`; already upright points are not rotated twice.
-*(Amended in [v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): they were in the manifest.)*
+*(Amended in [Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): they were in the manifest.)*
 A title region and a drawing-view region are different
 geometry roles. A title literal is never an OWL individual with its own BoundingBox. Source Layout
 membership requires unambiguous evidence; overlap and nested candidate views remain unresolved.
@@ -224,12 +224,12 @@ cardinality rule on detections is a closed-world check, so it belongs in validat
 **Status of the checks.** The three rules are SHACL shapes in `data-validation/uc03-composition.shacl.ttl`
 ([#168](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/168)), run by `scripts/validate_data.py`; the
 [data validation page](../../../../contribute/data-validation.md) says how. *(Amended in
-[v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): this said they were not yet
+[Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): this said they were not yet
 implemented.)*
 
 **Pairing of numbers and targets.** The query layer holds the accepted target set of an inline reference. Which printed
 layout number produced which target is read from the record layer: each target's assertion is `assertedBy` the printed
-number (convention 2). *(Amended in [v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history):
+number (convention 2). *(Amended in [Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history):
 the pairing was kept only in evidence records.)*
 
 Review and correction are recorded with acceptance and supersession, as in UC-01. Candidate scores, processing crops and
