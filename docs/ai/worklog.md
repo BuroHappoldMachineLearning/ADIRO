@@ -1,3 +1,8 @@
+## 2026-12-09 - Quality assessment: a held results branch is not re-assessed after every deploy ([#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372))
+
+From the re-review of [#375](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/375#pullrequestreview-6260321566): while someone else's commit holds `quality/next`, the open PR's results stay behind, so `stale --also` kept answering `true` and every deploy re-ran both tools and repeated the "was not pushed" comment. Now the gate skips the tools after a deploy when `quality/next` carries another author's non-merge commits (a monthly or manual run still runs and reports it), and the push step comments only when the PR's latest comment is not already that notice. The bot's author name is one workflow-level `BOT`, shared by the gate and the push step.
+- Verified: `tests/test_quality_assessment.py` (20, one new); every step's script passes `bash -n`. Not verified: the workflow on GitHub, which runs only from `main`.
+
 ## 2026-12-08 - [#375](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/375): the review of the quality-assessment workflow applied ([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372))
 
 - The push to `quality/next`: the checkout keeps no credentials (`persist-credentials: false`), because git would send the stored read-only `GITHUB_TOKEN` header before the bot token in the URL and the push would be refused; it pushes to an explicit URL, leased on the head it saw, with the token masked in git's error. `fetch-depth: 0` so the branch can be compared with `main`.

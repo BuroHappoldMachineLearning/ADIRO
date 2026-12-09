@@ -36,6 +36,7 @@ env:
   FOOPS_SHA256: ed7db9f6fd029f933726f9305a6464583f30f8f590b07a6f87e499cfacc4f393
   OOPS_COMMIT: 11572ea6b31cba29dd3f8a443e24311652f059de
   BRANCH: quality/next
+  BOT: adiro-bot[bot]   # the author of the results commits; any other author on BRANCH holds it (see the push step)
   ISSUE_TITLE: Quality assessment has untriaged findings
 
 jobs:
@@ -72,10 +73,19 @@ jobs:
               # The results of the open results pull request count too: until it is merged, main's results are behind,
               # and every deploy would otherwise assess the same release again.
               also="$RUNNER_TEMP/next-results.json"
+              held=""
               if git fetch -q origin "$BRANCH" 2>/dev/null; then
                 git show FETCH_HEAD:docs/quality/results.json > "$also" 2>/dev/null || rm -f "$also"
+                # A branch someone else has committed on is held: the push step would refuse to rebuild it, so running
+                # the tools after every deploy would only repeat that refusal until the commits are merged or moved.
+                held="$(git log --no-merges --format=%an "origin/${{ github.event.repository.default_branch }}..FETCH_HEAD" | grep -vxF "$BOT" | sort -u || true)"
               fi
-              run="$(uv run --no-project --with rdflib python scripts/quality_assessment.py stale --also "$also")"
+              if [ -n "$held" ]; then
+                run=false
+                echo "\`$BRANCH\` carries commits by $(echo "$held" | paste -sd, -); not assessing after this deploy (a manual or monthly run reports it)." >> "$GITHUB_STEP_SUMMARY"
+              else
+                run="$(uv run --no-project --with rdflib python scripts/quality_assessment.py stale --also "$also")"
+              fi
               echo "Released versions differ from the assessed ones (main and $BRANCH): $run" ;;
             *) run=true ;;
           esac
@@ -141,7 +151,6 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-          BOT="adiro-bot[bot]"
           git config user.name "$BOT"
           git config user.email "adiro-bot[bot]@users.noreply.github.com"
           remote="https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
@@ -161,7 +170,11 @@ jobs:
             if [ -n "$others" ]; then
               msg="The quality assessment of $(date -u +%F) was not pushed to \`$BRANCH\`: the branch carries commits by $(echo "$others" | paste -sd, -), which a rebuild would discard. Merge or move them, then run \`quality-assessment.yml\` again."
               echo "$msg" >> "$GITHUB_STEP_SUMMARY"
-              if [ -n "$num" ]; then gh pr comment "$num" --body "$msg"; fi
+              # One comment while the branch stays held: not again when the latest comment already says so.
+              last="$(gh pr view "$num" --json comments --jq '.comments[-1].body // ""' 2>/dev/null || true)"
+              if [ -n "$num" ] && [[ "$last" != "The quality assessment of "*"was not pushed to"* ]]; then
+                gh pr comment "$num" --body "$msg"
+              fi
               exit 0
             fi
           fi

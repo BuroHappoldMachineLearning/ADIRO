@@ -178,3 +178,13 @@ def test_the_push_uses_the_bot_token_and_never_overwrites_someone_elses_commits(
     assert "x-access-token:[^@]*@#***@#g" in step
     gate = text[text.index("- name: Decide whether to assess"):text.index("- name: Set up Java")]
     assert "stale --also" in gate
+
+
+def test_a_held_branch_skips_the_tools_after_a_deploy_and_is_commented_on_once():
+    """While someone's commit holds quality/next, a deploy runs no tool, and the push step does not repeat its comment."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    assert "\n  BOT: adiro-bot[bot]" in text, "one bot name, shared by the gate and the push step"
+    gate = text[text.index("- name: Decide whether to assess"):text.index("- name: Set up Java")]
+    assert 'grep -vxF "$BOT"' in gate and "run=false" in gate
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Track untriaged")]
+    assert ".comments[-1].body" in step and '"The quality assessment of "*"was not pushed to"*' in step
