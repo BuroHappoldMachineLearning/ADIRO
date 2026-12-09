@@ -115,6 +115,14 @@ jobs:
       - name: Install dependencies
         run: uv sync --python 3.12 --no-install-project
       
+      - name: Number the use-case changes merged since the last deploy
+        # #391: a pull request writes its use-case history entry to UC-NN/unreleased/<name>.md and never numbers the
+        # version itself; the version is given here, once, so two pull requests cannot claim the same one. Before the
+        # build, so the published page is already numbered. Only on the default branch: a manual run on another branch
+        # must not number its entries.
+        if: github.ref_name == github.event.repository.default_branch
+        run: uv run --python 3.12 --no-project python scripts/use_case_versions.py number
+
       - name: Generate ontology documentation (pyLODE + landing page)
         run: uv run --python 3.12 --no-project python scripts/generate_docs.py
       
@@ -125,11 +133,18 @@ jobs:
       
       - name: Commit and push documentation
         run: |
+          # The use-case numbering (#391) in a commit of its own, so the history shows which merge gave which version.
+          git add -A docs/specification/use-cases/
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: number the use-case versions merged since the last deploy (#391) [skip actions]"
+          fi
           git add docs/
-          if git diff --staged --quiet; then
+          if ! git diff --staged --quiet; then
+            git commit -m "docs: Auto-generate ontology documentation [skip actions]"
+          fi
+          if [ -z "$(git log --oneline "origin/${GITHUB_REF_NAME}..HEAD")" ]; then
             echo "No changes to commit"
           else
-            git commit -m "docs: Auto-generate ontology documentation [skip actions]"
             git pull --rebase origin "${GITHUB_REF_NAME}"
             git push
           fi
