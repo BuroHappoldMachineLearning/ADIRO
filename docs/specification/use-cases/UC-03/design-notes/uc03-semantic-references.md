@@ -14,7 +14,7 @@ apart.
 | `adsym:DrawingIdentifierMention` | One occurrence of drawing-number text | `adsym:denotesDrawingSheet` to a `DrawingSheet`, when resolved |
 | `adsym:LayoutIdentifierMention` | One occurrence of layout-number text | No direct target edge; it is a component of a complete expression |
 | `adsym:ReferenceSymbol` | One graphical marker | `adsym:referencesLayout` to an accepted target `Layout` |
-| `adsym:InlineLayoutDrawingReference` | One complete inline expression | `adsym:inlineReferencesLayout` to each accepted target `Layout` |
+| `adsym:InlineLayoutDrawingReference` | One complete inline expression | `adsym:referencesLayout` to each accepted target `Layout` |
 | `adsym:StandaloneDrawingReference` | One drawing-number occurrence that is itself a complete reference | Inherited `adsym:denotesDrawingSheet` |
 
 The classes and their superclasses; all of them are in `adiro_drawing_symbology` except `DrawingElement`, which is in
@@ -46,9 +46,10 @@ resolution. `admeta:hasLayout` states which Layout belongs to a DrawingSheet; a 
 alone is not a globally unique Layout identity. The evidenced source Layout of any reference expression, inline or
 standalone, is stated with `admeta:contains` from that Layout (a graphical marker through `adsym:hasReferenceSymbol`,
 a sub-property of `contains`), and read from the expression's side with the inverse path `^admeta:contains`, as ADIRO
-declares no named inverse properties ([#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)). Likewise, `adsym:inlineReferencesLayout` is separate from the symbol-only
-`adsym:referencesLayout`, so using an inline reference cannot accidentally infer that it is a graphical
-symbol. Source membership is left unset when the evidence supports only a page location. *(Amended in
+declares no named inverse properties ([#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)). One property, `adsym:referencesLayout`, states the
+accepted target Layout of every reference expression; its domain is `ReferenceExpression`, so stating the target of an
+inline reference with it does not infer that the reference is a graphical symbol. `adsym:inlineReferencesLayout`, which
+stated it for an inline reference only, is deprecated into it and is its sub-property. *(Amended in [UC-03 v0.14](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* Source membership is left unset when the evidence supports only a page location. *(Amended in
 [UC-03 v0.7](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): a second source-membership property, `appearsOnLayout`, was removed, as `contains` already states it.)*
 
 ## Worked examples
@@ -84,8 +85,8 @@ flowchart TB
     IR -- contains --> DM["DrawingIdentifierMention<br/>'S601'"]
     IR -- contains --> L1["LayoutIdentifierMention<br/>'1'"]
     IR -- contains --> L3["LayoutIdentifierMention<br/>'3'"]
-    IR -. inlineReferencesLayout .-> T1["Layout 1"]
-    IR -. inlineReferencesLayout .-> T3["Layout 3"]
+    IR -. referencesLayout .-> T1["Layout 1"]
+    IR -. referencesLayout .-> T3["Layout 3"]
     DM -. denotesDrawingSheet .-> SH["DrawingSheet S601"]
     SH -- hasLayout --> T1
     SH -- hasLayout --> T3
@@ -109,7 +110,7 @@ shapes, standalone references at a match line, in a legend, general notes, a sch
 |---|---|---|
 | Two separate printed `S601` references | Two distinct `StandaloneDrawingReference` individuals may each `denotesDrawingSheet` the same drawing | Their raw glyphs, text spans and selection histories remain separate evidence records |
 | Marker `2/ST-201` | One `ReferenceSymbol`, with a `DrawingIdentifierMention` and `LayoutIdentifierMention`; the symbol `referencesLayout` only after the target Layout is resolved | Reading `2/ST-201` does not by itself prove target identity |
-| Inline `1, 3, 5 & 7/S601` | One `InlineLayoutDrawingReference`, one shared `DrawingIdentifierMention` for `S601`, and up to four independently evidenced `LayoutIdentifierMention` individuals; each supported target uses `inlineReferencesLayout` | Component-to-target pairing, unresolved members and rejected candidates remain in structured evidence |
+| Inline `1, 3, 5 & 7/S601` | One `InlineLayoutDrawingReference`, one shared `DrawingIdentifierMention` for `S601`, and up to four independently evidenced `LayoutIdentifierMention` individuals; each supported target uses `referencesLayout` | Component-to-target pairing, unresolved members and rejected candidates remain in structured evidence |
 
 For example, after one inline member has been accepted:
 
@@ -126,7 +127,7 @@ ex:drawing-number-S601 a adsym:DrawingIdentifierMention ;
 
 ex:inline-reference-1 a adsym:InlineLayoutDrawingReference ;
     admeta:contains ex:drawing-number-S601 ;
-    adsym:inlineReferencesLayout ex:layout-1-S601 .
+    adsym:referencesLayout ex:layout-1-S601 .
 
 ex:standalone-reference-2 a adsym:StandaloneDrawingReference ;
     adsym:denotesDrawingSheet ex:drawing-S601 .

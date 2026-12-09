@@ -545,7 +545,7 @@ The controlled-vocabulary [StatusCode](#StatusCode) assigned to a [DrawingRevisi
 The layout that a reference placed in the running text of a drawing names. Deprecated: it is the same property as inlineReferencesLayout of adiro_drawing_symbology.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout`
-- **Comment:** Deprecated: use inlineReferencesLayout of adiro_drawing_symbology, the same property defined in the module that holds the reference symbol.
+- **Comment:** Deprecated: use [referencesLayout](adiro_drawing_symbology.md#referencesLayout) of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343).
 - **Domain:** [Inline layout and sheet reference](#InlineLayoutSheetReference)
 - **Range:** [Layout](#Layout)
 
