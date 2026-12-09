@@ -32,6 +32,10 @@ VERSION_FIELD = re.compile(r"(\*\*Version:\*\*\s*)(\d+)\.(\d+)")
 HISTORY_HEADING = re.compile(r"^##\s+\d+\.\s+Version History\s*$", re.M)
 ENTRY = re.compile(r"^###\s+v(\d+)\.(\d+)([^\n]*)$", re.M)
 MARKER = re.compile(r"\[Unreleased\]\((#[^)\s]*)\)")
+NOTE_MARKER = re.compile(r"\[((?:UC-\d+ )?)Unreleased\]\((<[^>\n]*#\d+-version-history>|[^)\s]*#\d+-version-history)\)")
+"""A marker in another page of the use case (a design note), linking to the document's history: `[Unreleased](../UC-03-….md
+#10-version-history)`, or with the use case named, `[UC-03 Unreleased](…)`; the link may be in angle brackets, the form
+Markdown allows for a path with spaces (`[Unreleased](<../UC-03 Example.md#10-version-history>)`)."""
 MILESTONE_HEADER = re.compile(r"^\|\s*Milestone\s*\|")
 MILESTONE_ROW = re.compile(r"^\|\s*ORSD \(Use Case")
 
@@ -123,6 +127,22 @@ def number_readme(readme, document_name, uc_id, previous, version):
     return "\n".join(lines)
 
 
+def number_note(text, version):
+    """A design note with its `Unreleased` markers, which link to its use case's history, at `version`."""
+    return NOTE_MARKER.sub(lambda m: f"[{m.group(1)}v{version}]({m.group(2)})", text)
+
+
+def number_notes(folder, doc, version):
+    """The use case's other pages (its design notes), not its unreleased entries, with their markers at `version`."""
+    for page in sorted(folder.rglob("*.md")):
+        if page == doc or UNRELEASED in page.relative_to(folder).parts:
+            continue
+        text = page.read_text(encoding="utf-8")
+        numbered = number_note(text, version)
+        if numbered != text:
+            page.write_text(numbered, encoding="utf-8", newline="\n")
+
+
 def number(root=ROOT):
     """Number every use case that has unreleased entries; returns {use case: version}."""
     done = {}
@@ -136,6 +156,7 @@ def number(root=ROOT):
         text, previous, version = number_document(doc.read_text(encoding="utf-8"),
                                                   [p.read_text(encoding="utf-8") for p in paths])
         doc.write_text(text, encoding="utf-8", newline="\n")
+        number_notes(doc.parent, doc, version)
         readme = number_readme(readme, doc.name, uc_id, previous, version)
         for path in paths:
             path.unlink()
@@ -203,7 +224,24 @@ def check(base_files, head_files):
             number_document(head_files[doc], [text])
         except NumberingError as error:
             problems.append(f"{path}: {doc} cannot be numbered: {error}")
+    # `number` reaches a use case only when it has an unreleased entry, so a marker with none would say "Unreleased" on
+    # the published page for good. Only the markers this pull request adds are checked, not one already on the base.
+    with_entries = {use_case_id(Path(p).parent.parent) for p, t in head_files.items() if f"/{UNRELEASED}/" in p and t.strip()}
+    for path, text in sorted(head_files.items()):
+        uc_id = use_case_of_page(path)
+        if uc_id is None or f"/{UNRELEASED}/" in path or uc_id in with_entries:
+            continue
+        pattern = MARKER if is_document(path) else NOTE_MARKER
+        if len(pattern.findall(text)) > len(pattern.findall(base_files.get(path, ""))):
+            problems.append(f"{path}: an `Unreleased` marker, but {uc_id} has no entry in `{UNRELEASED}/`, so the deploy "
+                            f"would never number it; {advice}")
     return problems
+
+
+def use_case_of_page(path):
+    """The use case a repository page belongs to (`…/use-cases/UC-NN…/…`), or None for a page outside every use case."""
+    match = re.match(rf"{re.escape(USE_CASES.as_posix())}/(UC-\d+)[^/]*/", path)
+    return match.group(1) if match else None
 
 
 def _files_at(ref, root):
