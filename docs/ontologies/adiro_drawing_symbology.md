@@ -107,7 +107,7 @@ A grid line or grid system used for alignment and reference in architectural dra
 A complete inline textual expression relating layout identifier(s) to a drawing identifier, such as '1, 3, 5 & 7/S601'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference`
-- **Comment:** The component mentions retain their own identities; accepted [Layout](adiro_drawing_metadata.md#Layout) targets are connected separately by [inlineReferencesLayout](#inlineReferencesLayout). Expected composition: one [DrawingIdentifierMention](#DrawingIdentifierMention) and at least one [LayoutIdentifierMention](#LayoutIdentifierMention), attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing.
+- **Comment:** The component mentions retain their own identities; accepted [Layout](adiro_drawing_metadata.md#Layout) targets are connected separately by [referencesLayout](#referencesLayout). Expected composition: one [DrawingIdentifierMention](#DrawingIdentifierMention) and at least one [LayoutIdentifierMention](#LayoutIdentifierMention), attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing.
 - **Sub class of:** [Reference expression](#ReferenceExpression)
 
 *Example images:*
@@ -209,20 +209,21 @@ A [ReferenceSymbol](#ReferenceSymbol) drawn on this [Layout](adiro_drawing_metad
 
 ### inlineReferencesLayout {#inlineReferencesLayout}
 
-An accepted target [Layout](adiro_drawing_metadata.md#Layout) of an inline reference to layouts and a drawing.
+An accepted target [Layout](adiro_drawing_metadata.md#Layout) of an inline reference to layouts and a drawing. Deprecated: use [referencesLayout](#referencesLayout), which states the target Layout of every reference.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout`
-- **Comment:** Multiple supported targets may be asserted; unresolved members do not acquire target edges.
+- **Comment:** Deprecated: use [referencesLayout](#referencesLayout), whose domain is every [ReferenceExpression](#ReferenceExpression), so one property states the target [Layout](adiro_drawing_metadata.md#Layout) of a graphical marker and of an inline reference (see GitHub issue #343). This property is a sub-property of referencesLayout, so a statement made with it is also a referencesLayout statement. It is not declared equivalent to referencesLayout: an equivalent property would give every referencesLayout statement this property's domain, and a reasoner would infer that every graphical marker is an inline reference.
+- **Sub property of:** [referencesLayout](#referencesLayout)
 - **Domain:** [Inline Layout and Drawing Reference](#InlineLayoutDrawingReference)
 - **Range:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
 
 ### referencesLayout {#referencesLayout}
 
-The target [Layout](adiro_drawing_metadata.md#Layout) that this [ReferenceSymbol](#ReferenceSymbol) points to.
+An accepted target [Layout](adiro_drawing_metadata.md#Layout) of this reference, whether the reference is a graphical marker or an inline reference to layouts and a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout`
-- **Comment:** The target is Layout-level, not DrawingSheet-level. To find the symbols pointing AT a [Layout](adiro_drawing_metadata.md#Layout), use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.
-- **Domain:** [ReferenceSymbol](#ReferenceSymbol)
+- **Comment:** A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with [denotesDrawingSheet](#denotesDrawingSheet). The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a [Layout](adiro_drawing_metadata.md#Layout), use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.
+- **Domain:** [Reference expression](#ReferenceExpression)
 - **Range:** [`admeta:Layout`](adiro_drawing_metadata.md#Layout)
 
 ## Concepts
