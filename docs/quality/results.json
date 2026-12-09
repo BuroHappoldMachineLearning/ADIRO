@@ -1,0 +1,1169 @@
+{
+  "assessed_on": "2026-12-08",
+  "tools": {
+    "foops": {
+      "version": "0.4.0"
+    },
+    "oops": {
+      "commit": "11572ea6b31cba29dd3f8a443e24311652f059de"
+    }
+  },
+  "modules": {
+    "adiro_provenance": {
+      "version": "2.3.2",
+      "iri": "https://w3id.org/adiro/adiro_provenance",
+      "foops": {
+        "status": "assessed",
+        "score": 0.8055556,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P11",
+            "title": "Missing domain or range in properties",
+            "importance": "IMPORTANT",
+            "elements": [
+              "http://purl.org/dc/terms/isPartOf",
+              "http://www.w3.org/ns/prov#endedAtTime",
+              "http://www.w3.org/ns/prov#startedAtTime",
+              "http://www.w3.org/ns/prov#used",
+              "http://www.w3.org/ns/prov#wasAssociatedWith",
+              "http://www.w3.org/ns/prov#wasDerivedFrom",
+              "http://www.w3.org/ns/prov#wasGeneratedBy",
+              "https://w3id.org/adiro/adiro_provenance#assertedAbout",
+              "https://w3id.org/adiro/adiro_provenance#assertedBy",
+              "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
+              "https://w3id.org/adiro/adiro_provenance#inferredFrom",
+              "https://w3id.org/adiro/adiro_provenance#inferredWith",
+              "https://w3id.org/adiro/adiro_provenance#isReadingOf"
+            ],
+            "count": 13
+          },
+          {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "http://www.w3.org/ns/prov#Activity",
+              "http://www.w3.org/ns/prov#Entity",
+              "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Document",
+              "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Organisation",
+              "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Party",
+              "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Person"
+            ],
+            "count": 6
+          },
+          {
+            "check": "P13-N",
+            "title": "Inverse relationships not explicitly declared - No Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "http://purl.org/dc/terms/isPartOf",
+              "http://www.w3.org/ns/prov#used",
+              "http://www.w3.org/ns/prov#wasAssociatedWith",
+              "http://www.w3.org/ns/prov#wasDerivedFrom",
+              "http://www.w3.org/ns/prov#wasGeneratedBy",
+              "https://w3id.org/adiro/adiro_provenance#acceptedBy",
+              "https://w3id.org/adiro/adiro_provenance#assertedAbout",
+              "https://w3id.org/adiro/adiro_provenance#assertedBy",
+              "https://w3id.org/adiro/adiro_provenance#assertsFieldKind",
+              "https://w3id.org/adiro/adiro_provenance#belongsToFile",
+              "https://w3id.org/adiro/adiro_provenance#fileCreatedBy",
+              "https://w3id.org/adiro/adiro_provenance#fileModifiedBy",
+              "https://w3id.org/adiro/adiro_provenance#hasAcceptance",
+              "https://w3id.org/adiro/adiro_provenance#hasInferenceMeta",
+              "https://w3id.org/adiro/adiro_provenance#hasOutcome",
+              "https://w3id.org/adiro/adiro_provenance#hasReadingOutcome",
+              "https://w3id.org/adiro/adiro_provenance#hasStepKind",
+              "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
+              "https://w3id.org/adiro/adiro_provenance#inferredBy",
+              "https://w3id.org/adiro/adiro_provenance#inferredFrom",
+              "https://w3id.org/adiro/adiro_provenance#inferredWith",
+              "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+              "https://w3id.org/adiro/adiro_provenance#supersedes"
+            ],
+            "count": 23
+          },
+          {
+            "check": "P13-S",
+            "title": "Inverse relationships not explicitly declared - Symmetric or Transitive?",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_provenance#supersedes"
+            ],
+            "count": 1
+          }
+        ],
+        "checks_crashed": 1
+      }
+    },
+    "adiro_geometry": {
+      "version": "3.1.2",
+      "iri": "https://w3id.org/adiro/adiro_geometry",
+      "foops": {
+        "status": "assessed",
+        "score": 0.8055556,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P10",
+            "title": "Missing disjoint-ness",
+            "importance": "IMPORTANT",
+            "elements": [],
+            "count": 1
+          },
+          {
+            "check": "P11",
+            "title": "Missing domain or range in properties",
+            "importance": "IMPORTANT",
+            "elements": [
+              "https://w3id.org/adiro/adiro_geometry#hasBoundingBox"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_provenance#InferredEntity"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P08-A",
+            "title": "Missing annotations - Label & Comment",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_provenance#InferredEntity"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P13-N",
+            "title": "Inverse relationships not explicitly declared - No Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_geometry#coversRegion",
+              "https://w3id.org/adiro/adiro_geometry#describesPage",
+              "https://w3id.org/adiro/adiro_geometry#hasBoundingBox",
+              "https://w3id.org/adiro/adiro_geometry#imageOf",
+              "https://w3id.org/adiro/adiro_geometry#inCoordinateFrame"
+            ],
+            "count": 5
+          },
+          {
+            "check": "P34",
+            "title": "Untyped class",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_provenance#DrawingFile",
+              "https://w3id.org/adiro/adiro_provenance#FilePage"
+            ],
+            "count": 2
+          }
+        ],
+        "checks_crashed": 0
+      }
+    },
+    "adiro_drawing_metadata": {
+      "version": "8.0.1",
+      "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
+      "foops": {
+        "status": "assessed",
+        "score": 0.8055556,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P31",
+            "title": "Defining wrong equivalent classes",
+            "importance": "CRITICAL",
+            "elements": [
+              "http://oops.linkeddata.es/data/fa100978-b7fa-461c-b581-ccac3b388f8c"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P10",
+            "title": "Missing disjoint-ness",
+            "importance": "IMPORTANT",
+            "elements": [],
+            "count": 1
+          },
+          {
+            "check": "P11",
+            "title": "Missing domain or range in properties",
+            "importance": "IMPORTANT",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
+            ],
+            "count": 2
+          },
+          {
+            "check": "P08-A",
+            "title": "Missing annotations - Label & Comment",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_symbology#DrawingIdentifierMention",
+              "https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference",
+              "https://w3id.org/adiro/adiro_drawing_symbology#LayoutIdentifierMention",
+              "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceExpression",
+              "https://w3id.org/adiro/adiro_drawing_symbology#StandaloneDrawingReference",
+              "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
+            ],
+            "count": 7
+          },
+          {
+            "check": "P13-N",
+            "title": "Inverse relationships not explicitly declared - No Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsClient",
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsMetadataFor",
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsOriginator",
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsPackage",
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsProject",
+              "https://w3id.org/adiro/adiro_drawing_metadata#assertsRevision",
+              "https://w3id.org/adiro/adiro_drawing_metadata#belongsToPackage",
+              "https://w3id.org/adiro/adiro_drawing_metadata#belongsToProject",
+              "https://w3id.org/adiro/adiro_drawing_metadata#denotesDrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasLayout",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasLayoutContentType",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasOrientation",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasRevision",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode",
+              "https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout",
+              "https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy",
+              "https://w3id.org/adiro/adiro_drawing_metadata#isAuthoredBy",
+              "https://w3id.org/adiro/adiro_drawing_metadata#isCheckedBy",
+              "https://w3id.org/adiro/adiro_drawing_metadata#isOnPage",
+              "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
+            ],
+            "count": 21
+          },
+          {
+            "check": "P13-S",
+            "title": "Inverse relationships not explicitly declared - Symmetric or Transitive?",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#contains",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty"
+            ],
+            "count": 2
+          },
+          {
+            "check": "P13-Y",
+            "title": "Inverse relationships not explicitly declared - With Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#contains",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P34",
+            "title": "Untyped class",
+            "importance": "MINOR",
+            "elements": [
+              "http://www.w3.org/2004/02/skos/core#Concept",
+              "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+              "https://w3id.org/adiro/adiro_provenance#FieldKind",
+              "https://w3id.org/adiro/adiro_provenance#FilePage"
+            ],
+            "count": 4
+          }
+        ],
+        "checks_crashed": 2
+      }
+    },
+    "adiro_discipline_core": {
+      "version": "5.0.1",
+      "iri": "https://w3id.org/adiro/adiro_discipline_core",
+      "foops": {
+        "status": "assessed",
+        "score": 0.8055556,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P10",
+            "title": "Missing disjoint-ness",
+            "importance": "IMPORTANT",
+            "elements": [],
+            "count": 1
+          },
+          {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_discipline_core#FacingMaterial",
+              "https://w3id.org/adiro/adiro_discipline_core#FunctionalProperties",
+              "https://w3id.org/adiro/adiro_discipline_core#GeometricProperties",
+              "https://w3id.org/adiro/adiro_discipline_core#MaterialProperties",
+              "https://w3id.org/adiro/adiro_discipline_core#SectionProperties",
+              "https://w3id.org/adiro/adiro_discipline_core#StructuralComponent",
+              "https://w3id.org/adiro/adiro_discipline_core#StructuralProperties"
+            ],
+            "count": 7
+          },
+          {
+            "check": "P13-N",
+            "title": "Inverse relationships not explicitly declared - No Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_discipline_core#hasDiscipline"
+            ],
+            "count": 1
+          }
+        ],
+        "checks_crashed": 1
+      }
+    },
+    "adiro_drawing_symbology": {
+      "version": "6.0.1",
+      "iri": "https://w3id.org/adiro/adiro_drawing_symbology",
+      "foops": {
+        "status": "assessed",
+        "score": 0.8055556,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P10",
+            "title": "Missing disjoint-ness",
+            "importance": "IMPORTANT",
+            "elements": [],
+            "count": 1
+          },
+          {
+            "check": "P35",
+            "title": "Untyped property",
+            "importance": "IMPORTANT",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#contains"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P08-A",
+            "title": "Missing annotations - Label & Comment",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P13-N",
+            "title": "Inverse relationships not explicitly declared - No Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
+            ],
+            "count": 2
+          },
+          {
+            "check": "P13-Y",
+            "title": "Inverse relationships not explicitly declared - With Suggestion",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_symbology#hasReferenceSymbol",
+              "https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout"
+            ],
+            "count": 1
+          },
+          {
+            "check": "P34",
+            "title": "Untyped class",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet",
+              "https://w3id.org/adiro/adiro_drawing_metadata#Layout"
+            ],
+            "count": 2
+          }
+        ],
+        "checks_crashed": 1
+      }
+    },
+    "adiro_facade_discipline": {
+      "version": "5.0.1",
+      "iri": "https://w3id.org/adiro/adiro_facade_discipline",
+      "foops": {
+        "status": "assessed",
+        "score": 0.77517366,
+        "checks_run": 24,
+        "failed": [
+          {
+            "check": "FIND2",
+            "principle": "F4",
+            "title": "Ontology prefix is found in prefix.cc or LOV",
+            "status": "error",
+            "explanation": "Error when retrieving prefix",
+            "passed": 0,
+            "run": 2
+          },
+          {
+            "check": "FIND3",
+            "principle": "F4",
+            "title": "Ontology found in community registry",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "FIND_3_BIS",
+            "principle": "A2",
+            "title": "Ontology metadata are accessible, even when the ontology is not",
+            "status": "error",
+            "explanation": "Ontology not found in a public registry",
+            "passed": 0,
+            "run": 1
+          },
+          {
+            "check": "OM2",
+            "principle": "R1",
+            "title": "Ontology declares recommended metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 4
+          },
+          {
+            "check": "OM3",
+            "principle": "R1",
+            "title": "Ontology declares detailed metadata",
+            "status": "error",
+            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
+            "passed": 2,
+            "run": 6
+          },
+          {
+            "check": "OM5_1",
+            "principle": "R1.2",
+            "title": "Ontology declares basic provenance metadata",
+            "status": "error",
+            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
+            "passed": 1,
+            "run": 2
+          },
+          {
+            "check": "VOC4",
+            "principle": "R1",
+            "title": "Ontology documentation: all terms have definitions",
+            "status": "error",
+            "explanation": "Descriptions found for 26 out of 96 terms.",
+            "passed": 26,
+            "run": 96
+          }
+        ]
+      },
+      "oops": {
+        "status": "assessed",
+        "pitfalls": [
+          {
+            "check": "P10",
+            "title": "Missing disjoint-ness",
+            "importance": "IMPORTANT",
+            "elements": [],
+            "count": 1
+          },
+          {
+            "check": "P30",
+            "title": "Equivalent classes not explicitly declared",
+            "importance": "IMPORTANT",
+            "elements": [
+              "http://oops.linkeddata.es/data/4757b0d2-dc30-4ea9-a767-23cc0c35ae5e",
+              "http://oops.linkeddata.es/data/53bf2265-7e78-4663-9732-2bf05c6fb1c9"
+            ],
+            "count": 2
+          },
+          {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_discipline_core#GeometricProperties",
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement",
+              "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMemberProperties",
+              "https://w3id.org/adiro/adiro_facade_discipline#GlazingProperties"
+            ],
+            "count": 4
+          },
+          {
+            "check": "P08-A",
+            "title": "Missing annotations - Label & Comment",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_discipline_core#GeometricProperties",
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement",
+              "https://w3id.org/adiro/adiro_facade_discipline#AddOn",
+              "https://w3id.org/adiro/adiro_facade_discipline#BackingWall",
+              "https://w3id.org/adiro/adiro_facade_discipline#Blockwork",
+              "https://w3id.org/adiro/adiro_facade_discipline#Board",
+              "https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane",
+              "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember",
+              "https://w3id.org/adiro/adiro_facade_discipline#CWSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#Capped",
+              "https://w3id.org/adiro/adiro_facade_discipline#Capping",
+              "https://w3id.org/adiro/adiro_facade_discipline#CastInChannel",
+              "https://w3id.org/adiro/adiro_facade_discipline#CavityWallSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#Cementboard",
+              "https://w3id.org/adiro/adiro_facade_discipline#Channel",
+              "https://w3id.org/adiro/adiro_facade_discipline#ClosedState",
+              "https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#Curved",
+              "https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated",
+              "https://w3id.org/adiro/adiro_facade_discipline#EPDM",
+              "https://w3id.org/adiro/adiro_facade_discipline#Extruded",
+              "https://w3id.org/adiro/adiro_facade_discipline#Fabricated",
+              "https://w3id.org/adiro/adiro_facade_discipline#FacadeCladding",
+              "https://w3id.org/adiro/adiro_facade_discipline#FacadeSecondaryStructure",
+              "https://w3id.org/adiro/adiro_facade_discipline#FacadeShape",
+              "https://w3id.org/adiro/adiro_facade_discipline#Faceted",
+              "https://w3id.org/adiro/adiro_facade_discipline#Fin",
+              "https://w3id.org/adiro/adiro_facade_discipline#Fixing",
+              "https://w3id.org/adiro/adiro_facade_discipline#Flipper",
+              "https://w3id.org/adiro/adiro_facade_discipline#FrameType",
+              "https://w3id.org/adiro/adiro_facade_discipline#GRC",
+              "https://w3id.org/adiro/adiro_facade_discipline#GlazingRetention",
+              "https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape",
+              "https://w3id.org/adiro/adiro_facade_discipline#Insulation",
+              "https://w3id.org/adiro/adiro_facade_discipline#Laminated",
+              "https://w3id.org/adiro/adiro_facade_discipline#LocalisedPenetration",
+              "https://w3id.org/adiro/adiro_facade_discipline#Masonry",
+              "https://w3id.org/adiro/adiro_facade_discipline#Membrane",
+              "https://w3id.org/adiro/adiro_facade_discipline#Monolithic",
+              "https://w3id.org/adiro/adiro_facade_discipline#OGasket",
+              "https://w3id.org/adiro/adiro_facade_discipline#OpenState",
+              "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation",
+              "https://w3id.org/adiro/adiro_facade_discipline#PGasket",
+              "https://w3id.org/adiro/adiro_facade_discipline#Planar",
+              "https://w3id.org/adiro/adiro_facade_discipline#Plasterboard",
+              "https://w3id.org/adiro/adiro_facade_discipline#PrecastConcrete",
+              "https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#ProfiledMetal",
+              "https://w3id.org/adiro/adiro_facade_discipline#PushIn",
+              "https://w3id.org/adiro/adiro_facade_discipline#Rail",
+              "https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
+              "https://w3id.org/adiro/adiro_facade_discipline#RoofCladding",
+              "https://w3id.org/adiro/adiro_facade_discipline#SSG",
+              "https://w3id.org/adiro/adiro_facade_discipline#Screw",
+              "https://w3id.org/adiro/adiro_facade_discipline#SerratedSawtooth",
+              "https://w3id.org/adiro/adiro_facade_discipline#Silicone",
+              "https://w3id.org/adiro/adiro_facade_discipline#SlideIn",
+              "https://w3id.org/adiro/adiro_facade_discipline#SmallPanels",
+              "https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape",
+              "https://w3id.org/adiro/adiro_facade_discipline#Stick",
+              "https://w3id.org/adiro/adiro_facade_discipline#TimberCassette",
+              "https://w3id.org/adiro/adiro_facade_discipline#Toggle",
+              "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
+              "https://w3id.org/adiro/adiro_facade_discipline#Unitised",
+              "https://w3id.org/adiro/adiro_facade_discipline#VCL",
+              "https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane",
+              "https://w3id.org/adiro/adiro_facade_discipline#Wedge",
+              "https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt",
+              "https://w3id.org/adiro/adiro_facade_discipline#WindowSystem",
+              "https://w3id.org/adiro/adiro_facade_discipline#WoodFibre",
+              "https://w3id.org/adiro/adiro_facade_discipline#ZigZag"
+            ],
+            "count": 72
+          },
+          {
+            "check": "P20",
+            "title": "Misusing ontology annotations",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket",
+              "https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall",
+              "https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall",
+              "https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall"
+            ],
+            "count": 4
+          },
+          {
+            "check": "P21",
+            "title": "Using a miscellaneous class",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation"
+            ],
+            "count": 1
+          }
+        ],
+        "checks_crashed": 2
+      }
+    }
+  },
+  "suite": {
+    "oops": {
+      "status": "assessed",
+      "pitfalls": [
+        {
+          "check": "P31",
+          "title": "Defining wrong equivalent classes",
+          "importance": "CRITICAL",
+          "elements": [
+            "http://oops.linkeddata.es/data/b17c4f32-8abf-4978-b132-3924dd797b6b"
+          ],
+          "count": 1
+        },
+        {
+          "check": "P11",
+          "title": "Missing domain or range in properties",
+          "importance": "IMPORTANT",
+          "elements": [
+            "http://purl.org/dc/terms/isPartOf",
+            "http://www.w3.org/ns/prov#endedAtTime",
+            "http://www.w3.org/ns/prov#startedAtTime",
+            "http://www.w3.org/ns/prov#used",
+            "http://www.w3.org/ns/prov#wasAssociatedWith",
+            "http://www.w3.org/ns/prov#wasDerivedFrom",
+            "http://www.w3.org/ns/prov#wasGeneratedBy",
+            "https://w3id.org/adiro/adiro_geometry#hasBoundingBox",
+            "https://w3id.org/adiro/adiro_provenance#assertedAbout",
+            "https://w3id.org/adiro/adiro_provenance#assertedBy",
+            "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
+            "https://w3id.org/adiro/adiro_provenance#inferredFrom",
+            "https://w3id.org/adiro/adiro_provenance#inferredWith",
+            "https://w3id.org/adiro/adiro_provenance#isReadingOf"
+          ],
+          "count": 14
+        },
+        {
+          "check": "P30",
+          "title": "Equivalent classes not explicitly declared",
+          "importance": "IMPORTANT",
+          "elements": [
+            "http://oops.linkeddata.es/data/2b49c259-3d7d-4dd1-9eca-17ef88800ede",
+            "http://oops.linkeddata.es/data/3658bbd6-ab2e-4f91-b783-43c50857fb83",
+            "http://oops.linkeddata.es/data/a33548af-0e56-42dd-ac7d-abad2544848d"
+          ],
+          "count": 3
+        },
+        {
+          "check": "P04",
+          "title": "Creating unconnected ontology elements",
+          "importance": "MINOR",
+          "elements": [
+            "http://www.w3.org/ns/prov#Activity",
+            "http://www.w3.org/ns/prov#Entity",
+            "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Document",
+            "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Organisation",
+            "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Party",
+            "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Person",
+            "https://w3id.org/adiro/adiro_discipline_core#FacingMaterial",
+            "https://w3id.org/adiro/adiro_discipline_core#FunctionalProperties",
+            "https://w3id.org/adiro/adiro_discipline_core#GeometricProperties",
+            "https://w3id.org/adiro/adiro_discipline_core#MaterialProperties",
+            "https://w3id.org/adiro/adiro_discipline_core#SectionProperties",
+            "https://w3id.org/adiro/adiro_discipline_core#StructuralComponent",
+            "https://w3id.org/adiro/adiro_discipline_core#StructuralProperties",
+            "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMemberProperties",
+            "https://w3id.org/adiro/adiro_facade_discipline#GlazingProperties"
+          ],
+          "count": 15
+        },
+        {
+          "check": "P08-A",
+          "title": "Missing annotations - Label & Comment",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_facade_discipline#AddOn",
+            "https://w3id.org/adiro/adiro_facade_discipline#BackingWall",
+            "https://w3id.org/adiro/adiro_facade_discipline#Blockwork",
+            "https://w3id.org/adiro/adiro_facade_discipline#Board",
+            "https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane",
+            "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember",
+            "https://w3id.org/adiro/adiro_facade_discipline#CWSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#Capped",
+            "https://w3id.org/adiro/adiro_facade_discipline#Capping",
+            "https://w3id.org/adiro/adiro_facade_discipline#CastInChannel",
+            "https://w3id.org/adiro/adiro_facade_discipline#CavityWallSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#Cementboard",
+            "https://w3id.org/adiro/adiro_facade_discipline#Channel",
+            "https://w3id.org/adiro/adiro_facade_discipline#ClosedState",
+            "https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#Curved",
+            "https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated",
+            "https://w3id.org/adiro/adiro_facade_discipline#EPDM",
+            "https://w3id.org/adiro/adiro_facade_discipline#Extruded",
+            "https://w3id.org/adiro/adiro_facade_discipline#Fabricated",
+            "https://w3id.org/adiro/adiro_facade_discipline#FacadeCladding",
+            "https://w3id.org/adiro/adiro_facade_discipline#FacadeSecondaryStructure",
+            "https://w3id.org/adiro/adiro_facade_discipline#FacadeShape",
+            "https://w3id.org/adiro/adiro_facade_discipline#Faceted",
+            "https://w3id.org/adiro/adiro_facade_discipline#Fin",
+            "https://w3id.org/adiro/adiro_facade_discipline#Fixing",
+            "https://w3id.org/adiro/adiro_facade_discipline#Flipper",
+            "https://w3id.org/adiro/adiro_facade_discipline#FrameType",
+            "https://w3id.org/adiro/adiro_facade_discipline#GRC",
+            "https://w3id.org/adiro/adiro_facade_discipline#GlazingRetention",
+            "https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape",
+            "https://w3id.org/adiro/adiro_facade_discipline#Insulation",
+            "https://w3id.org/adiro/adiro_facade_discipline#Laminated",
+            "https://w3id.org/adiro/adiro_facade_discipline#LocalisedPenetration",
+            "https://w3id.org/adiro/adiro_facade_discipline#Masonry",
+            "https://w3id.org/adiro/adiro_facade_discipline#Membrane",
+            "https://w3id.org/adiro/adiro_facade_discipline#Monolithic",
+            "https://w3id.org/adiro/adiro_facade_discipline#OGasket",
+            "https://w3id.org/adiro/adiro_facade_discipline#OpenState",
+            "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation",
+            "https://w3id.org/adiro/adiro_facade_discipline#PGasket",
+            "https://w3id.org/adiro/adiro_facade_discipline#Planar",
+            "https://w3id.org/adiro/adiro_facade_discipline#Plasterboard",
+            "https://w3id.org/adiro/adiro_facade_discipline#PrecastConcrete",
+            "https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#ProfiledMetal",
+            "https://w3id.org/adiro/adiro_facade_discipline#PushIn",
+            "https://w3id.org/adiro/adiro_facade_discipline#Rail",
+            "https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
+            "https://w3id.org/adiro/adiro_facade_discipline#RoofCladding",
+            "https://w3id.org/adiro/adiro_facade_discipline#SSG",
+            "https://w3id.org/adiro/adiro_facade_discipline#Screw",
+            "https://w3id.org/adiro/adiro_facade_discipline#SerratedSawtooth",
+            "https://w3id.org/adiro/adiro_facade_discipline#Silicone",
+            "https://w3id.org/adiro/adiro_facade_discipline#SlideIn",
+            "https://w3id.org/adiro/adiro_facade_discipline#SmallPanels",
+            "https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape",
+            "https://w3id.org/adiro/adiro_facade_discipline#Stick",
+            "https://w3id.org/adiro/adiro_facade_discipline#TimberCassette",
+            "https://w3id.org/adiro/adiro_facade_discipline#Toggle",
+            "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
+            "https://w3id.org/adiro/adiro_facade_discipline#Unitised",
+            "https://w3id.org/adiro/adiro_facade_discipline#VCL",
+            "https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane",
+            "https://w3id.org/adiro/adiro_facade_discipline#Wedge",
+            "https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt",
+            "https://w3id.org/adiro/adiro_facade_discipline#WindowSystem",
+            "https://w3id.org/adiro/adiro_facade_discipline#WoodFibre",
+            "https://w3id.org/adiro/adiro_facade_discipline#ZigZag"
+          ],
+          "count": 70
+        },
+        {
+          "check": "P13-N",
+          "title": "Inverse relationships not explicitly declared - No Suggestion",
+          "importance": "MINOR",
+          "elements": [
+            "http://purl.org/dc/terms/isPartOf",
+            "http://www.w3.org/ns/prov#used",
+            "http://www.w3.org/ns/prov#wasAssociatedWith",
+            "http://www.w3.org/ns/prov#wasDerivedFrom",
+            "http://www.w3.org/ns/prov#wasGeneratedBy",
+            "https://w3id.org/adiro/adiro_discipline_core#hasDiscipline",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsClient",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsMetadataFor",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsOriginator",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsPackage",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsProject",
+            "https://w3id.org/adiro/adiro_drawing_metadata#assertsRevision",
+            "https://w3id.org/adiro/adiro_drawing_metadata#belongsToPackage",
+            "https://w3id.org/adiro/adiro_drawing_metadata#belongsToProject",
+            "https://w3id.org/adiro/adiro_drawing_metadata#denotesDrawingSheet",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasLayout",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasLayoutContentType",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasOrientation",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasRevision",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode",
+            "https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout",
+            "https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy",
+            "https://w3id.org/adiro/adiro_drawing_metadata#isAuthoredBy",
+            "https://w3id.org/adiro/adiro_drawing_metadata#isCheckedBy",
+            "https://w3id.org/adiro/adiro_drawing_metadata#isOnPage",
+            "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+            "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout",
+            "https://w3id.org/adiro/adiro_geometry#coversRegion",
+            "https://w3id.org/adiro/adiro_geometry#describesPage",
+            "https://w3id.org/adiro/adiro_geometry#hasBoundingBox",
+            "https://w3id.org/adiro/adiro_geometry#imageOf",
+            "https://w3id.org/adiro/adiro_geometry#inCoordinateFrame",
+            "https://w3id.org/adiro/adiro_provenance#acceptedBy",
+            "https://w3id.org/adiro/adiro_provenance#assertedAbout",
+            "https://w3id.org/adiro/adiro_provenance#assertedBy",
+            "https://w3id.org/adiro/adiro_provenance#assertsFieldKind",
+            "https://w3id.org/adiro/adiro_provenance#belongsToFile",
+            "https://w3id.org/adiro/adiro_provenance#fileCreatedBy",
+            "https://w3id.org/adiro/adiro_provenance#fileModifiedBy",
+            "https://w3id.org/adiro/adiro_provenance#hasAcceptance",
+            "https://w3id.org/adiro/adiro_provenance#hasInferenceMeta",
+            "https://w3id.org/adiro/adiro_provenance#hasOutcome",
+            "https://w3id.org/adiro/adiro_provenance#hasReadingOutcome",
+            "https://w3id.org/adiro/adiro_provenance#hasStepKind",
+            "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
+            "https://w3id.org/adiro/adiro_provenance#inferredBy",
+            "https://w3id.org/adiro/adiro_provenance#inferredFrom",
+            "https://w3id.org/adiro/adiro_provenance#inferredWith",
+            "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+            "https://w3id.org/adiro/adiro_provenance#supersedes"
+          ],
+          "count": 50
+        },
+        {
+          "check": "P13-S",
+          "title": "Inverse relationships not explicitly declared - Symmetric or Transitive?",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_drawing_metadata#contains",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty",
+            "https://w3id.org/adiro/adiro_provenance#supersedes"
+          ],
+          "count": 3
+        },
+        {
+          "check": "P13-Y",
+          "title": "Inverse relationships not explicitly declared - With Suggestion",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_drawing_metadata#contains",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty",
+            "https://w3id.org/adiro/adiro_drawing_symbology#hasReferenceSymbol",
+            "https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout"
+          ],
+          "count": 2
+        },
+        {
+          "check": "P20",
+          "title": "Misusing ontology annotations",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket",
+            "https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall",
+            "https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall",
+            "https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall"
+          ],
+          "count": 4
+        },
+        {
+          "check": "P21",
+          "title": "Using a miscellaneous class",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation"
+          ],
+          "count": 1
+        },
+        {
+          "check": "P34",
+          "title": "Untyped class",
+          "importance": "MINOR",
+          "elements": [
+            "http://www.w3.org/2004/02/skos/core#ConceptScheme"
+          ],
+          "count": 1
+        }
+      ],
+      "checks_crashed": 1
+    }
+  }
+}
