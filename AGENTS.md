@@ -428,18 +428,27 @@ For anyone changing an ontology, agent or person. The sections below give the de
         `# …  — vX.Y` heading and the `**Version:**` line, add an entry to its **Version history** section
         saying what changed and why, and fix every reference to the old filename —
         `scripts/generate_docs.py` (it writes the landing-page link), `README.md`, and any doc that links it (`docs/specification/.pages` names the ORSD by the pattern `ORSD_*.md`, so a rename needs no edit there, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)).
-      - **Use-case ORSDs** (`UC-*/UC-*.md`) — bump **both** places: the `**Version:**` field in the header
-        line at the top of the file, **and** a new entry in the final *Version History* section listing the
-        changes and stating whether the revision is MAJOR or MINOR. Then update that use case's row in
-        `docs/specification/use-cases/README.md` — both the **ORSD Status** cell and the milestone table in
-        its Current Progress section, which each carry the version.
+      - **Use-case ORSDs** (`UC-*/UC-*.md`) — **never number the version in a pull request**
+        ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391)). Write the history entry, listing the
+        changes and stating whether the revision is MAJOR or MINOR, to a file of its own next to the document:
+        `docs/specification/use-cases/UC-NN/unreleased/<name>.md` (the body of the entry, no `###` heading; name it
+        after the issue or branch, e.g. `352-inconclusive.md`). It may say `{previous}` and `{version}`, e.g.
+        "Changes from v{previous}, made when …". Mark the passages you changed `*(Amended in [Unreleased](#9-version-history).)*`
+        (the anchor of that document's history section). Leave the `**Version:**` line, the existing history entries and
+        the use case's cells in `docs/specification/use-cases/README.md` alone: after the merge, the deploy
+        (`scripts/use_case_versions.py number`, in `generate-deploy-docs.yml`) gives the next version, moves the entry into
+        the history, turns the `Unreleased` markers into it and sets the header and both README cells. Two open pull
+        requests then never claim the same version, and never conflict on it. The **Tests** check
+        (`use_case_versions.py check`) fails a pull request that changes a use case's version itself. A **new** use case
+        states its own first version as before.
       - MAJOR when an entity, attribute, relation or competency question is added, removed, renamed or
         re-scoped; MINOR for clarifications, design notes, corrections and new open issues.
       - **Keep the amendment story OUT of the body.** The body of a specification page must stay readable as
         a statement of what is true *now*. Where a passage changed, leave a **short marker only** —
-        `*(Amended in [v0.3](#10-version-history).)*` or `*(Added in [v0.4](#9-version-history).)*` — and put
-        the full explanation (what it said before, what changed, why) in that version's entry in the version
-        history. Never inline a dated paragraph, a "superseded" essay or a quoted previous wording into the
+        `*(Amended in [v0.3](#10-version-history).)*` or `*(Added in [v0.4](#9-version-history).)*`, and in a
+        use case `[Unreleased](#9-version-history)` until the deploy numbers it — and put the full explanation (what it
+        said before, what changed, why) in that version's entry in the version history (in a use case, its
+        `unreleased/` entry). Never inline a dated paragraph, a "superseded" essay or a quoted previous wording into the
         body. For a page with no version history (e.g. `docs/specification/design-decisions/`), the marker links to the
         document that supersedes it instead. Rewrite the surrounding prose so it reads as current fact, not as
         a diff: "a second parallel path exists", not "PR #NN adds a second path".
