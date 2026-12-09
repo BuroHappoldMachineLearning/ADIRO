@@ -9,7 +9,7 @@
     "adiro_geometry": "A region of the drawing (a title block, a revision table, a legend, a key plan, a note, a layout, a symbol) is located with a BoundingBox (adgeom:hasBoundingBox, which has no domain on purpose), stated as a min 0 restriction on MetadataContainer, on Layout and on DrawingElement; the box is read in a CoordinateFrame of the page."
   },
   "adiro_drawing_symbology": {
-    "adiro_drawing_metadata": "Symbols and reference expressions are DrawingElements that a Layout contains (a reference also points at a Layout or a DrawingSheet); they use isComputerVisionLabel and exampleImage."
+    "adiro_drawing_metadata": "Symbols and reference expressions are DrawingElements that a Layout contains (a reference also points at a Layout or a DrawingSheet); they use isComputerVisionLabel and exampleImage. Through it the module also gets adiro_provenance, whose FieldKind types ReferenceIdentifiersField (a field kind with no mapsToFieldProperty)."
   },
   "adiro_discipline_core": {
     "adiro_drawing_metadata": "Disciplines and sections classify a Layout; they use isComputerVisionLabel, isComputerVisionOptionalLabel and exampleImage."
