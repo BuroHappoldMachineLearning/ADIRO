@@ -225,14 +225,15 @@ Typing stub for the ISO 21597-1 (ICDD) term Person, edition 1. A stub is a name,
 
 ### Step Kind {#StepKind}
 
-What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition) or [FieldExtraction](#FieldExtraction).
+What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition), [FieldExtraction](#FieldExtraction) or [EntityLinking](#EntityLinking).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#StepKind`
-- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched.
+- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched. After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
 - **One of:**
     - [Region detection](#RegionDetection)
     - [Text recognition](#TextRecognition)
     - [Field extraction](#FieldExtraction)
+    - [Entity linking](#EntityLinking)
 
 ### Text Reading {#TextReading}
 
@@ -341,7 +342,7 @@ Why a [TextReading](#TextReading) holds no text (an [AssertionOutcome](#Assertio
 
 ### hasStepKind {#hasStepKind}
 
-What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is (a [StepKind](#StepKind)): a region detection, a text recognition or a field extraction.
+What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is: one of the values of [StepKind](#StepKind).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasStepKind`
 - **Domain:** [Inference Meta](#InferenceMeta)
@@ -692,6 +693,14 @@ The field is printed on the drawing but holds no value (a blank cell). The groun
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Empty`
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
+### Entity linking {#EntityLinking}
+
+A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a [FieldAssertion](#FieldAssertion) with [hasValueEntity](#hasValueEntity).
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#EntityLinking`
+- **Comment:** Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with [prov:used](#used), so that its results can be found and linked again when the index changes. What [NotFound](#NotFound) after it means is in the comment of [StepKind](#StepKind).
+- **Type:** [Step Kind](#StepKind)
+
 ### Failed {#Failed}
 
 The step did not complete: an error, a timeout or an unreadable input stopped it, so it searched nothing and says nothing about the drawing.
@@ -719,7 +728,7 @@ The field is printed on the drawing but cannot be read. The ground-truth observa
 A model searched where the field is expected and matched nothing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#NotFound`
-- **Comment:** Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing.
+- **Comment:** Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step ([hasStepKind](#hasStepKind)): after an [EntityLinking](#EntityLinking) step, it is an entry of the index, not the field on the drawing.
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
 ### Not printed {#NotPrinted}

@@ -509,9 +509,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
-    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition or FieldExtraction."@en ;
-    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched." ;
-    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction ) .
+    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
+    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched. After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
+    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
@@ -525,6 +525,12 @@ ct:Organisation rdf:type owl:Class ;
 :FieldExtraction rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Field extraction" ;
     skos:definition "A step that turns text or an image into the values of fields (the title, the author, the drawing number), each recorded as a FieldAssertion."@en .
+
+:EntityLinking rdf:type owl:NamedIndividual , :StepKind ;
+    rdfs:label "Entity linking" ;
+    skos:altLabel "Entity resolution" , "Resolution" ;
+    skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
+    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;
@@ -581,7 +587,7 @@ ct:Organisation rdf:type owl:Class ;
 :NotFound rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Not found" ;
     skos:definition "A model searched where the field is expected and matched nothing."@en ;
-    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing." .
+    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step (hasStepKind): after an EntityLinking step, it is an entry of the index, not the field on the drawing." .
 
 :Failed rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Failed" ;
@@ -633,7 +639,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasStepKind rdf:type owl:ObjectProperty ;
     rdfs:label "hasStepKind" ;
-    skos:definition "What kind of step of an extraction this InferenceMeta is (a StepKind): a region detection, a text recognition or a field extraction."@en ;
+    skos:definition "What kind of step of an extraction this InferenceMeta is: one of the values of StepKind."@en ;
     rdfs:domain :InferenceMeta ;
     rdfs:range :StepKind .
 
