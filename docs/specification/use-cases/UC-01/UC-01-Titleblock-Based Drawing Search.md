@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.27 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.28 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -36,7 +36,7 @@ Things that exist independently and will become OWL Classes.
 | `FilePage`          | `adiro_provenance`                    | NEW    | One page of a file, counted from 1; the drawing is on a page, not on a file. *(Added in [v0.9](#9-version-history).)* |
 | `Configuration`     | `adiro_provenance`                    | NEW    | The settings a step of an extraction used (a prompt, rendering settings), kept as text. *(Added in [v0.17](#9-version-history).)* |
 | `TextReading`       | `adiro_provenance`                    | NEW    | The text a step read from a title block or a whole page, or why it read none. *(Added in [v0.18](#9-version-history).)* |
-| `StepKind`          | `adiro_provenance`                    | NEW    | What a step of an extraction did: region detection, text recognition or field extraction. *(Added in [v0.18](#9-version-history).)* |
+| `StepKind`          | `adiro_provenance`                    | NEW    | What a step of an extraction did. UC-01 uses region detection, text recognition and field extraction; the list has other values, such as entity linking, which UC-01 does not use. *(Added in [v0.18](#9-version-history); amended in [v0.27](#9-version-history).)* |
 | `Discipline`        | `adiro_discipline_core`                 | REUSE  | Existing class hierarchy (`Structural`, `MEP`, `Architectural`, …).                      |
 | `StatusCode`        | `adiro_drawing_metadata`              | NEW    | Approval state (IFC, IFR, AFC…) expressed as a controlled vocabulary.                    |
 | `DrawingPackage`    | `adiro_drawing_metadata`              | NEW    | Drawings are grouped into volumes or packages within a project.                          |
@@ -73,7 +73,7 @@ WHERE {
 }
 ```
 
-An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history).)*
+An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`, `Failed`, `Inconclusive`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history) and [v0.28](#9-version-history).)*
 
 **Supersession takes effect when the superseding assertion is accepted.** An assertion that `supersedes` another proposes to replace it; until it is accepted, the earlier one stays in force, so an unreviewed re-extraction does not remove a reviewed value. A person's correction is an assertion that person accepts, so it takes effect at once. A value known to be wrong is withdrawn by rejecting its own assertion, whether or not a replacement is ready. An accepted assertion withdraws every assertion it supersedes, directly or through a chain, even when an assertion in between was never accepted, so a chain gives at most one value. Every assertion stays as a record, and no timestamp decides. *(Added in [v0.16](#9-version-history).)*
 
@@ -276,14 +276,14 @@ Each FR describes one representational capability the ontology must have, in imp
 
 ---
 
-**FR 11 — Text Read from a Drawing** *(Added in [v0.18](#9-version-history); amended in [v0.27](#9-version-history))*
+**FR 11 — Text Read from a Drawing** *(Added in [v0.18](#9-version-history); amended in [Unreleased](#9-version-history))*
 
 > The ontology MUST hold the text an extraction read from any region it detected, such as a title block, and from a whole page, with its language when it is known and whether or not any of it was read as a field, and why none was read (empty, illegible, or a step that failed, with its error); and it MUST say what kind of step each step of a run was and what a step looked for, such that a drawing can be found by any text of its title block, and the pages a run processed, and those on which a step detected none of what it looked for, can be listed.
 
 - Source: UC-01 (a drawing is searched for by any word of its title block, not only by the fields read from it; a reviewer checks what a run covered)
 - Derived terms: `adprov:TextReading`, `adprov:isReadingOf`, `adprov:readText`, `adprov:hasReadingOutcome`, `adprov:errorMessage`, `adprov:StepKind` (`RegionDetection`, `TextRecognition`, `FieldExtraction`) with `adprov:hasStepKind`, `adprov:looksFor`, and the outcome value `adprov:Failed` (all NEW)
 
-> **Design note — readings and coverage.** A `TextReading` is an `InferredEntity`, so each has the step that produced it, and two runs that read the same title block keep two readings; the latest is the one whose run started last. It reads one thing (`isReadingOf`): a `Titleblock`, or a whole `FilePage`. Its text is `readText`, with the language as the literal's language tag (`"Erdgeschoss"@de`) when it is known. A reading that read nothing has one outcome instead: `Empty`, `Illegible`, or `Failed` with its `errorMessage`; `Failed` is also an outcome of a field assertion. A step that failed before producing anything records its `errorMessage` on itself, so a detection that timed out is not read as a page with no title block. The latest reading of a target is the latest, whatever its outcome: a later failed reading hides an earlier text in CQ 11.2, which answers what the latest run read, while CQ 11.1 still finds the earlier text. A run with no recorded start counts as the oldest. The outcome of a reading is a property of its own (`hasReadingOutcome`), not `hasOutcome`, whose domain is `FieldAssertion`: widening that domain would change what an existing property implies, and a reading is not a claim about a field. Every step says what kind of step it is (`hasStepKind`), and a step says what it looks for (`looksFor`), one value per class, such as `admeta:Titleblock`; a region detection of another use case, such as one that looks for printed drawing numbers, says so too. "No title block detected" needs no term of its own: it is a page that a region detection that looks for a title block and did not fail used, with no title block on it; "not processed" is a page no step used. *(Added in [v0.18](#9-version-history); amended in [v0.27](#9-version-history).)*
+> **Design note — readings and coverage.** A `TextReading` is an `InferredEntity`, so each has the step that produced it, and two runs that read the same title block keep two readings; the latest is the one whose run started last. It reads one thing (`isReadingOf`): a `Titleblock`, or a whole `FilePage`. Its text is `readText`, with the language as the literal's language tag (`"Erdgeschoss"@de`) when it is known. A reading that read nothing has one outcome instead: `Empty`, `Illegible`, or `Failed` with its `errorMessage`; `Failed` is also an outcome of a field assertion. A step that failed before producing anything records its `errorMessage` on itself, so a detection that timed out is not read as a page with no title block. The latest reading of a target is the latest, whatever its outcome: a later failed reading hides an earlier text in CQ 11.2, which answers what the latest run read, while CQ 11.1 still finds the earlier text. A run with no recorded start counts as the oldest. The outcome of a reading is a property of its own (`hasReadingOutcome`), not `hasOutcome`, whose domain is `FieldAssertion`: widening that domain would change what an existing property implies, and a reading is not a claim about a field. Every step says what kind of step it is (`hasStepKind`), and a step says what it looks for (`looksFor`), one value per class, such as `admeta:Titleblock`; a region detection of another use case, such as one that looks for printed drawing numbers, says so too. "No title block detected" needs no term of its own: it is a page that a region detection that looks for a title block and did not fail used, with no title block on it; "not processed" is a page no step used. *(Added in [v0.18](#9-version-history); amended in [Unreleased](#9-version-history).)*
 
 ---
 
@@ -345,7 +345,7 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 4.3 | For drawing "ST-101 Rev C", who was the approving authority?   |
 | CQ 4.4 | Which drawings have no recorded author, neither their own nor a revision's? *(Added in [v0.8](#9-version-history).)* |
 | CQ 4.5 | Which drawings have no recorded checker, or no recorded approver? *(Added in [v0.8](#9-version-history).)* |
-| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history) and [v0.18](#9-version-history).)* |
+| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history) and [v0.28](#9-version-history).)* |
 
 CQ 3.4 and CQ 4.4 as queries (CQ 4.5 is the same pattern with `isCheckedBy` or `isApprovedBy` alone, without the path through the revisions, which is for the author only):
 
@@ -400,7 +400,7 @@ SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 
 The query reads the assertions about the drawing and about each of its revisions, following the reading convention of CQ 4.4, and gives one row per assertion, with its subject, so the causes of several revisions stay apart. An assertion has one value or one outcome, and one acceptance; one that records two (malformed data) gives a row for each, so the disagreement is visible. An assertion superseded by an accepted one is not read, as in the promotion; one superseded only by a pending or rejected assertion is still in force and has its row. The acceptance and the outcome are separate columns; an assertion with no acceptance recorded is `Pending`. The reason:
 
-- `NotPrinted` is a defect of the drawing; `NotFound` and `Failed` (a step that did not complete) are retried; `Empty` and `Illegible` are reviewed. The acceptance column says whether that finding was accepted or still awaits review.
+- `NotPrinted` is a defect of the drawing; `NotFound` and `Failed` (a step that did not complete) are retried; `Empty`, `Illegible` and `Inconclusive` (a step that found something but settled on no value) are reviewed. The acceptance column says whether that finding was accepted or still awaits review.
 - `Pending` is a value found and awaiting acceptance.
 - `Rejected` is an assertion a person or a rule rejected; its value or outcome is in its columns for inspection, and it is neither a finding nor awaiting review.
 - `AcceptedNotPromoted` is an accepted value that the [promotion](#21-entities) has not yet turned into `isAuthoredBy`.
@@ -779,7 +779,7 @@ SELECT DISTINCT ?file ?number WHERE {
 }
 ```
 
-The queries read the data as written, with no inference. A step records a page it used with `prov:used`, or with `inferredFrom`, its sub-property, so both are read. In CQ 11.3 a page is `NotProcessed` when no step of any run used it and nothing read it; its reading's outcome when a reading of it has one; `Failed` when a step of the run that used it failed; `Read` when it has text; otherwise `Processed` (used without its text being read). CQ 11.4 reads only the region detections that look for a title block (`looksFor admeta:Titleblock`), leaves out one that failed, and reads every page such a step used as searched for a title block; a page searched only by a step that looks for another class is not listed. *(Amended in [v0.27](#9-version-history).)* It answers for the pages as the store now holds them, not per run: a title block is not tied to the run that detected it, so a later run that misses a title block an earlier run found does not list the page.
+The queries read the data as written, with no inference. A step records a page it used with `prov:used`, or with `inferredFrom`, its sub-property, so both are read. In CQ 11.3 a page is `NotProcessed` when no step of any run used it and nothing read it; its reading's outcome when a reading of it has one; `Failed` when a step of the run that used it failed; `Read` when it has text; otherwise `Processed` (used without its text being read). CQ 11.4 reads only the region detections that look for a title block (`looksFor admeta:Titleblock`), leaves out one that failed, and reads every page such a step used as searched for a title block; a page searched only by a step that looks for another class is not listed. *(Amended in [Unreleased](#9-version-history).)* It answers for the pages as the store now holds them, not per run: a title block is not tied to the run that detected it, so a later run that misses a title block an earlier run found does not list the page.
 
 ### CQ Group I — Integration / Multi-field Queries
 
@@ -971,7 +971,7 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:revisionCode`        | `adiro_drawing_metadata` | NEW    | CQ 3.1, CQ 3.3                                 | FR 3                               |
 | `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ-I 1                         | FR 3                               |
 | `adprov:Person`                 | `adiro_provenance`       | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
-| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 4, FR 11 |
+| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 4, FR 11 |
 | `adprov:AcceptanceStatus` (`Pending`, `Accepted`, `Rejected`), `adprov:hasAcceptance` | `adiro_provenance` | NEW | CQ 4.6 | FR 4 |
 | `adprov:supersedes`             | `adiro_provenance`       | NEW    | CQ 4.6                                         | FR 4                               |
 | `adprov:acceptedBy` | `adiro_provenance` | NEW | CQ 10.3 | FR 4 |
@@ -1038,7 +1038,7 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 | ID  | Issue                                                                                                                                                              |
 | --- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | G5  | ~~Should `hasDiscipline` domain move from `LayoutContentType` to `Layout`?~~ **Resolved**: its domain is `admeta:Layout`; discipline characterises the layout, not its content type. |
-| G13 | ~~**What a region detection looked for.**~~ **Resolved** ([#379](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/379), decided in [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349#discussioncomment-20232630)): each step names the class it looks for (`adprov:looksFor`), and CQ 11.4 reads only the steps that look for a title block, so a page that a region detection of another use case searched is not listed. A region is still not tied to the run that detected it, so CQ 11.4 cannot say which run missed a title block another run found. *(Added in [v0.18](#9-version-history); resolved in [v0.27](#9-version-history).)* |
+| G13 | ~~**What a region detection looked for.**~~ **Resolved** ([#379](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/379), decided in [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349#discussioncomment-20232630)): each step names the class it looks for (`adprov:looksFor`), and CQ 11.4 reads only the steps that look for a title block, so a page that a region detection of another use case searched is not listed. A region is still not tied to the run that detected it, so CQ 11.4 cannot say which run missed a title block another run found. *(Added in [v0.18](#9-version-history); resolved in [Unreleased](#9-version-history).)* |
 | G5b | Should `DrawingSheet` itself carry a `hasDiscipline` (a "primary discipline" for the whole drawing) in addition to Layout-level discipline?                          |
 | G11 | ~~**Direct properties vs `FieldAssertion`.**~~ **Resolved** ([#85](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/85), [#187](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/187)): a value is promoted when its assertion is accepted, by a pipeline rule or a person, with the acceptance recorded on the assertion; both layers are kept, and the direct properties are permanent. See the design note in §2.1. |
 | G12 | ~~**A missing person is two different facts.**~~ "The extraction did not find the author" and "the drawing names none" must be told apart (the first is retried or reviewed, the second is a defect of the drawing). Decided: record absence as a value-less `FieldAssertion` with an outcome. **Resolved**: the vocabulary is in `adiro_provenance` (`hasOutcome`, `hasAcceptance`, [#187](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/187)), and CQ 4.6 reports a drawing by cause. |
@@ -1050,14 +1050,19 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.27 (current — draft)
+### v0.28 (current — draft)
 
-Changes from v0.26, made when `adiro_provenance` gained a property that names the class a step looks for ([#379](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/379)), as decided on [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349#discussioncomment-20232630) (G13 option 1, and Q1). MINOR, as decided there: CQ 11.4 asks the same question, and its query now reads what the question already said.
+Changes from v0.27, made when the outcome `Inconclusive` was added to `adiro_provenance` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)). MINOR: the released CQ 4.6 query already returns any outcome as its reason, so no requirement or question changes what it asks; the page now names the new value.
 
-- **FR 11 widened** (§3): the text read from any region a step detected, not only from a title block, and the pages on which a step detected none of what it looked for, not only those with no title block. `adprov:looksFor` is a derived term, and the design note says that a step names what it looks for.
-- **CQ 11.4's query filters on `looksFor admeta:Titleblock`** (§4): a page that only a step looking for another class searched, such as a region detection that matches printed drawing numbers, is no longer listed as searched for a title block. The note under the queries says so.
-- **G13 resolved** (§8). Its remaining point, that a region is not tied to the run that detected it, stays as stated under the queries.
-- **`adprov:looksFor` added** to the traceability matrix (§6) and the module alignment (§7).
+- **CQ 4.6 gains the reason `Inconclusive`** (§4): a step that found something but settled on no value, reviewed like `Empty` and `Illegible`. A test pins it (`tests/test_uc01_competency_queries.py`).
+- **The outcome-only assertions the promotion leaves out** (§2.1) are listed in full: `Failed`, missing since v0.18, and `Inconclusive`.
+- **The `AssertionOutcome` row of §6** lists `Inconclusive`.
+
+### v0.27 (draft)
+
+Correction from v0.26, made when the step kind `EntityLinking` was added to `adiro_provenance` ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)). MINOR: no entity, attribute, relation or competency question changes.
+
+- **The `StepKind` row of §2.1** read as the full list of step kinds (region detection, text recognition, field extraction). It now says these are the kinds UC-01 uses and that the list has others, such as entity linking, which UC-03 uses. The terms UC-01 derives (FR 11, §6) are unchanged.
 
 ### v0.26 (draft)
 

@@ -1,0 +1,6 @@
+Changes from v{previous}, made when `adiro_provenance` gained a property that names the class a step looks for ([#379](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/379)), as decided on [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349#discussioncomment-20232630) (G13 option 1, and Q1). MINOR, as decided there: CQ 11.4 asks the same question, and its query now reads what the question already said.
+
+- **FR 11 widened** (§3): the text read from any region a step detected, not only from a title block, and the pages on which a step detected none of what it looked for, not only those with no title block. `adprov:looksFor` is a derived term, and the design note says that a step names what it looks for.
+- **CQ 11.4's query filters on `looksFor admeta:Titleblock`** (§4): a page that only a step looking for another class searched, such as a region detection that matches printed drawing numbers, is no longer listed as searched for a title block. The note under the queries says so.
+- **G13 resolved** (§8). Its remaining point, that a region is not tied to the run that detected it, stays as stated under the queries.
+- **`adprov:looksFor` added** to the traceability matrix (§6) and the module alignment (§7).

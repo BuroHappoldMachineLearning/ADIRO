@@ -509,9 +509,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :StepKind rdf:type owl:Class ;
     rdfs:label "Step Kind" ;
-    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition or FieldExtraction."@en ;
-    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number, which the step states with looksFor. A page that a region detection used, with nothing it looked for found on it, was searched by that step for that class and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched." ;
-    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction ) .
+    skos:definition "What a step of an extraction did: RegionDetection, TextRecognition, FieldExtraction or EntityLinking."@en ;
+    rdfs:comment "A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number, which the step states with looksFor. A page that a region detection used, with nothing it looked for found on it, was searched by that step for that class and has none, unless the step failed (an errorMessage on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no prov:used of it), so such a page is not counted as searched. After an EntityLinking step, NotFound means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed." ;
+    owl:oneOf ( :RegionDetection :TextRecognition :FieldExtraction :EntityLinking ) .
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
@@ -525,6 +525,12 @@ ct:Organisation rdf:type owl:Class ;
 :FieldExtraction rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Field extraction" ;
     skos:definition "A step that turns text or an image into the values of fields (the title, the author, the drawing number), each recorded as a FieldAssertion."@en .
+
+:EntityLinking rdf:type owl:NamedIndividual , :StepKind ;
+    rdfs:label "Entity linking" ;
+    skos:altLabel "Entity resolution" , "Resolution" ;
+    skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
+    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;
@@ -545,9 +551,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :AssertionOutcome rdf:type owl:Class ;
     rdfs:label "Assertion Outcome" ;
-    skos:definition "What a search for a field found, when it found no value: Empty, Illegible, NotPrinted, NotFound or Failed."@en ;
-    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome)." ;
-    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed ) .
+    skos:definition "What a search for a field found, when it settled on no value: Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."@en ;
+    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome); Inconclusive is for a field assertion only." ;
+    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed :Inconclusive ) .
 
 :Empty rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Empty" ;
@@ -565,12 +571,17 @@ ct:Organisation rdf:type owl:Class ;
 :NotFound rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Not found" ;
     skos:definition "A model searched where the field is expected and matched nothing."@en ;
-    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing." .
+    rdfs:comment "Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step (hasStepKind): after an EntityLinking step, it is an entry of the index, not the field on the drawing." .
 
 :Failed rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Failed" ;
     skos:definition "The step did not complete: an error, a timeout or an unreadable input stopped it, so it searched nothing and says nothing about the drawing."@en ;
     rdfs:comment "It is retried. The error is recorded with errorMessage. Not a ground-truth observation status: it is the extraction's own." .
+
+:Inconclusive rdf:type owl:NamedIndividual , :AssertionOutcome ;
+    rdfs:label "Inconclusive" ;
+    skos:definition "The step found something but could not settle on a value."@en ;
+    rdfs:comment "Unlike NotFound, something was found; unlike Failed, the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own." .
 
 :AcceptanceStatus rdf:type owl:Class ;
     rdfs:label "Acceptance Status" ;
@@ -617,7 +628,7 @@ ct:Organisation rdf:type owl:Class ;
 
 :hasStepKind rdf:type owl:ObjectProperty ;
     rdfs:label "hasStepKind" ;
-    skos:definition "What kind of step of an extraction this InferenceMeta is (a StepKind): a region detection, a text recognition or a field extraction."@en ;
+    skos:definition "What kind of step of an extraction this InferenceMeta is: one of the values of StepKind."@en ;
     rdfs:domain :InferenceMeta ;
     rdfs:range :StepKind .
 
