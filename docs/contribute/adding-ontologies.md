@@ -52,7 +52,7 @@ the ontology pages, the index and the dependency diagrams. A module that is not 
 
 - The [modularization page](../specification/design-decisions/modularization/index.md): a row in its table and its imports in
   the diagram. `tests/test_modularization_page.py` fails until the page lists every module in `src/` with its namespace and imports.
-- The module hierarchy of each use case that uses the module (§7 of UC-01 and UC-03), with a version bump of that page.
+- The module hierarchy of each use case that uses the module (§7 of UC-01 and UC-03), with an entry in that use case's `unreleased/` folder: the version is given after the merge ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391)).
 - The module list in `AGENTS.md` ("Purpose" and "Versioning").
 
 ## 8. Regenerate and check
