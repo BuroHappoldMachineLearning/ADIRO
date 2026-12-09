@@ -89,6 +89,24 @@ def test_number_deletes_the_entries_and_leaves_a_use_case_with_none_alone(tmp_pa
     assert ucv.number(tmp_path) == {}
 
 
+def test_number_also_numbers_the_markers_of_the_use_cases_design_notes(tmp_path):
+    """A design note links its amendment to the use case's history; it is numbered with the document, with or without
+    the use case named in the marker. Another use case's notes and the unreleased entries are left alone."""
+    uc = ucv.USE_CASES
+    write(tmp_path, uc / "README.md", README)
+    write(tmp_path, uc / "UC-09" / "UC-09 Example.md", DOC)
+    write(tmp_path, uc / "UC-09" / "unreleased" / "a.md", "First.\n")
+    link = "../UC-09%20Example.md#9-version-history"
+    write(tmp_path, uc / "UC-09" / "design-notes" / "note.md",
+          f"One *(Amended in [Unreleased]({link}).)* Two *(Amended in [UC-09 Unreleased]({link}).)*\n")
+    other = f"*(Amended in [Unreleased](../UC-08%20Other.md#9-version-history).)*\n"
+    write(tmp_path, uc / "UC-08" / "design-notes" / "note.md", other)
+    ucv.number(tmp_path)
+    note = (tmp_path / uc / "UC-09" / "design-notes" / "note.md").read_text(encoding="utf-8")
+    assert note == f"One *(Amended in [v0.28]({link}).)* Two *(Amended in [UC-09 v0.28]({link}).)*\n"
+    assert (tmp_path / uc / "UC-08" / "design-notes" / "note.md").read_text(encoding="utf-8") == other
+
+
 P = f"{ucv.USE_CASES.as_posix()}/UC-09/UC-09 Example.md"
 R = ucv.README.as_posix()
 

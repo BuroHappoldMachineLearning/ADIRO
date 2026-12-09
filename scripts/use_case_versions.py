@@ -32,6 +32,9 @@ VERSION_FIELD = re.compile(r"(\*\*Version:\*\*\s*)(\d+)\.(\d+)")
 HISTORY_HEADING = re.compile(r"^##\s+\d+\.\s+Version History\s*$", re.M)
 ENTRY = re.compile(r"^###\s+v(\d+)\.(\d+)([^\n]*)$", re.M)
 MARKER = re.compile(r"\[Unreleased\]\((#[^)\s]*)\)")
+NOTE_MARKER = re.compile(r"\[((?:UC-\d+ )?)Unreleased\]\(([^)\s]*#\d+-version-history)\)")
+"""A marker in another page of the use case (a design note), linking to the document's history: `[Unreleased](../UC-03-….md
+#10-version-history)`, or with the use case named, `[UC-03 Unreleased](…)`."""
 MILESTONE_HEADER = re.compile(r"^\|\s*Milestone\s*\|")
 MILESTONE_ROW = re.compile(r"^\|\s*ORSD \(Use Case")
 
@@ -123,6 +126,22 @@ def number_readme(readme, document_name, uc_id, previous, version):
     return "\n".join(lines)
 
 
+def number_note(text, version):
+    """A design note with its `Unreleased` markers, which link to its use case's history, at `version`."""
+    return NOTE_MARKER.sub(lambda m: f"[{m.group(1)}v{version}]({m.group(2)})", text)
+
+
+def number_notes(folder, doc, version):
+    """The use case's other pages (its design notes), not its unreleased entries, with their markers at `version`."""
+    for page in sorted(folder.rglob("*.md")):
+        if page == doc or UNRELEASED in page.relative_to(folder).parts:
+            continue
+        text = page.read_text(encoding="utf-8")
+        numbered = number_note(text, version)
+        if numbered != text:
+            page.write_text(numbered, encoding="utf-8", newline="\n")
+
+
 def number(root=ROOT):
     """Number every use case that has unreleased entries; returns {use case: version}."""
     done = {}
@@ -136,6 +155,7 @@ def number(root=ROOT):
         text, previous, version = number_document(doc.read_text(encoding="utf-8"),
                                                   [p.read_text(encoding="utf-8") for p in paths])
         doc.write_text(text, encoding="utf-8", newline="\n")
+        number_notes(doc.parent, doc, version)
         readme = number_readme(readme, doc.name, uc_id, previous, version)
         for path in paths:
             path.unlink()

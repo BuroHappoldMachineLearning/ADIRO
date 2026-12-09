@@ -434,7 +434,9 @@ For anyone changing an ontology, agent or person. The sections below give the de
         `docs/specification/use-cases/UC-NN/unreleased/<name>.md` (the body of the entry, no `###` heading; name it
         after the issue or branch, e.g. `352-inconclusive.md`). It may say `{previous}` and `{version}`, e.g.
         "Changes from v{previous}, made when …". Mark the passages you changed `*(Amended in [Unreleased](#9-version-history).)*`
-        (the anchor of that document's history section). Leave the `**Version:**` line, the existing history entries and
+        (the anchor of that document's history section); in a design note of the use case, link the marker to the
+        document's history, `[Unreleased](../UC-NN-….md#9-version-history)` or `[UC-NN Unreleased](…)`, and it is numbered
+        with the document. Leave the `**Version:**` line, the existing history entries and
         the use case's cells in `docs/specification/use-cases/README.md` alone: after the merge, the deploy
         (`scripts/use_case_versions.py number`, in `generate-deploy-docs.yml`) gives the next version, moves the entry into
         the history, turns the `Unreleased` markers into it and sets the header and both README cells. Two open pull

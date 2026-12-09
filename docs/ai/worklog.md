@@ -1,3 +1,8 @@
+## 2026-12-09 - Use-case numbering also numbers the design notes' markers ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391), follow-up of [#392](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/392))
+
+Found while converting the open pull requests to #391: #344 and #368 mark amendments in UC-03's design notes with links to the document's history (`[v0.14](../UC-03-….md#10-version-history)`, and once `[UC-03 v0.14](…)`). `number` rewrote only the document's own `[Unreleased](#…)` markers, so these would have stayed "Unreleased". It now also rewrites, in the use case's other pages (not its `unreleased/` entries), `[Unreleased](…#N-version-history)` and `[UC-NN Unreleased](…)`. `AGENTS.md` says so.
+- Verified: `tests/test_use_case_versions.py` (18; the new test fails without the change).
+
 ## 2026-12-09 - Use-case versions are numbered on merge, not in each pull request ([#391](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/391))
 
 Two open pull requests that changed one use case each numbered its next version by hand, so both claimed the same one and conflicted on the header, the history and the README cells, which the worklog bot cannot resolve (#344 twice on the README row; #364 renumbered from v0.26 to v0.28 by hand). An `## Unreleased` section in the document would not have helped: the numbering on `main` and the next pull request's entry both insert at the top of the history, which git reports as a conflict. So each pull request writes its entry to a file of its own, `UC-NN/unreleased/<name>.md`, and marks its passages `[Unreleased](#N-version-history)`.
