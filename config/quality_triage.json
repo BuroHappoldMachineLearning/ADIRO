@@ -1,0 +1,125 @@
+{
+  "_comment": "Triage of the OOPS! and FOOPS! findings (#370, #372). key: <tool>:<check>:<module>, the module may be * (every module) or suite (the merged suite). decision: fix (link: its issue), intentional (link: the design decision, when one is written down), not-applicable (reason: why). After a change, regenerate the page: uv run python scripts/quality_assessment.py report",
+  "triage": [
+    {
+      "key": "foops:FIND3:*",
+      "decision": "fix",
+      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
+    },
+    {
+      "key": "foops:FIND_3_BIS:*",
+      "decision": "fix",
+      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
+    },
+    {
+      "key": "foops:VOC4:adiro_facade_discipline",
+      "decision": "fix",
+      "reason": "70 facade terms have no description yet; the backlog is tracked.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87"
+    },
+    {
+      "key": "oops:P08-A:adiro_facade_discipline",
+      "decision": "fix",
+      "reason": "The 70 facade terms with no description (the backlog is tracked); the other two elements are terms of the imported modules, read here without the imports.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87"
+    },
+    {
+      "key": "oops:P08-A:suite",
+      "decision": "fix",
+      "reason": "The 70 facade terms with no description; the backlog is tracked.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87"
+    },
+    {
+      "key": "oops:P13-N:*",
+      "decision": "intentional",
+      "reason": "ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21"
+    },
+    {
+      "key": "oops:P13-S:*",
+      "decision": "intentional",
+      "reason": "ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21"
+    },
+    {
+      "key": "oops:P13-Y:*",
+      "decision": "intentional",
+      "reason": "ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21"
+    },
+    {
+      "key": "oops:P31:adiro_drawing_metadata",
+      "decision": "intentional",
+      "reason": "A term released in this module and since moved to adiro_drawing_symbology stays here, deprecated and declared equivalent to its replacement, so data written with the old IRI keeps its meaning.",
+      "link": "docs/contribute/versioning/index.md"
+    },
+    {
+      "key": "oops:P31:suite",
+      "decision": "intentional",
+      "reason": "The deprecated terms of adiro_drawing_metadata are declared equivalent to their replacements in adiro_drawing_symbology, so data written with the old IRIs keeps its meaning.",
+      "link": "docs/contribute/versioning/index.md"
+    },
+    {
+      "key": "oops:P08-A:adiro_drawing_metadata",
+      "decision": "intentional",
+      "reason": "The seven elements are local typing stubs of terms of adiro_drawing_symbology (the replacements of the deprecated terms); a stub is a name, and its label and definition live in the module that defines it.",
+      "link": ""
+    },
+    {
+      "key": "oops:P08-A:adiro_geometry",
+      "decision": "not-applicable",
+      "reason": "InferredEntity is a term of adiro_provenance, described there; each module is assessed without its imports, and the merged suite has no such finding.",
+      "link": ""
+    },
+    {
+      "key": "oops:P08-A:adiro_drawing_symbology",
+      "decision": "not-applicable",
+      "reason": "DrawingElement is a term of adiro_drawing_metadata, described there; each module is assessed without its imports, and the merged suite has no such finding.",
+      "link": ""
+    },
+    {
+      "key": "oops:P34:adiro_geometry",
+      "decision": "not-applicable",
+      "reason": "DrawingFile and FilePage are classes of adiro_provenance, typed there; each module is assessed without its imports, and the merged suite has no such finding.",
+      "link": ""
+    },
+    {
+      "key": "oops:P34:adiro_drawing_symbology",
+      "decision": "not-applicable",
+      "reason": "DrawingSheet and Layout are classes of adiro_drawing_metadata, typed there; each module is assessed without its imports, and the merged suite has no such finding.",
+      "link": ""
+    },
+    {
+      "key": "oops:P34:adiro_drawing_metadata",
+      "decision": "not-applicable",
+      "reason": "skos:Concept and skos:ConceptScheme are SKOS classes, and FieldKind and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports.",
+      "link": ""
+    },
+    {
+      "key": "oops:P34:suite",
+      "decision": "not-applicable",
+      "reason": "skos:ConceptScheme is a SKOS class, defined by SKOS; ADIRO uses it to type its field-kind schemes and does not redeclare SKOS.",
+      "link": ""
+    },
+    {
+      "key": "oops:P35:adiro_drawing_symbology",
+      "decision": "not-applicable",
+      "reason": "contains is a property of adiro_drawing_metadata, typed there; the module is assessed without its imports, and the merged suite has no such finding.",
+      "link": ""
+    },
+    {
+      "key": "oops:P04:adiro_geometry",
+      "decision": "not-applicable",
+      "reason": "InferredEntity is a class of adiro_provenance, connected there; the module is assessed without its imports.",
+      "link": ""
+    },
+    {
+      "key": "oops:P04:adiro_drawing_symbology",
+      "decision": "not-applicable",
+      "reason": "DrawingElement is a class of adiro_drawing_metadata, connected there; the module is assessed without its imports.",
+      "link": ""
+    }
+  ]
+}

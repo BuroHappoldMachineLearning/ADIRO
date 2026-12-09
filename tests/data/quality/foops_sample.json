@@ -1,0 +1,53 @@
+{
+ "ontology_URI": "https://w3id.org/adiro/adiro_geometry",
+ "ontology_title": "ADIRO Geometry Ontology",
+ "ontology_license": "https://creativecommons.org/licenses/by/4.0/",
+ "resource_found": "ontology",
+ "overall_score": 0.8055556,
+ "checks": [
+  {
+   "id": "https://w3id.org/foops/test/PURL1",
+   "principle_id": "F1",
+   "category_id": "Findable",
+   "status": "ok",
+   "title": "Ontology has a persistent URL",
+   "explanation": "Ontology URI follows a follows a persistent URI scheme (URI: https://w3id.org/adiro/adiro_geometry )",
+   "abbreviation": "PURL1",
+   "total_passed_tests": 1,
+   "total_tests_run": 1
+  },
+  {
+   "id": "https://w3id.org/foops/test/OM2",
+   "principle_id": "R1",
+   "category_id": "Reusable",
+   "status": "error",
+   "title": "Ontology declares recommended metadata",
+   "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
+   "abbreviation": "OM2",
+   "total_passed_tests": 2,
+   "total_tests_run": 4
+  },
+  {
+   "id": "https://w3id.org/foops/test/FIND3",
+   "principle_id": "F4",
+   "category_id": "Findable",
+   "status": "error",
+   "title": "Ontology found in community registry",
+   "explanation": "Ontology not found in a public registry",
+   "abbreviation": "FIND3",
+   "total_passed_tests": 0,
+   "total_tests_run": 1
+  },
+  {
+   "id": "https://w3id.org/foops/test/VOC3",
+   "principle_id": "R1",
+   "category_id": "Reusable",
+   "status": "ok",
+   "title": "Ontology documentation: all terms have labels",
+   "explanation": "Labels found for all ontology terms (12 terms found)",
+   "abbreviation": "VOC3",
+   "total_passed_tests": 12,
+   "total_tests_run": 12
+  }
+ ]
+}
