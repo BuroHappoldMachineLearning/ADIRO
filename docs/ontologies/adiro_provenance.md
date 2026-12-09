@@ -88,16 +88,17 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### Assertion Outcome {#AssertionOutcome}
 
-What a search for a field found, when it found no value: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound) or [Failed](#Failed).
+What a search for a field found, when it settled on no value: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound), [Failed](#Failed) or [Inconclusive](#Inconclusive).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#AssertionOutcome`
-- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)).
+- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) is for a field assertion only.
 - **One of:**
     - [Empty](#Empty)
     - [Illegible](#Illegible)
     - [Not printed](#NotPrinted)
     - [Not found](#NotFound)
     - [Failed](#Failed)
+    - [Inconclusive](#Inconclusive)
 
 ### Concept {#Concept}
 
@@ -145,10 +146,10 @@ A single reified assertion that some source makes a value-claim about a field ki
 
 ### Field Kind {#FieldKind}
 
-A kind of field printed on a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class in a field-kind scheme (the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.
+A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldKind`
-- **Comment:** A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about.
+- **Comment:** A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata.
 - **Sub class of:** [Concept](#Concept)
 
 ### File Page {#FilePage}
@@ -164,7 +165,7 @@ One page of one [DrawingFile](#DrawingFile), counted from 1; a single-page or ra
 Provenance metadata for an inferred or extracted assertion: what produced it ([inferredBy](#inferredBy) / [inferredWith](#inferredWith)), the source it was derived from ([inferredFrom](#inferredFrom)), and when ([inferredAt](#inferredAt)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#InferenceMeta`
-- **Comment:** Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the [prov:Activity](#Activity) that produced the assertion, NOT a [prov:Entity](#Entity). PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run ([dcterms:isPartOf](#isPartOf)), itself a prov:Activity; the [Configuration](#Configuration) a step used (a prompt, rendering settings) is recorded with [prov:used](#used).
+- **Comment:** Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the [prov:Activity](#Activity) that produced the assertion, NOT a [prov:Entity](#Entity). PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run ([dcterms:isPartOf](#isPartOf)), itself a prov:Activity; the [Configuration](#Configuration) a step used (a prompt, rendering settings) is recorded with [prov:used](#used). A step may record when it started ([prov:startedAtTime](#startedAtTime)) as well as when it ended ([inferredAt](#inferredAt)). A run records [prov:endedAtTime](#endedAtTime) only when it completed its work, a run that continues an interrupted one is [prov:wasInformedBy](#wasInformedBy) it, and each run is part of (dcterms:isPartOf) the extraction job it belongs to.
 - **Sub class of:** [Activity](#Activity)
 
 ### Inferred Entity {#InferredEntity}
@@ -225,14 +226,15 @@ Typing stub for the ISO 21597-1 (ICDD) term Person, edition 1. A stub is a name,
 
 ### Step Kind {#StepKind}
 
-What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition) or [FieldExtraction](#FieldExtraction).
+What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition), [FieldExtraction](#FieldExtraction) or [EntityLinking](#EntityLinking).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#StepKind`
-- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model, and it tells what a step looked for when it found nothing: a page that a region detection used, with no region found on it, was searched and has none, unless the step failed (an [errorMessage](#errorMessage) on the step).
+- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched. After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
 - **One of:**
     - [Region detection](#RegionDetection)
     - [Text recognition](#TextRecognition)
     - [Field extraction](#FieldExtraction)
+    - [Entity linking](#EntityLinking)
 
 ### Text Reading {#TextReading}
 
@@ -341,7 +343,7 @@ Why a [TextReading](#TextReading) holds no text (an [AssertionOutcome](#Assertio
 
 ### hasStepKind {#hasStepKind}
 
-What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is (a [StepKind](#StepKind)): a region detection, a text recognition or a field extraction.
+What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is: one of the values of [StepKind](#StepKind).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasStepKind`
 - **Domain:** [Inference Meta](#InferenceMeta)
@@ -384,7 +386,7 @@ The algorithm or model (ideally with version) used to produce this inference. Di
 
 ### isPartOf {#isPartOf}
 
-Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an [InferenceMeta](#InferenceMeta), such as detecting the title block or reading its text) is part of the run (a [prov:Activity](#Activity)) it was performed in.
+Typing stub for the DCMI Metadata Terms property of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it between the steps of an extraction run and the run: each step (an [InferenceMeta](#InferenceMeta), such as detecting the title block or reading its text) is part of the run (a [prov:Activity](#Activity)) it was performed in. A run is in turn part of the extraction job it belongs to (a prov:Activity): the runs that together extract one input with the same settings, a run that continues an interrupted one included, as does a run started again with the same settings after one that recorded nothing.
 
 - **IRI:** `http://purl.org/dc/terms/isPartOf`
 
@@ -428,6 +430,18 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range [prov:Activity](#Activity))
 
 - **IRI:** `http://www.w3.org/ns/prov#wasGeneratedBy`
+
+### wasInformedBy {#wasInformedBy}
+
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range prov:Activity). ADIRO uses it between two extraction runs: a run that continues an interrupted one was informed by it, because it used what the earlier run recorded to decide what to skip. It links two runs, each a whole; a step is part of its run ([dcterms:isPartOf](#isPartOf)), not informed by it.
+
+- **IRI:** `http://www.w3.org/ns/prov#wasInformedBy`
+
+### wasRevisionOf {#wasRevisionOf}
+
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity; in PROV-O a sub-property of [prov:wasDerivedFrom](#wasDerivedFrom)). ADIRO uses it between two versions of an accepted index that an entity-linking step matches against, such as the drawing-set index of UC-03: a new version records the version it revises, so the results linked against an earlier version, which may now be wrong, can be found and linked again (GitHub issue #371). A version that no other version revises is the latest.
+
+- **IRI:** `http://www.w3.org/ns/prov#wasRevisionOf`
 
 ## Datatype Properties
 
@@ -636,7 +650,7 @@ The page at the file's origin that describes it, such as a catalogue record or a
 
 ### startedAtTime {#startedAtTime}
 
-Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started; its steps record when each ended with [inferredAt](#inferredAt).
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Activity](#Activity), rdfs:range xsd:dateTime). ADIRO uses it for when an extraction run started, and for when an extraction job started; a step may record it too, as PROV-O allows, and records when it ended with [inferredAt](#inferredAt).
 
 - **IRI:** `http://www.w3.org/ns/prov#startedAtTime`
 
@@ -680,6 +694,14 @@ The field is printed on the drawing but holds no value (a blank cell). The groun
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Empty`
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
+### Entity linking {#EntityLinking}
+
+A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a [FieldAssertion](#FieldAssertion) with [hasValueEntity](#hasValueEntity).
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#EntityLinking`
+- **Comment:** Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with [prov:used](#used), so that its results can be found and linked again when the index changes. What [NotFound](#NotFound) after it means is in the comment of [StepKind](#StepKind).
+- **Type:** [Step Kind](#StepKind)
+
 ### Failed {#Failed}
 
 The step did not complete: an error, a timeout or an unreadable input stopped it, so it searched nothing and says nothing about the drawing.
@@ -702,12 +724,20 @@ The field is printed on the drawing but cannot be read. The ground-truth observa
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Illegible`
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
+### Inconclusive {#Inconclusive}
+
+The step found something but could not settle on a value.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#Inconclusive`
+- **Comment:** Unlike [NotFound](#NotFound), something was found; unlike [Failed](#Failed), the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own.
+- **Type:** [Assertion Outcome](#AssertionOutcome)
+
 ### Not found {#NotFound}
 
 A model searched where the field is expected and matched nothing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#NotFound`
-- **Comment:** Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing.
+- **Comment:** Not confirmed: the field may be missing from the drawing or merely missed, so it is retried or reviewed; it says nothing yet about the drawing. What was searched for depends on the kind of the step ([hasStepKind](#hasStepKind)): after an [EntityLinking](#EntityLinking) step, it is an entry of the index, not the field on the drawing.
 - **Type:** [Assertion Outcome](#AssertionOutcome)
 
 ### Not printed {#NotPrinted}
@@ -727,9 +757,10 @@ Not yet accepted or rejected: the assertion is the extraction's record and its v
 
 ### Region detection {#RegionDetection}
 
-A step that finds regions on a page, such as the title block, and gives each its bounding box.
+A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#RegionDetection`
+- **Comment:** A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step.
 - **Type:** [Step Kind](#StepKind)
 
 ### Rejected {#Rejected}

@@ -17,6 +17,7 @@ on:
       - Post-deploy checks
       - Backup Ontology Version
       - Release PR
+      - Quality assessment
     types: [completed]
 
 permissions:
@@ -67,6 +68,9 @@ jobs:
             "Release PR")
               TITLE="Release PR automation fails"; AUTOCLOSE=1
               NEXT="The Release PR is not rebuilt, or a merged release is not tagged, while this fails. Open the run and find the failed job." ;;
+            "Quality assessment")
+              TITLE="Quality assessment fails"; AUTOCLOSE=1
+              NEXT="The OOPS! and FOOPS! assessment did not finish (a tool that cannot run is recorded as not assessed, so this is the workflow itself: the bot token, the push of quality/next, the pull request or the tracking issue). Open the run and find the failed step; re-run with \`gh workflow run quality-assessment.yml\`." ;;
             *) echo "Unexpected workflow: $WORKFLOW"; exit 0 ;;
           esac
           SHORT="${SHA:0:7}"
