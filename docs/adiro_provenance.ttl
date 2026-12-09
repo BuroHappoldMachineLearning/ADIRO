@@ -551,9 +551,9 @@ ct:Organisation rdf:type owl:Class ;
 
 :AssertionOutcome rdf:type owl:Class ;
     rdfs:label "Assertion Outcome" ;
-    skos:definition "What a search for a field found, when it found no value: Empty, Illegible, NotPrinted, NotFound or Failed."@en ;
-    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome)." ;
-    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed ) .
+    skos:definition "What a search for a field found, when it settled on no value: Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."@en ;
+    rdfs:comment "An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A TextReading that read no text has an outcome from the same list (hasReadingOutcome); Inconclusive is for a field assertion only." ;
+    owl:oneOf ( :Empty :Illegible :NotPrinted :NotFound :Failed :Inconclusive ) .
 
 :Empty rdf:type owl:NamedIndividual , :AssertionOutcome ;
     rdfs:label "Empty" ;
@@ -577,6 +577,11 @@ ct:Organisation rdf:type owl:Class ;
     rdfs:label "Failed" ;
     skos:definition "The step did not complete: an error, a timeout or an unreadable input stopped it, so it searched nothing and says nothing about the drawing."@en ;
     rdfs:comment "It is retried. The error is recorded with errorMessage. Not a ground-truth observation status: it is the extraction's own." .
+
+:Inconclusive rdf:type owl:NamedIndividual , :AssertionOutcome ;
+    rdfs:label "Inconclusive" ;
+    skos:definition "The step found something but could not settle on a value."@en ;
+    rdfs:comment "Unlike NotFound, something was found; unlike Failed, the step completed. Two models that disagree, an answer below the confidence the step requires, or an answer that does not match the printed text are examples; the detailed reason is kept in a record outside the graph, whose identifier the assertion carries (dcterms:identifier). It is reviewed. Not a ground-truth observation status: it is the extraction's own." .
 
 :AcceptanceStatus rdf:type owl:Class ;
     rdfs:label "Acceptance Status" ;
