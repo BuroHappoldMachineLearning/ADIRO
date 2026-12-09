@@ -892,9 +892,9 @@ adsym:inlineReferencesLayout rdf:type owl:ObjectProperty .
 :inlineReferencesLayout rdf:type owl:ObjectProperty ;
     rdfs:label "inlineReferencesLayout" ;
     skos:definition "The layout that a reference placed in the running text of a drawing names. Deprecated: it is the same property as inlineReferencesLayout of adiro_drawing_symbology."@en ;
-    rdfs:comment "Deprecated: use inlineReferencesLayout of adiro_drawing_symbology, the same property defined in the module that holds the reference symbol." ;
+    rdfs:comment "Deprecated: use referencesLayout of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343)." ;
     owl:deprecated "true"^^xsd:boolean ;
     owl:equivalentProperty adsym:inlineReferencesLayout ;
-    dcterms:isReplacedBy adsym:inlineReferencesLayout ;
+    dcterms:isReplacedBy adsym:referencesLayout ;
     rdfs:domain :InlineLayoutSheetReference ;
     rdfs:range :Layout .
