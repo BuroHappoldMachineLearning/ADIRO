@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.28 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.29 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -53,7 +53,7 @@ Things that exist independently and will become OWL Classes.
 
 > **Design note — Discipline reuse:** UC-01 v0.2 introduced `:Discipline` plus a `:disciplineCode` string property. The existing `adcore:Discipline` is already a full class hierarchy (`Structural`, `MEP` (`Mechanical`, `Electrical` > `Lighting`, `Plumbing`), `Architectural` (`Facade`, `FireLifeSafety`), `Masterplan`, `Civil`). v0.3 reuses it and drops `:disciplineCode` — discipline filtering uses `rdf:type` checks against the class hierarchy (e.g. `?disc a adcore:MEP`), which automatically rolls up sub-disciplines via `rdfs:subClassOf` reasoning.
 
-> **Design note — curated values vs extracted assertions:** UC-01 attaches title-block information as datatype properties **directly on `DrawingSheet`** (`drawingIdentifier`, `drawingTitle`, …). That remains correct for a *validated* value. A second, parallel path exists for values that have been **machine-extracted and not yet validated**: an `adprov:FieldAssertion` reifies the claim - what was read, from which region (`assertedBy`), by what (`hasInferenceMeta`), with what confidence, and with the caption exactly as printed (`capturedCaption`) - bound to a field kind (`adprov:FieldKind`) in the `TitleblockFieldScheme`. `adprov:mapsToFieldProperty` names the UC-01 property a validated assertion is promoted to, and that property's domain is the class of the subject the value is about (`DrawingSheet`, `Titleblock`, `Project`, …): a region and a field kind meet only through assertions. The two coexist: UC-01's properties are the query surface, the assertion layer is the extraction and provenance record. A value moves from the assertion to the direct property when its assertion is **accepted** (`adprov:hasAcceptance` `Accepted`), by a pipeline rule (a confidence threshold, named by `adprov:acceptedUnder`) or by a person, and the acceptance records who and when (`acceptedBy`, `acceptedAt`). The assertions are never deleted, and the direct properties stay as the permanent query surface of accepted values ([#85](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/85)). When a search settles on no value, or a step does not search, the assertion carries an outcome instead (`adprov:hasOutcome`: `Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`), and is never promoted. *(Added in [v0.4](#9-version-history); amended in [v0.10](#9-version-history), [v0.18](#9-version-history), [v0.21](#9-version-history) and [Unreleased](#9-version-history).)*
+> **Design note — curated values vs extracted assertions:** UC-01 attaches title-block information as datatype properties **directly on `DrawingSheet`** (`drawingIdentifier`, `drawingTitle`, …). That remains correct for a *validated* value. A second, parallel path exists for values that have been **machine-extracted and not yet validated**: an `adprov:FieldAssertion` reifies the claim - what was read, from which region (`assertedBy`), by what (`hasInferenceMeta`), with what confidence, and with the caption exactly as printed (`capturedCaption`) - bound to a field kind (`adprov:FieldKind`) in the `TitleblockFieldScheme`. `adprov:mapsToFieldProperty` names the UC-01 property a validated assertion is promoted to, and that property's domain is the class of the subject the value is about (`DrawingSheet`, `Titleblock`, `Project`, …): a region and a field kind meet only through assertions. The two coexist: UC-01's properties are the query surface, the assertion layer is the extraction and provenance record. A value moves from the assertion to the direct property when its assertion is **accepted** (`adprov:hasAcceptance` `Accepted`), by a pipeline rule (a confidence threshold, named by `adprov:acceptedUnder`) or by a person, and the acceptance records who and when (`acceptedBy`, `acceptedAt`). The assertions are never deleted, and the direct properties stay as the permanent query surface of accepted values ([#85](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/85)). When a search settles on no value, or a step does not search, the assertion carries an outcome instead (`adprov:hasOutcome`: `Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`), and is never promoted. *(Added in [v0.4](#9-version-history); amended in [v0.10](#9-version-history), [v0.18](#9-version-history), [v0.21](#9-version-history) and [v0.29](#9-version-history).)*
 
 The promotion is a query that tooling runs on accepted assertions, not an inference. Each accepted assertion that has a value, and that no accepted assertion supersedes, directly or through a chain of corrections, gives one direct statement on its subject, with the property its field kind maps to (`adprov:mapsToFieldProperty`). *(Amended in [v0.16](#9-version-history).)*
 
@@ -73,7 +73,7 @@ WHERE {
 }
 ```
 
-An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history), [v0.28](#9-version-history) and [Unreleased](#9-version-history).)*
+An assertion that is pending, rejected, outcome-only (`NotPrinted`, `Empty`, `Illegible`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`) or superseded by an accepted assertion gives nothing. This holds for data that passes [`assertions.shacl.ttl`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/data-validation/assertions.shacl.ttl), which allows an assertion one acceptance status and at most one outcome: the query itself promotes an assertion that carries `Accepted` among several statuses. The query reads the field-kind concepts too, so it runs over the data together with the ontology. *(Added in [v0.11](#9-version-history), amended in [v0.14](#9-version-history), [v0.28](#9-version-history) and [v0.29](#9-version-history).)*
 
 **Supersession takes effect when the superseding assertion is accepted.** An assertion that `supersedes` another proposes to replace it; until it is accepted, the earlier one stays in force, so an unreviewed re-extraction does not remove a reviewed value. A person's correction is an assertion that person accepts, so it takes effect at once. A value known to be wrong is withdrawn by rejecting its own assertion, whether or not a replacement is ready. An accepted assertion withdraws every assertion it supersedes, directly or through a chain, even when an assertion in between was never accepted, so a chain gives at most one value. Every assertion stays as a record, and no timestamp decides. *(Added in [v0.16](#9-version-history).)*
 
@@ -345,7 +345,7 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 4.3 | For drawing "ST-101 Rev C", who was the approving authority?   |
 | CQ 4.4 | Which drawings have no recorded author, neither their own nor a revision's? *(Added in [v0.8](#9-version-history).)* |
 | CQ 4.5 | Which drawings have no recorded checker, or no recorded approver? *(Added in [v0.8](#9-version-history).)* |
-| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history), [v0.28](#9-version-history) and [Unreleased](#9-version-history).)* |
+| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history), [v0.28](#9-version-history) and [v0.29](#9-version-history).)* |
 
 CQ 3.4 and CQ 4.4 as queries (CQ 4.5 is the same pattern with `isCheckedBy` or `isApprovedBy` alone, without the path through the revisions, which is for the author only):
 
@@ -1048,7 +1048,15 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.28 (current — draft)
+### v0.29 (current — draft)
+
+Changes from v0.28, made when the outcome `NotAttempted` was added to `adiro_provenance` ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)). MINOR: the released CQ 4.6 query already returns any outcome as its reason, so no requirement or question changes what it asks; the page now names the new value.
+
+- **CQ 4.6 gains the reason `NotAttempted`** (§4): a step that did not search because a value it depends on is missing or not accepted, looked for again once that value is accepted. A test pins it (`tests/test_uc01_competency_queries.py`).
+- **The outcome-only assertions the promotion leaves out** (§2.1) list `NotAttempted`, and the design note of §2.1 lists the seven outcomes.
+- **The `AssertionOutcome` row of §6** lists `NotAttempted`.
+
+### v0.28 (draft)
 
 Changes from v0.27, made when the outcome `Inconclusive` was added to `adiro_provenance` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)). MINOR: the released CQ 4.6 query already returns any outcome as its reason, so no requirement or question changes what it asks; the page now names the new value.
 
