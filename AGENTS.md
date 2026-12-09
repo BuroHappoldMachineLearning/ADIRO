@@ -434,13 +434,16 @@ For anyone changing an ontology, agent or person. The sections below give the de
         `docs/specification/use-cases/UC-NN/unreleased/<name>.md` (the body of the entry, no `###` heading; name it
         after the issue or branch, e.g. `352-inconclusive.md`). It may say `{previous}` and `{version}`, e.g.
         "Changes from v{previous}, made when …". Mark the passages you changed `*(Amended in [Unreleased](#9-version-history).)*`
-        (the anchor of that document's history section). Leave the `**Version:**` line, the existing history entries and
+        (the anchor of that document's history section); in a design note of the use case, link the marker to the
+        document's history, `[Unreleased](../UC-NN-….md#9-version-history)` or `[UC-NN Unreleased](…)`, and it is numbered
+        with the document. Leave the `**Version:**` line, the existing history entries and
         the use case's cells in `docs/specification/use-cases/README.md` alone: after the merge, the deploy
         (`scripts/use_case_versions.py number`, in `generate-deploy-docs.yml`) gives the next version, moves the entry into
         the history, turns the `Unreleased` markers into it and sets the header and both README cells. Two open pull
         requests then never claim the same version, and never conflict on it. The **Tests** check
-        (`use_case_versions.py check`) fails a pull request that changes a use case's version itself. A **new** use case
-        states its own first version as before.
+        (`use_case_versions.py check`) fails a pull request that changes a use case's version itself, and one that adds an
+        `Unreleased` marker (in the document or a design note) to a use case with no `unreleased/` entry, which the deploy
+        would never number. A **new** use case states its own first version as before.
       - MAJOR when an entity, attribute, relation or competency question is added, removed, renamed or
         re-scoped; MINOR for clarifications, design notes, corrections and new open issues.
       - **Keep the amendment story OUT of the body.** The body of a specification page must stay readable as

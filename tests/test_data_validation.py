@@ -308,7 +308,7 @@ def test_an_assertion_does_not_supersede_itself_through_a_chain():
 
 # --- one acceptance status and at most one outcome, each from its published list (#220) ------------------------------
 STATUS = "An acceptance status is Pending, Accepted or Rejected."
-OUTCOME = "An outcome is Empty, Illegible, NotPrinted, NotFound, Failed or Inconclusive."
+OUTCOME = "An outcome is Empty, Illegible, NotPrinted, NotFound, Failed, Inconclusive or NotAttempted."
 
 
 def test_an_assertion_accepted_and_rejected_is_reported_even_with_an_agent():
@@ -337,8 +337,35 @@ def test_each_allowed_status_and_outcome_conforms():
     accepted = ':a a adprov:FieldAssertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:Accepted'
     assert check_assertions(accepted + " ; adprov:acceptedBy :reviewer .\n") == []
     assert messages_of(accepted + " .\n") == ["An accepted assertion has an acceptedBy."]
-    for outcome in ("Empty", "Illegible", "NotPrinted", "NotFound", "Failed", "Inconclusive"):
-        assert check_assertions(f":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:{outcome} ; adprov:hasAcceptance adprov:Pending .\n") == []
+    for outcome in ("Empty", "Illegible", "NotPrinted", "NotFound", "Failed", "Inconclusive", "NotAttempted"):
+        # a NotAttempted assertion's step names the assertion it depended on (below)
+        step = " ; adprov:hasInferenceMeta :s .\n:s <http://www.w3.org/ns/prov#used> :b .\n:b a adprov:FieldAssertion" if outcome == "NotAttempted" else ""
+        assert check_assertions(f":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:{outcome} ; adprov:hasAcceptance adprov:Pending{step} .\n") == []
+
+
+# --- a NotAttempted assertion names the assertion it depended on (#353): a warning ---------------------------------------
+NOT_ATTEMPTED = "A NotAttempted assertion's step records the assertion it depended on (prov:used)."
+
+
+@pytest.mark.parametrize("step", [
+    ":s prov:used :drawingNumber , :config .\n",
+    ":s adprov:inferredFrom :drawingNumber .\n",  # its sub-property
+])
+def test_a_not_attempted_assertion_whose_step_used_another_assertion_conforms(step):
+    body = (":layoutNumber a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
+            ':drawingNumber a adprov:FieldAssertion ; adprov:hasLiteralValue "A101" .\n:config a adprov:Configuration ; adprov:configurationContent "{}" .\n' + step)
+    assert check_assertions(PROV + body) == []
+
+
+@pytest.mark.parametrize("body", [
+    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted .\n",  # no step
+    # a step that used only its configuration: a value left out by design reads like this, and gets no assertion
+    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
+    ':s prov:used :config .\n:config a adprov:Configuration ; adprov:configurationContent "{}" .\n',
+    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n:s prov:used :a .\n",  # itself
+])
+def test_a_not_attempted_assertion_that_names_no_assertion_it_depended_on_is_a_warning(body):
+    assert [(r["severity"], r["message"]) for r in check_assertions(PROV + body)] == [("Warning", NOT_ATTEMPTED)]
 
 
 def test_different_assertions_about_one_field_may_disagree():
@@ -521,6 +548,11 @@ def test_a_reading_with_a_text_or_an_outcome_conforms(body):
     (":r a adprov:TextReading ; adprov:isReadingOf :page ; adprov:readText 42 .\n",
      "A reading has at most one text, a string with or without a language tag."),
     (":r a adprov:TextReading ; adprov:isReadingOf :page ; adprov:hasReadingOutcome adprov:NotPrinted .\n",
+     "A reading has at most one outcome: Empty, Illegible or Failed."),
+    # the outcomes of a field assertion only (#352, #353): the OWL range of hasReadingOutcome is the whole list
+    (":r a adprov:TextReading ; adprov:isReadingOf :page ; adprov:hasReadingOutcome adprov:Inconclusive .\n",
+     "A reading has at most one outcome: Empty, Illegible or Failed."),
+    (":r a adprov:TextReading ; adprov:isReadingOf :page ; adprov:hasReadingOutcome adprov:NotAttempted .\n",
      "A reading has at most one outcome: Empty, Illegible or Failed."),
 ])
 def test_a_malformed_reading_is_reported(body, message):
