@@ -7,6 +7,7 @@
 @prefix vann: <http://purl.org/vocab/vann/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
 @prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 <https://w3id.org/adiro/adiro_discipline_core> rdf:type owl:Ontology ;
@@ -17,6 +18,10 @@
     vann:preferredNamespaceUri "https://w3id.org/adiro/adiro_discipline_core#"^^xsd:anyURI ;
     dcterms:issued "2026-11-26"^^xsd:date ;
     dcterms:modified "2026-12-10"^^xsd:date ;
+    dcterms:created "2026-11-26"^^xsd:date ;
+    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Discipline Core Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
+    bibo:doi "10.5281/zenodo.24319134" ;
+    bibo:status <http://purl.org/ontology/bibo/status/published> ;
     dcterms:description "The vocabulary that several discipline modules share: materials, section shapes and properties, structural components and loads, and the discipline classes. It builds on the drawing-metadata module and holds the abstractions that more than one discipline reuses, so they are defined once." ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:creator "Buro Happold — Machine Learning R&D" ;
