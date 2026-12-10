@@ -33,8 +33,7 @@ def targets(graph):
     """Every accepted target edge of the query layer, as (source, target) local names."""
     query = """SELECT ?s ?t WHERE {
       ?s <https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet>
-        |<https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout>
-        |<https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout> ?t }"""
+        |<https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout> ?t }"""
     return {(str(s).rsplit("#", 1)[-1], str(t).rsplit("#", 1)[-1]) for s, t in graph.query(query)}
 
 
@@ -75,8 +74,8 @@ def test_every_target_is_in_the_file_its_reference_is_printed_in():
     graph = examples()
     for s, t in graph.query("""SELECT ?s ?t WHERE {
           ?s <https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet>
-            |<https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout>
-            |<https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout> ?t }"""):
+            |<https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout> ?t }"""):
+        assert file_of(graph, s), s  # an empty set on both sides would pass vacuously if the containment path broke
         assert file_of(graph, s) == file_of(graph, t), (s, t)
 
 
@@ -89,12 +88,16 @@ def test_drawings_that_print_the_same_number_stay_distinct():
 
 
 def test_the_examples_use_only_terms_the_ontology_defines():
-    """No navigation-link or other term is invented: ADIRO has none (the delivery of a link is #93)."""
+    """No navigation-link or other term is invented: ADIRO has none (the delivery of a link is #93). No deprecated term
+    either: the examples teach the profile, so they use the term that replaced it (`referencesLayout`, not
+    `inlineReferencesLayout`, #343)."""
     ontology = vd.load_ontology(ROOT)
     adiro = "https://w3id.org/adiro/"
     used = {p for _, p, _ in examples() if str(p).startswith(adiro)}
     used |= {o for _, _, o in examples().triples((None, RDF.type, None)) if str(o).startswith(adiro)}
     assert used and all((term, RDF.type, None) in ontology for term in used), sorted(used)
+    deprecated = sorted(t for t in used if any(str(v).lower() == "true" for v in ontology.objects(t, OWL.deprecated)))
+    assert deprecated == [], deprecated
 
 
 # --- the check: a bare drawing number on its own page is reported when it has a target ------------------------------------
@@ -149,7 +152,28 @@ ex:m a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:d1 .
     assert check(body) == []
 
 
-@pytest.mark.parametrize("cls", ["adsym:StandaloneDrawingReference", "admeta:StandaloneSheetReference"])
+def test_a_drawing_number_nested_in_a_reference_through_an_intermediate_node_is_not_reported():
+    """Inside a reference means inside it at any depth (`contains+`), not only as its direct child."""
+    body = PAGE + """ex:l1 adsym:hasReferenceSymbol ex:sym .
+ex:sym a adsym:ReferenceSymbol ; admeta:contains ex:t .
+ex:t admeta:contains ex:m .
+ex:m a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:d1 .
+"""
+    assert check(body) == []
+
+
+def test_an_untyped_drawing_with_a_layout_is_a_drawing():
+    """Validation runs with no inference, so a drawing known only by its `hasLayout` (as uc03-composition reads it) counts."""
+    body = """ex:file a adprov:DrawingFile ; adprov:sourceLocation "https://example.org/f.pdf" .
+ex:p1 a adprov:FilePage ; adprov:belongsToFile ex:file .
+ex:d1 admeta:isOnPage ex:p1 ; admeta:hasLayout ex:l1 .
+ex:l1 a admeta:Layout ; admeta:contains ex:m .
+ex:m a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:d1 .
+"""
+    assert check(body) == [WARNING]
+
+
+@pytest.mark.parametrize("cls", ["adsym:StandaloneDrawingReference","admeta:StandaloneSheetReference"])
 def test_a_standalone_reference_to_its_own_drawing_is_not_reported(cls):
     body = PAGE + f"ex:l1 admeta:contains ex:m . ex:m a {cls} ; adsym:denotesDrawingSheet ex:d1 .\n"
     assert check(body) == []

@@ -153,15 +153,18 @@ not OWL geometry cardinality axioms. Geometry roles remain tracked in
 
 These rules of the application profile come from [#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)
 and Q2 of [Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347). They add no term.
+*(Added in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
 - **A reference to the same drawing or the same page is an ordinary reference.** A marker that points to another layout of
   the drawing it is drawn on is a `ReferenceSymbol`, usually with no `DrawingIdentifierMention`; an inline or standalone
   reference is typed by its form, wherever its target is. No same-page subclass is needed.
 - **A bare drawing number is kept as a mention only.** A drawing number printed on its own drawing without being part of a
   reference (an echo of the title block, a note that names the drawing itself) is a `DrawingIdentifierMention` with no
-  `denotesDrawingSheet` and no navigation link. The linking step leaves it out by design: that is stated once in the step's
-  `adprov:Configuration`, not as an assertion per mention, so it is not `NotAttempted`
-  ([provenance profile](uc03-provenance-profile.md)). That no parent expression was found does not make it a
+  `denotesDrawingSheet` and no navigation link. The linking step leaves it out by design: that is to be stated once in the step's
+  `adprov:Configuration`, not as an assertion per mention, so it is not `NotAttempted`; the
+  [provenance profile](uc03-provenance-profile.md) does not state it yet, and
+  [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359)
+  ([#368](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/368)) adds it. That no parent expression was found does not make it a
   `StandaloneDrawingReference`.
 - **"Same page" is read from identities, never from the printed string.** A mention is on the page of the drawing that
   contains it (through its layout), and that drawing `isOnPage` a `FilePage` of one file. Two drawings that print the same

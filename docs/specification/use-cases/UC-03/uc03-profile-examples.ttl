@@ -58,7 +58,7 @@ ex:same-drawing-1 a adsym:LayoutIdentifierMention .
 
 ex:A-S600-1 admeta:contains ex:inline .
 ex:inline a adsym:InlineLayoutDrawingReference ; admeta:contains ex:inline-S601 , ex:inline-1 , ex:inline-5 ;
-    adsym:inlineReferencesLayout ex:A-S601-1 .
+    adsym:referencesLayout ex:A-S601-1 .
 ex:inline-S601 a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:A-S601 .
 ex:inline-1 a adsym:LayoutIdentifierMention .
 ex:inline-5 a adsym:LayoutIdentifierMention .

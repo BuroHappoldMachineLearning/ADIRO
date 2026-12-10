@@ -6,8 +6,10 @@
 # an assertion per mention (Discussion #347, Q2). This shape reports such a mention that has a target edge anyway.
 #
 # "Bare": the mention is not itself a reference expression (a standalone drawing reference is one) and no reference
-# expression contains it. "Its own page": the drawing it denotes is the drawing it is printed on, or a drawing on the same
-# page of the same file. Both are read from the graph's identities (the drawing, the FilePage), never from the printed
+# expression contains it, directly or through intermediate nodes (admeta:contains+). "Its own page": the drawing it
+# denotes is the drawing it is printed on, or a drawing on the same page of the same file. A drawing is a DrawingSheet or
+# anything with a hasLayout, as in uc03-composition.shacl.ttl (validation runs with no inference, so the domain of
+# hasLayout does not supply the type). Both are read from the graph's identities (the drawing, the FilePage), never from the printed
 # string, so a drawing with the same number in another file or revision is a different drawing.
 #
 # Severity: sh:Warning. The edge is not malformed (the number does name that drawing), but the profile does not produce
@@ -41,11 +43,11 @@ dv:BareSamePageMentionIsNotResolved a sh:NodeShape ;
                     FILTER (?expression IN (adsym:ReferenceExpression, admeta:ReferenceExpression))
                 }
                 FILTER NOT EXISTS {
-                    ?parent admeta:contains $this ; a/rdfs:subClassOf* ?expression .
+                    ?parent admeta:contains+ $this ; a/rdfs:subClassOf* ?expression .
                     FILTER (?expression IN (adsym:ReferenceExpression, admeta:ReferenceExpression))
                 }
-                ?source (admeta:contains|admeta:hasLayout|adsym:hasReferenceSymbol)+ $this ;
-                    a admeta:DrawingSheet .
+                ?source (admeta:contains|admeta:hasLayout|adsym:hasReferenceSymbol)+ $this .
+                { ?source a admeta:DrawingSheet } UNION { ?source admeta:hasLayout [] }
                 FILTER (?source = ?value || EXISTS { ?source admeta:isOnPage ?page . ?value admeta:isOnPage ?page })
             }
         """
