@@ -34,17 +34,17 @@
     adprov:hasInferenceMeta :step ;
     adgeom:hasBoundingBox :box1 .
 :box1 a adgeom:BoundingBox .
-:typeOfDet1 a adprov:FieldAssertion ;
+:typeOfDet1 a adprov:Assertion ;
     adprov:assertedAbout :det1 ;
-    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity adsym:ReferenceSymbol ;
     adprov:hasConfidence "0.91"^^xsd:decimal ;
     adprov:hasInferenceMeta :step ;
     adprov:hasAcceptance adprov:Accepted .
 # Its runner-up class, kept as a second, pending assertion.
-:runnerUpOfDet1 a adprov:FieldAssertion ;
+:runnerUpOfDet1 a adprov:Assertion ;
     adprov:assertedAbout :det1 ;
-    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity admeta:Titleblock ;
     adprov:hasConfidence "0.06"^^xsd:decimal ;
     adprov:hasInferenceMeta :step ;
@@ -55,9 +55,9 @@
     adprov:hasInferenceMeta :step ;
     adgeom:hasBoundingBox :box2 .
 :box2 a adgeom:BoundingBox .
-:typeOfDet2 a adprov:FieldAssertion ;
+:typeOfDet2 a adprov:Assertion ;
     adprov:assertedAbout :det2 ;
-    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity adsym:ReferenceSymbol ;
     adprov:hasConfidence "0.55"^^xsd:decimal ;
     adprov:hasInferenceMeta :step ;
@@ -68,9 +68,9 @@
     adprov:hasInferenceMeta :step ;
     adgeom:hasBoundingBox :box3 .
 :box3 a adgeom:BoundingBox .
-:typeOfDet3 a adprov:FieldAssertion ;
+:typeOfDet3 a adprov:Assertion ;
     adprov:assertedAbout :det3 ;
-    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity admeta:Titleblock ;
     adprov:hasConfidence "0.97"^^xsd:decimal ;
     adprov:hasInferenceMeta :step ;

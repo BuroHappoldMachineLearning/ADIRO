@@ -22,7 +22,7 @@ def test_a_reading_is_an_inferred_entity_with_its_own_outcome_property():
     assert PROVENANCE.value(APROV.hasReadingOutcome, RDFS.domain) == APROV.TextReading
     assert PROVENANCE.value(APROV.hasReadingOutcome, RDFS.range) == APROV.AssertionOutcome
     # hasOutcome keeps its domain: a reading is not a field assertion
-    assert PROVENANCE.value(APROV.hasOutcome, RDFS.domain) == APROV.FieldAssertion
+    assert PROVENANCE.value(APROV.hasOutcome, RDFS.domain) == APROV.Assertion
     assert PROVENANCE.value(APROV.isReadingOf, RDFS.range) is None
 
 
@@ -157,10 +157,10 @@ def test_a_step_can_record_that_it_failed():
 HISTORY = """@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 :d a admeta:DrawingSheet ; admeta:drawingIdentifier "ST-101" .
 :read1 a adprov:InferenceMeta ; adprov:inferredWith :llm ; adprov:inferredAt "2026-10-01T09:00:00Z"^^xsd:dateTime .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a1 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground floor plan" ; adprov:hasInferenceMeta :read1 .
 :byHand a adprov:InferenceMeta ; adprov:inferredBy :reviewer ; adprov:inferredAt "2026-10-02T10:00:00Z"^^xsd:dateTime .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a2 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground Floor Plan" ; adprov:hasInferenceMeta :byHand ; adprov:supersedes :a1 ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
 """

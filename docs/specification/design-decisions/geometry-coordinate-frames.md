@@ -49,8 +49,8 @@ ex:bbox-tb-A101 a adgeom:BoundingBox ;
         adprov:inferredWith <https://example.org/models/titleblock-detector@2.1> ;
         adprov:inferredAt "2026-09-20T14:03:00Z"^^xsd:dateTime ] .
 
-ex:fa-client-A101 a adprov:FieldAssertion ;           # a value read from within that title block
-    adprov:assertsFieldKind md:ClientField ;
+ex:fa-client-A101 a adprov:Assertion ;           # a value read from within that title block
+    adprov:hasAssertionKind md:ClientField ;
     adprov:hasLiteralValue "Acme Corp" ;
     adprov:capturedCaption "Client" ;
     adprov:assertedBy ex:tb-A101 ;                     # read FROM the title-block region

@@ -17,7 +17,7 @@
 — a whole corpus: its files, its record/field structure, its splits, its licence, and (via the RAI extension)
 how it was collected. PROV-O, DAnO and ADIRO's `adiro_provenance` describe *a single claim or detection* — who
 inferred this value, from where, when, and with what confidence. A Croissant file answers "what is this dataset
-and how do I load it"; an `adiro_provenance` `FieldAssertion` answers "how sure are we that *this* title block
+and how do I load it"; an `adiro_provenance` `Assertion` answers "how sure are we that *this* title block
 says *this* client, and what produced that reading". Both are useful, and they do not overlap where it matters.
 
 In short: **`adiro_provenance` (PROV-O-aligned) carries in-graph, per-assertion provenance; Croissant is used at
@@ -63,7 +63,7 @@ provenance vocabulary: `prov:Entity` (a thing), `prov:Activity` (something that 
 responsible), related by `prov:wasGeneratedBy`, `prov:used`, `prov:wasAssociatedWith`, `prov:endedAtTime`, …
 It says nothing about drawings or datasets; it is the shared shape any domain specialises.
 
-`adiro_provenance` aligns to it at the **assertion** level: a `FieldAssertion` **is** a `prov:Entity`, an
+`adiro_provenance` aligns to it at the **assertion** level: an `Assertion` **is** a `prov:Entity`, an
 `InferenceMeta` **is** the `prov:Activity` that generated it (`inferredBy`/`inferredWith`/`inferredFrom`/
 `inferredAt`), and confidence lives per-assertion as `hasConfidence`. This is the finest granularity of the
 three — one printed field, one claim, its own confidence (the `InferenceMeta` activity may be shared by several

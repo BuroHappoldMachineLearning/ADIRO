@@ -2,7 +2,7 @@
 # Discussion #347).
 #
 # A target edge (referencesLayout on a reference, denotesDrawingSheet on a drawing number's mention) is written by promoting an
-# accepted FieldAssertion of ReferencedLayoutField or ReferencedDrawingField. The edge rules of uc03-composition.shacl.ttl read
+# accepted Assertion of ReferencedLayoutField or ReferencedDrawingField. The edge rules of uc03-composition.shacl.ttl read
 # only the promoted graph, so the rules here read the assertions too: a graph is reported before promotion writes a conflict.
 # "In force" means what the promotion query reads: accepted, and superseded by no accepted assertion, directly or through a chain.
 #
@@ -26,7 +26,7 @@ dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro
 # The assertion form of MentionTarget (uc03-composition.shacl.ttl): two accepted drawing targets in force for one mention would be
 # promoted to two denotesDrawingSheet edges. Two accepted assertions of the same drawing give one edge, and are allowed.
 dv:OneDrawingTargetInForce a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -34,9 +34,9 @@ dv:OneDrawingTargetInForce a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?other WHERE {
-                $this adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
                       adprov:assertedAbout ?mention ; adprov:hasValueEntity ?drawing .
-                ?other adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
                        adprov:assertedAbout ?mention ; adprov:hasValueEntity ?otherDrawing .
                 FILTER (?other != $this && ?otherDrawing != ?drawing)
                 FILTER NOT EXISTS { ?newer adprov:supersedes+ $this ; adprov:hasAcceptance adprov:Accepted }
@@ -50,7 +50,7 @@ dv:OneDrawingTargetInForce a sh:NodeShape ;
 # reports them, to be rejected or superseded. The reference's drawing number is a mention it contains, or the reference itself
 # when it is one (a StandaloneDrawingReference).
 dv:LayoutTargetAssertionOnTheNamedDrawing a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -58,11 +58,11 @@ dv:LayoutTargetAssertionOnTheNamedDrawing a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?layout ?drawing WHERE {
-                $this adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasAcceptance adprov:Accepted ;
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:hasAcceptance adprov:Accepted ;
                       adprov:assertedAbout ?reference ; adprov:hasValueEntity ?layout .
                 FILTER NOT EXISTS { ?newer adprov:supersedes+ $this ; adprov:hasAcceptance adprov:Accepted }
                 ?reference admeta:contains? ?mention .
-                ?drawingAssertion adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
+                ?drawingAssertion (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
                                   adprov:assertedAbout ?mention ; adprov:hasValueEntity ?drawing .
                 FILTER NOT EXISTS { ?newerDrawing adprov:supersedes+ ?drawingAssertion ; adprov:hasAcceptance adprov:Accepted }
                 FILTER NOT EXISTS { ?drawing admeta:hasLayout ?layout }
@@ -95,7 +95,7 @@ dv:LayoutTargetOnTheNamedDrawing a sh:NodeShape ;
 # same printed number; otherwise accepting it would withdraw the target of another number. (SupersedesTheSameThing in
 # assertions.shacl.ttl still requires the same subject and field kind.)
 dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -103,8 +103,8 @@ dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?other WHERE {
-                $this adprov:supersedes ?other ; adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:assertedBy ?number .
-                ?other adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:assertedBy ?otherNumber .
+                $this adprov:supersedes ?other ; (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:assertedBy ?number .
+                ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:assertedBy ?otherNumber .
                 FILTER (?number != ?otherNumber)
             }
         """

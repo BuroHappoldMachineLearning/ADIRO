@@ -53,17 +53,17 @@ def test_every_individual_is_typed_labelled_and_described():
 def test_the_properties_belong_to_a_field_assertion_and_are_per_assertion():
     expected = {
         "hasOutcome": APROV.AssertionOutcome, "hasAcceptance": APROV.AcceptanceStatus, "acceptedBy": PROV.Agent,
-        "acceptedAt": XSD.dateTime, "acceptedUnder": XSD.anyURI, "supersedes": APROV.FieldAssertion,
+        "acceptedAt": XSD.dateTime, "acceptedUnder": XSD.anyURI, "supersedes": APROV.Assertion,
     }
     for name, rng in expected.items():
-        assert G.value(APROV[name], RDFS.domain) == APROV.FieldAssertion, name
+        assert G.value(APROV[name], RDFS.domain) == APROV.Assertion, name
         assert G.value(APROV[name], RDFS.range) == rng, name
 
 
 def test_the_promotion_comment_says_it_is_for_an_accepted_assertion_with_a_value():
-    comment = described(APROV.mapsToFieldProperty)
+    comment = described(APROV.mapsToProperty)
     assert "accepted" in comment and "has a value" in comment
-    assert "supersedes" in described(APROV.FieldAssertion)
+    assert "supersedes" in described(APROV.Assertion)
 
 
 def test_supersedes_is_related_to_prov_by_annotation_only():

@@ -115,7 +115,7 @@ an illustration and is not released: in the UC-01 ORSD, only CQ-I 1, which needs
 
 **Load the modules with the data.** A release holds the shapes, not the ontology modules they read. Run the shapes with the
 modules at the versions `manifest.json` names merged into the data graph. pyshacl's `ont_graph` is not enough: it carries only
-the RDFS and OWL axioms, and loses a field kind's `mapsToFieldProperty` and a deprecated class's `dcterms:isReplacedBy`, which
+the RDFS and OWL axioms, and loses a field kind's `mapsToProperty` and a deprecated class's `dcterms:isReplacedBy`, which
 the type-assertion rules read. Without the modules a shape loses its subclass matches, and the rule on the value of a type
 assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data any `owl:Class`
 declaration of an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does, so that the data cannot declare a

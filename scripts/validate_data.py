@@ -105,7 +105,7 @@ def validate(data, root=ROOT, public_hosts=None):
     if release:
         data = with_public_hosts(data, public_hosts)
     # The modules are merged into the data graph, not passed as pyshacl's ont_graph: ont_graph carries only the RDFS and
-    # OWL axioms, and loses what a shape reads beyond them, such as a field kind's mapsToFieldProperty or a deprecated
+    # OWL axioms, and loses what a shape reads beyond them, such as a field kind's mapsToProperty or a deprecated
     # class's dcterms:isReplacedBy (#377).
     data = data + load_ontology(root)
     _, results, _ = shacl_validate(data, shacl_graph=load_shapes(root, release), inference="none")

@@ -139,15 +139,15 @@ def test_cq_9_5_finds_where_a_file_was_obtained_from_through_the_files_it_was_ma
 
 def test_cq_4_6_says_why_a_drawing_has_no_author():
     data = """:printed a admeta:DrawingSheet .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :printed ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted .
+:a1 a adprov:Assertion ; adprov:assertedAbout :printed ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted .
 :blank a admeta:DrawingSheet .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :blank ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:Empty .
+:a2 a adprov:Assertion ; adprov:assertedAbout :blank ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:Empty .
 :waiting a admeta:DrawingSheet .
-:a3 a adprov:FieldAssertion ; adprov:assertedAbout :waiting ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" .
+:a3 a adprov:Assertion ; adprov:assertedAbout :waiting ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" .
 :unseen a admeta:DrawingSheet .
 :retried a admeta:DrawingSheet .
-:old a adprov:FieldAssertion ; adprov:assertedAbout :retried ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
-:newer a adprov:FieldAssertion ; adprov:assertedAbout :retried ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible ;
+:old a adprov:Assertion ; adprov:assertedAbout :retried ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
+:newer a adprov:Assertion ; adprov:assertedAbout :retried ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer ; adprov:supersedes :old .
 :done a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith .
 """
@@ -162,7 +162,7 @@ def test_cq_4_6_says_why_a_drawing_has_no_author():
 def test_cq_4_6_reports_the_outcomes_of_the_extraction_itself_as_the_reason(outcome):
     # #352, #353: the outcomes that are the extraction's own, not ground-truth statuses, are reasons the ORSD names
     data = f""":d a admeta:DrawingSheet .
-:a a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:{outcome} .
+:a a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:{outcome} .
 """
     assert cq_4_6(data) == [("d", "d", "Pending", outcome)]
 
@@ -178,17 +178,17 @@ def cq_4_6(data):
 def test_cq_4_6_reports_a_rejected_assertion_as_rejected_with_its_value_or_outcome():
     # #219: a rejected value was reported Pending, and a rejected NotPrinted as a finding that the drawing names no author
     data = """:rejected a admeta:DrawingSheet .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :rejected ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasValueEntity :candidate ; adprov:hasAcceptance adprov:Rejected .
+:a1 a adprov:Assertion ; adprov:assertedAbout :rejected ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasValueEntity :candidate ; adprov:hasAcceptance adprov:Rejected .
 :rejectedAbsence a admeta:DrawingSheet .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :rejectedAbsence ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted ; adprov:hasAcceptance adprov:Rejected .
+:a2 a adprov:Assertion ; adprov:assertedAbout :rejectedAbsence ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted ; adprov:hasAcceptance adprov:Rejected .
 :acceptedAbsence a admeta:DrawingSheet .
-:a3 a adprov:FieldAssertion ; adprov:assertedAbout :acceptedAbsence ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted ; adprov:hasAcceptance adprov:Accepted .
+:a3 a adprov:Assertion ; adprov:assertedAbout :acceptedAbsence ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted ; adprov:hasAcceptance adprov:Accepted .
 :explicitPending a admeta:DrawingSheet .
-:a4 a adprov:FieldAssertion ; adprov:assertedAbout :explicitPending ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" ; adprov:hasAcceptance adprov:Pending .
+:a4 a adprov:Assertion ; adprov:assertedAbout :explicitPending ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" ; adprov:hasAcceptance adprov:Pending .
 :notPromoted a admeta:DrawingSheet .
-:a5 a adprov:FieldAssertion ; adprov:assertedAbout :notPromoted ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasValueEntity :jsmith ; adprov:hasAcceptance adprov:Accepted .
+:a5 a adprov:Assertion ; adprov:assertedAbout :notPromoted ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasValueEntity :jsmith ; adprov:hasAcceptance adprov:Accepted .
 :promoted a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith .
-:a6 a adprov:FieldAssertion ; adprov:assertedAbout :promoted ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasValueEntity :jsmith ; adprov:hasAcceptance adprov:Accepted .
+:a6 a adprov:Assertion ; adprov:assertedAbout :promoted ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasValueEntity :jsmith ; adprov:hasAcceptance adprov:Accepted .
 """
     graph = Graph().parse(data=PREFIXES + data, format="turtle")
     result = list(graph.query(recorded_query("# CQ 4.6")))
@@ -211,11 +211,11 @@ def test_cq_4_6_reads_the_assertions_about_the_revisions_one_row_each():
     data = """:d a admeta:DrawingSheet ; admeta:hasRevision :rb , :rc .
 :rb a admeta:DrawingRevision .
 :rc a admeta:DrawingRevision .
-:ab a adprov:FieldAssertion ; adprov:assertedAbout :rb ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible .
-:ac a adprov:FieldAssertion ; adprov:assertedAbout :rc ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasLiteralValue "A. Chen" .
+:ab a adprov:Assertion ; adprov:assertedAbout :rb ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible .
+:ac a adprov:Assertion ; adprov:assertedAbout :rc ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasLiteralValue "A. Chen" .
 :own a admeta:DrawingSheet ; admeta:hasRevision :ro .
 :ro a admeta:DrawingRevision .
-:ao a adprov:FieldAssertion ; adprov:assertedAbout :own ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
+:ao a adprov:Assertion ; adprov:assertedAbout :own ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
 :none a admeta:DrawingSheet ; admeta:hasRevision :rn .
 :rn a admeta:DrawingRevision .
 """
@@ -231,11 +231,11 @@ def test_cq_4_6_reports_an_assertion_with_nothing_to_promote_and_shows_a_disagre
     # review of #222: an accepted assertion with no value is NoValue, not AcceptedNotPromoted (it can never be promoted);
     # an assertion that records two values or two statuses (malformed) gives a row for each, so the disagreement is seen
     data = """:empty a admeta:DrawingSheet .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :empty ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasAcceptance adprov:Accepted .
+:a1 a adprov:Assertion ; adprov:assertedAbout :empty ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasAcceptance adprov:Accepted .
 :bare a admeta:DrawingSheet .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :bare ; adprov:assertsFieldKind admeta:DrawnByField .
+:a2 a adprov:Assertion ; adprov:assertedAbout :bare ; adprov:hasAssertionKind admeta:DrawnByField .
 :twoStatuses a admeta:DrawingSheet .
-:a3 a adprov:FieldAssertion ; adprov:assertedAbout :twoStatuses ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" ; adprov:hasAcceptance adprov:Pending , adprov:Accepted .
+:a3 a adprov:Assertion ; adprov:assertedAbout :twoStatuses ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasLiteralValue "J. Smith" ; adprov:hasAcceptance adprov:Pending , adprov:Accepted .
 """
     assert cq_4_6(data) == [
         ("bare", "bare", "Pending", "NoValue"),
@@ -249,15 +249,15 @@ def test_the_promotion_gives_a_direct_statement_only_for_an_accepted_assertion_w
     from rdflib import Namespace
 
     query = recorded_query("# Promotion")
-    data = """:kindTitle adprov:mapsToFieldProperty admeta:drawingTitle .
-:kindAuthor adprov:mapsToFieldProperty admeta:isAuthoredBy .
-:accepted a adprov:FieldAssertion ; adprov:assertedAbout :d1 ; adprov:assertsFieldKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Ground floor plan" .
-:entity a adprov:FieldAssertion ; adprov:assertedAbout :d1 ; adprov:assertsFieldKind :kindAuthor ; adprov:hasAcceptance adprov:Accepted ; adprov:hasValueEntity :jsmith .
-:pending a adprov:FieldAssertion ; adprov:assertedAbout :d2 ; adprov:assertsFieldKind :kindTitle ; adprov:hasAcceptance adprov:Pending ; adprov:hasLiteralValue "Not yet" .
-:rejected a adprov:FieldAssertion ; adprov:assertedAbout :d2 ; adprov:assertsFieldKind :kindTitle ; adprov:hasAcceptance adprov:Rejected ; adprov:hasLiteralValue "Wrong" .
-:absent a adprov:FieldAssertion ; adprov:assertedAbout :d3 ; adprov:assertsFieldKind :kindAuthor ; adprov:hasAcceptance adprov:Accepted ; adprov:hasOutcome adprov:NotPrinted .
-:old a adprov:FieldAssertion ; adprov:assertedAbout :d4 ; adprov:assertsFieldKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Old title" .
-:new a adprov:FieldAssertion ; adprov:assertedAbout :d4 ; adprov:assertsFieldKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Corrected title" ; adprov:supersedes :old .
+    data = """:kindTitle adprov:mapsToProperty admeta:drawingTitle .
+:kindAuthor adprov:mapsToProperty admeta:isAuthoredBy .
+:accepted a adprov:Assertion ; adprov:assertedAbout :d1 ; adprov:hasAssertionKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Ground floor plan" .
+:entity a adprov:Assertion ; adprov:assertedAbout :d1 ; adprov:hasAssertionKind :kindAuthor ; adprov:hasAcceptance adprov:Accepted ; adprov:hasValueEntity :jsmith .
+:pending a adprov:Assertion ; adprov:assertedAbout :d2 ; adprov:hasAssertionKind :kindTitle ; adprov:hasAcceptance adprov:Pending ; adprov:hasLiteralValue "Not yet" .
+:rejected a adprov:Assertion ; adprov:assertedAbout :d2 ; adprov:hasAssertionKind :kindTitle ; adprov:hasAcceptance adprov:Rejected ; adprov:hasLiteralValue "Wrong" .
+:absent a adprov:Assertion ; adprov:assertedAbout :d3 ; adprov:hasAssertionKind :kindAuthor ; adprov:hasAcceptance adprov:Accepted ; adprov:hasOutcome adprov:NotPrinted .
+:old a adprov:Assertion ; adprov:assertedAbout :d4 ; adprov:hasAssertionKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Old title" .
+:new a adprov:Assertion ; adprov:assertedAbout :d4 ; adprov:hasAssertionKind :kindTitle ; adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "Corrected title" ; adprov:supersedes :old .
 """
     graph = Graph().parse(data=PREFIXES + data, format="turtle")
     promoted = {(str(s).rsplit("#", 1)[-1], str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1]) for s, p, o in graph.query(query)}
@@ -269,9 +269,9 @@ def test_the_promotion_writes_the_type_of_a_detection_only_from_an_accepted_type
     from rdflib import RDF
 
     data = """@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
-:accepted a adprov:FieldAssertion ; adprov:assertedAbout :det1 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasAcceptance adprov:Accepted ; adprov:hasValueEntity admeta:Titleblock .
-:pending a adprov:FieldAssertion ; adprov:assertedAbout :det2 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasAcceptance adprov:Pending ; adprov:hasValueEntity adsym:ReferenceSymbol .
-:rejected a adprov:FieldAssertion ; adprov:assertedAbout :det3 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasAcceptance adprov:Rejected ; adprov:hasValueEntity adsym:ReferenceSymbol .
+:accepted a adprov:Assertion ; adprov:assertedAbout :det1 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasAcceptance adprov:Accepted ; adprov:hasValueEntity admeta:Titleblock .
+:pending a adprov:Assertion ; adprov:assertedAbout :det2 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasAcceptance adprov:Pending ; adprov:hasValueEntity adsym:ReferenceSymbol .
+:rejected a adprov:Assertion ; adprov:assertedAbout :det3 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasAcceptance adprov:Rejected ; adprov:hasValueEntity adsym:ReferenceSymbol .
 """
     graph = Graph().parse(str(ROOT / "src" / "adiro_provenance.ttl"), format="turtle")
     graph.parse(data=PREFIXES + data, format="turtle")
@@ -280,7 +280,7 @@ def test_the_promotion_writes_the_type_of_a_detection_only_from_an_accepted_type
 
 
 # --- supersession takes effect when the superseding assertion is accepted, through a chain (#221) --------------------
-TITLE = ":kindTitle adprov:mapsToFieldProperty admeta:drawingTitle .\n"
+TITLE = ":kindTitle adprov:mapsToProperty admeta:drawingTitle .\n"
 ACCEPTED = "adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer"
 
 
@@ -290,7 +290,7 @@ def promoted_titles(data):
 
 
 def assertion(name, about, rest):
-    return f":{name} a adprov:FieldAssertion ; adprov:assertedAbout :{about} ; adprov:assertsFieldKind :kindTitle ; {rest} .\n"
+    return f":{name} a adprov:Assertion ; adprov:assertedAbout :{about} ; adprov:hasAssertionKind :kindTitle ; {rest} .\n"
 
 
 @pytest.mark.parametrize("b, promoted", [
@@ -325,8 +325,8 @@ def test_an_accepted_correction_withdraws_the_whole_chain_it_ends():
 
 def test_cq_4_6_reads_an_assertion_superseded_only_by_an_unaccepted_one():
     data = """:d a admeta:DrawingSheet .
-:old a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
-:new a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible ;
+:old a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotFound .
+:new a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:Illegible ;
     adprov:hasAcceptance adprov:Rejected ; adprov:supersedes :old .
 """
     assert cq_4_6(data) == [("d", "d", "Pending", "NotFound"), ("d", "d", "Rejected", "Rejected")]
