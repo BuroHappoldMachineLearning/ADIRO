@@ -377,7 +377,7 @@
       "inScheme": {
         "rules": []
       },
-      "mapsToFieldProperty": {
+      "mapsToProperty": {
         "rules": []
       },
       "note": {
@@ -411,7 +411,7 @@
     "example",
     "expectedRange",
     "inScheme",
-    "mapsToFieldProperty",
+    "mapsToProperty",
     "note",
     "prefLabel",
     "scopeNote"

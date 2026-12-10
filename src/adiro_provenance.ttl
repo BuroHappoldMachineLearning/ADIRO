@@ -130,7 +130,7 @@ skos:Concept rdf:type owl:Class ;
 #################################################################
 #    Annotation Properties - assertion-kind metadata
 #
-#    An assertion kind (AssertionKind, below) says what an assertion is about,
+#    An assertion kind (AssertionKind, below) says what an assertion states of its subject,
 #    kept as data, usually in a scheme of kinds that the importing module
 #    defines (such as the TitleblockFieldScheme in adiro_drawing_metadata);
 #    a kind can also be kept out of every scheme. These annotations
@@ -185,7 +185,7 @@ skos:Concept rdf:type owl:Class ;
 
 :AssertionKind rdf:type owl:Class ;
     rdfs:label "Assertion Kind" ;
-    skos:definition "What an assertion is about, kept as data: the property of its subject that the assertion fills, the names it is printed under and the type of its value. Each kind is an individual of this class, usually in a scheme of kinds, so a new kind is a new individual and not a new class or property."@en ;
+    skos:definition "What an assertion states of its subject, kept as data: the property of its subject that the assertion fills, the names it is printed under and the type of its value. Each kind is an individual of this class, usually in a scheme of kinds, so a new kind is a new individual and not a new class or property."@en ;
     rdfs:comment "For example, the scale, the client or who drew a drawing (title-block fields, in the TitleblockFieldScheme of adiro_drawing_metadata), a reference's target, or a detection's type (DetectedType). An Assertion names its kind with hasAssertionKind. A kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value becomes (mapsToProperty), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as UnidentifiedField is in adiro_drawing_metadata. Called a kind, not a type: rdf:type means membership of a class, and a kind is an individual. It replaces FieldKind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)." ;
     rdfs:subClassOf skos:Concept .
 

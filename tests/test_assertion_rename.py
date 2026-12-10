@@ -84,3 +84,28 @@ def test_the_shapes_check_an_assertion_written_with_the_old_names():
     results = vd.validate(Graph().parse(data=data, format="turtle"), ROOT)
     focus = {r["focus"].rsplit("#", 1)[-1] for r in results if r["severity"] == "Violation"}
     assert {"twoStatuses", "misspelt"} <= focus
+
+
+def test_the_ontocanvas_layouts_key_the_renamed_terms_by_their_new_names():
+    """The layouts key positions, edge styles and annotations by local name, so an old key gives the curated place to the
+    deprecated stub and leaves the new term unplaced (review of #398)."""
+    import json
+    import re
+
+    for path in sorted((ROOT / "src").glob("*.display.json")):
+        keys = []
+
+        def collect(obj):
+            if isinstance(obj, dict):
+                for k, v in obj.items():
+                    keys.append(k)
+                    collect(v)
+            elif isinstance(obj, list):
+                for v in obj:
+                    if isinstance(v, str):
+                        keys.append(v)
+                    collect(v)
+
+        collect(json.loads(path.read_text(encoding="utf-8")))
+        old = [k for k in keys if re.search(r"(?<![A-Za-z])(FieldAssertion|FieldKind|assertsFieldKind|mapsToFieldProperty)(?![A-Za-z])", k)]
+        assert old == [], f"{path.name} keys renamed terms by their old names: {old}"
