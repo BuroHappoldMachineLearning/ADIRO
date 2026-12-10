@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.15 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.16 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -409,14 +409,22 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.15 (current)
+### v0.16 (current)
+
+Change from v0.15, made when the provenance of UC-03 was aligned with UC-01 ([Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359)). MINOR: no entity, attribute, relation or competency question of this document changes; the requirements and questions that follow from the decided model are [#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360).
+
+- **The [provenance profile](design-notes/uc03-provenance-profile.md) states the decided model**: how each step of finding and linking a reference is recorded with the `adiro_provenance` terms UC-01 uses, conventions 1–11 of [Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347) (convention 11 as [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348) settled it), what is recorded when a reference has no target and why, and how the type of a detection is recorded, as #348 decided for the suite: a detected symbol or mention is an `adprov:InferredEntity` whose type is an assertion of kind `adprov:DetectedType`, promoted to `rdf:type` once it is `Accepted`, so a detection that the models or a person reject is never typed and no query needs a filter; step 8 reads the type assertions that are `Accepted` or `Pending`, and the steps that find regions state the class they look for with `adprov:looksFor`. It has an example, with a diagram, of one match recorded as `RegionDetection` and then `EntityLinking`, the mention's type promoted from its type assertion. Its sections on the accepted graph, the evidence and the delivery manifest are replaced: target edges are promoted from accepted field assertions, and the model, configuration, input file, page size and rotation are in the graph.
+- **"Status of the checks"** in the profile no longer says the composition shapes are not implemented; they are, since [#168](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/168).
+- **The [three-layer model](design-notes/uc03-three-layer-model.md)** names the provenance terms and the record layer, the type assertions of detections included, in its table and its data path.
+
+### v0.15 (previous)
 
 Changes from v0.14: the application profile for same-page references and bare drawing numbers ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). MINOR: no entity, attribute, relation or competency question changes; the profile adds no term.
 
 - **A bare drawing number has no target** (FR 8): a drawing number printed on its own drawing outside any reference stays a `DrawingIdentifierMention` with no `denotesDrawingSheet`, and "same page" is read from the drawing and its `FilePage`, not from the printed string. `data-validation/uc03-bare-mentions.shacl.ttl` warns when such a mention has a target.
 - **The semantic-references design note** gains the section "Same-page references and bare drawing numbers": a reference to the same drawing or page is an ordinary reference, a bare drawing number is kept as a mention only, "same page" is read from identities, and composition, linking and delivery stay separate. Synthetic examples of each case are in `uc03-profile-examples.ttl`, checked by `tests/test_uc03_profile_examples.py`.
 
-### v0.14 (previous)
+### v0.14
 
 Change from v0.13: one property states the target Layout of every reference ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)). MAJOR in substance (a relation is re-scoped and another deprecated); the number stays in the 0.x series because the document is still a draft.
 
