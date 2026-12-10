@@ -9,6 +9,37 @@ The closing PR of #339. Every `skos:definition` of `adiro_provenance`, `adiro_ge
 - Verified: `validate_ontology.py`; `compat_diff.py` (annotation changes only); the tests as CI runs them. Not run: the reasoner (no axiom changes).
 - Open: conflicts with [#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382) (the `hasValueEntity` comment) and possibly [#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383) in `adiro_provenance.ttl`; whichever lands later merges `main` and regenerates the pages. `assertsFieldKind`'s definition still says "a FieldKind in a field-kind scheme", which a kind kept out of every scheme (`UnidentifiedField`, `TypeField`) contradicts; not reworded here, since #339 only removes clauses.
 
+## 2026-12-10 - Review of [#369](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/369) applied ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223))
+
+Applied for the maintainer on the author's branch ([review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/369#pullrequestreview-6266391583)), after merging `main` (worklog and data-validation table: both kept).
+- The examples and the test queries use `adsym:referencesLayout`, not the deprecated `inlineReferencesLayout`; the term test also rejects any term with `owl:deprecated true`.
+- The design-note section carries a UC-03 `Unreleased` marker, the ORSD gains one bullet under FR 8 (bare drawing number, with its own marker), and `UC-03/unreleased/223-bare-drawing-numbers.md` records it (MINOR).
+- The configuration rule is no longer claimed to be in the provenance profile: it is to be stated there by [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359) ([#368](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/368)).
+- The shape counts an untyped drawing with `hasLayout`, and treats a mention inside a reference at any depth (`contains+`) as not bare; a test for each, both failing on the previous shape. The same-file regression test asserts a non-empty file set.
+- Not decided here: the #223 rule "record unknown relationships explicitly" (left to the maintainer). The record layer of the examples waits for [#367](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/367).
+- Verified: the profile and data-validation tests, the full suite with the CI command, `use_case_versions.py check` against `main`.
+
+## 2026-12-07 - UC-03: same-page references and bare drawing numbers ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223))
+
+The application profile of #223, with Q2 of Discussion #347 applied: a new section of `uc03-semantic-references.md` (same-page references are ordinary references; a bare drawing number on its own drawing is a mention only, left out by the linking step's configuration, not `NotAttempted`; "same page" is read from the drawing and its `FilePage`, never from the printed string; composition, linking and delivery stay separate). Synthetic examples in `docs/specification/use-cases/UC-03/uc03-profile-examples.ttl` (query layer only: graphical to another page, a marker to the same drawing, partly resolved inline, unresolved, ambiguous, and bare numbers in two files that print S601). One new check, `data-validation/uc03-bare-mentions.shacl.ttl`: a warning when a bare drawing number on its own page has a target (a SPARQL constraint; SHACL forbids `VALUES` in one, so the classes are matched with `IN`). `tests/test_uc03_profile_examples.py`: the examples pass every check with no warning, give exactly the expected target edges, keep every target in the file of its reference, keep the two S601 drawings distinct and use only defined terms; the warning is shown to report and not to report (own drawing, same page, another page, same number in another file, inside a reference, standalone, deprecated IRIs).
+- Kept apart from #359 (the provenance profile): this PR does not touch the UC-03 version history, so the two do not conflict.
+- The record layer of the examples (the assertions behind each edge, the pending candidates of the ambiguous case) needs the field kinds of #355; it can be added once that is merged.
+- Verified: the tests; `mkdocs build --strict`.
+
+## 2026-12-10 - Review of [#384](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/384) applied ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374))
+
+Applied for the maintainer on the author's branch ([review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/384#pullrequestreview-6266340584)), after merging `main` (worklog conflict only, both kept).
+- `migration/aec_to_adiro.ttl` regenerated now that [#344](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/344) is in: the two `inlineReferencesLayout` rows go to `adsym:referencesLayout`, nothing else changed. The skip guard of the `inlineReferencesLayout` test is now an assertion that the term is deprecated.
+- `replacements()` keeps every `isReplacedBy` target; `final_replacement()` fails on a term with more than one only when a chain reaches it (a split deprecation elsewhere no longer stops the tool). `owl:deprecated "true"` (a string) counts as deprecated, as in the validator, `pr_guidance.py` and `pylode_metadata.py`. Tests for both.
+- `docs/migrating-from-aec.md`: the commands move only the old IRIs the mapping lists, not every term deprecated in the current modules (`adsym:inlineReferencesLayout` stays).
+- Verified: the tests as CI runs them.
+
+## 2026-12-08 - migration: the mapping follows `isReplacedBy` to the final replacement ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374))
+
+`scripts/migrate_aec_to_adiro.py`: `replacements()` reads every `owl:deprecated` term of `src/` with its `dcterms:isReplacedBy` (more than one fails), and `final_replacement()` follows it until a term that is not deprecated (a cycle fails with the chain). The mapping applies it to every target, and the `rewrite` and `links` commands use the same targets (`migration_terms()`), so the three agree; `config/term_renames.json` and `term_renames()` stay the history. `docs/migrating-from-aec.md` says so. Tests: no target of the mapping is deprecated; a chain A -> B -> C maps to C; a cycle fails; a term that is not deprecated is not followed; the two `inlineReferencesLayout` rows land on `adsym:referencesLayout` (skipped until [#344](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/344) deprecates the symbology property).
+- Verified: on `main` the regenerated mapping is unchanged (no target is deprecated yet); in a throwaway worktree with #344 merged, the two rows move to `referencesLayout` and the skipped test runs and passes. The tests as CI runs them.
+- Next: once #344 is merged, merge `main` here and regenerate `migration/aec_to_adiro.ttl` (or let whichever lands second do it); the published-mapping test fails until then, which is the reminder.
+
 ## 2026-12-08 - Review of [#367](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/367) applied ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355))
 
 Applied for the maintainer on the author's branch ([review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/367#pullrequestreview-6241526228)), after merging #344's branch (worklog conflict only, both kept).
