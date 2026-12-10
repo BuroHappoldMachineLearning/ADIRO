@@ -128,7 +128,8 @@ def test_every_triage_entry_is_well_formed_and_links_what_it_says():
         assert entry["reason"].strip(), entry
         link = entry.get("link", "")
         if entry["decision"] == "fix":
-            assert re.fullmatch(r"https://github\.com/BuroHappoldMachineLearning/ADIRO/issues/\d+", link), entry
+            # Its issue, or the Discussion deciding the fix while it is still open (an issue follows the decision).
+            assert re.fullmatch(r"https://github\.com/BuroHappoldMachineLearning/ADIRO/(issues|discussions)/\d+", link), entry
         if link and not link.startswith("http"):
             assert (ROOT / link.split("#")[0]).exists(), f"{entry['key']}: {link} does not exist"
 

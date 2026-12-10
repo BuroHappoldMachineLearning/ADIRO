@@ -1,5 +1,5 @@
 {
-  "_comment": "Triage of the OOPS! and FOOPS! findings (#370, #372). key: <tool>:<check>:<module>, the module may be * (every module) or suite (the merged suite). decision: fix (link: its issue), intentional (link: the design decision, when one is written down), not-applicable (reason: why). After a change, regenerate the page: uv run python scripts/quality_assessment.py report",
+  "_comment": "Triage of the OOPS! and FOOPS! findings (#370, #372). key: <tool>:<check>:<module>, the module may be * (every module) or suite (the merged suite). decision: fix (link: its issue, or the Discussion deciding it while it is open), intentional (link: the design decision, when one is written down), not-applicable (reason: why). After a change, regenerate the page: uv run python scripts/quality_assessment.py report",
   "triage": [
     {
       "key": "foops:FIND3:*",
@@ -120,6 +120,90 @@
       "decision": "not-applicable",
       "reason": "DrawingElement is a class of adiro_drawing_metadata, connected there; the module is assessed without its imports.",
       "link": ""
+    },
+    {
+      "key": "foops:FIND2:*",
+      "decision": "fix",
+      "reason": "FOOPS! looks the prefix up in prefix.cc and Linked Open Vocabularies; the modules are being registered there with their prefixes.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
+    },
+    {
+      "key": "foops:OM2:*",
+      "decision": "fix",
+      "reason": "The headers will state a creation date and a citation (the Zenodo DOI); dcterms:issued is not read as a creation date.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
+    },
+    {
+      "key": "foops:OM5_1:*",
+      "decision": "fix",
+      "reason": "The headers will state a creation date; dcterms:issued is not read as one.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
+    },
+    {
+      "key": "foops:OM3:*",
+      "decision": "fix",
+      "reason": "The headers will state the DOI (the repository's Zenodo concept DOI) and a status. A logo and a source do not apply: ADIRO has no logo, and the modules are not derived from a document.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
+    },
+    {
+      "key": "oops:P11:*",
+      "decision": "intentional",
+      "reason": "Each property without a domain or range leaves it open on purpose: the PROV-O, Dublin Core and other external terms are typing stubs, whose axioms live at their source; the ADIRO properties among them (hasValueEntity, looksFor, hasSource, assertedAbout, isReadingOf, inferredFrom, inferredWith) point at things defined by the modules that use adiro_provenance, or at more than one kind of thing; hasBoundingBox is used on several classes as a data pattern; and the deprecated terms keep what they were released with.",
+      "link": ""
+    },
+    {
+      "key": "oops:P10:*",
+      "decision": "intentional",
+      "reason": "The modules state no disjointness under the open-world assumption: a closed-world rule over the data, such as a detection that is two things at once, is a SHACL shape in data-validation/, not an OWL axiom.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/84"
+    },
+    {
+      "key": "oops:P02:*",
+      "decision": "intentional",
+      "reason": "FieldAssertion and FieldKind are the deprecated names of Assertion and AssertionKind, kept as equivalent classes so that data written with the old IRIs keeps its meaning.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+    },
+    {
+      "key": "oops:P31:adiro_provenance",
+      "decision": "intentional",
+      "reason": "The deprecated FieldAssertion and FieldKind are declared equivalent to their replacements, Assertion and AssertionKind, so that data written with the old IRIs keeps its meaning.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+    },
+    {
+      "key": "oops:P04:adiro_provenance",
+      "decision": "intentional",
+      "reason": "Entity and Activity are typing stubs of PROV-O and Document one of ISO 21597-1, whose axioms live at their source; Party, Person and Organisation are the agents a step, an acceptance or a file names, used as values of properties whose range is open.",
+      "link": ""
+    },
+    {
+      "key": "oops:P04:adiro_discipline_core",
+      "decision": "fix",
+      "reason": "The property categories (FunctionalProperties, MaterialProperties and the others) are the roots of hierarchies of values that no property links to a component; how a component states a value is being decided.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+    },
+    {
+      "key": "oops:P04:adiro_facade_discipline",
+      "decision": "fix",
+      "reason": "GlazingProperties and CWFrameMemberProperties are roots of hierarchies of values that no property links to a component, as in adiro_discipline_core, whose GeometricProperties it uses; DrawingElement is a class of adiro_drawing_metadata, connected there.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+    },
+    {
+      "key": "oops:P04:suite",
+      "decision": "fix",
+      "reason": "The property categories of adiro_discipline_core and adiro_facade_discipline are being decided; the other elements are typing stubs and the agents, as for adiro_provenance.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+    },
+    {
+      "key": "oops:P30:*",
+      "decision": "fix",
+      "reason": "OOPS! does not name the classes it suspects; the curtain-wall values Stick and Unitised beside StickCurtainWall and UnitisedCurtainWall may be the same concepts twice, which is part of the open question.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+    },
+    {
+      "key": "oops:P21:*",
+      "decision": "fix",
+      "reason": "OtherInsulation, a catch-all value, has no description; whether it stays, and what it means, is part of the facade backlog.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87"
     }
   ]
 }
