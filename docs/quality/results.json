@@ -1,5 +1,5 @@
 {
-  "assessed_on": "2026-12-08",
+  "assessed_on": "2026-12-10",
   "tools": {
     "foops": {
       "version": "0.4.0"
@@ -10,7 +10,7 @@
   },
   "modules": {
     "adiro_provenance": {
-      "version": "2.3.2",
+      "version": "3.0.0",
       "iri": "https://w3id.org/adiro/adiro_provenance",
       "foops": {
         "status": "assessed",
@@ -77,6 +77,15 @@
         "status": "assessed",
         "pitfalls": [
           {
+            "check": "P31",
+            "title": "Defining wrong equivalent classes",
+            "importance": "CRITICAL",
+            "elements": [
+              "http://oops.linkeddata.es/data/43e8bfb4-2303-43d6-abad-696548d126b6"
+            ],
+            "count": 1
+          },
+          {
             "check": "P11",
             "title": "Missing domain or range in properties",
             "importance": "IMPORTANT",
@@ -88,14 +97,28 @@
               "http://www.w3.org/ns/prov#wasAssociatedWith",
               "http://www.w3.org/ns/prov#wasDerivedFrom",
               "http://www.w3.org/ns/prov#wasGeneratedBy",
+              "http://www.w3.org/ns/prov#wasInformedBy",
+              "http://www.w3.org/ns/prov#wasRevisionOf",
               "https://w3id.org/adiro/adiro_provenance#assertedAbout",
               "https://w3id.org/adiro/adiro_provenance#assertedBy",
+              "https://w3id.org/adiro/adiro_provenance#hasSource",
               "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
               "https://w3id.org/adiro/adiro_provenance#inferredFrom",
               "https://w3id.org/adiro/adiro_provenance#inferredWith",
-              "https://w3id.org/adiro/adiro_provenance#isReadingOf"
+              "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+              "https://w3id.org/adiro/adiro_provenance#looksFor"
             ],
-            "count": 13
+            "count": 17
+          },
+          {
+            "check": "P02",
+            "title": "Creating synonyms as classes",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_provenance#FieldAssertion",
+              "https://w3id.org/adiro/adiro_provenance#FieldKind"
+            ],
+            "count": 2
           },
           {
             "check": "P04",
@@ -121,6 +144,8 @@
               "http://www.w3.org/ns/prov#wasAssociatedWith",
               "http://www.w3.org/ns/prov#wasDerivedFrom",
               "http://www.w3.org/ns/prov#wasGeneratedBy",
+              "http://www.w3.org/ns/prov#wasInformedBy",
+              "http://www.w3.org/ns/prov#wasRevisionOf",
               "https://w3id.org/adiro/adiro_provenance#acceptedBy",
               "https://w3id.org/adiro/adiro_provenance#assertedAbout",
               "https://w3id.org/adiro/adiro_provenance#assertedBy",
@@ -129,18 +154,21 @@
               "https://w3id.org/adiro/adiro_provenance#fileCreatedBy",
               "https://w3id.org/adiro/adiro_provenance#fileModifiedBy",
               "https://w3id.org/adiro/adiro_provenance#hasAcceptance",
+              "https://w3id.org/adiro/adiro_provenance#hasAssertionKind",
               "https://w3id.org/adiro/adiro_provenance#hasInferenceMeta",
               "https://w3id.org/adiro/adiro_provenance#hasOutcome",
               "https://w3id.org/adiro/adiro_provenance#hasReadingOutcome",
+              "https://w3id.org/adiro/adiro_provenance#hasSource",
               "https://w3id.org/adiro/adiro_provenance#hasStepKind",
               "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
               "https://w3id.org/adiro/adiro_provenance#inferredBy",
               "https://w3id.org/adiro/adiro_provenance#inferredFrom",
               "https://w3id.org/adiro/adiro_provenance#inferredWith",
               "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+              "https://w3id.org/adiro/adiro_provenance#looksFor",
               "https://w3id.org/adiro/adiro_provenance#supersedes"
             ],
-            "count": 23
+            "count": 28
           },
           {
             "check": "P13-S",
@@ -284,7 +312,7 @@
       }
     },
     "adiro_drawing_metadata": {
-      "version": "8.0.1",
+      "version": "9.0.0",
       "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
       "foops": {
         "status": "assessed",
@@ -355,7 +383,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/fa100978-b7fa-461c-b581-ccac3b388f8c"
+              "http://oops.linkeddata.es/data/c8e14d93-bc2a-4bab-9923-a4b468b8395f"
             ],
             "count": 1
           },
@@ -447,7 +475,7 @@
             "elements": [
               "http://www.w3.org/2004/02/skos/core#Concept",
               "http://www.w3.org/2004/02/skos/core#ConceptScheme",
-              "https://w3id.org/adiro/adiro_provenance#FieldKind",
+              "https://w3id.org/adiro/adiro_provenance#AssertionKind",
               "https://w3id.org/adiro/adiro_provenance#FilePage"
             ],
             "count": 4
@@ -457,7 +485,7 @@
       }
     },
     "adiro_discipline_core": {
-      "version": "5.0.1",
+      "version": "5.0.2",
       "iri": "https://w3id.org/adiro/adiro_discipline_core",
       "foops": {
         "status": "assessed",
@@ -559,7 +587,7 @@
       }
     },
     "adiro_drawing_symbology": {
-      "version": "6.0.1",
+      "version": "7.0.0",
       "iri": "https://w3id.org/adiro/adiro_drawing_symbology",
       "foops": {
         "status": "assessed",
@@ -665,36 +693,30 @@
             "importance": "MINOR",
             "elements": [
               "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
-              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
-            ],
-            "count": 2
-          },
-          {
-            "check": "P13-Y",
-            "title": "Inverse relationships not explicitly declared - With Suggestion",
-            "importance": "MINOR",
-            "elements": [
               "https://w3id.org/adiro/adiro_drawing_symbology#hasReferenceSymbol",
+              "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout",
               "https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout"
             ],
-            "count": 1
+            "count": 4
           },
           {
             "check": "P34",
             "title": "Untyped class",
             "importance": "MINOR",
             "elements": [
+              "http://www.w3.org/2004/02/skos/core#Concept",
               "https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet",
-              "https://w3id.org/adiro/adiro_drawing_metadata#Layout"
+              "https://w3id.org/adiro/adiro_drawing_metadata#Layout",
+              "https://w3id.org/adiro/adiro_provenance#AssertionKind"
             ],
-            "count": 2
+            "count": 4
           }
         ],
         "checks_crashed": 1
       }
     },
     "adiro_facade_discipline": {
-      "version": "5.0.1",
+      "version": "5.0.2",
       "iri": "https://w3id.org/adiro/adiro_facade_discipline",
       "foops": {
         "status": "assessed",
@@ -781,8 +803,8 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/4757b0d2-dc30-4ea9-a767-23cc0c35ae5e",
-              "http://oops.linkeddata.es/data/53bf2265-7e78-4663-9732-2bf05c6fb1c9"
+              "http://oops.linkeddata.es/data/b0df515c-38e6-4e35-982a-5d1d7e802564",
+              "http://oops.linkeddata.es/data/c7ee92d2-1a2e-4357-8ea5-372dcdb529c9"
             ],
             "count": 2
           },
@@ -879,18 +901,6 @@
             "count": 72
           },
           {
-            "check": "P20",
-            "title": "Misusing ontology annotations",
-            "importance": "MINOR",
-            "elements": [
-              "https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket",
-              "https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall",
-              "https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall",
-              "https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall"
-            ],
-            "count": 4
-          },
-          {
             "check": "P21",
             "title": "Using a miscellaneous class",
             "importance": "MINOR",
@@ -913,9 +923,10 @@
           "title": "Defining wrong equivalent classes",
           "importance": "CRITICAL",
           "elements": [
-            "http://oops.linkeddata.es/data/b17c4f32-8abf-4978-b132-3924dd797b6b"
+            "http://oops.linkeddata.es/data/35f33910-0c27-4a46-9b97-d31a8383fd7d",
+            "http://oops.linkeddata.es/data/a3aea74e-901e-4cbd-93b0-751d116cfe4b"
           ],
-          "count": 1
+          "count": 2
         },
         {
           "check": "P11",
@@ -929,26 +940,40 @@
             "http://www.w3.org/ns/prov#wasAssociatedWith",
             "http://www.w3.org/ns/prov#wasDerivedFrom",
             "http://www.w3.org/ns/prov#wasGeneratedBy",
+            "http://www.w3.org/ns/prov#wasInformedBy",
+            "http://www.w3.org/ns/prov#wasRevisionOf",
             "https://w3id.org/adiro/adiro_geometry#hasBoundingBox",
             "https://w3id.org/adiro/adiro_provenance#assertedAbout",
             "https://w3id.org/adiro/adiro_provenance#assertedBy",
+            "https://w3id.org/adiro/adiro_provenance#hasSource",
             "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
             "https://w3id.org/adiro/adiro_provenance#inferredFrom",
             "https://w3id.org/adiro/adiro_provenance#inferredWith",
-            "https://w3id.org/adiro/adiro_provenance#isReadingOf"
+            "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+            "https://w3id.org/adiro/adiro_provenance#looksFor"
           ],
-          "count": 14
+          "count": 18
         },
         {
           "check": "P30",
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/2b49c259-3d7d-4dd1-9eca-17ef88800ede",
-            "http://oops.linkeddata.es/data/3658bbd6-ab2e-4f91-b783-43c50857fb83",
-            "http://oops.linkeddata.es/data/a33548af-0e56-42dd-ac7d-abad2544848d"
+            "http://oops.linkeddata.es/data/0a072ff7-2a45-4d55-aa1f-6800c244606a",
+            "http://oops.linkeddata.es/data/535bef0d-fbd7-4425-bb69-68b850bc157e",
+            "http://oops.linkeddata.es/data/59728df0-47a9-44b4-807c-181e846d4601"
           ],
           "count": 3
+        },
+        {
+          "check": "P02",
+          "title": "Creating synonyms as classes",
+          "importance": "MINOR",
+          "elements": [
+            "https://w3id.org/adiro/adiro_provenance#FieldAssertion",
+            "https://w3id.org/adiro/adiro_provenance#FieldKind"
+          ],
+          "count": 2
         },
         {
           "check": "P04",
@@ -1061,6 +1086,8 @@
             "http://www.w3.org/ns/prov#wasAssociatedWith",
             "http://www.w3.org/ns/prov#wasDerivedFrom",
             "http://www.w3.org/ns/prov#wasGeneratedBy",
+            "http://www.w3.org/ns/prov#wasInformedBy",
+            "http://www.w3.org/ns/prov#wasRevisionOf",
             "https://w3id.org/adiro/adiro_discipline_core#hasDiscipline",
             "https://w3id.org/adiro/adiro_drawing_metadata#assertsClient",
             "https://w3id.org/adiro/adiro_drawing_metadata#assertsMetadataFor",
@@ -1082,7 +1109,9 @@
             "https://w3id.org/adiro/adiro_drawing_metadata#isCheckedBy",
             "https://w3id.org/adiro/adiro_drawing_metadata#isOnPage",
             "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
+            "https://w3id.org/adiro/adiro_drawing_symbology#hasReferenceSymbol",
             "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout",
+            "https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout",
             "https://w3id.org/adiro/adiro_geometry#coversRegion",
             "https://w3id.org/adiro/adiro_geometry#describesPage",
             "https://w3id.org/adiro/adiro_geometry#hasBoundingBox",
@@ -1096,18 +1125,21 @@
             "https://w3id.org/adiro/adiro_provenance#fileCreatedBy",
             "https://w3id.org/adiro/adiro_provenance#fileModifiedBy",
             "https://w3id.org/adiro/adiro_provenance#hasAcceptance",
+            "https://w3id.org/adiro/adiro_provenance#hasAssertionKind",
             "https://w3id.org/adiro/adiro_provenance#hasInferenceMeta",
             "https://w3id.org/adiro/adiro_provenance#hasOutcome",
             "https://w3id.org/adiro/adiro_provenance#hasReadingOutcome",
+            "https://w3id.org/adiro/adiro_provenance#hasSource",
             "https://w3id.org/adiro/adiro_provenance#hasStepKind",
             "https://w3id.org/adiro/adiro_provenance#hasValueEntity",
             "https://w3id.org/adiro/adiro_provenance#inferredBy",
             "https://w3id.org/adiro/adiro_provenance#inferredFrom",
             "https://w3id.org/adiro/adiro_provenance#inferredWith",
             "https://w3id.org/adiro/adiro_provenance#isReadingOf",
+            "https://w3id.org/adiro/adiro_provenance#looksFor",
             "https://w3id.org/adiro/adiro_provenance#supersedes"
           ],
-          "count": 50
+          "count": 57
         },
         {
           "check": "P13-S",
@@ -1126,23 +1158,9 @@
           "importance": "MINOR",
           "elements": [
             "https://w3id.org/adiro/adiro_drawing_metadata#contains",
-            "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty",
-            "https://w3id.org/adiro/adiro_drawing_symbology#hasReferenceSymbol",
-            "https://w3id.org/adiro/adiro_drawing_symbology#referencesLayout"
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasProperty"
           ],
-          "count": 2
-        },
-        {
-          "check": "P20",
-          "title": "Misusing ontology annotations",
-          "importance": "MINOR",
-          "elements": [
-            "https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket",
-            "https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall",
-            "https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall",
-            "https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall"
-          ],
-          "count": 4
+          "count": 1
         },
         {
           "check": "P21",
