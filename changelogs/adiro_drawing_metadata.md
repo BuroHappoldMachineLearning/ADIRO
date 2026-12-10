@@ -5,6 +5,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [9.0.0] — 2026-12-10
+
 ### Changed
 - **BREAKING: the title-block field kinds are `adprov:AssertionKind`s, mapped with `adprov:mapsToProperty`** ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)): `adiro_provenance` renamed `FieldKind` and `mapsToFieldProperty` (decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)). Each kind of the `TitleblockFieldScheme`, and `UnidentifiedField`, is typed `AssertionKind` instead of `FieldKind` and names its property with `mapsToProperty`; its IRI, labels and property are unchanged, and the kinds keep "Field" in their names, since they are fields printed in a title block. Downstream consumers that read a kind's class or its `mapsToFieldProperty` without inference must read the new terms.
 - **The deprecated `inlineReferencesLayout` names `referencesLayout` of `adiro_drawing_symbology` as its replacement** ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)), not `inlineReferencesLayout` of that module, which is now deprecated into `referencesLayout` too. Its `dcterms:isReplacedBy` and its comment change; it stays equivalent to `inlineReferencesLayout` of `adiro_drawing_symbology`. No IRI or logical axiom changes.
