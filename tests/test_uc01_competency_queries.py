@@ -158,9 +158,9 @@ def test_cq_4_6_says_why_a_drawing_has_no_author():
     assert reasons == {"printed": "NotPrinted", "blank": "Empty", "waiting": "Pending", "unseen": "NotProcessed", "retried": "Illegible"}
 
 
-@pytest.mark.parametrize("outcome", ["Failed", "Inconclusive"])
+@pytest.mark.parametrize("outcome", ["Failed", "Inconclusive", "NotAttempted"])
 def test_cq_4_6_reports_the_outcomes_of_the_extraction_itself_as_the_reason(outcome):
-    # #352: the outcomes that are the extraction's own, not ground-truth statuses, are reasons the ORSD names
+    # #352, #353: the outcomes that are the extraction's own, not ground-truth statuses, are reasons the ORSD names
     data = f""":d a admeta:DrawingSheet .
 :a a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawnByField ; adprov:hasOutcome adprov:{outcome} .
 """
