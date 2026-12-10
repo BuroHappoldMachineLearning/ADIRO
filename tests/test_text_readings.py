@@ -129,6 +129,15 @@ def test_cq_11_4_leaves_out_a_page_searched_only_for_another_class():
     assert rows("@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .\n" + both, "# CQ 11.4", "file", "number") == {("file", "2"), ("file", "3")}
 
 
+def test_cq_11_4_leaves_out_a_region_detection_that_states_nothing_it_looks_for():
+    # every region detection recorded before looksFor existed (adiro_provenance 2.3.x): its pages drop out of CQ 11.4,
+    # and the data checks warn of the step (data-validation/steps.shacl.ttl) (#379)
+    unstated = RUNS.replace("adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock ;",
+                            "adprov:hasStepKind adprov:RegionDetection ;")
+    assert unstated != RUNS
+    assert rows(unstated, "# CQ 11.4", "file", "number") == set()
+
+
 def test_a_step_names_the_class_it_looks_for_with_no_range():
     assert PROVENANCE.value(APROV.looksFor, RDFS.domain) == APROV.InferenceMeta
     # a class as a value is punning: a range would type every such class (#348, condition 1)

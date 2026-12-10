@@ -719,3 +719,43 @@ def test_a_layout_target_supersedes_only_one_read_from_the_same_printed_number()
     adprov:hasValueEntity :S601-3 ; adprov:supersedes :b3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
 """
     assert target_messages(same_number) == []
+
+
+# --- a region detection states what it looks for, a class of the suite (#379, item 4) ----------------------------------
+NO_LOOKS_FOR = ("A region detection states the class it looks for (adprov:looksFor); without it, UC-01 CQ 11.4 does not read"
+                " its pages as searched for a title block.")
+NOT_A_CLASS_LOOKED_FOR = "What a step looks for (adprov:looksFor) is a class declared in an ADIRO module: {} is not."
+
+
+def step_results(body):
+    return [(r["severity"], r["message"]) for r in check_assertions(body)]
+
+
+def test_a_region_detection_that_looks_for_a_class_of_the_suite_conforms():
+    assert step_results(":s a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock .\n") == []
+    both = ":s a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock , adsym:DrawingIdentifierMention .\n"
+    assert step_results(both) == []
+    # another kind of step need not state what it looks for
+    assert step_results(":s a adprov:InferenceMeta ; adprov:hasStepKind adprov:TextRecognition .\n") == []
+
+
+def test_a_region_detection_that_states_nothing_it_looks_for_is_a_warning_and_never_fails_a_run(tmp_path):
+    # every region detection recorded before looksFor existed (adiro_provenance 2.3.x)
+    body = ":s a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; prov:used :p1 .\n"
+    body = "@prefix prov: <http://www.w3.org/ns/prov#> .\n" + body
+    assert step_results(body) == [("Warning", NO_LOOKS_FOR)]
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + APROV + body, encoding="utf-8")
+    assert vd.main([str(data)]) == 0
+
+
+@pytest.mark.parametrize("value, iri", [
+    ("admeta:TitleBlock", "https://w3id.org/adiro/adiro_drawing_metadata#TitleBlock"),  # misspelt
+    ("adprov:RegionDetection", "https://w3id.org/adiro/adiro_provenance#RegionDetection"),  # an individual of the suite
+    ("owl:Thing", "http://www.w3.org/2002/07/owl#Thing"),  # a reserved IRI (condition 2 of #348)
+    (":MyThing", "https://ex.org/d#MyThing"),  # a class the data declares outside the suite
+])
+def test_a_step_that_looks_for_what_is_not_a_class_of_the_suite_is_a_warning(value, iri):
+    body = ("@prefix owl: <http://www.w3.org/2002/07/owl#> .\n:MyThing a owl:Class .\n"
+            f":s a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor {value} .\n")
+    assert step_results(body) == [("Warning", NOT_A_CLASS_LOOKED_FOR.format(iri))]
