@@ -15,14 +15,16 @@ host also allows its subdomains; `#` starts a comment). The allowlist is supplie
 not part of the repository (#229).
 
 Exit code 1 when a result has severity Violation; a Warning or an Info is reported and never fails the run.
-The ontology modules are read as background, so that a subclass counts as its superclass (a standalone reference
-is a drawing identifier mention).
+The ontology modules are read as background (merged into the data graph), so that a subclass counts as its superclass (a standalone reference
+is a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion, #377).
+Only the modules declare ADIRO classes: an `owl:Class` declaration the data makes of an ADIRO IRI is left out, so a
+misspelt class, an individual or a class an older copy of the ontology still holds does not pass as a class of the suite.
 """
 import sys
 from pathlib import Path
 
 from rdflib import BNode, Graph, Literal, Namespace
-from rdflib.namespace import RDF
+from rdflib.namespace import OWL, RDF
 
 ROOT = Path(__file__).resolve().parent.parent
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -30,6 +32,7 @@ SHAPES_DIR = "data-validation"
 SHAPES_GLOB = "*.shacl.ttl"
 RELEASE_DIR = "data-validation/release"
 RELEASE = Namespace("https://w3id.org/adiro/data-validation/release#")
+ADIRO = "https://w3id.org/adiro/"
 
 
 def shape_files(root=ROOT, release=False):
@@ -71,6 +74,18 @@ def with_public_hosts(data, hosts):
     return graph
 
 
+def without_adiro_class_declarations(data):
+    """A copy of the data graph without the triples that declare an ADIRO IRI an owl:Class.
+
+    The classes of the suite are the ones its modules declare (the background); the data merged with them cannot add one (#377)."""
+    graph = Graph()
+    for triple in data:
+        s, p, o = triple
+        if not (p == RDF.type and o == OWL.Class and str(s).startswith(ADIRO)):
+            graph.add(triple)
+    return graph
+
+
 def load_ontology(root=ROOT):
     """All ontology modules, merged: the background that gives subclasses to the shapes' classes."""
     graph = Graph()
@@ -86,10 +101,14 @@ def validate(data, root=ROOT, public_hosts=None):
     from pyshacl import validate as shacl_validate  # a dependency of this script only
 
     release = public_hosts is not None
+    data = without_adiro_class_declarations(data)
     if release:
         data = with_public_hosts(data, public_hosts)
-    _, results, _ = shacl_validate(data, shacl_graph=load_shapes(root, release), ont_graph=load_ontology(root),
-                                   inference="none")
+    # The modules are merged into the data graph, not passed as pyshacl's ont_graph: ont_graph carries only the RDFS and
+    # OWL axioms, and loses what a shape reads beyond them, such as a field kind's mapsToFieldProperty or a deprecated
+    # class's dcterms:isReplacedBy (#377).
+    data = data + load_ontology(root)
+    _, results, _ = shacl_validate(data, shacl_graph=load_shapes(root, release), inference="none")
     found = []
     for result in results.subjects(RDF.type, SH.ValidationResult):
         severity = results.value(result, SH.resultSeverity)
