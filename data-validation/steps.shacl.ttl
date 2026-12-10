@@ -10,7 +10,8 @@
 #
 # The modules are read as background (scripts/validate_data.py), so a value counts as a class of the suite when an ADIRO
 # module declares it an owl:Class; a class outside the w3id.org/adiro namespace (owl:Thing, an external stub, a class the
-# data declares itself) does not. The same test is used for the value of a type assertion (condition 4 of #348, #377).
+# data declares itself) does not. It is the test of dv:TypeValueIsAClassOfTheSuite in assertions.shacl.ttl (the value of a
+# type assertion, condition 4 of #348, #377), applied to looksFor.
 #
 # Severity: sh:Warning. Data recorded before looksFor existed still passes; the warning names what CQ 11.4 leaves out.
 

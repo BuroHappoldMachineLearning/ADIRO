@@ -19,7 +19,7 @@ The ontology is validated by `scripts/validate_ontology.py` and the reasoner. Da
 | File | Rules |
 |---|---|
 | `uc01-authorship.shacl.ttl` | A drawing has at least one recorded author (a warning); a drawing that records none is read as authored by its revisions' authors, so an author on a revision counts. Only the author is required: the checker and the approver are optional, and no rule reports their absence. It answers competency question CQ 4.4 of the UC-01 ORSD. |
-| `assertions.shacl.ttl` | The rules for a field assertion ([#187](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/187), [#220](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/220)): it has at most one acceptance status (`Pending`, `Accepted` or `Rejected`) and at most one outcome (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive` or `NotAttempted`), so an assertion both accepted and rejected is reported before it is promoted, and a different result is recorded as a different assertion; it has a value or an outcome, never both; an accepted assertion has an `acceptedBy`; an assertion that supersedes another is about the same subject and the same field kind, and no assertion supersedes itself, directly or through others ([#221](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/221)); a `NotAttempted` assertion's step records, with `prov:used` or `inferredFrom`, the assertion it depended on (a warning, [#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)): without it the assertion reads like a value left out by design, which gets no assertion. |
+| `assertions.shacl.ttl` | The rules for a field assertion ([#187](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/187), [#220](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/220)): it has at most one acceptance status (`Pending`, `Accepted` or `Rejected`) and at most one outcome (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive` or `NotAttempted`), so an assertion both accepted and rejected is reported before it is promoted, and a different result is recorded as a different assertion; it has a value or an outcome, never both; an accepted assertion has an `acceptedBy`; an assertion that supersedes another is about the same subject and the same field kind, and no assertion supersedes itself, directly or through others ([#221](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/221)); a `NotAttempted` assertion's step records, with `prov:used` or `inferredFrom`, the assertion it depended on (a warning, [#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)): without it the assertion reads like a value left out by design, which gets no assertion; the value of a type assertion (one whose field kind is promoted to `rdf:type`, such as `DetectedType`) is a class declared in the current ADIRO modules, recorded with `hasValueEntity`, so a misspelt class, an individual, `owl:Thing`, a literal or a class of a module that has left `src/` is reported before it is promoted ([#377](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/377); [Migrating from earlier modules](../migrating-from-aec.md) moves data to the current IRIs), and a deprecated class is a warning naming its replacement. A `Rejected` assertion is not checked: it is never promoted. This rule needs the modules loaded with the data (below). |
 | `release/public-locations.shacl.ttl` | Run only for a public release (below): every address an ADIRO term records is on an allowlisted public host. |
 | `configuration.shacl.ttl` | A configuration (`Configuration`) has exactly one content (`configurationContent`), as a string: it is identified by that content, so with none a step cannot be repeated and with two the configuration is ambiguous ([#237](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/237)). It supports competency question CQ 10.1 of the UC-01 ORSD. |
 | `readings.shacl.ttl` | A text reading (`TextReading`, [#238](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/238)) reads exactly one region or page (`isReadingOf`), and has either one text (`readText`, a string with or without a language tag) or one outcome (`hasReadingOutcome`: `Empty`, `Illegible` or `Failed`), never both and never neither. It supports competency questions CQ 11.1 to CQ 11.3 of the UC-01 ORSD. |
@@ -48,8 +48,11 @@ Each shape states `sh:severity`:
 uv run --with pyshacl python scripts/validate_data.py path/to/data.ttl
 ```
 
-The script reads the ontology modules as background, so a subclass counts as its superclass (a standalone drawing reference is
-a drawing identifier mention). It exits with 1 when a result is a violation, and with 0 otherwise.
+The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
+a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion). Only the
+modules declare classes of the suite: the script leaves out every `owl:Class` declaration the data makes of an IRI under
+`https://w3id.org/adiro/`, so a misspelt class, or one an older copy of the ontology in the same store still holds, does not pass.
+It exits with 1 when a result is a violation, and with 0 otherwise.
 
 ## Check data before a public release
 
@@ -109,6 +112,14 @@ Point at a file, such as `https://w3id.org/adiro/checks/1.0.0/manifest.json`, ne
 written once, in the ORSD: the tests read them there, and `scripts/export_checks.py` copies each block whose first comment line
 names it (`# CQ 10.1: …`, `# Promotion: …`) into its own file, and a test runs each of them. A SPARQL block with no such line is
 an illustration and is not released: in the UC-01 ORSD, only CQ-I 1, which needs a reasoner.
+
+**Load the modules with the data.** A release holds the shapes, not the ontology modules they read. Run the shapes with the
+modules at the versions `manifest.json` names merged into the data graph. pyshacl's `ont_graph` is not enough: it carries only
+the RDFS and OWL axioms, and loses a field kind's `mapsToFieldProperty` and a deprecated class's `dcterms:isReplacedBy`, which
+the type-assertion rules read. Without the modules a shape loses its subclass matches, and the rule on the value of a type
+assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data any `owl:Class`
+declaration of an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does, so that the data cannot declare a
+class of the suite.
 
 **What a version number means.** The checks follow SemVer, read from the point of view of the data being checked:
 
