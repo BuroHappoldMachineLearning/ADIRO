@@ -139,7 +139,8 @@ skos:Concept rdf:type owl:Class ;
 
 :expectedRange rdf:type owl:AnnotationProperty ;
     rdfs:label "expectedRange" ;
-    skos:definition "On a FieldKind: the type of its value, a datatype (such as xsd:string or xsd:date) or a class (such as Person or Organisation). It says whether an assertion of this kind records its value with hasLiteralValue or with hasValueEntity."@en .
+    skos:definition "On a FieldKind: the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with hasLiteralValue or with hasValueEntity."@en ;
+    rdfs:comment "For example, the datatype xsd:string or xsd:date, or the class Person or Organisation." .
 
 :mapsToFieldProperty rdf:type owl:AnnotationProperty ;
     rdfs:label "mapsToFieldProperty" ;
@@ -170,14 +171,14 @@ skos:Concept rdf:type owl:Class ;
 
 :FieldKind rdf:type owl:Class ;
     rdfs:label "Field Kind" ;
-    skos:definition "A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the TitleblockFieldScheme, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property."@en ;
-    rdfs:comment "A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as UnidentifiedField is in adiro_drawing_metadata." ;
+    skos:definition "A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme, so a new kind is a new individual and not a new class or property."@en ;
+    rdfs:comment "The TitleblockFieldScheme, in adiro_drawing_metadata, is one such scheme. A FieldAssertion names its kind with assertsFieldKind. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (expectedRange) and the property an accepted value is promoted to (mapsToFieldProperty), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as UnidentifiedField is in adiro_drawing_metadata." ;
     rdfs:subClassOf skos:Concept .
 
 :Configuration rdf:type owl:Class ;
     rdfs:label "Configuration" ;
-    skos:definition "The settings a step of an extraction used, kept as text (configurationContent): a prompt, rendering settings, size limits, model parameters."@en ;
-    rdfs:comment "ADIRO does not model what is inside, so any setting can be recorded without a new term. A configuration is identified by its content: the same content used on thousands of pages should be one individual. A step records that it used a configuration with prov:used; where the configuration varies from page to page, as a prompt can, the InferenceMeta of that page records it. A resolution is not a configuration: coordinates depend on it, so it is recorded on the coordinate frame it gives (resolutionDpi, in adiro_geometry)." ;
+    skos:definition "The settings a step of an extraction used, kept as text (configurationContent)."@en ;
+    rdfs:comment "For example, a prompt, rendering settings, size limits and model parameters. ADIRO does not model what is inside, so any setting can be recorded without a new term. A configuration is identified by its content: the same content used on thousands of pages should be one individual. A step records that it used a configuration with prov:used; where the configuration varies from page to page, as a prompt can, the InferenceMeta of that page records it. A resolution is not a configuration: coordinates depend on it, so it is recorded on the coordinate frame it gives (resolutionDpi, in adiro_geometry)." ;
     rdfs:subClassOf prov:Entity .
 
 #################################################################
@@ -186,15 +187,15 @@ skos:Concept rdf:type owl:Class ;
 
 :assertsFieldKind rdf:type owl:ObjectProperty ;
     rdfs:label "assertsFieldKind" ;
-    skos:definition "The field kind this assertion is about: a FieldKind in a field-kind scheme, such as the title-block field for the scale or for the client."@en ;
-    rdfs:comment "Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is skos:Concept, the superclass of FieldKind." ;
+    skos:definition "The field kind this assertion is about: a FieldKind in a field-kind scheme."@en ;
+    rdfs:comment "For example, the title-block field for the scale or for the client. Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is skos:Concept, the superclass of FieldKind." ;
     rdfs:domain :FieldAssertion ;
     rdfs:range skos:Concept .
 
 :assertedBy rdf:type owl:ObjectProperty ;
     rdfs:label "assertedBy" ;
-    skos:definition "The source that makes this assertion - typically the drawing region it was read from (e.g. a Titleblock or a Layout)."@en ;
-    rdfs:comment "This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express." ;
+    skos:definition "The source that makes this assertion - typically the drawing region it was read from."@en ;
+    rdfs:comment "The region is, for example, a Titleblock or a Layout. This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express." ;
     rdfs:domain :FieldAssertion .
 
 :assertedAbout rdf:type owl:ObjectProperty ;
@@ -205,13 +206,14 @@ skos:Concept rdf:type owl:Class ;
 
 :hasValueEntity rdf:type owl:ObjectProperty ;
     rdfs:label "hasValueEntity" ;
-    skos:definition "For object-valued field kinds, the entity that is the asserted value - e.g. a Person or Organisation."@en ;
-    rdfs:comment "Used instead of hasLiteralValue when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of DetectedType, whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348)." ;
+    skos:definition "For object-valued field kinds, the entity that is the asserted value."@en ;
+    rdfs:comment "For example, a Person or an Organisation. Used instead of hasLiteralValue when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of DetectedType, whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348)." ;
     rdfs:domain :FieldAssertion .
 
 :hasInferenceMeta rdf:type owl:ObjectProperty ;
     rdfs:label "hasInferenceMeta" ;
-    skos:definition "Links an inferred entity (a FieldAssertion, a BoundingBox, ...) to the InferenceMeta describing what produced it, from where, and when. Aligned to prov:wasGeneratedBy: the entity (a prov:Entity) was generated by the inference (a prov:Activity)."@en ;
+    skos:definition "Links an inferred entity to the InferenceMeta describing what produced it, from where, and when. Aligned to prov:wasGeneratedBy: the entity (a prov:Entity) was generated by the inference (a prov:Activity)."@en ;
+    rdfs:comment "For example, a FieldAssertion or a BoundingBox." ;
     rdfs:subPropertyOf prov:wasGeneratedBy ;
     rdfs:domain :InferredEntity ;
     rdfs:range :InferenceMeta .
@@ -233,7 +235,8 @@ skos:Concept rdf:type owl:Class ;
 
 :inferredFrom rdf:type owl:ObjectProperty ;
     rdfs:label "inferredFrom" ;
-    skos:definition "The source the value was derived from - e.g. the origin file, page or region. Aligned to prov:used - the activity used this source."@en ;
+    skos:definition "The source the value was derived from. Aligned to prov:used - the activity used this source."@en ;
+    rdfs:comment "For example, the origin file, page or region." ;
     rdfs:subPropertyOf prov:used ;
     rdfs:domain :InferenceMeta .
 
@@ -256,8 +259,8 @@ skos:Concept rdf:type owl:Class ;
 
 :capturedCaption rdf:type owl:DatatypeProperty ;
     rdfs:label "capturedCaption" ;
-    skos:definition "The caption/label text exactly as printed on the drawing for this assertion (e.g. 'Verfasser', 'Dwg. Desc.')."@en ;
-    rdfs:comment "Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later." ;
+    skos:definition "The caption/label text exactly as printed on the drawing for this assertion."@en ;
+    rdfs:comment "For example, 'Verfasser' or 'Dwg. Desc.'. Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later." ;
     rdfs:domain :FieldAssertion ;
     rdfs:range xsd:string .
 
@@ -371,7 +374,8 @@ ct:Organisation rdf:type owl:Class ;
     skos:closeMatch ct:name , dcterms:title .
 
 :mediaType rdf:type owl:DatatypeProperty ;
-    skos:definition "The IANA media type of the file, for example application/pdf or image/tiff."@en ;
+    skos:definition "The IANA media type of the file."@en ;
+    rdfs:comment "For example, application/pdf or image/tiff." ;
     rdfs:label "mediaType" ;
     rdfs:domain :DrawingFile ;
     rdfs:range xsd:string ;
@@ -515,8 +519,8 @@ ct:Organisation rdf:type owl:Class ;
 
 :RegionDetection rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Region detection" ;
-    skos:definition "A step that finds regions on a page by any method, such as the title block or a printed number, and gives each its bounding box."@en ;
-    rdfs:comment "A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step." .
+    skos:definition "A step that finds regions on a page by any method, and gives each its bounding box."@en ;
+    rdfs:comment "The regions it finds are, for example, the title block or a printed number. A detector that reads the page image is one method. Matching the page's text against a list of known numbers, such as the numbers of the drawings in a set, is another: each match is a region, the box of the printed text. Deciding which entity a matched number names is not part of this step." .
 
 :TextRecognition rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Text recognition" ;
@@ -524,18 +528,19 @@ ct:Organisation rdf:type owl:Class ;
 
 :FieldExtraction rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Field extraction" ;
-    skos:definition "A step that turns text or an image into the values of fields (the title, the author, the drawing number), each recorded as a FieldAssertion."@en .
+    skos:definition "A step that turns text or an image into the values of fields, each recorded as a FieldAssertion."@en ;
+    rdfs:comment "For example, the title, the author and the drawing number." .
 
 :EntityLinking rdf:type owl:NamedIndividual , :StepKind ;
     rdfs:label "Entity linking" ;
     skos:altLabel "Entity resolution" , "Resolution" ;
-    skos:definition "A step that matches a printed identifier, such as a drawing number, a layout number or a client name, to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
-    rdfs:comment "Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
+    skos:definition "A step that matches a printed identifier to the entity it names in an accepted index, each match recorded as a FieldAssertion with hasValueEntity."@en ;
+    rdfs:comment "The identifier is, for example, a drawing number, a layout number or a client name. Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with prov:used, so that its results can be found and linked again when the index changes. What NotFound after it means is in the comment of StepKind." .
 
 :TextReading rdf:type owl:Class ;
     rdfs:label "Text Reading" ;
-    skos:definition "The text a step read from one region, such as a title block, or from a whole page (isReadingOf), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it."@en ;
-    rdfs:comment "The text is readText, with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead (hasReadingOutcome): the region holds no text (Empty), it cannot be read (Illegible), or the step failed (Failed, with its errorMessage). A kind of InferredEntity: each reading has the step that produced it (hasInferenceMeta), so two runs that read the same region keep two readings." ;
+    skos:definition "The text a step read from one region, or from a whole page (isReadingOf), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it."@en ;
+    rdfs:comment "The region is, for example, a title block. The text is readText, with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead (hasReadingOutcome): the region holds no text (Empty), it cannot be read (Illegible), or the step failed (Failed, with its errorMessage). A kind of InferredEntity: each reading has the step that produced it (hasInferenceMeta), so two runs that read the same region keep two readings." ;
     rdfs:subClassOf :InferredEntity .
 
 #################################################################
@@ -657,8 +662,8 @@ ct:Organisation rdf:type owl:Class ;
 
 :isReadingOf rdf:type owl:ObjectProperty ;
     rdfs:label "isReadingOf" ;
-    skos:definition "What a TextReading read: a region, such as a title block (admeta:Titleblock), or a whole page (a FilePage)."@en ;
-    rdfs:comment "No range is declared, because the regions are defined by the modules that use this one." ;
+    skos:definition "What a TextReading read: a region, or a whole page (a FilePage)."@en ;
+    rdfs:comment "The region is, for example, a title block (admeta:Titleblock). No range is declared, because the regions are defined by the modules that use this one." ;
     rdfs:domain :TextReading .
 
 :readText rdf:type owl:DatatypeProperty ;

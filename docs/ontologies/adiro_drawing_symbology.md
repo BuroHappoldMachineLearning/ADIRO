@@ -92,10 +92,10 @@ One evidenced occurrence of drawing-identifier text on a source drawing, distinc
 
 ### Grid {#Grid}
 
-A grid line or grid system used for alignment and reference in architectural drawings.
+A grid line or grid system used for alignment and reference.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#Grid`
-- **Comment:** Not the grid reference system of ISO 5457:1999 §4.4, which divides the sheet into lettered and numbered fields; Grid is about the building's grid, not the sheet's.
+- **Comment:** Grids are typical of architectural drawings. Not the grid reference system of ISO 5457:1999 §4.4, which divides the sheet into lettered and numbered fields; Grid is about the building's grid, not the sheet's.
 - **Sub class of:** [`admeta:DrawingElement`](adiro_drawing_metadata.md#DrawingElement)
 
 *Example images:*
@@ -162,10 +162,10 @@ A symbol drawn on a [Layout](adiro_drawing_metadata.md#Layout) that references a
 
 ### Standalone Drawing Reference {#StandaloneDrawingReference}
 
-A drawing-identifier occurrence that itself constitutes a complete reference to a drawing. An entry naming a drawing in a drawing index is one.
+A drawing-identifier occurrence that itself constitutes a complete reference to a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_symbology#StandaloneDrawingReference`
-- **Comment:** One individual is both the [DrawingIdentifierMention](#DrawingIdentifierMention) and the [ReferenceExpression](#ReferenceExpression): no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard.
+- **Comment:** An entry naming a drawing in a drawing index is one. One individual is both the [DrawingIdentifierMention](#DrawingIdentifierMention) and the [ReferenceExpression](#ReferenceExpression): no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard.
 - **Sub class of:**
     - [Drawing identifier mention](#DrawingIdentifierMention)
     - [Reference expression](#ReferenceExpression)
