@@ -180,6 +180,14 @@ def test_the_push_uses_the_bot_token_and_never_overwrites_someone_elses_commits(
     assert "stale --also" in gate
 
 
+def test_java_is_set_up_without_a_dependency_cache():
+    """setup-java's cache needs a build file in the checkout; ADIRO has none, so a cache fails every run that assesses
+    (#406). The earlier runs passed only because no release was new and the step was skipped."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text[text.index("- name: Set up Java"):text.index("- name: Start FOOPS!")]
+    assert not re.search(r"^\s+cache:", step, re.M)
+
+
 def test_a_held_branch_skips_the_tools_after_a_deploy_and_is_commented_on_once():
     """While someone's commit holds quality/next, a deploy runs no tool, and the push step does not repeat its comment."""
     text = WORKFLOW.read_text(encoding="utf-8")
