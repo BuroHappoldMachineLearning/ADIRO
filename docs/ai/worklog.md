@@ -1,3 +1,12 @@
+## 2026-12-10 - UC-01 CQ 3.5 and CQ 3.6: drawings with no issue date, and why ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401))
+
+CQ 4.4 and CQ 4.6 ask why a drawing has no author, but on real drawing sets the author is missing from whole sets whose title block has no place for one, so nearly every reason is `NotPrinted`. The issue date is printed on most drawings, so its gaps show the other reasons. CQ 3.5 and CQ 3.6 ask the author questions of the issue date; no ontology term changes (`issueDate` and `IssueDateField` exist).
+
+- Changed: UC-01 ORSD §4 (the two questions, their recorded queries, a note that a blank date line or an empty revision table is `Empty`), §6 (traceability rows); `unreleased/401-issue-date-cqs.md` (MAJOR, a CQ is added); two tests in `tests/test_uc01_competency_queries.py`.
+- Decided: a revision's issue date counts when the drawing records none, as for the author (CQ 4.4). CQ 3.5 is a plain query, not a check with a shape: no requirement says every drawing carries an issue date.
+- Verified: the full test suite as CI runs it; `scripts/use_case_versions.py check`; `scripts/validate_ontology.py`. `mkdocs build --strict` (the two table rows, the two query blocks and the note render).
+- Next: the recorded queries reach the checks release with the next one (`scripts/export_checks.py` picks them up from the ORSD).
+
 ## 2026-12-10 - Lift the release holds of the rename ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), [#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400))
 
 PR #398 (the assertion rename and `hasSource`) is merged, so `config/release_overrides.json` loses the three `hold` lines that #397 set for `adiro_provenance`, `adiro_drawing_metadata` and `adiro_drawing_symbology`. The Release PR (#346) then rebuilds with them: expected provenance 3.0.0, metadata 9.0.0, symbology 7.0.0 (all MAJOR, from `compat_diff.py`), beside discipline_core and facade_discipline 5.0.2.

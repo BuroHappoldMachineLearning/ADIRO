@@ -336,3 +336,53 @@ def test_a_table_asserts_every_revision_it_lists_and_the_ontology_declares_the_p
     ontology = Graph().parse(str(ROOT / "src" / "adiro_drawing_metadata.ttl"), format="turtle")
     names = {str(s).rsplit("#", 1)[-1] for s in ontology.subjects()}
     assert {"assertsRevision", "assertsProject", "assertsPackage", "isAuthoredBy", "isCheckedBy", "isApprovedBy"} <= names
+
+
+def test_cq_3_5_lists_the_drawings_with_no_recorded_issue_date():
+    # #401: CQ 4.4 asked of the issue date
+    query = recorded_query("# CQ 3.5")
+    data = """:a a admeta:DrawingSheet ; admeta:issueDate "2022-09-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+:b a admeta:DrawingSheet .
+:c a admeta:DrawingSheet ; admeta:hasRevision :rc .
+:rc a admeta:DrawingRevision ; admeta:issueDate "2024-01-15"^^<http://www.w3.org/2001/XMLSchema#date> .
+:d a admeta:DrawingSheet ; admeta:hasRevision :rd .
+:rd a admeta:DrawingRevision ; admeta:revisionCode "A" .
+:stray a admeta:DrawingRevision ; admeta:issueDate "2024-01-15"^^<http://www.w3.org/2001/XMLSchema#date> .
+"""
+    # c has no date of its own but a revision's date counts; d's revision has none; a revision is not a drawing
+    assert run(query, data) == {"b", "d"}
+
+
+def test_cq_3_6_says_why_a_drawing_has_no_issue_date():
+    # #401: CQ 4.6 asked of the issue date; only assertions of kind IssueDateField are read
+    data = """:imageOnly a admeta:DrawingSheet .
+:a1 a adprov:Assertion ; adprov:assertedAbout :imageOnly ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2022-09-01" .
+:blankTable a admeta:DrawingSheet .
+:a2 a adprov:Assertion ; adprov:assertedAbout :blankTable ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Empty .
+:noPlace a admeta:DrawingSheet .
+:a3 a adprov:Assertion ; adprov:assertedAbout :noPlace ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:NotPrinted .
+:misread a admeta:DrawingSheet .
+:old a adprov:Assertion ; adprov:assertedAbout :misread ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-04-27" ; adprov:hasAcceptance adprov:Rejected .
+:fix a adprov:Assertion ; adprov:assertedAbout :misread ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Empty ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer ; adprov:supersedes :old .
+:viaRevision a admeta:DrawingSheet ; admeta:hasRevision :r .
+:r a admeta:DrawingRevision .
+:a4 a adprov:Assertion ; adprov:assertedAbout :r ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Illegible .
+:authorOnly a admeta:DrawingSheet .
+:a5 a adprov:Assertion ; adprov:assertedAbout :authorOnly ; adprov:hasAssertionKind admeta:DrawnByField ; adprov:hasOutcome adprov:NotPrinted .
+:dated a admeta:DrawingSheet ; admeta:issueDate "2022-09-01"^^<http://www.w3.org/2001/XMLSchema#date> .
+:a6 a adprov:Assertion ; adprov:assertedAbout :dated ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2022-09-01" ; adprov:hasAcceptance adprov:Accepted .
+"""
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    local = lambda term: "" if term is None else str(term).rsplit("#", 1)[-1]  # noqa: E731
+    rows = sorted((local(r.drawing), local(r.subject), local(r.acceptance), local(r.reason)) for r in graph.query(recorded_query("# CQ 3.6")))
+    # a value awaiting acceptance is Pending; a rejected value superseded by an accepted Empty is not read; an assertion about
+    # the author is not about the date, so that drawing was not processed for its date; a dated drawing is not listed
+    assert rows == [
+        ("authorOnly", "", "", "NotProcessed"),
+        ("blankTable", "blankTable", "Pending", "Empty"),
+        ("imageOnly", "imageOnly", "Pending", "Pending"),
+        ("misread", "misread", "Accepted", "Empty"),
+        ("noPlace", "noPlace", "Pending", "NotPrinted"),
+        ("viaRevision", "r", "Pending", "Illegible"),
+    ]

@@ -336,6 +336,8 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.2 | What drawings were issued after 1 January 2024?                                               |
 | CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        |
 | CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* |
+| CQ 3.5 | Which drawings have no recorded issue date, neither their own nor a revision's? *(Added in [Unreleased](#9-version-history).)* |
+| CQ 3.6 | For each drawing with no recorded issue date, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [Unreleased](#9-version-history).)* |
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
@@ -409,6 +411,46 @@ The query reads the assertions about the drawing and about each of its revisions
 - `NotProcessed` means no assertion about the author of the drawing or its revisions exists, so the field was not looked at.
 
 *(Amended in [v0.13](#9-version-history), [v0.16](#9-version-history) and [v0.18](#9-version-history).)*
+
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [Unreleased](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. A revision's issue date counts when the drawing records none, as for the author.
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 3.5: the drawings with no recorded issue date (a revision's issue date counts when the drawing records none)
+SELECT ?drawing WHERE {
+  ?drawing a admeta:DrawingSheet .
+  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+}
+```
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 3.6: why a drawing has no recorded issue date, one row per assertion about it or one of its revisions
+SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
+  ?drawing a admeta:DrawingSheet .
+  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  OPTIONAL {
+    ?drawing (admeta:hasRevision)? ?subject .
+    ?assertion adprov:assertedAbout ?subject ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+    OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
+    OPTIONAL { ?assertion adprov:hasOutcome ?o }
+    OPTIONAL { ?assertion adprov:hasAcceptance ?s }
+    BIND (STRAFTER(STR(?o), "#") AS ?outcome)
+    BIND (STRAFTER(STR(COALESCE(?s, adprov:Pending)), "#") AS ?acceptance)
+  }
+  BIND (IF(!BOUND(?assertion), "NotProcessed",
+        IF(?acceptance = "Rejected", "Rejected",
+        IF(BOUND(?outcome), ?outcome,
+        IF(!BOUND(?value), "NoValue",
+        IF(?acceptance = "Accepted", "AcceptedNotPromoted", "Pending"))))) AS ?reason)
+}
+```
+
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 5 — Discipline (validates FR 5)
 
@@ -970,11 +1012,11 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:layoutScale`         | `adiro_drawing_metadata` | NEW    | CQ 1.4, CQ 1.6, CQ 1.7 (directly, or through `hasScale` with entailment) | FR 1                               |
 | `admeta:sheetSize`           | `adiro_drawing_metadata` | NEW    | —                                              | FR 1                               |
 | `admeta:revisionCode`        | `adiro_drawing_metadata` | NEW    | CQ 3.1, CQ 3.3                                 | FR 3                               |
-| `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ-I 1                         | FR 3                               |
+| `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ 3.5, CQ 3.6, CQ-I 1         | FR 3                               |
 | `adprov:Person`                 | `adiro_provenance`       | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
-| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 4, FR 11 |
-| `adprov:AcceptanceStatus` (`Pending`, `Accepted`, `Rejected`), `adprov:hasAcceptance` | `adiro_provenance` | NEW | CQ 4.6 | FR 4 |
-| `adprov:supersedes`             | `adiro_provenance`       | NEW    | CQ 4.6                                         | FR 4                               |
+| `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 3.6, CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 3, FR 4, FR 11 |
+| `adprov:AcceptanceStatus` (`Pending`, `Accepted`, `Rejected`), `adprov:hasAcceptance` | `adiro_provenance` | NEW | CQ 3.6, CQ 4.6 | FR 3, FR 4 |
+| `adprov:supersedes`             | `adiro_provenance`       | NEW    | CQ 3.6, CQ 4.6                                 | FR 3, FR 4                         |
 | `adprov:acceptedBy` | `adiro_provenance` | NEW | CQ 10.3 | FR 4 |
 | `adprov:acceptedAt`, `adprov:acceptedUnder` | `adiro_provenance` | NEW | none yet: the record of an acceptance (the decision of [#85](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/85)), not asked by a question | FR 4 |
 | `admeta:personName`          | `adiro_drawing_metadata` | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
