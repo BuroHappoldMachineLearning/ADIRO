@@ -72,6 +72,12 @@
       "from": "mapsToFieldProperty",
       "to": "mapsToProperty",
       "reason": "#390: renamed so that it does not presuppose a field (Discussion #386)"
+    },
+    {
+      "module": "adiro_provenance",
+      "from": "assertedBy",
+      "to": "hasSource",
+      "reason": "#400: renamed so that it does not suggest an agent (with #390)"
     }
   ]
 }

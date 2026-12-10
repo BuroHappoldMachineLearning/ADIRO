@@ -57,21 +57,21 @@ DATA = """
 :reference a adsym:InlineLayoutDrawingReference ; admeta:contains :drawingNumber , :three , :four .
 :drawingNumber a adsym:DrawingIdentifierMention . :three a adsym:LayoutIdentifierMention . :four a adsym:LayoutIdentifierMention .
 :standalone a adsym:StandaloneDrawingReference .
-:toDrawing a adprov:Assertion ; adprov:assertedAbout :drawingNumber ; adprov:assertedBy :drawingNumber ;
+:toDrawing a adprov:Assertion ; adprov:assertedAbout :drawingNumber ; adprov:hasSource :drawingNumber ;
     adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasValueEntity :S601 ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:toThree a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:assertedBy :three ;
+:toThree a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :three ;
     adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:toThreeCorrected a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:assertedBy :three ;
+:toThreeCorrected a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :three ;
     adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3 ; adprov:supersedes :toThree ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
-:toFour a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:assertedBy :four ;
+:toFour a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :four ;
     adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-4 ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:candidate a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:assertedBy :four ;
+:candidate a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :four ;
     adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ; adprov:hasAcceptance adprov:Pending .
-:noMatch a adprov:Assertion ; adprov:assertedAbout :standalone ; adprov:assertedBy :standalone ;
+:noMatch a adprov:Assertion ; adprov:assertedAbout :standalone ; adprov:hasSource :standalone ;
     adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasOutcome adprov:NotFound ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
 """

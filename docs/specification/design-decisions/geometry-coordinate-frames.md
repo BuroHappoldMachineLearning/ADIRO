@@ -53,7 +53,7 @@ ex:fa-client-A101 a adprov:Assertion ;           # a value read from within that
     adprov:hasAssertionKind md:ClientField ;
     adprov:hasLiteralValue "Acme Corp" ;
     adprov:capturedCaption "Client" ;
-    adprov:assertedBy ex:tb-A101 ;                     # read FROM the title-block region
+    adprov:hasSource ex:tb-A101 ;                     # read FROM the title-block region
     adprov:hasConfidence 0.88 ;                        # confidence in the VALUE (a different model)
     adprov:hasInferenceMeta [ a adprov:InferenceMeta ;
         adprov:inferredWith <https://example.org/models/vlm-extractor@5> ] .
@@ -62,7 +62,7 @@ ex:fa-client-A101 a adprov:Assertion ;           # a value read from within that
 Two things are worth reading off this:
 
 - **Only the title block is localised, not each field.** `hasBoundingBox` sits on the `Titleblock` region; the
-  field values are read from *within* that one region (`assertedBy ex:tb-A101`) and are not given their own
+  field values are read from *within* that one region (`hasSource ex:tb-A101`) and are not given their own
   boxes.
 - **Two independent inferences, two confidences.** The detector found the *box* (0.97, via a detector model);
   a different model read the *value* (0.88, via a VLM). Each is an `InferredEntity`, so each carries its own

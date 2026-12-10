@@ -189,9 +189,9 @@ def test_the_promotion_adds_no_reference_target_for_an_assertion_of_the_referenc
 :layout a admeta:Layout .
 :unsettled a adsym:ReferenceSymbol .
 :settled a adsym:ReferenceSymbol .
-:identifiers a adprov:Assertion ; adprov:assertedAbout :unsettled ; adprov:assertedBy :unsettled ;
+:identifiers a adprov:Assertion ; adprov:assertedAbout :unsettled ; adprov:hasSource :unsettled ;
     adprov:hasAssertionKind adsym:ReferenceIdentifiersField ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
-:target a adprov:Assertion ; adprov:assertedAbout :settled ; adprov:assertedBy :settled ;
+:target a adprov:Assertion ; adprov:assertedAbout :settled ; adprov:hasSource :settled ;
     adprov:hasAssertionKind :mappedKind ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
 """, format="turtle")
     assert (CS.ReferenceIdentifiersField, RDF.type, PROV.AssertionKind) in graph

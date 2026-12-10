@@ -73,7 +73,7 @@ heavier model.
 
 DAnO attaches provenance to the **element**: one `DrawingElement`, one `DrawingElementMeta`, one confidence.
 ADIRO reifies the **assertion**: an `Assertion` is a claim that some source states some value for some
-field kind, carrying its own `assertedBy`, `hasInferenceMeta` and `hasConfidence`.
+field kind, carrying its own `hasSource`, `hasInferenceMeta` and `hasConfidence`.
 
 That choice is what makes three ORSD competency questions answerable:
 

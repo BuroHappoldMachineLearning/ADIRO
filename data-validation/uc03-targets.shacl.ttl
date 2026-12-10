@@ -91,7 +91,7 @@ dv:LayoutTargetOnTheNamedDrawing a sh:NodeShape ;
     ] .
 
 # ReferencedLayoutField gives a reference one target per printed layout number, so a subject and a field kind no longer identify
-# one value: the printed number it was read from (assertedBy) does. An assertion of this kind supersedes only one read from the
+# one value: the printed number it was read from (hasSource) does. An assertion of this kind supersedes only one read from the
 # same printed number; otherwise accepting it would withdraw the target of another number. (SupersedesTheSameThing in
 # assertions.shacl.ttl still requires the same subject and field kind.)
 dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
@@ -99,12 +99,12 @@ dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (assertedBy)." ;
+        sh:message "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (hasSource)." ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?other WHERE {
-                $this adprov:supersedes ?other ; (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:assertedBy ?number .
-                ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:assertedBy ?otherNumber .
+                $this adprov:supersedes ?other ; (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; (adprov:hasSource|adprov:assertedBy) ?number .
+                ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; (adprov:hasSource|adprov:assertedBy) ?otherNumber .
                 FILTER (?number != ?otherNumber)
             }
         """

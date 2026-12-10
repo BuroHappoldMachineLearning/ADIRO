@@ -91,7 +91,7 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 Records a value an extraction step read from a drawing, so that a person or a rule can accept or reject it before it becomes a statement about the drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#Assertion`
-- **Comment:** It can also record that no value was settled on, with an outcome ([hasOutcome](#hasOutcome)) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it ([assertedBy](#assertedBy)), what produced it ([hasInferenceMeta](#hasInferenceMeta)), and with what confidence ([hasConfidence](#hasConfidence)) - independently of the value it states. The value is a literal ([hasLiteralValue](#hasLiteralValue)) for datatype-valued kinds or an entity ([hasValueEntity](#hasValueEntity)) for object-valued kinds. It becomes a direct statement on its subject only once it is [Accepted](#Accepted) ([hasAcceptance](#hasAcceptance)), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of [InferredEntity](#InferredEntity), so it carries the shared provenance/confidence; in PROV-O terms the [prov:Entity](#Entity) an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces [FieldAssertion](#FieldAssertion) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
+- **Comment:** It can also record that no value was settled on, with an outcome ([hasOutcome](#hasOutcome)) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it ([hasSource](#hasSource)), what produced it ([hasInferenceMeta](#hasInferenceMeta)), and with what confidence ([hasConfidence](#hasConfidence)) - independently of the value it states. The value is a literal ([hasLiteralValue](#hasLiteralValue)) for datatype-valued kinds or an entity ([hasValueEntity](#hasValueEntity)) for object-valued kinds. It becomes a direct statement on its subject only once it is [Accepted](#Accepted) ([hasAcceptance](#hasAcceptance)), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of [InferredEntity](#InferredEntity), so it carries the shared provenance/confidence; in PROV-O terms the [prov:Entity](#Entity) an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces [FieldAssertion](#FieldAssertion) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
 - **Sub class of:** [Inferred Entity](#InferredEntity)
 
 ### Assertion Kind {#AssertionKind}
@@ -274,16 +274,15 @@ The agent that accepted or rejected this assertion: a person for a review, or a 
 The subject the claim is ABOUT - the thing a validated assertion is promoted onto.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedAbout`
-- **Comment:** Distinct from [assertedBy](#assertedBy), which records where the claim was read FROM: a drawn-by name is read from a title-block region (assertedBy) but is a claim about a particular [DrawingRevision](adiro_drawing_metadata.md#DrawingRevision) (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, [mapsToProperty](#mapsToProperty) names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - [Titleblock](adiro_drawing_metadata.md#Titleblock), [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), DrawingRevision, [DrawingPackage](adiro_drawing_metadata.md#DrawingPackage), [Project](adiro_drawing_metadata.md#Project) - and a narrower range would entail those subjects are of a type they are not.
+- **Comment:** Distinct from [hasSource](#hasSource), which records where the claim was read FROM: a drawn-by name is read from a title-block region (hasSource) but is a claim about a particular [DrawingRevision](adiro_drawing_metadata.md#DrawingRevision) (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, [mapsToProperty](#mapsToProperty) names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - [Titleblock](adiro_drawing_metadata.md#Titleblock), [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), DrawingRevision, [DrawingPackage](adiro_drawing_metadata.md#DrawingPackage), [Project](adiro_drawing_metadata.md#Project) - and a narrower range would entail those subjects are of a type they are not.
 - **Domain:** [Assertion](#Assertion)
 
 ### assertedBy {#assertedBy}
 
-The source that makes this assertion - typically the drawing region it was read from.
+Deprecated: use [hasSource](#hasSource), the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedBy`
-- **Comment:** The region is, for example, a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout). This is the provenance that lets the same kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.
-- **Domain:** [Assertion](#Assertion)
+- **Domain:** [Field Assertion](#FieldAssertion)
 
 ### assertsFieldKind {#assertsFieldKind}
 
@@ -364,6 +363,15 @@ Why a [TextReading](#TextReading) holds no text (an [AssertionOutcome](#Assertio
 - **Comment:** A reading with [readText](#readText) has no outcome. A property of its own rather than [hasOutcome](#hasOutcome), whose domain is [Assertion](#Assertion): a reading is not a claim about a field.
 - **Domain:** [Text Reading](#TextReading)
 - **Range:** [Assertion Outcome](#AssertionOutcome)
+
+### hasSource {#hasSource}
+
+The drawing element the assertion rests on: what on the drawing states the value, such as the region it was read from, the printed identifier a step matched or the detection whose type is asserted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#hasSource`
+- **Comment:** The region is, for example, a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout). This is the provenance that lets the same kind asserted from different sources be distinguished (e.g. a drawing's scale read from the title block versus the same drawing's scale read from a general note), which a fixed domain on a per-field property cannot express. The source is not the subject ([assertedAbout](#assertedAbout): whose value it is) nor the agent ([inferredBy](#inferredBy) and [inferredWith](#inferredWith), on the step). It specialises [prov:wasDerivedFrom](#wasDerivedFrom): the assertion was derived from the element, which the step that made it used ([inferredFrom](#inferredFrom), a sub-property of [prov:used](#used)); of all the entities an assertion is derived from, it names the one its value rests on. It replaces [assertedBy](#assertedBy), a name that suggested an agent (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400).
+- **Sub property of:** [wasDerivedFrom](#wasDerivedFrom)
+- **Domain:** [Assertion](#Assertion)
 
 ### hasStepKind {#hasStepKind}
 
@@ -454,7 +462,7 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### wasDerivedFrom {#wasDerivedFrom}
 
-Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity). ADIRO uses it between two [DrawingFile](#DrawingFile)s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a [sourceLocation](#sourceLocation).
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity). ADIRO uses it between two [DrawingFile](#DrawingFile)s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a [sourceLocation](#sourceLocation). Its sub-property [hasSource](#hasSource) links an assertion to the drawing element its value rests on.
 
 - **IRI:** `http://www.w3.org/ns/prov#wasDerivedFrom`
 

@@ -211,7 +211,7 @@
       "color": "#8026d9",
       "lineType": "solid"
     },
-    "assertedBy": {
+    "hasSource": {
       "show": true,
       "showLabel": true,
       "color": "#4a26d9",
@@ -355,7 +355,7 @@
       "color": "#8026d9",
       "lineType": "solid"
     },
-    "https://w3id.org/adiro/adiro_provenance#assertedBy": {
+    "https://w3id.org/adiro/adiro_provenance#hasSource": {
       "show": true,
       "showLabel": true,
       "color": "#4a26d9",

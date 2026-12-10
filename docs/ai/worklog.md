@@ -1,3 +1,12 @@
+## 2026-12-10 - Rename assertedBy to hasSource, under prov:wasDerivedFrom ([#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400), in PR #398)
+
+Addendum to the #390 rename, same PR and same held MAJOR release. `assertedBy` named the drawing element an assertion rests on as if it were an agent ("the title block asserts"); the agent is on the step. `assertedAbout` (the subject) stays. Names weighed in #400: `hasSource` chosen over `readFrom` (literal readings only), `basedOn`, `evidencedBy`, `derivedFrom` (confused with `inferredFrom`), `assertedInRegion` (not always a region).
+- `prov:wasDerivedFrom` itself was considered and not used: the suite already uses it between two DrawingFiles, and it covers every entity an assertion is derived from, while the competency questions and the UC-03 supersession rule need the one element the value rests on. `hasSource` is `rdfs:subPropertyOf prov:wasDerivedFrom`, following `inferredFrom` ⊑ `prov:used` and `inferredBy` ⊑ `prov:wasAssociatedWith`.
+- `assertedBy` stays deprecated: `owl:equivalentProperty` + `dcterms:isReplacedBy` `hasSource`, released label, domain `FieldAssertion`. `config/term_renames.json` and the migration mapping carry it; `uc03-targets.shacl.ttl` reads `(hasSource|assertedBy)` and its message names `hasSource`; metadata, symbology, the provenance layout, the UC-01/UC-03 specs (markers + `unreleased/` entries), the suite ORSD v1.7 note and history entry, the DAnO and coordinate-frame notes and the tests use the new name.
+- Tests: `test_assertion_rename.py` adds the pair to RENAMES, the super-property check and the layout regex; `test_data_validation.py` checks the layout supersession rule on data written with `assertedBy`.
+- Verified: `validate_ontology.py`; `run_reasoning.sh` ENFORCE=1; the full test suite; docs regenerated (the reorder-only `aec_drawing_metadata.html` reverted).
+- Next: as for #390: merge #398, delete the three holds, release once.
+
 ## 2026-12-10 - Rename FieldAssertion to Assertion, and its terms with it ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390))
 
 Decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386): `FieldAssertion` -> `Assertion`, `FieldKind` -> `AssertionKind`, `assertsFieldKind` -> `hasAssertionKind`, `mapsToFieldProperty` -> `mapsToProperty` (`TypeField` became `DetectedType` in #382). "Kind" stays; "field" stays where the thing is a printed field (`TitleblockFieldScheme`, the title-block and reference kinds, `FieldExtraction`).

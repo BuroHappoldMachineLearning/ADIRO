@@ -63,8 +63,8 @@ UC-03 reuses these UC-01 terms unchanged:
 1. **Every target edge goes through assertion, acceptance and promotion.** The query layer keeps `referencesLayout` and
    `denotesDrawingSheet` as the direct statements consumers query; the record layer holds the assertions they were promoted
    from.
-2. **One assertion per member, `assertedBy` the printed number.** `assertedAbout` is the subject of the promoted edge (the
-   reference, or the drawing-number mention); `assertedBy` is the `LayoutIdentifierMention` or `DrawingIdentifierMention` the
+2. **One assertion per member, `hasSource` the printed number.** `assertedAbout` is the subject of the promoted edge (the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
+   reference, or the drawing-number mention); `hasSource` is the `LayoutIdentifierMention` or `DrawingIdentifierMention` the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
    value was read from. Which printed number gave which target is then queryable on the record layer, which
    [#342](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/342) takes as the reason to defer `denotesLayout`.
 3. **Automatic checks are acceptance, not steps.** A validation gate, a rule that settles a conflict and a person who freezes
@@ -92,7 +92,7 @@ UC-03 reuses these UC-01 terms unchanged:
    records, and the assertion or step it belongs to carries the record's identifier (`dcterms:identifier`).
 10. **An abstention is an assertion about the whole reference.** When step 8 abstains it does not know how many layout numbers
     the reference has, so there is no member mention to hang an assertion on. One assertion is written about the reference
-    (`assertedAbout` and `assertedBy` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the
+    (`assertedAbout` and `hasSource` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
     field kind `adsym:ReferenceIdentifiersField`, which is never promoted. Which references need review is then one query over the
     graph, as a missing title-block field is in UC-01.
 11. **A detection's type is an assertion, and a rejected detection is never typed.** A step that detects a symbol or a
@@ -118,7 +118,7 @@ flowchart LR
     T["Assertion<br/>hasAssertionKind DetectedType<br/>hasAcceptance Accepted"] -- assertedAbout --> M
     T -- hasValueEntity --> C["DrawingIdentifierMention<br/>(the class)"]
     T -- hasInferenceMeta --> S5
-    A["Assertion<br/>hasAssertionKind ReferencedDrawingField<br/>hasAcceptance Accepted"] -- assertedAbout / assertedBy --> M
+    A["Assertion<br/>hasAssertionKind ReferencedDrawingField<br/>hasAcceptance Accepted"] -- assertedAbout / hasSource --> M
     A -- hasValueEntity --> D["DrawingSheet S601"]
     A -- hasInferenceMeta --> S6
     M -. "rdf:type<br/>(promoted)" .-> C
@@ -157,7 +157,7 @@ ex:type1 a adprov:Assertion ;
 
 ex:assertion1 a adprov:Assertion ;
     adprov:assertedAbout ex:mention-S601 ;
-    adprov:assertedBy ex:mention-S601 ;
+    adprov:hasSource ex:mention-S601 ;
     adprov:hasAssertionKind adsym:ReferencedDrawingField ;
     adprov:hasValueEntity ex:drawing-S601 ;
     adprov:hasInferenceMeta ex:step6 ;
@@ -254,7 +254,7 @@ cardinality rule on detections is a closed-world check, so it belongs in validat
 implemented.)*
 
 **Pairing of numbers and targets.** The query layer holds the accepted target set of an inline reference. Which printed
-layout number produced which target is read from the record layer: each target's assertion is `assertedBy` the printed
+layout number produced which target is read from the record layer: each target's assertion is `hasSource` the printed *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 number (convention 2). *(Amended in [v0.16](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history):
 the pairing was kept only in evidence records.)*
 

@@ -82,7 +82,7 @@ prov:used rdf:type owl:ObjectProperty ;
 
 prov:wasDerivedFrom rdf:type owl:ObjectProperty ;
     rdfs:label "wasDerivedFrom" ;
-    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Entity, rdfs:range prov:Entity). ADIRO uses it between two DrawingFiles: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a sourceLocation." ;
+    rdfs:comment "Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain prov:Entity, rdfs:range prov:Entity). ADIRO uses it between two DrawingFiles: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a sourceLocation. Its sub-property hasSource links an assertion to the drawing element its value rests on." ;
     rdfs:isDefinedBy <http://www.w3.org/ns/prov#> .
 
 prov:wasRevisionOf rdf:type owl:ObjectProperty ;
@@ -167,7 +167,7 @@ skos:Concept rdf:type owl:Class ;
 :Assertion rdf:type owl:Class ;
     rdfs:label "Assertion" ;
     skos:definition "Records a value an extraction step read from a drawing, so that a person or a rule can accept or reject it before it becomes a statement about the drawing."@en ;
-    rdfs:comment "It can also record that no value was settled on, with an outcome (hasOutcome) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it (assertedBy), what produced it (hasInferenceMeta), and with what confidence (hasConfidence) - independently of the value it states. The value is a literal (hasLiteralValue) for datatype-valued kinds or an entity (hasValueEntity) for object-valued kinds. It becomes a direct statement on its subject only once it is Accepted (hasAcceptance), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of InferredEntity, so it carries the shared provenance/confidence; in PROV-O terms the prov:Entity an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces FieldAssertion (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)." ;
+    rdfs:comment "It can also record that no value was settled on, with an outcome (hasOutcome) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it (hasSource), what produced it (hasInferenceMeta), and with what confidence (hasConfidence) - independently of the value it states. The value is a literal (hasLiteralValue) for datatype-valued kinds or an entity (hasValueEntity) for object-valued kinds. It becomes a direct statement on its subject only once it is Accepted (hasAcceptance), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of InferredEntity, so it carries the shared provenance/confidence; in PROV-O terms the prov:Entity an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces FieldAssertion (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)." ;
     rdfs:subClassOf :InferredEntity .
 
 :FieldAssertion rdf:type owl:Class ;
@@ -222,16 +222,25 @@ skos:Concept rdf:type owl:Class ;
     rdfs:domain :FieldAssertion ;
     rdfs:range skos:Concept .
 
+:hasSource rdf:type owl:ObjectProperty ;
+    rdfs:label "hasSource" ;
+    skos:definition "The drawing element the assertion rests on: what on the drawing states the value, such as the region it was read from, the printed identifier a step matched or the detection whose type is asserted."@en ;
+    rdfs:comment "The region is, for example, a Titleblock or a Layout. This is the provenance that lets the same kind asserted from different sources be distinguished (e.g. a drawing's scale read from the title block versus the same drawing's scale read from a general note), which a fixed domain on a per-field property cannot express. The source is not the subject (assertedAbout: whose value it is) nor the agent (inferredBy and inferredWith, on the step). It specialises prov:wasDerivedFrom: the assertion was derived from the element, which the step that made it used (inferredFrom, a sub-property of prov:used); of all the entities an assertion is derived from, it names the one its value rests on. It replaces assertedBy, a name that suggested an agent (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400)." ;
+    rdfs:subPropertyOf prov:wasDerivedFrom ;
+    rdfs:domain :Assertion .
+
 :assertedBy rdf:type owl:ObjectProperty ;
     rdfs:label "assertedBy" ;
-    skos:definition "The source that makes this assertion - typically the drawing region it was read from."@en ;
-    rdfs:comment "The region is, for example, a Titleblock or a Layout. This is the provenance that lets the same kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express." ;
-    rdfs:domain :Assertion .
+    rdfs:comment "Deprecated: use hasSource, the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both." ;
+    owl:deprecated "true"^^xsd:boolean ;
+    owl:equivalentProperty :hasSource ;
+    dcterms:isReplacedBy :hasSource ;
+    rdfs:domain :FieldAssertion .
 
 :assertedAbout rdf:type owl:ObjectProperty ;
     rdfs:label "assertedAbout" ;
     skos:definition "The subject the claim is ABOUT - the thing a validated assertion is promoted onto."@en ;
-    rdfs:comment "Distinct from assertedBy, which records where the claim was read FROM: a drawn-by name is read from a title-block region (assertedBy) but is a claim about a particular DrawingRevision (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, mapsToProperty names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - Titleblock, DrawingSheet, DrawingRevision, DrawingPackage, Project - and a narrower range would entail those subjects are of a type they are not." ;
+    rdfs:comment "Distinct from hasSource, which records where the claim was read FROM: a drawn-by name is read from a title-block region (hasSource) but is a claim about a particular DrawingRevision (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, mapsToProperty names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - Titleblock, DrawingSheet, DrawingRevision, DrawingPackage, Project - and a narrower range would entail those subjects are of a type they are not." ;
     rdfs:domain :Assertion .
 
 :hasValueEntity rdf:type owl:ObjectProperty ;

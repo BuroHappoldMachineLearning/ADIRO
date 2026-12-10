@@ -77,7 +77,7 @@ The ontology is implemented using RDF and OWL to establish a standardized and in
 
 !!! note "Which module answers these, and a known traceability gap"
     **CQG 2, 3 and 4 depend on extraction provenance** and are served by the `adiro_provenance` module
-    (`Assertion`, `InferenceMeta`, `hasConfidence`, `capturedCaption`, `assertedBy`): **CQ 3.1** needs a
+    (`Assertion`, `InferenceMeta`, `hasConfidence`, `capturedCaption`, `hasSource`): **CQ 3.1** needs a
     confidence score, **CQ 3.2** needs predicted and ground-truth claims to be distinct individuals, **CQ 2.4**
     needs a per-claim validation status, and **CQ 4.4** needs each result attributed to the service that
     produced it. This is the requirement that justifies the module. *(Amended in [v1.7](#version-history).)*
@@ -130,7 +130,7 @@ What is the complete set of drawings reachable from a given drawing through refe
 
 ### v1.7 (December 2026)
 
-MINOR: the assertion terms of `adiro_provenance` are renamed so that they do not presuppose a field ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)): the note under §b names `Assertion`, which replaces `FieldAssertion`. No competency question changes.
+MINOR: the assertion terms of `adiro_provenance` are renamed so that they do not presuppose a field ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)): the note under §b names `Assertion`, which replaces `FieldAssertion`, and `hasSource`, which replaces `assertedBy` ([#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400)). No competency question changes.
 
 ### v1.6 (November 2026)
 

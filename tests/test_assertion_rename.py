@@ -23,7 +23,8 @@ A = Namespace("https://w3id.org/adiro/adiro_provenance#")
 RENAMES = [("FieldAssertion", "Assertion", OWL.equivalentClass), ("FieldKind", "AssertionKind", OWL.equivalentClass),
            ("assertsFieldKind", "hasAssertionKind", OWL.equivalentProperty),
            # an annotation property cannot be equivalent to another in OWL 2 DL: a sub-property is the link it allows
-           ("mapsToFieldProperty", "mapsToProperty", RDFS.subPropertyOf)]
+           ("mapsToFieldProperty", "mapsToProperty", RDFS.subPropertyOf),
+           ("assertedBy", "hasSource", OWL.equivalentProperty)]  # #400
 SUITE = Graph()
 for module in ("adiro_provenance", "adiro_drawing_metadata", "adiro_drawing_symbology"):
     SUITE.parse(ROOT / "src" / f"{module}.ttl", format="turtle")
@@ -36,6 +37,11 @@ def test_each_old_term_is_deprecated_and_points_at_its_replacement(old, new, lin
     assert (A[old], link, A[new]) in SUITE
     assert (A[new], RDF.type, None) in SUITE and (A[new], OWL.deprecated, Literal(True)) not in SUITE
     assert str(SUITE.value(A[new], RDFS.label)) not in ("", "None")
+
+
+def test_the_source_of_an_assertion_is_a_prov_derivation():
+    """hasSource specialises prov:wasDerivedFrom, as inferredFrom specialises prov:used (#400)."""
+    assert (A.hasSource, RDFS.subPropertyOf, Namespace("http://www.w3.org/ns/prov#").wasDerivedFrom) in SUITE
 
 
 def test_no_live_term_uses_an_old_term():
@@ -107,5 +113,5 @@ def test_the_ontocanvas_layouts_key_the_renamed_terms_by_their_new_names():
                     collect(v)
 
         collect(json.loads(path.read_text(encoding="utf-8")))
-        old = [k for k in keys if re.search(r"(?<![A-Za-z])(FieldAssertion|FieldKind|assertsFieldKind|mapsToFieldProperty)(?![A-Za-z])", k)]
+        old = [k for k in keys if re.search(r"(?<![A-Za-z])(FieldAssertion|FieldKind|assertsFieldKind|mapsToFieldProperty|assertedBy)(?![A-Za-z])", k)]
         assert old == [], f"{path.name} keys renamed terms by their old names: {old}"

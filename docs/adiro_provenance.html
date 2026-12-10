@@ -782,7 +782,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>It can also record that no value was settled on, with an outcome (<a href="#hasOutcome">hasOutcome</a>) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it (<a href="#assertedBy">assertedBy</a>), what produced it (<a href="#hasInferenceMeta">hasInferenceMeta</a>), and with what confidence (<a href="#hasConfidence">hasConfidence</a>) - independently of the value it states. The value is a literal (<a href="#hasLiteralValue">hasLiteralValue</a>) for datatype-valued kinds or an entity (<a href="#hasValueEntity">hasValueEntity</a>) for object-valued kinds. It becomes a direct statement on its subject only once it is <a href="ontologies/adiro_provenance/#Accepted">Accepted</a> (<a href="#hasAcceptance">hasAcceptance</a>), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of <a href="#InferredEntity">InferredEntity</a>, so it carries the shared provenance/confidence; in PROV-O terms the <a href="#Entity">prov:Entity</a> an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces <a href="#FieldAssertion">FieldAssertion</a> (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).</p></td>
+              <td><p>It can also record that no value was settled on, with an outcome (<a href="#hasOutcome">hasOutcome</a>) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it (<a href="#hasSource">hasSource</a>), what produced it (<a href="#hasInferenceMeta">hasInferenceMeta</a>), and with what confidence (<a href="#hasConfidence">hasConfidence</a>) - independently of the value it states. The value is a literal (<a href="#hasLiteralValue">hasLiteralValue</a>) for datatype-valued kinds or an entity (<a href="#hasValueEntity">hasValueEntity</a>) for object-valued kinds. It becomes a direct statement on its subject only once it is <a href="ontologies/adiro_provenance/#Accepted">Accepted</a> (<a href="#hasAcceptance">hasAcceptance</a>), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of <a href="#InferredEntity">InferredEntity</a>, so it carries the shared provenance/confidence; in PROV-O terms the <a href="#Entity">prov:Entity</a> an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces <a href="#FieldAssertion">FieldAssertion</a> (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).</p></td>
             </tr>
             <tr>
               <th>
@@ -809,7 +809,7 @@ td {
                   </li>
                   <li>
                     <span>
-                      <a href="#assertedBy">assertedBy</a>
+                      <a href="#hasSource">hasSource</a>
                       <sup class="sup-op" title="OWL Object Property">op</sup>
                     </span>
                   </li>
@@ -922,10 +922,20 @@ td {
                 <a class="hover_property" href="https://w3id.org/profile/ontdoc/inDomainOf" title="Inverse of rdfs:domain. Defined in Ontology Documentation Profile">In Domain Of</a>
               </th>
               <td>
-                <span>
-                  <a href="#assertsFieldKind">assertsFieldKind</a>
-                  <sup class="sup-op" title="OWL Object Property">op</sup>
-                </span>
+                <ul>
+                  <li>
+                    <span>
+                      <a href="#assertsFieldKind">assertsFieldKind</a>
+                      <sup class="sup-op" title="OWL Object Property">op</sup>
+                    </span>
+                  </li>
+                  <li>
+                    <span>
+                      <a href="#assertedBy">assertedBy</a>
+                      <sup class="sup-op" title="OWL Object Property">op</sup>
+                    </span>
+                  </li>
+                </ul>
               </td>
             </tr>
           </table>
@@ -2017,7 +2027,18 @@ td {
               <th>
                 <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Entity">prov:Entity</a>, rdfs:range prov:Entity). ADIRO uses it between two <a href="#DrawingFile">DrawingFile</a>s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a <a href="#sourceLocation">sourceLocation</a>.</p></td>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Entity">prov:Entity</a>, rdfs:range prov:Entity). ADIRO uses it between two <a href="#DrawingFile">DrawingFile</a>s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a <a href="#sourceLocation">sourceLocation</a>. Its sub-property <a href="#hasSource">hasSource</a> links an assertion to the drawing element its value rests on.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="https://w3id.org/profile/ontdoc/superPropertyOf" title="Inverse of RDFS' subPropertyOf. Defined in Ontology Documentation Profile">Super Property Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#hasSource">hasSource</a>
+                  <sup class="sup-op" title="OWL Object Property">op</sup>
+                </span>
+              </td>
             </tr>
           </table>
         </div>
@@ -2190,6 +2211,53 @@ td {
             </tr>
           </table>
         </div>
+        <div class="property entity" id="hasSource">
+          <h3>hasSource
+            <sup class="sup-op" title="OWL Object Property">op</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>https://w3id.org/adiro/adiro_provenance#hasSource</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+              </th>
+              <td><p>The drawing element the assertion rests on: what on the drawing states the value, such as the region it was read from, the printed identifier a step matched or the detection whose type is asserted.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>The region is, for example, a <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> or a <a href="adiro_drawing_metadata.html#Layout">Layout</a>. This is the provenance that lets the same kind asserted from different sources be distinguished (e.g. a drawing's scale read from the title block versus the same drawing's scale read from a general note), which a fixed domain on a per-field property cannot express. The source is not the subject (<a href="#assertedAbout">assertedAbout</a>: whose value it is) nor the agent (<a href="#inferredBy">inferredBy</a> and <a href="#inferredWith">inferredWith</a>, on the step). It specialises <a href="#wasDerivedFrom">prov:wasDerivedFrom</a>: the assertion was derived from the element, which the step that made it used (<a href="#inferredFrom">inferredFrom</a>, a sub-property of <a href="#used">prov:used</a>); of all the entities an assertion is derived from, it names the one its value rests on. It replaces <a href="#assertedBy">assertedBy</a>, a name that suggested an agent (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400).</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subPropertyOf" title="The subject is a subproperty of a property. Defined in The RDF Schema vocabulary (RDFS)">Sub Property Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="http://www.w3.org/ns/prov#wasDerivedFrom">was derived from</a>
+                  <sup class="sup-op" title="OWL Object Property">op</sup>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#domain" title="A domain of the subject property. Defined in The RDF Schema vocabulary (RDFS)">Domain</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#Assertion">Assertion</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
         <div class="property entity" id="assertedBy">
           <h3>assertedBy
             <sup class="sup-op" title="OWL Object Property">op</sup>
@@ -2203,15 +2271,9 @@ td {
             </tr>
             <tr>
               <th>
-                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>The source that makes this assertion - typically the drawing region it was read from.</p></td>
-            </tr>
-            <tr>
-              <th>
-                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
-              </th>
-              <td><p>The region is, for example, a <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> or a <a href="adiro_drawing_metadata.html#Layout">Layout</a>. This is the provenance that lets the same kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.</p></td>
+              <td><p>Deprecated: use <a href="#hasSource">hasSource</a>, the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both.</p></td>
             </tr>
             <tr>
               <th>
@@ -2219,7 +2281,7 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#Assertion">Assertion</a>
+                  <a href="#FieldAssertion">Field Assertion</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2247,7 +2309,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Distinct from <a href="#assertedBy">assertedBy</a>, which records where the claim was read FROM: a drawn-by name is read from a title-block region (assertedBy) but is a claim about a particular <a href="adiro_drawing_metadata.html#DrawingRevision">DrawingRevision</a> (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, <a href="#mapsToProperty">mapsToProperty</a> names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a>, <a href="adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>, DrawingRevision, <a href="adiro_drawing_metadata.html#DrawingPackage">DrawingPackage</a>, <a href="adiro_drawing_metadata.html#Project">Project</a> - and a narrower range would entail those subjects are of a type they are not.</p></td>
+              <td><p>Distinct from <a href="#hasSource">hasSource</a>, which records where the claim was read FROM: a drawn-by name is read from a title-block region (hasSource) but is a claim about a particular <a href="adiro_drawing_metadata.html#DrawingRevision">DrawingRevision</a> (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, <a href="#mapsToProperty">mapsToProperty</a> names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a>, <a href="adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>, DrawingRevision, <a href="adiro_drawing_metadata.html#DrawingPackage">DrawingPackage</a>, <a href="adiro_drawing_metadata.html#Project">Project</a> - and a narrower range would entail those subjects are of a type they are not.</p></td>
             </tr>
             <tr>
               <th>
@@ -3923,12 +3985,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#InferredEntity">Inferred Entity</a>
+                  <a href="#InferenceMeta">Inference Meta</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#InferenceMeta">Inference Meta</a>
+                  <a href="#InferredEntity">Inferred Entity</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4369,6 +4431,9 @@ td {
             </li>
             <li>
               <a href="#assertsFieldKind">assertsFieldKind</a>
+            </li>
+            <li>
+              <a href="#hasSource">hasSource</a>
             </li>
             <li>
               <a href="#assertedBy">assertedBy</a>
