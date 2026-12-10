@@ -14,6 +14,11 @@ Renaming a module is a different change, with its own steps: see "Renaming a mod
       module never released before is first released at the version it declares, so declare the one it should start at.
 - **`dcterms:title`** ("ADIRO … Ontology") and an **`rdfs:comment`** on the `owl:Ontology`. That comment is the introduction of
   the module's page: a short paragraph on the module's role, not a list of its terms.
+- **What catalogues and FAIR checks read**, on the `owl:Ontology` ([#284](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284),
+  [#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)): the same text as `dcterms:description`,
+  `vann:preferredNamespacePrefix` and `vann:preferredNamespaceUri`, `dcterms:issued` and `dcterms:created` (the date of the
+  first release), `dcterms:modified` (the release cut sets it), a `dcterms:bibliographicCitation` (copy another module's and
+  change the title), `bibo:doi` (the repository's Zenodo DOI) and `bibo:status`. `tests/test_module_headers.py` checks them.
 - **The prefix of the module's names** is "ad" and its role (`adprov:`, `admeta:`, …). Declare only the prefixes the module uses.
 - **`owl:imports`** only the modules whose terms it uses.
 - **Every term** has one `rdfs:label` in English and a `skos:definition`. Its `rdfs:comment`, if any, is commentary (see
