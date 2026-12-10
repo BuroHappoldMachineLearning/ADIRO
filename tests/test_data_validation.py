@@ -396,16 +396,19 @@ def test_the_cli_reports_the_cases_of_the_issue(tmp_path, capsys):
 
 
 # --- the value of a type assertion is a class of the suite (#377) -----------------------------------------------------
-# The field kind that promotes to rdf:type is added by #376; until it is in src/, the test graphs declare it themselves.
+# The field kind that promotes to rdf:type is added by #382 (DetectedType); until it is in src/, the test graphs declare it
+# themselves. The shape finds a type assertion by its mapping to rdf:type, not by the kind's name.
 TYPE_FIELD = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-adprov:TypeField a adprov:FieldKind ; adprov:mapsToFieldProperty rdf:type .
+adprov:DetectedType a adprov:FieldKind ; adprov:mapsToFieldProperty rdf:type .
 """
-NOT_A_CLASS = "The value of a type assertion is a class declared in an ADIRO module: {} is not."
+NOT_A_CLASS = "The value of a type assertion is a class declared in the current ADIRO modules: {} is not."
+A_LITERAL = "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {} is a literal."
+DEPRECATED = "The value of a type assertion, {}, is a deprecated class: use {}."
 
 
-def type_assertion(value):
-    return TYPE_FIELD + f":t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:TypeField ; adprov:hasValueEntity {value} .\n"
+def type_assertion(value, node=":t", extra=""):
+    return TYPE_FIELD + f"{node} a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasValueEntity {value} {extra}.\n"
 
 
 def test_a_type_assertion_whose_value_is_a_class_of_the_suite_conforms():
@@ -418,6 +421,8 @@ def test_a_type_assertion_whose_value_is_a_class_of_the_suite_conforms():
     ("adprov:Accepted", "https://w3id.org/adiro/adiro_provenance#Accepted"),  # an individual of the suite
     (":det7", "https://ex.org/d#det7"),  # an individual of the data
     ("owl:Thing", "http://www.w3.org/2002/07/owl#Thing"),  # a reserved IRI (condition 2 of #348)
+    # a class of a module that has left src/: reported, and docs/migrating-from-aec.md moves the data
+    ("<https://w3id.org/adiro/adiro_common_symbols#ReferenceSymbol>", "https://w3id.org/adiro/adiro_common_symbols#ReferenceSymbol"),
 ])
 def test_a_type_assertion_whose_value_is_not_a_class_of_the_suite_is_reported(value, iri):
     results = check_assertions(type_assertion(value))
@@ -429,10 +434,67 @@ def test_a_class_the_data_declares_outside_the_suite_is_not_a_class_of_the_suite
     assert [r["message"] for r in check_assertions(own)] == [NOT_A_CLASS.format("https://ex.org/d#MyThing")]
 
 
+@pytest.mark.parametrize("value, iri", [
+    ("adsym:ReferenceSymbl", "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl"),  # a misspelt class
+    ("adprov:Accepted", "https://w3id.org/adiro/adiro_provenance#Accepted"),  # an individual of the suite
+])
+def test_the_data_cannot_declare_a_class_of_the_suite(value, iri):
+    # data exported from a store that also holds an older copy of the ontology declares classes of its own
+    declared = type_assertion(value) + f"{value} a owl:Class .\n"
+    assert [r["message"] for r in check_assertions(declared)] == [NOT_A_CLASS.format(iri)]
+
+
+def test_a_type_assertion_with_a_literal_value_is_reported():
+    literal = TYPE_FIELD + ':t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasLiteralValue "ReferenceSymbol" .\n'
+    results = check_assertions(literal)
+    assert [(r["severity"], r["message"]) for r in results] == [("Violation", A_LITERAL.format("ReferenceSymbol"))]
+
+
+def test_a_rejected_type_assertion_is_not_checked():
+    # a reviewer rejects a misspelt guess and records the corrected one, which supersedes it
+    data = (type_assertion("adsym:ReferenceSymbl", ":bad", "; adprov:hasAcceptance adprov:Rejected ")
+            + ":good a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ;"
+            " adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer ;"
+            " adprov:supersedes :bad .\n")
+    assert check_assertions(data) == []
+    literal = TYPE_FIELD + ':t a adprov:FieldAssertion ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasLiteralValue "x" ; adprov:hasAcceptance adprov:Rejected .\n'
+    assert check_assertions(literal) == []
+
+
+def test_a_pending_type_assertion_with_a_bad_value_is_reported():
+    data = type_assertion("adsym:ReferenceSymbl", extra="; adprov:hasAcceptance adprov:Pending ")
+    assert [r["message"] for r in check_assertions(data)] == [NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl")]
+
+
+def test_a_deprecated_class_as_the_value_is_a_warning_naming_its_replacement():
+    results = check_assertions(type_assertion("admeta:DrawingIdentifierMention"))
+    assert [(r["severity"], r["message"]) for r in results] == [("Warning", DEPRECATED.format(
+        "https://w3id.org/adiro/adiro_drawing_metadata#DrawingIdentifierMention",
+        "https://w3id.org/adiro/adiro_drawing_symbology#DrawingIdentifierMention"))]
+
+
 def test_only_an_assertion_promoted_to_rdf_type_is_checked():
     # a field kind promoted to another property may take an individual as its value
     other = ":k a adprov:FieldKind ; adprov:mapsToFieldProperty admeta:assertsClient .\n:a a adprov:FieldAssertion ; adprov:assertsFieldKind :k ; adprov:hasValueEntity :acme .\n"
     assert check_assertions(other) == []
+
+
+def test_a_field_kind_declared_in_the_modules_is_found(monkeypatch):
+    # once #382 declares DetectedType in src/, the data does not repeat it: the shape must see the modules' mapping, which
+    # pyshacl's ont_graph drops (it carries only RDFS and OWL axioms), so validate_data.py merges the modules into the data
+    load = vd.load_ontology
+    monkeypatch.setattr(vd, "load_ontology", lambda root=ROOT: load(root).parse(data=APROV + TYPE_FIELD, format="turtle"))
+    data = ":t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasValueEntity adsym:ReferenceSymbl .\n"
+    assert [r["message"] for r in check_assertions(data)] == [NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl")]
+
+
+def test_without_the_modules_every_type_assertion_is_reported():
+    # why the modules must be loaded with the data (docs/contribute/data-validation.md): no class is declared without them
+    from pyshacl import validate as shacl_validate
+    data = Graph().parse(data=PREFIXES + APROV + type_assertion("adsym:ReferenceSymbol"), format="turtle")
+    conforms, _, text = shacl_validate(data, shacl_graph=vd.load_shapes(ROOT), inference="none")
+    assert not conforms
+    assert NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol") in text
 
 
 def messages_of(body):
