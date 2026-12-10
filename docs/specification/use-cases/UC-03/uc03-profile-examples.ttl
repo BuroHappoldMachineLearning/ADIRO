@@ -1,0 +1,84 @@
+# Synthetic examples of the UC-03 application profile for same-page references and bare drawing numbers (#223).
+#
+# Made-up data: no number, title or file is from a real project. Each case is the query layer as the profile leaves it,
+# the accepted target edges only; the field assertions they are promoted from are described in
+# design-notes/uc03-provenance-profile.md. The cases are explained in design-notes/uc03-semantic-references.md
+# ("Same-page references and bare drawing numbers") and checked by tests/test_uc03_profile_examples.py.
+#
+# Two files print drawing S601: set A and an earlier issue of it, set B. They are different drawings with the same
+# number, so every identity below is scoped to its file. Set A also prints S602 on two pages (a fault of the set).
+
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix ex: <https://example.org/adiro/uc03-profile-examples#> .
+
+# --- files, pages and drawings ------------------------------------------------------------------------------------------
+
+ex:fileA a adprov:DrawingFile ; adprov:sourceLocation "https://example.org/sets/A.pdf" .
+ex:fileB a adprov:DrawingFile ; adprov:sourceLocation "https://example.org/sets/B.pdf" .
+ex:pageA1 a adprov:FilePage ; adprov:belongsToFile ex:fileA ; adprov:pageNumber 1 .
+ex:pageA2 a adprov:FilePage ; adprov:belongsToFile ex:fileA ; adprov:pageNumber 2 .
+ex:pageA3 a adprov:FilePage ; adprov:belongsToFile ex:fileA ; adprov:pageNumber 3 .
+ex:pageA4 a adprov:FilePage ; adprov:belongsToFile ex:fileA ; adprov:pageNumber 4 .
+ex:pageB1 a adprov:FilePage ; adprov:belongsToFile ex:fileB ; adprov:pageNumber 1 .
+
+ex:A-S600 a admeta:DrawingSheet ; admeta:drawingIdentifier "S600" ; admeta:isOnPage ex:pageA1 ;
+    admeta:isAuthoredBy ex:author ; admeta:hasLayout ex:A-S600-1 .
+ex:A-S601 a admeta:DrawingSheet ; admeta:drawingIdentifier "S601" ; admeta:isOnPage ex:pageA2 ;
+    admeta:isAuthoredBy ex:author ; admeta:hasLayout ex:A-S601-1 , ex:A-S601-3 .
+ex:A-S602a a admeta:DrawingSheet ; admeta:drawingIdentifier "S602" ; admeta:isOnPage ex:pageA3 ;
+    admeta:isAuthoredBy ex:author .
+ex:A-S602b a admeta:DrawingSheet ; admeta:drawingIdentifier "S602" ; admeta:isOnPage ex:pageA4 ;
+    admeta:isAuthoredBy ex:author .
+ex:B-S601 a admeta:DrawingSheet ; admeta:drawingIdentifier "S601" ; admeta:isOnPage ex:pageB1 ;
+    admeta:isAuthoredBy ex:author ; admeta:hasLayout ex:B-S601-1 .
+
+ex:A-S600-1 a admeta:Layout ; admeta:layoutIdentifier "1" .
+ex:A-S601-1 a admeta:Layout ; admeta:layoutIdentifier "1" .
+ex:A-S601-3 a admeta:Layout ; admeta:layoutIdentifier "3" .
+ex:B-S601-1 a admeta:Layout ; admeta:layoutIdentifier "1" .
+
+# --- graphical: marker "3/S601" on S600 points to another page; both targets accepted ------------------------------------
+
+ex:A-S600-1 adsym:hasReferenceSymbol ex:graphical .
+ex:graphical a adsym:ReferenceSymbol ; admeta:contains ex:graphical-3 , ex:graphical-S601 ;
+    adsym:referencesLayout ex:A-S601-3 .
+ex:graphical-3 a adsym:LayoutIdentifierMention .
+ex:graphical-S601 a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:A-S601 .
+
+# --- same-drawing marker: "1" with no drawing number, on S601, points to a layout of S601 itself ---------------------------
+
+ex:A-S601-3 adsym:hasReferenceSymbol ex:same-drawing .
+ex:same-drawing a adsym:ReferenceSymbol ; admeta:contains ex:same-drawing-1 ;
+    adsym:referencesLayout ex:A-S601-1 .
+ex:same-drawing-1 a adsym:LayoutIdentifierMention .
+
+# --- inline, partly resolved: "1, 5/S601" on S600; S601 has no layout 5, so only layout 1 is a target ----------------------
+
+ex:A-S600-1 admeta:contains ex:inline .
+ex:inline a adsym:InlineLayoutDrawingReference ; admeta:contains ex:inline-S601 , ex:inline-1 , ex:inline-5 ;
+    adsym:referencesLayout ex:A-S601-1 .
+ex:inline-S601 a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet ex:A-S601 .
+ex:inline-1 a adsym:LayoutIdentifierMention .
+ex:inline-5 a adsym:LayoutIdentifierMention .
+
+# --- unresolved: marker "2/S699" on S600; no drawing S699 in the set, so neither target exists ----------------------------
+
+ex:A-S600-1 adsym:hasReferenceSymbol ex:unresolved .
+ex:unresolved a adsym:ReferenceSymbol ; admeta:contains ex:unresolved-2 , ex:unresolved-S699 .
+ex:unresolved-2 a adsym:LayoutIdentifierMention .
+ex:unresolved-S699 a adsym:DrawingIdentifierMention .
+
+# --- ambiguous: "SEE S602" in a note on S600; two drawings of set A print S602, so no target is accepted --------------------
+# (the two candidates wait for a person, as pending assertions; convention 4 of the provenance profile)
+
+ex:A-S600-1 admeta:contains ex:ambiguous .
+ex:ambiguous a adsym:StandaloneDrawingReference .
+
+# --- bare, same page: "S601" printed again on S601 (in a note), and on S601 of set B; neither is linked --------------------
+
+ex:A-S601-1 admeta:contains ex:bare-A .
+ex:bare-A a adsym:DrawingIdentifierMention .
+ex:B-S601-1 admeta:contains ex:bare-B .
+ex:bare-B a adsym:DrawingIdentifierMention .
