@@ -48,3 +48,22 @@ def test_the_dates_are_declared_and_in_order():
         issued, modified = one(graph, ontology, rdflib.DCTERMS.issued), one(graph, ontology, rdflib.DCTERMS.modified)
         assert issued.datatype == modified.datatype == rdflib.XSD.date, module
         assert str(issued) <= str(modified), module
+
+
+def test_the_creation_date_citation_doi_and_status_are_declared():
+    """The metadata the FAIR checks of FOOPS! read (#408): dcterms:created (FOOPS! does not read dcterms:issued as a creation
+    date), a dcterms:bibliographicCitation naming every author of CITATION.cff, the module and the DOI, the DOI itself
+    (bibo:doi, the repository's Zenodo concept DOI, the one the README's badge names) and a bibo:status."""
+    rdflib = pytest.importorskip("rdflib")
+    bibo = rdflib.Namespace("http://purl.org/ontology/bibo/")
+    doi = re.search(r"https://doi\.org/(10\.5281/zenodo\.\d+)", (ROOT / "README.md").read_text(encoding="utf-8")).group(1)
+    authors = re.findall(r"family-names: (.+)", (ROOT / "CITATION.cff").read_text(encoding="utf-8"))
+    assert authors
+    for module, graph, ontology in live_modules():
+        created, issued = one(graph, ontology, rdflib.DCTERMS.created), one(graph, ontology, rdflib.DCTERMS.issued)
+        assert created.datatype == rdflib.XSD.date and str(created) == str(issued), module
+        citation = str(one(graph, ontology, rdflib.DCTERMS.bibliographicCitation))
+        assert str(one(graph, ontology, rdflib.DCTERMS.title)) in citation and f"https://doi.org/{doi}" in citation, module
+        assert all(name.strip() in citation for name in authors), (module, "the citation names every author of CITATION.cff")
+        assert str(one(graph, ontology, bibo.doi)) == doi, module
+        assert one(graph, ontology, bibo.status) == bibo["status/published"], module

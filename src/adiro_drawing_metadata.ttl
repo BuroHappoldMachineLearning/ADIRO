@@ -10,6 +10,7 @@
 @prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
 @prefix adgeom: <https://w3id.org/adiro/adiro_geometry#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix bibo: <http://purl.org/ontology/bibo/> .
 @prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
 
@@ -25,6 +26,10 @@
     vann:preferredNamespaceUri "https://w3id.org/adiro/adiro_drawing_metadata#"^^xsd:anyURI ;
     dcterms:issued "2026-10-21"^^xsd:date ;
     dcterms:modified "2026-12-10"^^xsd:date ;
+    dcterms:created "2026-10-21"^^xsd:date ;
+    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Drawing Metadata Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
+    bibo:doi "10.5281/zenodo.24319134" ;
+    bibo:status <http://purl.org/ontology/bibo/status/published> ;
     dcterms:description "The core drawing vocabulary. It describes the structure of a drawing: its layouts, title block, revisions, and the fields read from them. It imports the provenance module (which also holds the file, the page and the agents) and the geometry module (where a title block's region is located), and the discipline modules build on it." ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:creator "Buro Happold — Machine Learning R&D" ;
