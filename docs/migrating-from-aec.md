@@ -33,7 +33,8 @@ module says `dcterms:replaces` the old one and names every old release with `owl
   old ontology and term, `<old> dcterms:isReplacedBy <new>`. The new IRI is always a term in use: when the term an old IRI
   was renamed or moved to has since been deprecated, the mapping, the `rewrite` and the `links` commands send it to the
   term that replaces it, following `dcterms:isReplacedBy` to the end
-  ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374)).
+  ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374)). They move only the old IRIs the mapping lists,
+  not every term the current modules deprecate: `adsym:inlineReferencesLayout`, for example, stays where it is.
 - **A graph.** `uv run python scripts/migrate_aec_to_adiro.py rewrite data.ttl` writes `data.adiro.ttl`, with every old
   ontology, term and image IRI replaced and the IRIs of releases left as they are. Turtle, N-Triples, RDF/XML, JSON-LD,
   TriG and N-Quads are read by their extension.
