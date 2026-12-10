@@ -986,13 +986,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme (such as the <a href="ontologies/adiro_drawing_metadata/#TitleblockFieldScheme">TitleblockFieldScheme</a>, in adiro_drawing_metadata), so a new kind is a new individual and not a new class or property.</p></td>
+              <td><p>A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme, so a new kind is a new individual and not a new class or property.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A <a href="#FieldAssertion">FieldAssertion</a> names its kind with <a href="#assertsFieldKind">assertsFieldKind</a>. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (<a href="#expectedRange">expectedRange</a>) and the property an accepted value is promoted to (<a href="#mapsToFieldProperty">mapsToFieldProperty</a>), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as <a href="ontologies/adiro_drawing_metadata/#UnidentifiedField">UnidentifiedField</a> is in adiro_drawing_metadata.</p></td>
+              <td><p>The <a href="ontologies/adiro_drawing_metadata/#TitleblockFieldScheme">TitleblockFieldScheme</a>, in adiro_drawing_metadata, is one such scheme. A <a href="#FieldAssertion">FieldAssertion</a> names its kind with <a href="#assertsFieldKind">assertsFieldKind</a>. A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value (<a href="#expectedRange">expectedRange</a>) and the property an accepted value is promoted to (<a href="#mapsToFieldProperty">mapsToFieldProperty</a>), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as <a href="ontologies/adiro_drawing_metadata/#UnidentifiedField">UnidentifiedField</a> is in adiro_drawing_metadata.</p></td>
             </tr>
             <tr>
               <th>
@@ -1022,13 +1022,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The settings a step of an extraction used, kept as text (<a href="#configurationContent">configurationContent</a>): a prompt, rendering settings, size limits, model parameters.</p></td>
+              <td><p>The settings a step of an extraction used, kept as text (<a href="#configurationContent">configurationContent</a>).</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>ADIRO does not model what is inside, so any setting can be recorded without a new term. A configuration is identified by its content: the same content used on thousands of pages should be one individual. A step records that it used a configuration with <a href="#used">prov:used</a>; where the configuration varies from page to page, as a prompt can, the <a href="#InferenceMeta">InferenceMeta</a> of that page records it. A resolution is not a configuration: coordinates depend on it, so it is recorded on the coordinate frame it gives (<a href="adiro_geometry.html#resolutionDpi">resolutionDpi</a>, in adiro_geometry).</p></td>
+              <td><p>For example, a prompt, rendering settings, size limits and model parameters. ADIRO does not model what is inside, so any setting can be recorded without a new term. A configuration is identified by its content: the same content used on thousands of pages should be one individual. A step records that it used a configuration with <a href="#used">prov:used</a>; where the configuration varies from page to page, as a prompt can, the <a href="#InferenceMeta">InferenceMeta</a> of that page records it. A resolution is not a configuration: coordinates depend on it, so it is recorded on the coordinate frame it gives (<a href="adiro_geometry.html#resolutionDpi">resolutionDpi</a>, in adiro_geometry).</p></td>
             </tr>
             <tr>
               <th>
@@ -1656,13 +1656,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The text a step read from one region, such as a title block, or from a whole page (<a href="#isReadingOf">isReadingOf</a>), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it.</p></td>
+              <td><p>The text a step read from one region, or from a whole page (<a href="#isReadingOf">isReadingOf</a>), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The text is <a href="#readText">readText</a>, with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead (<a href="#hasReadingOutcome">hasReadingOutcome</a>): the region holds no text (<a href="ontologies/adiro_provenance/#Empty">Empty</a>), it cannot be read (<a href="ontologies/adiro_provenance/#Illegible">Illegible</a>), or the step failed (<a href="ontologies/adiro_provenance/#Failed">Failed</a>, with its <a href="#errorMessage">errorMessage</a>). A kind of <a href="#InferredEntity">InferredEntity</a>: each reading has the step that produced it (<a href="#hasInferenceMeta">hasInferenceMeta</a>), so two runs that read the same region keep two readings.</p></td>
+              <td><p>The region is, for example, a title block. The text is <a href="#readText">readText</a>, with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead (<a href="#hasReadingOutcome">hasReadingOutcome</a>): the region holds no text (<a href="ontologies/adiro_provenance/#Empty">Empty</a>), it cannot be read (<a href="ontologies/adiro_provenance/#Illegible">Illegible</a>), or the step failed (<a href="ontologies/adiro_provenance/#Failed">Failed</a>, with its <a href="#errorMessage">errorMessage</a>). A kind of <a href="#InferredEntity">InferredEntity</a>: each reading has the step that produced it (<a href="#hasInferenceMeta">hasInferenceMeta</a>), so two runs that read the same region keep two readings.</p></td>
             </tr>
             <tr>
               <th>
@@ -2036,13 +2036,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The field kind this assertion is about: a <a href="#FieldKind">FieldKind</a> in a field-kind scheme, such as the title-block field for the scale or for the client.</p></td>
+              <td><p>The field kind this assertion is about: a <a href="#FieldKind">FieldKind</a> in a field-kind scheme.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is <a href="#Concept">skos:Concept</a>, the superclass of <a href="#FieldKind">FieldKind</a>.</p></td>
+              <td><p>For example, the title-block field for the scale or for the client. Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is <a href="#Concept">skos:Concept</a>, the superclass of <a href="#FieldKind">FieldKind</a>.</p></td>
             </tr>
             <tr>
               <th>
@@ -2083,13 +2083,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The source that makes this assertion - typically the drawing region it was read from (e.g. a <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> or a <a href="adiro_drawing_metadata.html#Layout">Layout</a>).</p></td>
+              <td><p>The source that makes this assertion - typically the drawing region it was read from.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.</p></td>
+              <td><p>The region is, for example, a <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> or a <a href="adiro_drawing_metadata.html#Layout">Layout</a>. This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.</p></td>
             </tr>
             <tr>
               <th>
@@ -2155,13 +2155,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>For object-valued field kinds, the entity that is the asserted value - e.g. a <a href="#Person">Person</a> or <a href="#Organisation">Organisation</a>.</p></td>
+              <td><p>For object-valued field kinds, the entity that is the asserted value.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Used instead of <a href="#hasLiteralValue">hasLiteralValue</a> when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable.</p></td>
+              <td><p>For example, a <a href="#Person">Person</a> or an <a href="#Organisation">Organisation</a>. Used instead of <a href="#hasLiteralValue">hasLiteralValue</a> when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable.</p></td>
             </tr>
             <tr>
               <th>
@@ -2191,7 +2191,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>Links an inferred entity (a <a href="#FieldAssertion">FieldAssertion</a>, a <a href="adiro_geometry.html#BoundingBox">BoundingBox</a>, ...) to the <a href="#InferenceMeta">InferenceMeta</a> describing what produced it, from where, and when. Aligned to <a href="#wasGeneratedBy">prov:wasGeneratedBy</a>: the entity (a <a href="#Entity">prov:Entity</a>) was generated by the inference (a <a href="#Activity">prov:Activity</a>).</p></td>
+              <td><p>Links an inferred entity to the <a href="#InferenceMeta">InferenceMeta</a> describing what produced it, from where, and when. Aligned to <a href="#wasGeneratedBy">prov:wasGeneratedBy</a>: the entity (a <a href="#Entity">prov:Entity</a>) was generated by the inference (a <a href="#Activity">prov:Activity</a>).</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>For example, a <a href="#FieldAssertion">FieldAssertion</a> or a <a href="adiro_geometry.html#BoundingBox">BoundingBox</a>.</p></td>
             </tr>
             <tr>
               <th>
@@ -2348,7 +2354,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The source the value was derived from - e.g. the origin file, page or region. Aligned to <a href="#used">prov:used</a> - the activity used this source.</p></td>
+              <td><p>The source the value was derived from. Aligned to <a href="#used">prov:used</a> - the activity used this source.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>For example, the origin file, page or region.</p></td>
             </tr>
             <tr>
               <th>
@@ -2695,13 +2707,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>What a <a href="#TextReading">TextReading</a> read: a region, such as a title block (admeta:Titleblock), or a whole page (a <a href="#FilePage">FilePage</a>).</p></td>
+              <td><p>What a <a href="#TextReading">TextReading</a> read: a region, or a whole page (a <a href="#FilePage">FilePage</a>).</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>No range is declared, because the regions are defined by the modules that use this one.</p></td>
+              <td><p>The region is, for example, a title block (admeta:Titleblock). No range is declared, because the regions are defined by the modules that use this one.</p></td>
             </tr>
             <tr>
               <th>
@@ -3016,13 +3028,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The caption/label text exactly as printed on the drawing for this assertion (e.g. 'Verfasser', 'Dwg. Desc.').</p></td>
+              <td><p>The caption/label text exactly as printed on the drawing for this assertion.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.</p></td>
+              <td><p>For example, 'Verfasser' or 'Dwg. Desc.'. Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.</p></td>
             </tr>
             <tr>
               <th>
@@ -3189,7 +3201,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The IANA media type of the file, for example application/pdf or image/tiff.</p></td>
+              <td><p>The IANA media type of the file.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>For example, application/pdf or image/tiff.</p></td>
             </tr>
             <tr>
               <th>
@@ -3942,7 +3960,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>On a <a href="#FieldKind">FieldKind</a>: the type of its value, a datatype (such as xsd:string or xsd:date) or a class (such as <a href="#Person">Person</a> or <a href="#Organisation">Organisation</a>). It says whether an assertion of this kind records its value with <a href="#hasLiteralValue">hasLiteralValue</a> or with <a href="#hasValueEntity">hasValueEntity</a>.</p></td>
+              <td><p>On a <a href="#FieldKind">FieldKind</a>: the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with <a href="#hasLiteralValue">hasLiteralValue</a> or with <a href="#hasValueEntity">hasValueEntity</a>.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>For example, the datatype xsd:string or xsd:date, or the class <a href="#Person">Person</a> or <a href="#Organisation">Organisation</a>.</p></td>
             </tr>
           </table>
         </div>
