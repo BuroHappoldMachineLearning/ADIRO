@@ -1,3 +1,9 @@
+## 2026-12-10 - Lift the release holds of the rename ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), [#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400))
+
+PR #398 (the assertion rename and `hasSource`) is merged, so `config/release_overrides.json` loses the three `hold` lines that #397 set for `adiro_provenance`, `adiro_drawing_metadata` and `adiro_drawing_symbology`. The Release PR (#346) then rebuilds with them: expected provenance 3.0.0, metadata 9.0.0, symbology 7.0.0 (all MAJOR, from `compat_diff.py`), beside discipline_core and facade_discipline 5.0.2.
+- Verified: `tests/test_prepare_release.py`.
+- Next: merge this, check the rebuilt Release PR (versions, changelogs, not a draft), merge it; then a checks release (the shapes and queries that read both names).
+
 ## 2026-12-10 - Rename assertedBy to hasSource, under prov:wasDerivedFrom ([#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400), in PR #398)
 
 Addendum to the #390 rename, same PR and same held MAJOR release. `assertedBy` named the drawing element an assertion rests on as if it were an agent ("the title block asserts"); the agent is on the step. `assertedAbout` (the subject) stays. Names weighed in #400: `hasSource` chosen over `readFrom` (literal readings only), `basedOn`, `evidencedBy`, `derivedFrom` (confused with `inferredFrom`), `assertedInRegion` (not always a region).
