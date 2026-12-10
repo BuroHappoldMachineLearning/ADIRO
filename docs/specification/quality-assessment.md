@@ -10,23 +10,23 @@ Each released module of the suite is assessed with two external tools, re-run af
 
 A finding is not a defect by itself. Each is triaged as **fix** (an issue tracks it), **intentional** (a design decision explains it) or **not applicable** (the check does not fit a modular suite, with the reason). The logical soundness of the suite is checked separately, on every pull request, by the reasoner.
 
-Assessed on **2026-12-08**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
+Assessed on **2026-12-10**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
 
 ## Summary
 
 | Module | Version | FOOPS! score | FOOPS! checks not passed | OOPS! pitfalls (critical / important / minor) |
 |---|---|--:|--:|---|
-| `adiro_provenance` | 2.3.2 | 0.81 | 6 | 0 / 1 / 3 (1 check(s) crashed inside OOPS! and did not run) |
+| `adiro_provenance` | 3.0.0 | 0.81 | 6 | 1 / 1 / 4 (1 check(s) crashed inside OOPS! and did not run) |
 | `adiro_geometry` | 3.1.2 | 0.81 | 6 | 0 / 2 / 4 |
-| `adiro_drawing_metadata` | 8.0.1 | 0.81 | 6 | 1 / 2 / 5 (2 check(s) crashed inside OOPS! and did not run) |
-| `adiro_discipline_core` | 5.0.1 | 0.81 | 6 | 0 / 1 / 2 (1 check(s) crashed inside OOPS! and did not run) |
-| `adiro_drawing_symbology` | 6.0.1 | 0.81 | 6 | 0 / 2 / 5 (1 check(s) crashed inside OOPS! and did not run) |
-| `adiro_facade_discipline` | 5.0.1 | 0.78 | 7 | 0 / 2 / 4 (2 check(s) crashed inside OOPS! and did not run) |
+| `adiro_drawing_metadata` | 9.0.0 | 0.81 | 6 | 1 / 2 / 5 (2 check(s) crashed inside OOPS! and did not run) |
+| `adiro_discipline_core` | 5.0.2 | 0.81 | 6 | 0 / 1 / 2 (1 check(s) crashed inside OOPS! and did not run) |
+| `adiro_drawing_symbology` | 7.0.0 | 0.81 | 6 | 0 / 2 / 4 (1 check(s) crashed inside OOPS! and did not run) |
+| `adiro_facade_discipline` | 5.0.2 | 0.78 | 7 | 0 / 2 / 3 (2 check(s) crashed inside OOPS! and did not run) |
 | merged suite | – | – | – | 1 / 2 / 8 (1 check(s) crashed inside OOPS! and did not run) |
 
 ## Findings
 
-82 findings, 43 untriaged.
+82 findings, 44 untriaged.
 
 ### FOOPS!
 
@@ -74,9 +74,11 @@ Assessed on **2026-12-08**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 
 | Module | Check | Title | Importance | Detail | Triage |
 |---|---|---|---|---|---|
-| `adiro_provenance` | P11 | Missing domain or range in properties | IMPORTANT | 13 element(s): isPartOf, endedAtTime, startedAtTime, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, assertedAbout, and 5 more | **untriaged** |
+| `adiro_provenance` | P31 | Defining wrong equivalent classes | CRITICAL | 1 group(s) of elements; the OOPS! command line does not list their members | **untriaged** |
+| `adiro_provenance` | P11 | Missing domain or range in properties | IMPORTANT | 17 element(s): isPartOf, endedAtTime, startedAtTime, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, wasInformedBy, and 9 more | **untriaged** |
+| `adiro_provenance` | P02 | Creating synonyms as classes | MINOR | 2 element(s): FieldAssertion, FieldKind | **untriaged** |
 | `adiro_provenance` | P04 | Creating unconnected ontology elements | MINOR | 6 element(s): Activity, Entity, Document, Organisation, Party, Person | **untriaged** |
-| `adiro_provenance` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 23 element(s): isPartOf, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, acceptedBy, assertedAbout, assertedBy, and 15 more | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
+| `adiro_provenance` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 28 element(s): isPartOf, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, wasInformedBy, wasRevisionOf, acceptedBy, and 20 more | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | `adiro_provenance` | P13-S | Inverse relationships not explicitly declared - Symmetric or Transitive? | MINOR | 1 element(s): supersedes | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | `adiro_geometry` | P10 | Missing disjoint-ness | IMPORTANT | 1 element(s) | **untriaged** |
 | `adiro_geometry` | P11 | Missing domain or range in properties | IMPORTANT | 1 element(s): hasBoundingBox | **untriaged** |
@@ -91,7 +93,7 @@ Assessed on **2026-12-08**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 | `adiro_drawing_metadata` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 21 element(s): assertsClient, assertsMetadataFor, assertsOriginator, assertsPackage, assertsProject, assertsRevision, belongsToPackage, belongsToProject, and 13 more | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | `adiro_drawing_metadata` | P13-S | Inverse relationships not explicitly declared - Symmetric or Transitive? | MINOR | 2 element(s): contains, hasProperty | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | `adiro_drawing_metadata` | P13-Y | Inverse relationships not explicitly declared - With Suggestion | MINOR | 1 element(s): contains, hasProperty | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
-| `adiro_drawing_metadata` | P34 | Untyped class | MINOR | 4 element(s): Concept, ConceptScheme, FieldKind, FilePage | not applicable: skos:Concept and skos:ConceptScheme are SKOS classes, and AssertionKind (formerly FieldKind) and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports. |
+| `adiro_drawing_metadata` | P34 | Untyped class | MINOR | 4 element(s): Concept, ConceptScheme, AssertionKind, FilePage | not applicable: skos:Concept and skos:ConceptScheme are SKOS classes, and AssertionKind (formerly FieldKind) and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports. |
 | `adiro_discipline_core` | P10 | Missing disjoint-ness | IMPORTANT | 1 element(s) | **untriaged** |
 | `adiro_discipline_core` | P04 | Creating unconnected ontology elements | MINOR | 7 element(s): FacingMaterial, FunctionalProperties, GeometricProperties, MaterialProperties, SectionProperties, StructuralComponent, StructuralProperties | **untriaged** |
 | `adiro_discipline_core` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 1 element(s): hasDiscipline | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
@@ -99,24 +101,22 @@ Assessed on **2026-12-08**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 | `adiro_drawing_symbology` | P35 | Untyped property | IMPORTANT | 1 element(s): contains | not applicable: contains is a property of adiro_drawing_metadata, typed there; the module is assessed without its imports, and the merged suite has no such finding. |
 | `adiro_drawing_symbology` | P04 | Creating unconnected ontology elements | MINOR | 1 element(s): DrawingElement | not applicable: DrawingElement is a class of adiro_drawing_metadata, connected there; the module is assessed without its imports. |
 | `adiro_drawing_symbology` | P08-A | Missing annotations - Label & Comment | MINOR | 1 element(s): DrawingElement | not applicable: DrawingElement is a term of adiro_drawing_metadata, described there; each module is assessed without its imports, and the merged suite has no such finding. |
-| `adiro_drawing_symbology` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 2 element(s): denotesDrawingSheet, inlineReferencesLayout | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
-| `adiro_drawing_symbology` | P13-Y | Inverse relationships not explicitly declared - With Suggestion | MINOR | 1 element(s): hasReferenceSymbol, referencesLayout | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
-| `adiro_drawing_symbology` | P34 | Untyped class | MINOR | 2 element(s): DrawingSheet, Layout | not applicable: DrawingSheet and Layout are classes of adiro_drawing_metadata, typed there; each module is assessed without its imports, and the merged suite has no such finding. |
+| `adiro_drawing_symbology` | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 4 element(s): denotesDrawingSheet, hasReferenceSymbol, inlineReferencesLayout, referencesLayout | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
+| `adiro_drawing_symbology` | P34 | Untyped class | MINOR | 4 element(s): Concept, DrawingSheet, Layout, AssertionKind | not applicable: DrawingSheet and Layout are classes of adiro_drawing_metadata, typed there; each module is assessed without its imports, and the merged suite has no such finding. |
 | `adiro_facade_discipline` | P10 | Missing disjoint-ness | IMPORTANT | 1 element(s) | **untriaged** |
 | `adiro_facade_discipline` | P30 | Equivalent classes not explicitly declared | IMPORTANT | 2 group(s) of elements; the OOPS! command line does not list their members | **untriaged** |
 | `adiro_facade_discipline` | P04 | Creating unconnected ontology elements | MINOR | 4 element(s): GeometricProperties, DrawingElement, CWFrameMemberProperties, GlazingProperties | **untriaged** |
 | `adiro_facade_discipline` | P08-A | Missing annotations - Label & Comment | MINOR | 72 element(s): GeometricProperties, DrawingElement, AddOn, BackingWall, Blockwork, Board, BreatherMembrane, CWFrameMember, and 64 more | fix: The 70 facade terms with no description (the backlog is tracked); the other two elements are terms of the imported modules, read here without the imports. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87)) |
-| `adiro_facade_discipline` | P20 | Misusing ontology annotations | MINOR | 4 element(s): DeadLoadBracket, SemiUnitisedCurtainWall, StickCurtainWall, UnitisedCurtainWall | **untriaged** |
 | `adiro_facade_discipline` | P21 | Using a miscellaneous class | MINOR | 1 element(s): OtherInsulation | **untriaged** |
-| merged suite | P31 | Defining wrong equivalent classes | CRITICAL | 1 group(s) of elements; the OOPS! command line does not list their members | intentional: The deprecated terms of adiro_drawing_metadata are declared equivalent to their replacements in adiro_drawing_symbology, so data written with the old IRIs keeps its meaning. ([link](../contribute/versioning/index.md)) |
-| merged suite | P11 | Missing domain or range in properties | IMPORTANT | 14 element(s): isPartOf, endedAtTime, startedAtTime, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, hasBoundingBox, and 6 more | **untriaged** |
+| merged suite | P31 | Defining wrong equivalent classes | CRITICAL | 2 group(s) of elements; the OOPS! command line does not list their members | intentional: The deprecated terms of adiro_drawing_metadata are declared equivalent to their replacements in adiro_drawing_symbology, so data written with the old IRIs keeps its meaning. ([link](../contribute/versioning/index.md)) |
+| merged suite | P11 | Missing domain or range in properties | IMPORTANT | 18 element(s): isPartOf, endedAtTime, startedAtTime, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, wasInformedBy, and 10 more | **untriaged** |
 | merged suite | P30 | Equivalent classes not explicitly declared | IMPORTANT | 3 group(s) of elements; the OOPS! command line does not list their members | **untriaged** |
+| merged suite | P02 | Creating synonyms as classes | MINOR | 2 element(s): FieldAssertion, FieldKind | **untriaged** |
 | merged suite | P04 | Creating unconnected ontology elements | MINOR | 15 element(s): Activity, Entity, Document, Organisation, Party, Person, FacingMaterial, FunctionalProperties, and 7 more | **untriaged** |
 | merged suite | P08-A | Missing annotations - Label & Comment | MINOR | 70 element(s): AddOn, BackingWall, Blockwork, Board, BreatherMembrane, CWFrameMember, CWSystem, Capped, and 62 more | fix: The 70 facade terms with no description; the backlog is tracked. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87)) |
-| merged suite | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 50 element(s): isPartOf, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, hasDiscipline, assertsClient, assertsMetadataFor, and 42 more | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
+| merged suite | P13-N | Inverse relationships not explicitly declared - No Suggestion | MINOR | 57 element(s): isPartOf, used, wasAssociatedWith, wasDerivedFrom, wasGeneratedBy, wasInformedBy, wasRevisionOf, hasDiscipline, and 49 more | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | merged suite | P13-S | Inverse relationships not explicitly declared - Symmetric or Transitive? | MINOR | 3 element(s): contains, hasProperty, supersedes | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
-| merged suite | P13-Y | Inverse relationships not explicitly declared - With Suggestion | MINOR | 2 element(s): contains, hasProperty, hasReferenceSymbol, referencesLayout | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
-| merged suite | P20 | Misusing ontology annotations | MINOR | 4 element(s): DeadLoadBracket, SemiUnitisedCurtainWall, StickCurtainWall, UnitisedCurtainWall | **untriaged** |
+| merged suite | P13-Y | Inverse relationships not explicitly declared - With Suggestion | MINOR | 1 element(s): contains, hasProperty | intentional: ADIRO declares no named inverse properties: a reverse question uses the SPARQL inverse path (^p). Decided project-wide. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21)) |
 | merged suite | P21 | Using a miscellaneous class | MINOR | 1 element(s): OtherInsulation | **untriaged** |
 | merged suite | P34 | Untyped class | MINOR | 1 element(s): ConceptScheme | not applicable: skos:ConceptScheme is a SKOS class, defined by SKOS; ADIRO uses it to type its field-kind schemes and does not redeclare SKOS. |
 
