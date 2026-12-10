@@ -10,6 +10,12 @@ Writes the requirements and competency questions settled in Discussion #349 into
 - Verified: the full test suite with the CI command; `use_case_versions.py check`. Not run: the docs build (no ontology change).
 - Next: review; update #360's body to the settled scope; #378 keeps the UC-01 ORSD and the §7 diagrams; CQ 6.4's query with #357.
 
+## 2026-12-10 - The quality assessment sets up Java without a Maven cache ([#406](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/406))
+
+The first run that assessed (after the release of provenance 3.0.0 and the others) failed in "Set up Java": `actions/setup-java` with `cache: maven` looks for a `pom.xml` in the checkout, and ADIRO has none (the OOPS! one is cloned later). Every earlier run passed only because the gate skipped the tools (no new release). The cache line is removed, with a comment, and `tests/test_quality_assessment.py` checks the step sets no cache.
+- Verified: `tests/test_quality_assessment.py`. Not verifiable locally: the workflow itself; after merge, `gh workflow run quality-assessment.yml` assesses the new releases, and its passing run closes #406.
+- Next: triage the fresh findings in `config/quality_triage.json` (#389), and the issues for the header metadata and the unconnected `*Properties` classes.
+
 ## 2026-12-10 - Date the checks release 2.0.0
 
 The module release of #346 is merged (provenance 3.0.0, metadata 9.0.0, symbology 7.0.0, discipline_core and facade_discipline 5.0.2), so the checks are released with them: `changelogs/checks.md` moves its `[Unreleased]` entries under `[2.0.0] — 2026-12-10`. MAJOR because CQ 11.4, released in 1.0.0, now answers differently (#379); the rest is MINOR (new shapes and warnings, the renamed terms read under both names, #390/#400).

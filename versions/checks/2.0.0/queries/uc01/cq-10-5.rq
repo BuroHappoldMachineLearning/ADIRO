@@ -1,0 +1,25 @@
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 10.5: the runs with no end recorded, their last recorded work, and the run that continued each
+SELECT DISTINCT ?run ?started ?lastWork ?continuedBy WHERE {
+  # a run: what a step is part of, or, when it recorded no step, what is part of a job without being a step
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?parent .
+    ?parent a prov:Activity .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
+  FILTER NOT EXISTS { ?run prov:endedAtTime ?ended }
+  OPTIONAL { ?run prov:startedAtTime ?started }
+  OPTIONAL {
+    SELECT ?run (MAX(?at) AS ?lastWork) WHERE {
+      ?s a adprov:InferenceMeta ;
+         dcterms:isPartOf ?run ;
+         adprov:inferredAt ?at .
+    }
+    GROUP BY ?run
+  }
+  OPTIONAL { ?continuedBy prov:wasInformedBy ?run }
+}

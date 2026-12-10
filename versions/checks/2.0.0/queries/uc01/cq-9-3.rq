@@ -1,0 +1,9 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 9.3: the files that hold more than one drawing
+SELECT ?file (COUNT(DISTINCT ?drawing) AS ?drawings) WHERE {
+  ?drawing admeta:isOnPage ?page .
+  ?page adprov:belongsToFile ?file .
+}
+GROUP BY ?file HAVING (COUNT(DISTINCT ?drawing) > 1)
