@@ -1,0 +1,77 @@
+# A reasoning fixture: the type of a detection recorded as a type assertion and promoted (#348, #376).
+#
+# The pattern #348 decided: a detection is an adprov:InferredEntity with its step (hasInferenceMeta) and its box
+# (adgeom:hasBoundingBox); an assertion of adprov:DetectedType records its class, and only an Accepted one is promoted to
+# rdf:type on the detection, never on its box. So an accepted detection is both an InferredEntity (a prov:Entity) and the
+# promoted class, the combination a later axiom (a disjointness, say) must not make inconsistent.
+#
+# It owl:imports every module, so the properties below parse as the object and datatype properties they are. Without
+# the imports they parse as annotation properties and the OWL 2 DL check fails for that reason alone ("Cannot pun
+# between properties"), whatever the pattern (#348, condition 5). tests/test_reasoning_fixtures.py checks the imports,
+# and scripts/run_reasoning.sh reasons over every fixture in this folder (consistency and the OWL 2 DL profile).
+
+@prefix :       <https://w3id.org/adiro/tests/type-assertion#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix adgeom: <https://w3id.org/adiro/adiro_geometry#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+@prefix adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#> .
+
+<https://w3id.org/adiro/tests/type-assertion> a owl:Ontology ;
+    owl:imports <https://w3id.org/adiro/adiro_provenance> ,
+                <https://w3id.org/adiro/adiro_geometry> ,
+                <https://w3id.org/adiro/adiro_drawing_metadata> ,
+                <https://w3id.org/adiro/adiro_drawing_symbology> ,
+                <https://w3id.org/adiro/adiro_discipline_core> ,
+                <https://w3id.org/adiro/adiro_facade_discipline> .
+
+:step a adprov:InferenceMeta ;
+    adprov:hasStepKind adprov:RegionDetection .
+
+# Accepted at the confidence gate: the type assertion, and the type that promotion wrote on the detection.
+:det1 a adprov:InferredEntity , adsym:ReferenceSymbol ;
+    adprov:hasInferenceMeta :step ;
+    adgeom:hasBoundingBox :box1 .
+:box1 a adgeom:BoundingBox .
+:typeOfDet1 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det1 ;
+    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasValueEntity adsym:ReferenceSymbol ;
+    adprov:hasConfidence "0.91"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Accepted .
+# Its runner-up class, kept as a second, pending assertion.
+:runnerUpOfDet1 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det1 ;
+    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasValueEntity admeta:Titleblock ;
+    adprov:hasConfidence "0.06"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Pending .
+
+# Rejected by a person: the detection stays an InferredEntity and is never typed.
+:det2 a adprov:InferredEntity ;
+    adprov:hasInferenceMeta :step ;
+    adgeom:hasBoundingBox :box2 .
+:box2 a adgeom:BoundingBox .
+:typeOfDet2 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det2 ;
+    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasValueEntity adsym:ReferenceSymbol ;
+    adprov:hasConfidence "0.55"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Rejected .
+
+# Accepted as a title block: a class of the metadata module, promoted the same way.
+:det3 a adprov:InferredEntity , admeta:Titleblock ;
+    adprov:hasInferenceMeta :step ;
+    adgeom:hasBoundingBox :box3 .
+:box3 a adgeom:BoundingBox .
+:typeOfDet3 a adprov:FieldAssertion ;
+    adprov:assertedAbout :det3 ;
+    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasValueEntity admeta:Titleblock ;
+    adprov:hasConfidence "0.97"^^xsd:decimal ;
+    adprov:hasInferenceMeta :step ;
+    adprov:hasAcceptance adprov:Accepted .

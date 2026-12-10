@@ -226,7 +226,11 @@ Never skip it — a missing period or malformed RDF fails parsing and must be ca
 ### Local ontology reasoning / QC (ROBOT)
 The reasoning CI and humans run the **same** script — `scripts/run_reasoning.sh` — so a local run reproduces
 CI exactly (handy when an LLM/agent is iterating). It merges `src/*.ttl` at latest, runs HermiT for
-**consistency + unsatisfiable-class** detection, then ROBOT `report`. ROBOT is fetched automatically to
+**consistency + unsatisfiable-class** detection, then ROBOT `report`. It also reasons over each **reasoning fixture**
+(`tests/fixtures/reasoning/*.ttl`: a small data graph that imports every module and records a data pattern a decision relies
+on, such as the detection of [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348) that is an `InferredEntity`
+and its promoted class), for consistency and the OWL 2 DL profile; a failure gates like one of the suite, and a change to a fixture
+starts the reasoning workflows ([#376](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/376)). ROBOT is fetched automatically to
 `.tools/robot.jar` (git-ignored) on first run; outputs land in `.tools/reasoning-out/`.
 
 Prerequisite — a **Java 11+ runtime (JRE or JDK)** on `PATH` (OWL DL reasoners + ROBOT are JVM tools; there is
