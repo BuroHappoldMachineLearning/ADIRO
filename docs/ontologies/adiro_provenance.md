@@ -230,7 +230,7 @@ Typing stub for the ISO 21597-1 (ICDD) term Person, edition 1. A stub is a name,
 What a step of an extraction did: [RegionDetection](#RegionDetection), [TextRecognition](#TextRecognition), [FieldExtraction](#FieldExtraction) or [EntityLinking](#EntityLinking).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#StepKind`
-- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched. After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
+- **Comment:** A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number, which the step states with [looksFor](#looksFor). A page that a region detection used, with nothing it looked for found on it, was searched by that step for that class and has none, unless the step failed (an [errorMessage](#errorMessage) on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no [prov:used](#used) of it), so such a page is not counted as searched. After an [EntityLinking](#EntityLinking) step, [NotFound](#NotFound) means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.
 - **One of:**
     - [Region detection](#RegionDetection)
     - [Text recognition](#TextRecognition)
@@ -400,6 +400,14 @@ What a [TextReading](#TextReading) read: a region, or a whole page (a [FilePage]
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#isReadingOf`
 - **Comment:** The region is, for example, a title block (admeta:Titleblock). No range is declared, because the regions are defined by the modules that use this one.
 - **Domain:** [Text Reading](#TextReading)
+
+### looksFor {#looksFor}
+
+The class of region or thing a step of an extraction looks for, so that a page the step used and on which none was found can be read as searched for that class.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#looksFor`
+- **Comment:** Its value is, for example, admeta:Titleblock or adsym:ReferenceSymbol. The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on [hasValueEntity](#hasValueEntity): a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections ([hasStepKind](#hasStepKind)).
+- **Domain:** [Inference Meta](#InferenceMeta)
 
 ### supersedes {#supersedes}
 
