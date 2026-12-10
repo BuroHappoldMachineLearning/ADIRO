@@ -7,6 +7,12 @@ CQ 4.4 and CQ 4.6 ask why a drawing has no author, but on real drawing sets the 
 - Verified: the full test suite as CI runs it; `scripts/use_case_versions.py check`; `scripts/validate_ontology.py`. `mkdocs build --strict` (the two table rows, the two query blocks and the note render).
 - Next: the recorded queries reach the checks release with the next one (`scripts/export_checks.py` picks them up from the ORSD).
 
+## 2026-12-10 - Date the checks release 2.0.0
+
+The module release of #346 is merged (provenance 3.0.0, metadata 9.0.0, symbology 7.0.0, discipline_core and facade_discipline 5.0.2), so the checks are released with them: `changelogs/checks.md` moves its `[Unreleased]` entries under `[2.0.0] — 2026-12-10`. MAJOR because CQ 11.4, released in 1.0.0, now answers differently (#379); the rest is MINOR (new shapes and warnings, the renamed terms read under both names, #390/#400).
+- Verified: `tests/test_export_checks.py`.
+- Next: merge, then `gh release create checks-v2.0.0 --target main` on the merge commit; `backup-version.yml` exports `versions/checks/2.0.0/`. A later checks release drops the old assertion names.
+
 ## 2026-12-10 - Lift the release holds of the rename ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), [#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400))
 
 PR #398 (the assertion rename and `hasSource`) is merged, so `config/release_overrides.json` loses the three `hold` lines that #397 set for `adiro_provenance`, `adiro_drawing_metadata` and `adiro_drawing_symbology`. The Release PR (#346) then rebuilds with them: expected provenance 3.0.0, metadata 9.0.0, symbology 7.0.0 (all MAJOR, from `compat_diff.py`), beside discipline_core and facade_discipline 5.0.2.

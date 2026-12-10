@@ -2,9 +2,10 @@
 
 <div class="adiro-actions" markdown="span">
 <details class="adiro-version">
-<summary class="md-button">Version 5.0.1 (latest)</summary>
+<summary class="md-button">Version 5.0.2 (latest)</summary>
 <ul>
-<li><a href="./" class="adiro-version-current" aria-current="page">5.0.1 (latest)</a></li>
+<li><a href="./" class="adiro-version-current" aria-current="page">5.0.2 (latest)</a></li>
+<li><a href="5.0.1/">5.0.1</a></li>
 <li><a href="5.0.0/">5.0.0</a></li>
 <li><a href="../adiro_domain_common/">adiro_domain_common 4.0.1</a></li>
 <li><a href="../adiro_domain_common/4.0.0/">adiro_domain_common 4.0.0</a></li>
@@ -24,7 +25,7 @@
 The vocabulary that several discipline modules share: materials, section shapes and properties, structural components and loads, and the discipline classes. It builds on the drawing-metadata module and holds the abstractions that more than one discipline reuses, so they are defined once.
 
 - **IRI:** `https://w3id.org/adiro/adiro_discipline_core`
-- **Versioned IRI:** `https://w3id.org/adiro/adiro_discipline_core/5.0.1`
+- **Versioned IRI:** `https://w3id.org/adiro/adiro_discipline_core/5.0.2`
 - **Imports:** `adiro_drawing_metadata`
 
 ## Interactive view
