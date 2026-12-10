@@ -153,7 +153,7 @@ not OWL geometry cardinality axioms. Geometry roles remain tracked in
 
 These rules of the application profile come from [#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)
 and Q2 of [Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347). They add no term.
-*(Added in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
+*(Added in [UC-03 v0.15](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
 - **A reference to the same drawing or the same page is an ordinary reference.** A marker that points to another layout of
   the drawing it is drawn on is a `ReferenceSymbol`, usually with no `DrawingIdentifierMention`; an inline or standalone
