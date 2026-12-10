@@ -1,0 +1,13 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 1.4: the scale of each layout, its own or otherwise its drawing's
+SELECT ?layout ?scale ?basis WHERE {
+  ?sheet  a admeta:DrawingSheet ;
+          admeta:contains ?layout .
+  ?layout a admeta:Layout .
+  OPTIONAL { ?layout (admeta:layoutScale|admeta:hasScale)  ?own }
+  OPTIONAL { ?sheet  (admeta:drawingScale|admeta:hasScale) ?nominal }
+  BIND(COALESCE(?own, ?nominal) AS ?scale)
+  BIND(IF(BOUND(?own), "own",
+          IF(BOUND(?nominal), "assumed from sheet", "none")) AS ?basis)
+}

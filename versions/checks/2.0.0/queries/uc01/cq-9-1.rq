@@ -1,0 +1,11 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 9.1: the file and the page of a drawing
+SELECT ?fileName ?pageNumber WHERE {
+  ?drawing admeta:drawingIdentifier "ST-101" ;
+           admeta:isOnPage          ?page .
+  ?page adprov:pageNumber ?pageNumber ;
+        adprov:belongsToFile ?file .
+  ?file adprov:fileName ?fileName .
+}

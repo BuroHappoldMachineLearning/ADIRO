@@ -1,0 +1,206 @@
+# Rules for field assertions: one allowed acceptance status and outcome (#220, Failed added by #238, Inconclusive by #352, NotAttempted by #353), a value or an outcome, an accepted assertion
+# has an agent, a superseding assertion is about the same thing (#187), no assertion supersedes itself through a chain (#221),
+# a NotAttempted assertion names the assertion it depended on (#353, a warning), and the value of a type assertion is a class of
+# the current modules (#377; a deprecated class is a warning).
+#
+# They check DATA (what an extraction pipeline or a ground-truth import produces), not the ontology: OWL cannot say "never both"
+# or "if accepted, then by someone", under the open-world assumption. What is read here is documented in
+# docs/contribute/data-validation.md and the vocabulary is that of adiro_provenance.
+#
+# Severity: sh:Violation for the structural conditions: an assertion that breaks one cannot be read unambiguously. sh:Warning
+# for a NotAttempted assertion whose step records no assertion it depended on (#353): it is incomplete, not malformed.
+#
+# Background: the type-assertion rules (#377) read the classes, the field kinds' mappings and the replacements the ontology
+# modules declare, so the modules must be merged into the data graph, at the versions a release of the checks names in its
+# manifest.json (pyshacl's ont_graph is not enough: it carries only the RDFS and OWL axioms). Without them no class is
+# declared, and every type assertion is reported. scripts/validate_data.py merges the modules of src/ and leaves out the
+# owl:Class declarations the data makes of ADIRO IRIs (see docs/contribute/data-validation.md).
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix dv: <https://w3id.org/adiro/data-validation/assertions#> .
+
+dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] ,
+    [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ,
+    [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .
+
+# An assertion has a value or an outcome, never both. (An assertion with neither is allowed: it may still be being filled in.)
+dv:ValueOrOutcome a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:message "An assertion has a value or an outcome, never both." ;
+    sh:not [
+        sh:and (
+            [ sh:property [ sh:path adprov:hasOutcome ; sh:minCount 1 ] ]
+            [ sh:or (
+                [ sh:property [ sh:path adprov:hasLiteralValue ; sh:minCount 1 ] ]
+                [ sh:property [ sh:path adprov:hasValueEntity ; sh:minCount 1 ] ]
+            ) ]
+        )
+    ] .
+
+# An assertion has one current acceptance status and at most one outcome, each from its published list (#220). A second
+# status is not a history (Accepted then Rejected): RDF keeps both triples, and Accepted would still be promoted. A different
+# result is a different assertion. No minimum: an assertion with no acceptance is Pending, and one with a value has no outcome.
+dv:OneAllowedStatusAndOutcome a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:property [
+        sh:path adprov:hasAcceptance ;
+        sh:maxCount 1 ;
+        sh:message "An assertion has at most one acceptance status." ;
+        sh:severity sh:Violation ;
+    ] , [
+        sh:path adprov:hasAcceptance ;
+        sh:in ( adprov:Pending adprov:Accepted adprov:Rejected ) ;
+        sh:message "An acceptance status is Pending, Accepted or Rejected." ;
+        sh:severity sh:Violation ;
+    ] , [
+        sh:path adprov:hasOutcome ;
+        sh:maxCount 1 ;
+        sh:message "An assertion has at most one outcome." ;
+        sh:severity sh:Violation ;
+    ] , [
+        sh:path adprov:hasOutcome ;
+        sh:in ( adprov:Empty adprov:Illegible adprov:NotPrinted adprov:NotFound adprov:Failed adprov:Inconclusive adprov:NotAttempted ) ;
+        sh:message "An outcome is Empty, Illegible, NotPrinted, NotFound, Failed, Inconclusive or NotAttempted." ;
+        sh:severity sh:Violation ;
+    ] .
+
+# An accepted assertion says who accepted it.
+dv:AcceptedHasAgent a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:message "An accepted assertion has an acceptedBy." ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path adprov:hasAcceptance ; sh:hasValue adprov:Accepted ] ] ]
+        [ sh:property [ sh:path adprov:acceptedBy ; sh:minCount 1 ] ]
+    ) .
+
+# An assertion that supersedes another is about the same subject and the same field kind.
+dv:SupersedesTheSameThing a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "An assertion supersedes another about the same subject and the same kind." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?other WHERE {
+                $this adprov:supersedes ?other .
+                { $this adprov:assertedAbout ?a . ?other adprov:assertedAbout ?b . FILTER (?a != ?b) }
+                UNION
+                { $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?a . ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) ?b . FILTER (?a != ?b) }
+            }
+        """
+    ] .
+
+# Supersession follows a chain (#221): an assertion that supersedes itself through others would withdraw itself once accepted.
+dv:NoSupersessionCycle a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "An assertion does not supersede itself, directly or through other assertions." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this WHERE { $this adprov:supersedes+ $this }
+        """
+    ] .
+
+# NotAttempted is narrow (#353, Discussion #347 Q2): the step did not look for the value because a value it depends on is
+# missing or not accepted, and it records that assertion with prov:used (or inferredFrom, its sub-property). Without that
+# link the assertion reads like a value left out by design, which gets no assertion at all. A warning: a pipeline that
+# cannot record the link yet still produces readable data.
+dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "A NotAttempted assertion's step records the assertion it depended on (prov:used)." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this WHERE {
+                $this adprov:hasOutcome adprov:NotAttempted .
+                FILTER NOT EXISTS {
+                    $this adprov:hasInferenceMeta ?step .
+                    ?step prov:used|adprov:inferredFrom ?other .
+                    ?other a ?otherClass . FILTER (?otherClass IN (adprov:Assertion, adprov:FieldAssertion))
+                    FILTER (?other != $this)
+                }
+            }
+        """
+    ] .
+
+# The value of a type assertion is a class of the suite (#377, condition 4 of #348). A type assertion is one whose field kind
+# is promoted to rdf:type (mapsToProperty), so its value becomes the class of the thing it is about; the shape finds it by
+# that mapping, not by the field kind's IRI. The reasoner check reads src/ only and never sees data, and a misspelt class there
+# would be promoted unnoticed. The value is an entity (hasValueEntity), never a literal, declared an owl:Class in the current
+# ADIRO modules: the modules are read as background (see the header), and a class outside the w3id.org/adiro namespace
+# (owl:Thing, an external stub, a class the data declares itself) does not count. An individual is not a class, and a class of
+# a module that has left src/ (an aec_* class, or one of a renamed module) is not a class of the current modules
+# (docs/migrating-from-aec.md moves data to the current IRIs). "No class could be decided" is an outcome, not a value.
+# A Rejected assertion is not checked: promotion reads only Accepted and Pending assertions (#348), so a rejected value is
+# never promoted, and a reviewer who rejects a misspelt guess and records the corrected one leaves well-formed data.
+# It serves no competency question of its own: it guards the types that promotion writes and that UC-03 CQ 7.5 reads.
+dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion is a class declared in the current ADIRO modules: {?value} is not." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+                FILTER NOT EXISTS {
+                    ?value a owl:Class .
+                    FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                }
+            }
+        """
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {?value} is a literal." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasLiteralValue ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+            }
+        """
+    ] .
+
+# A deprecated class as the value of a type assertion (#377). It is a class of the suite, so it passes the rule above, but
+# promotion would type the thing with the deprecated stub, and a query on its replacement that runs without a reasoner misses
+# it. A warning, naming the replacement (dcterms:isReplacedBy) when the module records one. A Rejected assertion is not checked.
+dv:TypeValueIsNotDeprecated a sh:NodeShape ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion, {?value}, is a deprecated class: use {?replacement}." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value ?replacement WHERE {
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+                ?value a owl:Class ; owl:deprecated true .
+                FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                {
+                    ?value dcterms:isReplacedBy ?by .
+                    BIND (STR(?by) AS ?replacement)
+                } UNION {
+                    FILTER NOT EXISTS { ?value dcterms:isReplacedBy ?any }
+                    BIND ("the class that replaces it" AS ?replacement)
+                }
+            }
+        """
+    ] .
