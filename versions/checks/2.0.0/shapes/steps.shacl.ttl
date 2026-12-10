@@ -1,0 +1,53 @@
+# Rules for what a step looks for (#379, item 4).
+#
+# A region detection states the class it looks for (adprov:looksFor), such as admeta:Titleblock, and each value is a class
+# declared in an ADIRO module. UC-01 CQ 11.4 reads a page as searched for a title block only through a step that states
+# looksFor admeta:Titleblock, so a region detection that states nothing (every one recorded before the property existed),
+# or one whose value is misspelt (admeta:TitleBlock) or a reserved IRI (owl:Thing, ruled out by condition 2 of #348), drops
+# out of that answer without a word. The ontology cannot say so: looksFor has no rdfs:range, on purpose (a class as a value
+# is punning, condition 1 of #348), and the open-world assumption does not require a value. What is read here is documented
+# in docs/contribute/data-validation.md and the vocabulary is that of adiro_provenance.
+#
+# The modules are read as background (scripts/validate_data.py), so a value counts as a class of the suite when an ADIRO
+# module declares it an owl:Class; a class outside the w3id.org/adiro namespace (owl:Thing, an external stub, a class the
+# data declares itself) does not. It is the test of dv:TypeValueIsAClassOfTheSuite in assertions.shacl.ttl (the value of a
+# type assertion, condition 4 of #348, #377), applied to looksFor.
+#
+# Severity: sh:Warning. Data recorded before looksFor existed still passes; the warning names what CQ 11.4 leaves out.
+
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix dv: <https://w3id.org/adiro/data-validation/steps#> .
+
+dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] ,
+    [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] .
+
+# A region detection states at least one class it looks for.
+dv:RegionDetectionStatesWhatItLooksFor a sh:NodeShape ;
+    sh:targetClass adprov:InferenceMeta ;
+    sh:severity sh:Warning ;
+    sh:message "A region detection states the class it looks for (adprov:looksFor); without it, UC-01 CQ 11.4 does not read its pages as searched for a title block." ;
+    sh:or (
+        [ sh:not [ sh:property [ sh:path adprov:hasStepKind ; sh:hasValue adprov:RegionDetection ] ] ]
+        [ sh:property [ sh:path adprov:looksFor ; sh:minCount 1 ] ]
+    ) .
+
+# What a step looks for is a class of the suite.
+dv:LooksForAClassOfTheSuite a sh:NodeShape ;
+    sh:targetSubjectsOf adprov:looksFor ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "What a step looks for (adprov:looksFor) is a class declared in an ADIRO module: {?value} is not." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this adprov:looksFor ?value .
+                FILTER NOT EXISTS {
+                    ?value a owl:Class .
+                    FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                }
+            }
+        """
+    ] .

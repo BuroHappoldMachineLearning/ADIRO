@@ -1,0 +1,12 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 11.1: the drawings whose title block mentions a text, in any reading of it
+SELECT DISTINCT ?drawing ?identifier WHERE {
+  ?drawing admeta:contains ?titleblock .
+  ?titleblock a admeta:Titleblock .
+  ?reading adprov:isReadingOf ?titleblock ;
+           adprov:readText    ?text .
+  FILTER (CONTAINS(LCASE(STR(?text)), "ground floor"))
+  OPTIONAL { ?drawing admeta:drawingIdentifier ?identifier }
+}

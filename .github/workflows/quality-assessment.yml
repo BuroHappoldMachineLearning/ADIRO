@@ -98,7 +98,8 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-          cache: maven
+          # No `cache: maven`: setup-java looks for a pom.xml in the checkout, and this repository has none (the OOPS!
+          # pom.xml is cloned by a later step), so the step fails on every run that assesses (#406).
 
       - name: Start FOOPS! (pinned release, run locally)
         if: steps.gate.outputs.run == 'true'

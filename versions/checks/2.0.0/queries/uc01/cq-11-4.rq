@@ -1,0 +1,19 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 11.4: the pages a region detection searched for a title block, on which none was detected
+SELECT DISTINCT ?file ?number WHERE {
+  ?step adprov:hasStepKind adprov:RegionDetection ;
+        adprov:looksFor      admeta:Titleblock ;
+        prov:used|adprov:inferredFrom ?page .
+  FILTER NOT EXISTS { ?step adprov:errorMessage ?error }
+  ?page adprov:belongsToFile ?file ;
+        adprov:pageNumber    ?number .
+  FILTER NOT EXISTS {
+    ?drawing admeta:isOnPage ?page ;
+             admeta:contains ?titleblock .
+    ?titleblock a admeta:Titleblock .
+  }
+}

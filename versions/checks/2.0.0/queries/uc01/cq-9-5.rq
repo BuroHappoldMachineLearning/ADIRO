@@ -1,0 +1,13 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+
+# CQ 9.5: where the file of a drawing was obtained from, following the files it was made from
+SELECT ?file ?origin ?sourceLocation ?sourcePage WHERE {
+  ?drawing admeta:drawingIdentifier "ST-101" ;
+           admeta:isOnPage          ?page .
+  ?page adprov:belongsToFile ?file .
+  ?file prov:wasDerivedFrom* ?origin .
+  ?origin adprov:sourceLocation ?sourceLocation .
+  OPTIONAL { ?origin adprov:sourcePage ?sourcePage }
+}

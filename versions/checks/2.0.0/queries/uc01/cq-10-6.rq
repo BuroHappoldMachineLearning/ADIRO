@@ -1,0 +1,31 @@
+PREFIX adprov:   <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 10.6: the runs of each extraction job, each with its start, its end or last recorded work, whether it completed, and the run it continues
+SELECT DISTINCT ?job ?run ?started ?end ?completed ?continues WHERE {
+  # a run: what a step is part of, or, when it recorded no step, what is part of a job without being a step
+  { ?step a adprov:InferenceMeta ;
+          dcterms:isPartOf ?run . }
+  UNION
+  { ?run dcterms:isPartOf ?parent .
+    ?parent a prov:Activity .
+    FILTER NOT EXISTS { ?run a adprov:InferenceMeta } }
+  # the job a run is part of; a run that records none is a job of its own
+  OPTIONAL { ?run dcterms:isPartOf ?jobOfRun }
+  BIND (COALESCE(?jobOfRun, ?run) AS ?job)
+  OPTIONAL { ?run prov:startedAtTime ?started }
+  OPTIONAL { ?run prov:endedAtTime ?ended }
+  OPTIONAL {
+    SELECT ?run (MAX(?at) AS ?last) WHERE {
+      ?s a adprov:InferenceMeta ;
+         dcterms:isPartOf ?run ;
+         adprov:inferredAt ?at .
+    }
+    GROUP BY ?run
+  }
+  OPTIONAL { ?run prov:wasInformedBy ?continues }
+  BIND (COALESCE(?ended, ?last) AS ?end)
+  BIND (BOUND(?ended) AS ?completed)
+}
+ORDER BY ?job ?started

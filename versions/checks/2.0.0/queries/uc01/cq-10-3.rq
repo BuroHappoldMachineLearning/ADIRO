@@ -1,0 +1,22 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 10.3: the history of the values of a field of a drawing, oldest first
+SELECT ?assertion ?value ?outcome ?model ?agent ?at ?acceptance ?acceptedBy ?supersededBy WHERE {
+  ?drawing admeta:drawingIdentifier "ST-101" .
+  ?assertion adprov:assertedAbout    ?drawing ;
+             adprov:hasAssertionKind|adprov:assertsFieldKind admeta:DrawingTitleField .
+  OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
+  OPTIONAL { ?assertion adprov:hasOutcome ?outcome }
+  OPTIONAL {
+    ?assertion adprov:hasInferenceMeta ?step .
+    OPTIONAL { ?step adprov:inferredWith ?model }
+    OPTIONAL { ?step adprov:inferredBy ?agent }
+    OPTIONAL { ?step adprov:inferredAt ?at }
+  }
+  OPTIONAL { ?assertion adprov:hasAcceptance ?status }
+  BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
+  OPTIONAL { ?assertion adprov:acceptedBy ?acceptedBy }
+  OPTIONAL { ?supersededBy adprov:supersedes ?assertion }
+}
+ORDER BY ?at ?assertion

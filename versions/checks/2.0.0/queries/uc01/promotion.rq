@@ -1,0 +1,14 @@
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+
+# Promotion: the direct statements that accepted assertions give
+CONSTRUCT { ?subject ?property ?value }
+WHERE {
+  ?assertion a ?assertionClass ;
+             adprov:assertedAbout   ?subject ;
+             adprov:hasAssertionKind|adprov:assertsFieldKind ?kind ;
+             adprov:hasAcceptance   adprov:Accepted .
+  VALUES ?assertionClass { adprov:Assertion adprov:FieldAssertion }   # the old class too, until stored data is migrated (#390)
+  ?kind adprov:mapsToProperty|adprov:mapsToFieldProperty ?property .
+  { ?assertion adprov:hasLiteralValue ?value } UNION { ?assertion adprov:hasValueEntity ?value }
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+}

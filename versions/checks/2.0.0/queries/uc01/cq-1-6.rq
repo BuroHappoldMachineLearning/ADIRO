@@ -1,0 +1,10 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 1.6: the layouts whose scale cannot be determined
+SELECT ?layout WHERE {
+  ?sheet  a admeta:DrawingSheet ;
+          admeta:contains ?layout .
+  ?layout a admeta:Layout .
+  FILTER NOT EXISTS { ?layout (admeta:layoutScale|admeta:hasScale)  ?own }
+  FILTER NOT EXISTS { ?sheet  (admeta:drawingScale|admeta:hasScale) ?nominal }
+}

@@ -1,0 +1,11 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 1.7: the layouts drawn at another scale than their drawing
+SELECT ?layout ?own ?nominal WHERE {
+  ?sheet  a admeta:DrawingSheet ;
+          (admeta:drawingScale|admeta:hasScale) ?nominal ;
+          admeta:contains ?layout .
+  ?layout a admeta:Layout ;
+          (admeta:layoutScale|admeta:hasScale) ?own .
+  FILTER (?own != ?nominal)
+}
