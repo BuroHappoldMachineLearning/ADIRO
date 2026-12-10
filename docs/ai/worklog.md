@@ -5,6 +5,20 @@ Work item 1 of [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues
 - Deferred: the UC-01 / UC-03 documentation is [#378](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/378), the SHACL check of condition 4 is [#377](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/377), UC-03 CQ 7.5 is written in [#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360). The name `TypeField` is a proposal for review.
 - Open: this and the G13 property ([#379](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/379)) go into one `adiro_provenance` release; the Release PR now pending would ship 2.4.0 without them if merged first.
 
+## 2026-12-10 - Review of [#384](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/384) applied ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374))
+
+Applied for the maintainer on the author's branch ([review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/384#pullrequestreview-6266340584)), after merging `main` (worklog conflict only, both kept).
+- `migration/aec_to_adiro.ttl` regenerated now that [#344](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/344) is in: the two `inlineReferencesLayout` rows go to `adsym:referencesLayout`, nothing else changed. The skip guard of the `inlineReferencesLayout` test is now an assertion that the term is deprecated.
+- `replacements()` keeps every `isReplacedBy` target; `final_replacement()` fails on a term with more than one only when a chain reaches it (a split deprecation elsewhere no longer stops the tool). `owl:deprecated "true"` (a string) counts as deprecated, as in the validator, `pr_guidance.py` and `pylode_metadata.py`. Tests for both.
+- `docs/migrating-from-aec.md`: the commands move only the old IRIs the mapping lists, not every term deprecated in the current modules (`adsym:inlineReferencesLayout` stays).
+- Verified: the tests as CI runs them.
+
+## 2026-12-08 - migration: the mapping follows `isReplacedBy` to the final replacement ([#374](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/374))
+
+`scripts/migrate_aec_to_adiro.py`: `replacements()` reads every `owl:deprecated` term of `src/` with its `dcterms:isReplacedBy` (more than one fails), and `final_replacement()` follows it until a term that is not deprecated (a cycle fails with the chain). The mapping applies it to every target, and the `rewrite` and `links` commands use the same targets (`migration_terms()`), so the three agree; `config/term_renames.json` and `term_renames()` stay the history. `docs/migrating-from-aec.md` says so. Tests: no target of the mapping is deprecated; a chain A -> B -> C maps to C; a cycle fails; a term that is not deprecated is not followed; the two `inlineReferencesLayout` rows land on `adsym:referencesLayout` (skipped until [#344](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/344) deprecates the symbology property).
+- Verified: on `main` the regenerated mapping is unchanged (no target is deprecated yet); in a throwaway worktree with #344 merged, the two rows move to `referencesLayout` and the skipped test runs and passes. The tests as CI runs them.
+- Next: once #344 is merged, merge `main` here and regenerate `migration/aec_to_adiro.ttl` (or let whichever lands second do it); the published-mapping test fails until then, which is the reminder.
+
 ## 2026-12-08 - Review of [#367](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/367) applied ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355))
 
 Applied for the maintainer on the author's branch ([review](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/367#pullrequestreview-6241526228)), after merging #344's branch (worklog conflict only, both kept).
