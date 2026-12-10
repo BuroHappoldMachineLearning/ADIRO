@@ -9,12 +9,12 @@ before `adiro_provenance` had the file and the page, the runs and steps of an ex
 
 Most of the newer terms named below are in the suite: the step kind `adprov:EntityLinking`
 ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)), the outcomes `adprov:Inconclusive` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) and `adprov:NotAttempted`
-([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:FieldKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)), and
+([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:FieldKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)),
 the field kinds `adsym:ReferencedLayoutField` and `adsym:ReferencedDrawingField` ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)) and
-`adsym:ReferenceIdentifiersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)). Three are still open: the layout field kinds
-([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), the field kind of a detection's type ([#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382), to be named `DetectedType`
-after [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)) and the property `looksFor`, by which a step names the class of region it
-looks for ([#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383)), which steps 5 and 7 will use.
+`adsym:ReferenceIdentifiersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)), the kind `adprov:DetectedType` of an assertion
+that records a detection's type ([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348), [#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382)), and the
+property `adprov:looksFor`, by which a step names the class of region it looks for ([#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383)). One is still
+open: the layout field kinds ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)).
 
 ## Two layers: the statements and the records they come from
 
@@ -38,10 +38,10 @@ configuration and inputs it used (`prov:used`).
 | 2 | Extract the drawing's fields from the title block (number, title, scale) | field values | `FieldAssertion`s with the kinds of the `TitleblockFieldScheme` | `FieldExtraction` |
 | 3 | Extract each layout's number, title and scale from its caption | field values | `FieldAssertion`s promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale` (the layout field kinds, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `FieldExtraction` |
 | 4 | Review the drawing-set index (a person, or a rule that settles a conflict between pages) and freeze it | accepted index | `hasAcceptance`, `acceptedBy` and `acceptedUnder` on the assertions of steps 2 and 3; the accepted, promoted values are the index | — |
-| 5 | Find each printed drawing number on every page by matching the page text against the accepted index | `DrawingIdentifierMention` with its box | an `adgeom:BoundingBox` produced by the step, which used the index (`prov:used`) | `RegionDetection` |
+| 5 | Find each printed drawing number on every page by matching the page text against the accepted index | `DrawingIdentifierMention` with its box | an `adgeom:BoundingBox` produced by the step, which used the index (`prov:used`) and `looksFor` `adsym:DrawingIdentifierMention`; the mention's type is a `DetectedType` assertion (convention 11) | `RegionDetection` |
 | 6 | Link each drawing number found to its drawing | target drawing | one `FieldAssertion` per mention, kind `ReferencedDrawingField`, promoted to `adsym:denotesDrawingSheet` | `EntityLinking` |
-| 7 | Detect reference symbols, and assign each drawing-number mention to the symbol that contains it | `ReferenceSymbol` with its box; `admeta:contains` the mention | the symbol's box; the containment threshold is part of the step's `adprov:Configuration` | `RegionDetection` |
-| 8 | Read the layout numbers of a symbol, or parse an inline reference: rules first, then two models when the rules cannot decide, which must agree | `LayoutIdentifierMention`s and their text | each mention with a `TextReading`; an abstention as one assertion about the reference (convention 10) | `FieldExtraction` |
+| 7 | Detect reference symbols, and assign each drawing-number mention to the symbol that contains it | `ReferenceSymbol` with its box; `admeta:contains` the mention | the symbol's box, from a step that `looksFor` `adsym:ReferenceSymbol`; the symbol's type is a `DetectedType` assertion (convention 11); the containment threshold is part of the step's `adprov:Configuration` | `RegionDetection` |
+| 8 | Read the layout numbers of a symbol, or parse an inline reference: rules first, then two models when the rules cannot decide, which must agree | `LayoutIdentifierMention`s and their text | each mention with a `TextReading`; an abstention as one assertion about the reference (convention 10); the step reads the symbols whose type assertion is `Accepted` or `Pending` | `FieldExtraction` |
 | 9 | Link each layout number to a layout of the accepted drawing | target layout | one `FieldAssertion` per member, kind `ReferencedLayoutField`, promoted to `adsym:referencesLayout` | `EntityLinking` |
 | 10 | Draw a layout's box by hand | layout box | a `BoundingBox` from a step `inferredBy` a person, as UC-01 allows | — |
 | 11 | Export the graph, plan the navigation, write links into a PDF | links | outside this profile ([#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93)) | — |
@@ -55,6 +55,7 @@ UC-03 reuses these UC-01 terms unchanged:
 | Boxes and frames | `adgeom:BoundingBox` (an `InferredEntity`) and `CoordinateFrame`; the page size and rotation on the `FilePage` (`displayWidthPt`, `displayHeightPt`, `pdfRotationDeg`) |
 | The printed text of a mention | a `TextReading` that `isReadingOf` the mention, so `ReferenceSymbol` needs no datatype property for it ([#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20)) |
 | A target edge, its review and its correction | `FieldAssertion` with `hasValueEntity`, `hasAcceptance`, `acceptedBy`, `acceptedAt`, `acceptedUnder` and `supersedes`, and the promotion query |
+| The type of a detection, its review and its rejection | a `FieldAssertion` of kind `adprov:DetectedType` whose `hasValueEntity` is the class, with its confidence and step, promoted to `rdf:type` once `Accepted` |
 | Grouping | one named graph per run and one for corrections, queried through the union default graph |
 
 ## Conventions
@@ -94,26 +95,33 @@ UC-03 reuses these UC-01 terms unchanged:
     (`assertedAbout` and `assertedBy` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the
     field kind `adsym:ReferenceIdentifiersField`, which is never promoted. Which references need review is then one query over the
     graph, as a missing title-block field is in UC-01.
-11. **A detection that the models reject is reviewed in the graph.** When the detector finds a symbol and the two models of
-    step 8 agree that it is not a reference symbol, the same kind of assertion is written about the symbol, with the outcome
-    `NotFound` and `Pending`, for a person to confirm or overturn. It is told apart from an abstention by its outcome.
+11. **A detection's type is an assertion, and a rejected detection is never typed.** A step that detects a symbol or a
+    mention writes the detected individual, its box and an assertion of kind `adprov:DetectedType` about it, whose value is
+    the class; the promotion query writes the `rdf:type` once that assertion is `Accepted`. When the two models of step 8
+    agree that a detected symbol is not a reference symbol, its type assertion is `Rejected` (or a person rejects it), and
+    the symbol never becomes a `ReferenceSymbol` (see [A detection later found wrong](#a-detection-later-found-wrong)).
 
 ## One match, two steps: an example
 
 The data is made up. A run finds the printed number "S601" on a page by matching the page text against version 3 of the
-accepted index (step 5), then links it to drawing S601 (step 6). The two steps use the same index; the linking's assertion is
-accepted under the linker's rule, as its only candidate, and the promotion writes the edge.
+accepted index (step 5), then links it to drawing S601 (step 6). The two steps use the same index. Step 5 records the
+mention's type as an assertion of kind `DetectedType`, accepted at the confidence gate; the linking's assertion is accepted
+under the linker's rule, as its only candidate. The promotion query writes both the type and the edge.
 
 ```mermaid
 flowchart LR
     IDX["index, version 3<br/>(prov:Entity)"]
-    S5["step 5<br/>InferenceMeta<br/>hasStepKind RegionDetection"] -- prov:used --> IDX
+    S5["step 5<br/>InferenceMeta<br/>hasStepKind RegionDetection<br/>looksFor DrawingIdentifierMention"] -- prov:used --> IDX
     S6["step 6<br/>InferenceMeta<br/>hasStepKind EntityLinking"] -- prov:used --> IDX
-    M["DrawingIdentifierMention<br/>'S601'"] -- adgeom:hasBoundingBox --> B["BoundingBox"]
+    M["mention 'S601'<br/>(InferredEntity)"] -- adgeom:hasBoundingBox --> B["BoundingBox"]
     B -- hasInferenceMeta --> S5
+    T["FieldAssertion<br/>assertsFieldKind DetectedType<br/>hasAcceptance Accepted"] -- assertedAbout --> M
+    T -- hasValueEntity --> C["DrawingIdentifierMention<br/>(the class)"]
+    T -- hasInferenceMeta --> S5
     A["FieldAssertion<br/>assertsFieldKind ReferencedDrawingField<br/>hasAcceptance Accepted"] -- assertedAbout / assertedBy --> M
     A -- hasValueEntity --> D["DrawingSheet S601"]
     A -- hasInferenceMeta --> S6
+    M -. "rdf:type<br/>(promoted)" .-> C
     M -. "denotesDrawingSheet<br/>(promoted)" .-> D
 ```
 
@@ -127,13 +135,25 @@ flowchart LR
 @prefix ex: <https://example.org/adiro/uc03-profile#> .
 
 ex:step5 a adprov:InferenceMeta ; dcterms:isPartOf ex:run1 ;
-    adprov:hasStepKind adprov:RegionDetection ; prov:used ex:index-v3 .
+    adprov:hasStepKind adprov:RegionDetection ; prov:used ex:index-v3 ;
+    adprov:looksFor adsym:DrawingIdentifierMention .
 ex:step6 a adprov:InferenceMeta ; dcterms:isPartOf ex:run1 ;
     adprov:hasStepKind adprov:EntityLinking ; prov:used ex:index-v3 .
 
-ex:mention-S601 a adsym:DrawingIdentifierMention ;
+# the detection: an inferred entity with its box, not yet typed with the detected class
+ex:mention-S601 a adprov:InferredEntity ;
     adgeom:hasBoundingBox ex:box1 .
 ex:box1 a adgeom:BoundingBox ; adprov:hasInferenceMeta ex:step5 .
+
+ex:type1 a adprov:FieldAssertion ;
+    adprov:assertedAbout ex:mention-S601 ;
+    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasValueEntity adsym:DrawingIdentifierMention ;
+    adprov:hasConfidence "0.97"^^xsd:decimal ;
+    adprov:hasInferenceMeta ex:step5 ;
+    adprov:hasAcceptance adprov:Accepted ;
+    adprov:acceptedBy ex:detector ;
+    adprov:acceptedUnder "https://example.org/rules/confidence-gate/1"^^xsd:anyURI .
 
 ex:assertion1 a adprov:FieldAssertion ;
     adprov:assertedAbout ex:mention-S601 ;
@@ -146,7 +166,8 @@ ex:assertion1 a adprov:FieldAssertion ;
     adprov:acceptedUnder "https://example.org/rules/unique-match/1"^^xsd:anyURI .
 
 # written by the promotion query:
-ex:mention-S601 adsym:denotesDrawingSheet ex:drawing-S601 .
+ex:mention-S601 a adsym:DrawingIdentifierMention ;
+    adsym:denotesDrawingSheet ex:drawing-S601 .
 ```
 
 Had no drawing S601 been in the index, step 5 would not have found the number at all: it matches only numbers the index
@@ -161,7 +182,7 @@ steps) gets an assertion with the outcome `NotFound`, which after `EntityLinking
 | Several drawings or layouts match | one `Pending` assertion per candidate, for a person to choose (convention 4) |
 | The layout numbers of a reference whose drawing has no accepted target | one assertion per layout number with the outcome `NotAttempted`; the step records the drawing's assertion it depended on with `prov:used` (convention 7), so the cause is one hop away |
 | Step 8 abstains | one assertion about the reference with the outcome `Inconclusive` (convention 10) |
-| The models reject a detected symbol | one `Pending` assertion about the symbol with the outcome `NotFound` (convention 11) |
+| The models reject a detected symbol | its `DetectedType` assertion is `Rejected`, so the symbol is never typed (convention 11) |
 | The step did not complete | the outcome `Failed` |
 | An identifier left unresolved by design, such as a bare drawing number on its own page ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) | no assertion: it is a property of the step's scope, not of each identifier, so it is stated once in the step's `adprov:Configuration` |
 
@@ -170,20 +191,23 @@ not used for what a step leaves out by design.
 
 ## A detection later found wrong
 
-A detector that finds a reference symbol types it at once (`a adsym:ReferenceSymbol`), as a title-block detection in UC-01
-types its region. A type is not an assertion, so it cannot be rejected. Until the suite decides how a type is recorded
-([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348), for UC-01 and UC-03 together), UC-03 keeps the type
-the detection gives, and a query for confirmed reference symbols excludes the symbols with an accepted negative assertion
-through one shared query fragment, kept in the UC-03 ORSD:
+A detection's type is recorded as an assertion and accepted like any other, as the suite decided for UC-01 and UC-03
+together ([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348)):
 
-- only an **accepted** negative excludes a symbol: a symbol the models reject stays a reference symbol until a person
-  confirms it, and a query lists the ones waiting for review;
-- the fragment matches the outcome `NotFound` **and** the field kind `adsym:ReferenceIdentifiersField`: not `Inconclusive` or `Failed`,
-  which do not say that the detection is wrong, and not the outcome alone, because a layout number that matched no layout is
-  also a `NotFound` assertion about the same reference (convention 2);
-- a negative that a later accepted assertion supersedes is ignored, as the promotion query does.
+- a detected symbol is an `adprov:InferredEntity` that `adgeom:hasBoundingBox` its box; the box itself is never typed with
+  the detected class, so the box and the symbol drawn in it stay two individuals;
+- the step that decides the type writes an assertion of kind `adprov:DetectedType` about the symbol, whose `hasValueEntity`
+  is the class (for example `adsym:ReferenceSymbol`), with its confidence (`hasConfidence`) and its step (`hasInferenceMeta`);
+- the promotion query writes `a adsym:ReferenceSymbol` only once that assertion is `Accepted`: automatically, at the
+  confidence gate, or by a person;
+- an uncertain detection may keep its runner-up class as a second type assertion, `Pending`;
+- a step that reads detected types, such as step 8, reads the type assertions that are `Accepted` or `Pending`, as it does
+  for values.
 
-An accepted `NotFound` is a confirmed absence: a person or a rule has confirmed it.
+A detection found wrong, by the models of step 8 or by a person, has its type assertion `Rejected`, and is never typed. A
+query for reference symbols is then a query for `adsym:ReferenceSymbol`, with no filter, and a query for the detections
+waiting for review is a query for `Pending` type assertions. A type assertion that a later one `supersedes` (a person
+correcting the class) is handled by the promotion query as any superseded assertion is.
 
 ## Identity, revisions and geometry
 

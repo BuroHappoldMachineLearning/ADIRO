@@ -18,14 +18,14 @@ The intended data path is:
 ```text
 exact source PDF + page (DrawingFile, FilePage)
   -> steps of a run: text read, regions detected, numbers linked (InferenceMeta)
-  -> field assertions for each value and each candidate target, with their acceptance (record layer)
-  -> accepted reference occurrences, composition and targets, promoted (query layer)
+  -> field assertions for each value, each detected type and each candidate target, with their acceptance (record layer)
+  -> accepted types, reference occurrences, composition and targets, promoted (query layer)
   -> selected geometry in a declared coordinate frame
   -> output artifact and actual link-emission evidence, if a link is delivered
 ```
 
 Every target edge is promoted from an accepted field assertion, and the candidate targets of a linking step, an
-abstention and a rejected detection are assertions in the graph too, so what needs review is one query. The graph does
+abstention and the type of each detection, rejected or not, are assertions in the graph too, so what needs review is one query. The graph does
 not contain an individual for each model answer or processing crop: those stay in evidence records, which the assertion
 or step they belong to identifies. *(Amended in [Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history): the candidates, abstentions and corrections were kept only
 in evidence files.)* This is the UC-03 operating profile under [#96](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/96), not a claim that an exporter or end-to-end navigation pipeline has already populated the graph.
