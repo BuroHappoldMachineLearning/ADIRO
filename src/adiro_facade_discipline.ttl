@@ -24,7 +24,7 @@
     dcterms:issued "2026-11-26"^^xsd:date ;
     dcterms:modified "2026-12-10"^^xsd:date ;
     dcterms:created "2026-11-26"^^xsd:date ;
-    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Facade Discipline Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
+    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Facade Discipline Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
     bibo:status <http://purl.org/ontology/bibo/status/published> ;
     dcterms:description "Facade-engineering concepts and symbols, such as curtain-wall systems and glazing units. It is a discipline-specific module at the end of the dependency chain, building on the drawing-metadata and discipline-core modules." ;

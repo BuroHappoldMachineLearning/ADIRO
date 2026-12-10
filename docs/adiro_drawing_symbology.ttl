@@ -20,7 +20,7 @@
     dcterms:issued "2026-11-26"^^xsd:date ;
     dcterms:modified "2026-12-10"^^xsd:date ;
     dcterms:created "2026-11-26"^^xsd:date ;
-    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Drawing Symbology Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
+    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Drawing Symbology Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
     bibo:status <http://purl.org/ontology/bibo/status/published> ;
     dcterms:description "The symbols and marks a drawing uses, shared by every discipline: reusable symbols and text that appear across disciplines, such as dimensions, grids, levels and references to another layout or drawing: the graphical reference symbol, the inline and standalone reference expressions, and the occurrences of drawing and layout identifiers they are made of. Every one is a kind of drawing element from the drawing-metadata module. The discipline modules build on them." ;

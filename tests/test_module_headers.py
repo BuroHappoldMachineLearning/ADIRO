@@ -65,5 +65,8 @@ def test_the_creation_date_citation_doi_and_status_are_declared():
         citation = str(one(graph, ontology, rdflib.DCTERMS.bibliographicCitation))
         assert str(one(graph, ontology, rdflib.DCTERMS.title)) in citation and f"https://doi.org/{doi}" in citation, module
         assert all(name.strip() in citation for name in authors), (module, "the citation names every author of CITATION.cff")
+        # The year after the authors, as citation styles ask: the publication year of the concept DOI, which no release
+        # changes (review of #412).
+        assert re.search(r"\. \(20\d\d\)\. ADIRO: ", citation), (module, "the citation states the year after the authors")
         assert str(one(graph, ontology, bibo.doi)) == doi, module
         assert one(graph, ontology, bibo.status) == bibo["status/published"], module

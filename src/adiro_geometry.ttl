@@ -24,7 +24,7 @@
     dcterms:issued "2026-10-21"^^xsd:date ;
     dcterms:modified "2026-11-30"^^xsd:date ;
     dcterms:created "2026-10-21"^^xsd:date ;
-    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Geometry Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
+    dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Geometry Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
     bibo:status <http://purl.org/ontology/bibo/status/published> ;
     dcterms:description "Foundational, domain-neutral module for geometry. It records where something sits on a drawing page as a bounding box, read against an explicit coordinate frame. Each box carries its own provenance and confidence. It reuses GeoSPARQL, is imported by the drawing modules, and is shared across use cases." ;

@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
-- **The header states the creation date, a citation, the DOI and the status** ([#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)), the metadata the FAIR checks of FOOPS! read: `dcterms:created` (the date of the first release under the module's name, as `dcterms:issued`), `dcterms:bibliographicCitation` (the authors, the suite and the module, with the DOI), `bibo:doi` (the repository's Zenodo concept DOI, `10.5281/zenodo.24319134`, of which every release is a version) and `bibo:status` (published). Header only; no term changes.
+- **The header states the creation date, a citation, the DOI and the status** ([#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)), the metadata the FAIR checks of FOOPS! read: `dcterms:created` (the date of the first release under the module's name, as `dcterms:issued`), `dcterms:bibliographicCitation` (the authors, the year of the DOI, the suite and the module, with the DOI), `bibo:doi` (the repository's Zenodo concept DOI, `10.5281/zenodo.24319134`, of which every release is a version) and `bibo:status` (published). Header only; no term changes.
 
 ## [3.1.2] — 2026-11-30
 
