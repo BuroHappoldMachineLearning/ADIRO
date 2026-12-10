@@ -60,28 +60,38 @@ def term_renames(root=ROOT):
 
 
 def replacements(root=ROOT):
-    """{deprecated term IRI: the IRI it isReplacedBy}, read from src/: a term deprecated after it was moved or renamed."""
-    from rdflib import Graph, Literal, URIRef
+    """{deprecated term IRI: [the IRIs it isReplacedBy]}, read from src/: a term deprecated after it was moved or renamed.
+
+    A term counts as deprecated when it says `owl:deprecated true`, as a boolean or as the string "true" (as the validator
+    reads it). Every target is kept: a term replaced by more than one fails only when a migration chain reaches it
+    (`final_replacement`), so a split deprecation elsewhere in the suite does not stop the tool."""
+    from rdflib import Graph, URIRef
     from rdflib.namespace import DCTERMS, OWL
 
     graph = Graph()
     for path in sorted((Path(root) / "src").glob("*.ttl")):
         graph.parse(str(path), format="turtle")
     replaced = {}
-    for term in set(graph.subjects(OWL.deprecated, Literal(True))):
+    for term, value in set(graph.subject_objects(OWL.deprecated)):
+        if str(value).lower() != "true":
+            continue
         targets = sorted(str(t) for t in graph.objects(term, DCTERMS.isReplacedBy) if isinstance(t, URIRef))
-        if len(targets) > 1:
-            raise SystemExit(f"{term} isReplacedBy more than one term ({', '.join(targets)}); the migration needs one")
         if targets:
-            replaced[str(term)] = targets[0]
+            replaced[str(term)] = targets
     return replaced
 
 
 def final_replacement(iri, replaced):
-    """`iri`, or the term it is replaced by, followed until a term that is not deprecated (#374). A cycle fails."""
+    """`iri`, or the term it is replaced by, followed until a term that is not deprecated (#374).
+
+    A cycle fails, and so does a term on the chain that is replaced by more than one: the migration needs one target."""
     chain = [iri]
     while iri in replaced:
-        iri = replaced[iri]
+        targets = replaced[iri]
+        if len(targets) > 1:
+            raise SystemExit(f"{iri} isReplacedBy more than one term ({', '.join(targets)}); the migration needs one: "
+                             + " -> ".join(chain))
+        iri = targets[0]
         if iri in chain:
             raise SystemExit("dcterms:isReplacedBy runs in a cycle: " + " -> ".join(chain + [iri]))
         chain.append(iri)

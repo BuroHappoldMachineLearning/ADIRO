@@ -246,7 +246,7 @@ def deprecated_in_src():
     graph = Graph()
     for path in (ROOT / "src").glob("*.ttl"):
         graph.parse(str(path), format="turtle")
-    return {str(term) for term in graph.subjects(OWL.deprecated, Literal(True))}
+    return {str(term) for term, value in graph.subject_objects(OWL.deprecated) if str(value).lower() == "true"}
 
 
 def test_no_target_of_the_published_mapping_is_a_deprecated_term():
@@ -277,14 +277,27 @@ def test_a_cycle_of_replacements_fails_with_the_chain(tmp_path):
         mig.final_replacement("https://ex.org/x#A", replaced)
 
 
+def test_a_term_replaced_by_two_fails_only_when_a_chain_reaches_it(tmp_path):
+    replaced = write_src(tmp_path, ":A owl:deprecated true ; dcterms:isReplacedBy :B, :C .\n"
+                                   ":D owl:deprecated true ; dcterms:isReplacedBy :E .\n")
+    assert mig.final_replacement("https://ex.org/x#D", replaced) == "https://ex.org/x#E"
+    with pytest.raises(SystemExit, match="https://ex.org/x#A isReplacedBy more than one term"):
+        mig.final_replacement("https://ex.org/x#A", replaced)
+
+
+def test_deprecated_given_as_the_string_true_is_followed(tmp_path):
+    replaced = write_src(tmp_path, ':A owl:deprecated "true" ; dcterms:isReplacedBy :B .\n'
+                                   ':B owl:deprecated "false" ; dcterms:isReplacedBy :C .\n')
+    assert mig.final_replacement("https://ex.org/x#A", replaced) == "https://ex.org/x#B"
+
+
 def test_a_term_that_is_not_deprecated_is_not_followed(tmp_path):
     replaced = write_src(tmp_path, ":A dcterms:isReplacedBy :B .\n")
     assert mig.final_replacement("https://ex.org/x#A", replaced) == "https://ex.org/x#A"
 
 
 def test_the_inline_references_layout_rows_land_on_references_layout():
-    if CS + "inlineReferencesLayout" not in deprecated_in_src():
-        pytest.skip("adsym:inlineReferencesLayout is deprecated by #343 (PR #344); this runs once it is merged")
+    assert CS + "inlineReferencesLayout" in deprecated_in_src()
     pairs = dict(mig.mapping_pairs(ROOT))
     for old in (W3ID + "aec_drawing_metadata#inlineReferencesLayout", DM + "inlineReferencesLayout"):
         assert pairs[old] == CS + "referencesLayout"
