@@ -7,14 +7,14 @@ the first version of this profile ([#96](https://github.com/BuroHappoldMachineLe
 before `adiro_provenance` had the file and the page, the runs and steps of an extraction, text readings and step kinds.
 *(Amended in [Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
-The new terms named below are each added in their own pull request:
-`EntityLinking` ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)),
-`Inconclusive` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)),
-`NotAttempted` ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)),
-the wider `RegionDetection` and `FieldKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)),
-`ReferencedLayoutField` and `ReferencedDrawingField` ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)),
-`ReferenceMembersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)) and the layout field kinds
-([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)).
+Most of the newer terms named below are in the suite: the step kind `adprov:EntityLinking`
+([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)), the outcomes `adprov:Inconclusive` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) and `adprov:NotAttempted`
+([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:FieldKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)), and
+the field kinds `adsym:ReferencedLayoutField` and `adsym:ReferencedDrawingField` ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)) and
+`adsym:ReferenceIdentifiersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)). Three are still open: the layout field kinds
+([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), the field kind of a detection's type ([#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382), to be named `DetectedType`
+after [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)) and the property `looksFor`, by which a step names the class of region it
+looks for ([#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383)), which steps 5 and 7 will use.
 
 ## Two layers: the statements and the records they come from
 
@@ -77,8 +77,9 @@ UC-03 reuses these UC-01 terms unchanged:
    layouts or drawings, few in number, and reviewing them in the graph follows the UC-01 rule that conflicting assertions are
    surfaced, not merged. The answers of the models in step 8 have no mention to hang on; they stay in evidence.
 6. **The index is an input of the linking.** A linking step records with `prov:used` the version of the accepted index it
-   matched against, a `prov:Entity` with an IRI per version. When the index changes, the results that used an earlier version
-   can be found and linked again.
+   matched against, a `prov:Entity` with an IRI per version. Each version of the index records the version it revises with
+   `prov:wasRevisionOf`, so when the index changes, the results that used an earlier version are found by following that
+   chain, and linked again.
 7. **A layout is linked within the accepted drawing.** The step records with `prov:used` the accepted assertion of the drawing
    it linked within. If that assertion is later superseded, the layout results that depended on it can be found.
 8. **One match, two steps.** Where one operation both finds a mention and links it (steps 5 and 6), it is recorded as two
@@ -91,7 +92,7 @@ UC-03 reuses these UC-01 terms unchanged:
 10. **An abstention is an assertion about the whole reference.** When step 8 abstains it does not know how many layout numbers
     the reference has, so there is no member mention to hang an assertion on. One assertion is written about the reference
     (`assertedAbout` and `assertedBy` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the
-    field kind `ReferenceMembersField`, which is never promoted. Which references need review is then one query over the
+    field kind `adsym:ReferenceIdentifiersField`, which is never promoted. Which references need review is then one query over the
     graph, as a missing title-block field is in UC-01.
 11. **A detection that the models reject is reviewed in the graph.** When the detector finds a symbol and the two models of
     step 8 agree that it is not a reference symbol, the same kind of assertion is written about the symbol, with the outcome
@@ -122,6 +123,7 @@ flowchart LR
 @prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 @prefix ex: <https://example.org/adiro/uc03-profile#> .
 
 ex:step5 a adprov:InferenceMeta ; dcterms:isPartOf ex:run1 ;
@@ -141,7 +143,7 @@ ex:assertion1 a adprov:FieldAssertion ;
     adprov:hasInferenceMeta ex:step6 ;
     adprov:hasAcceptance adprov:Accepted ;
     adprov:acceptedBy ex:linker ;
-    adprov:acceptedUnder "https://example.org/rules/unique-match/1" .
+    adprov:acceptedUnder "https://example.org/rules/unique-match/1"^^xsd:anyURI .
 
 # written by the promotion query:
 ex:mention-S601 adsym:denotesDrawingSheet ex:drawing-S601 .
@@ -176,7 +178,7 @@ through one shared query fragment, kept in the UC-03 ORSD:
 
 - only an **accepted** negative excludes a symbol: a symbol the models reject stays a reference symbol until a person
   confirms it, and a query lists the ones waiting for review;
-- the fragment matches the outcome `NotFound` **and** the field kind `ReferenceMembersField`: not `Inconclusive` or `Failed`,
+- the fragment matches the outcome `NotFound` **and** the field kind `adsym:ReferenceIdentifiersField`: not `Inconclusive` or `Failed`,
   which do not say that the detection is wrong, and not the outcome alone, because a layout number that matched no layout is
   also a `NotFound` assertion about the same reference (convention 2);
 - a negative that a later accepted assertion supersedes is ignored, as the promotion query does.
