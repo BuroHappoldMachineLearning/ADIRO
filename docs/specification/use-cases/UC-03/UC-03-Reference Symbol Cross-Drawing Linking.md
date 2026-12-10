@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.16 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.17 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -409,7 +409,14 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.16 (current)
+### v0.17 (current)
+
+Changes from v0.16, made when the assertion terms of `adiro_provenance` were renamed so that they no longer presuppose a field ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)). MINOR: no entity, attribute, relation or competency question changes what it means.
+
+- **The provenance profile names the new terms**: `Assertion` (was `FieldAssertion`), `AssertionKind` (was `FieldKind`) and `hasAssertionKind` (was `assertsFieldKind`), in the step table, the reused terms, the example and its diagram. The old terms stay in `adiro_provenance`, deprecated and equivalent. The kinds of a reference (`ReferencedLayoutField`, `ReferencedDrawingField`, `ReferenceIdentifiersField`) keep their names: they are fields of a printed reference.
+- **`hasSource` replaces `assertedBy`** ([#400](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400)): the property that links an assertion to the drawing element its value rests on. "By" suggested an agent; the agent is recorded on the step. `hasSource` is a sub-property of `prov:wasDerivedFrom`. `assertedBy` stays in `adiro_provenance`, deprecated and equivalent. The provenance profile names it, and the rule that a layout target supersedes only one read from the same printed number reads both names.
+
+### v0.16 (previous)
 
 Change from v0.15, made when the provenance of UC-03 was aligned with UC-01 ([Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347), [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359)). MINOR: no entity, attribute, relation or competency question of this document changes; the requirements and questions that follow from the decided model are [#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360).
 
@@ -417,7 +424,7 @@ Change from v0.15, made when the provenance of UC-03 was aligned with UC-01 ([Di
 - **"Status of the checks"** in the profile no longer says the composition shapes are not implemented; they are, since [#168](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/168).
 - **The [three-layer model](design-notes/uc03-three-layer-model.md)** names the provenance terms and the record layer, the type assertions of detections included, in its table and its data path.
 
-### v0.15 (previous)
+### v0.15
 
 Changes from v0.14: the application profile for same-page references and bare drawing numbers ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). MINOR: no entity, attribute, relation or competency question changes; the profile adds no term.
 
