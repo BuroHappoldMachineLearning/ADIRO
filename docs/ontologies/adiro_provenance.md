@@ -403,10 +403,10 @@ What a [TextReading](#TextReading) read: a region, or a whole page (a [FilePage]
 
 ### looksFor {#looksFor}
 
-The class of region or thing a step of an extraction looks for, such as admeta:Titleblock or adsym:ReferenceSymbol, so that a page the step used and on which none was found can be read as searched for that class.
+The class of region or thing a step of an extraction looks for, so that a page the step used and on which none was found can be read as searched for that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#looksFor`
-- **Comment:** The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on [hasValueEntity](#hasValueEntity): a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections ([hasStepKind](#hasStepKind)).
+- **Comment:** Its value is, for example, admeta:Titleblock or adsym:ReferenceSymbol. The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on [hasValueEntity](#hasValueEntity): a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections ([hasStepKind](#hasStepKind)).
 - **Domain:** [Inference Meta](#InferenceMeta)
 
 ### supersedes {#supersedes}

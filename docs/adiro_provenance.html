@@ -2671,13 +2671,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The class of region or thing a step of an extraction looks for, such as admeta:Titleblock or adsym:ReferenceSymbol, so that a page the step used and on which none was found can be read as searched for that class.</p></td>
+              <td><p>The class of region or thing a step of an extraction looks for, so that a page the step used and on which none was found can be read as searched for that class.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on <a href="#hasValueEntity">hasValueEntity</a>: a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections (<a href="#hasStepKind">hasStepKind</a>).</p></td>
+              <td><p>Its value is, for example, admeta:Titleblock or adsym:ReferenceSymbol. The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on <a href="#hasValueEntity">hasValueEntity</a>: a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections (<a href="#hasStepKind">hasStepKind</a>).</p></td>
             </tr>
             <tr>
               <th>
