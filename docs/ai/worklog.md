@@ -1,3 +1,13 @@
+## 2026-12-10 - Triage the quality findings of the releases of 2026-12-10 ([#389](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/389))
+
+The first assessment of provenance 3.0.0, metadata 9.0.0, symbology 7.0.0 and the 5.0.2 modules (after #407 fixed the workflow, #406) left 44 findings untriaged; `config/quality_triage.json` now triages each, and the page is regenerated. The branch is based on `quality/next` (#410), whose results it triages, so merging it merges #410's results too.
+- fix: FOOPS! FIND2 (prefix in prefix.cc / LOV, #284), OM2, OM3, OM5_1 (header metadata, new issue #408; logo and source not applicable); OOPS! P04 for the property categories of discipline_core and facade and P30 (Discussion #409); P21 `OtherInsulation` (#87).
+- intentional: P11 (open domains and ranges, and the stubs), P10 (no disjointness, closed-world rules are shapes, #84), P02 and P31 on provenance (the deprecated FieldAssertion/FieldKind stubs, #390), P04 on provenance (PROV and ICDD stubs, the agents).
+- A `fix` may now link the Discussion deciding it while it is open (decided with the maintainer: an issue follows the decision): `tests/test_quality_assessment.py`, the page and issue text of `quality_assessment.py`, the triage file comment and AGENTS.md.
+- P20 (four facade classes) is gone in this run; the comment on #87 is corrected.
+- Verified: `tests/test_quality_assessment.py`; `quality_assessment.py report` leaves nothing untriaged.
+- Next: #408 (headers) and Discussion #409.
+
 ## 2026-12-10 - The quality assessment sets up Java without a Maven cache ([#406](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/406))
 
 The first run that assessed (after the release of provenance 3.0.0 and the others) failed in "Set up Java": `actions/setup-java` with `cache: maven` looks for a `pom.xml` in the checkout, and ADIRO has none (the OOPS! one is cloned later). Every earlier run passed only because the gate skipped the tools (no new release). The cache line is removed, with a comment, and `tests/test_quality_assessment.py` checks the step sets no cache.
