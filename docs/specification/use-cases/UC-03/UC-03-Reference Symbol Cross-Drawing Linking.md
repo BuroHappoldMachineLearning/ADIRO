@@ -173,6 +173,7 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
   target set. This does not add the graphical whole-sheet relation deferred in
   [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) or claim that a PDF hyperlink was emitted.
 - **Deferred: bare layout-identifier reference.** A layout identifier that is a complete reference by itself (for example a same-drawing "see detail 3") is a `LayoutIdentifierMention` but not yet a `ReferenceExpression`, so it has no class. A dedicated reference class for it, the layout counterpart of `StandaloneDrawingReference`, is deferred together with [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) and [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20).
+- **Bare drawing number: no target.** A drawing number printed on its own drawing without being part of a reference (an echo of the title block, a note that names the drawing itself) stays a `DrawingIdentifierMention` with no `denotesDrawingSheet`; "same page" is read from the drawing and its `FilePage`, never from the printed string. The rules of this profile are in the [semantic-references design note](design-notes/uc03-semantic-references.md#same-page-references-and-bare-drawing-numbers), and `data-validation/uc03-bare-mentions.shacl.ttl` warns when such a mention has a target ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). *(Added in [Unreleased](#10-version-history).)*
 
 ---
 
