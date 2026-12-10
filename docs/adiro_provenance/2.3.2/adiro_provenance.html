@@ -550,7 +550,7 @@ td {
               <th>
                 <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. Disjoint with <a href="#Entity">prov:Entity</a> in PROV-O - see prov:Entity above.</p></td>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. Disjoint with <a href="#Entity">prov:Entity</a> in PROV-O - see <a href="#Entity">prov:Entity</a> above.</p></td>
             </tr>
             <tr>
               <th>
@@ -694,7 +694,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A field-value claim (<a href="#FieldAssertion">FieldAssertion</a>, here) is one; a spatial localisation (a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, in adiro_geometry) is another. It exists so that <a href="#hasInferenceMeta">hasInferenceMeta</a> and <a href="#hasConfidence">hasConfidence</a> apply uniformly to any such product, not only to a field-value claim: a detected box is an inferred entity with its own producer and score, distinct from the confidence in the value read at that box. In PROV-O terms this is the <a href="#Entity">prov:Entity</a> an inference activity generated. The producing step can be a model or a person: a human annotation (a box drawn by hand, a field typed in) is an inference step performed by a person, recorded with <a href="#inferredBy">inferredBy</a> that person (an adprov:Person) and no <a href="#inferredWith">inferredWith</a>, and it carries a confidence only if one is given. A model's output and a person's label are told apart by who inferredBy is.</p></td>
+              <td><p>A field-value claim (<a href="#FieldAssertion">FieldAssertion</a>, here) is one; a spatial localisation (a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, in adiro_geometry) is another. It exists so that <a href="#hasInferenceMeta">hasInferenceMeta</a> and <a href="#hasConfidence">hasConfidence</a> apply uniformly to any such product, not only to a field-value claim: a detected box is an inferred entity with its own producer and score, distinct from the confidence in the value read at that box. In PROV-O terms this is the <a href="#Entity">prov:Entity</a> an inference activity generated. The producing step can be a model or a person: a human annotation (a box drawn by hand, a field typed in) is an inference step performed by a person, recorded with <a href="#inferredBy">inferredBy</a> that person (an adprov:Person) and no <a href="#inferredWith">inferredWith</a>, and it carries a confidence only if one is given. A model's output and a person's label are told apart by who <a href="#inferredBy">inferredBy</a> is.</p></td>
             </tr>
             <tr>
               <th>
@@ -900,7 +900,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the <a href="#Activity">prov:Activity</a> that produced the assertion, NOT a <a href="#Entity">prov:Entity</a>. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (<a href="#isPartOf">dcterms:isPartOf</a>), itself a prov:Activity; the <a href="#Configuration">Configuration</a> a step used (a prompt, rendering settings) is recorded with <a href="#used">prov:used</a>.</p></td>
+              <td><p>Modelled as a separate object so several assertions can share one inference record and so provenance can be added without touching the value. Analogous to DANO's DrawingElementMeta, but aligned to PROV-O: this is the <a href="#Activity">prov:Activity</a> that produced the assertion, NOT a <a href="#Entity">prov:Entity</a>. PROV-O declares those two owl:disjointWith, so the distinction is load-bearing rather than stylistic. In an extraction run, each step (detecting a region, reading text, extracting fields) is an InferenceMeta with the model that step used, and is part of the run (<a href="#isPartOf">dcterms:isPartOf</a>), itself a <a href="#Activity">prov:Activity</a>; the <a href="#Configuration">Configuration</a> a step used (a prompt, rendering settings) is recorded with <a href="#used">prov:used</a>.</p></td>
             </tr>
             <tr>
               <th>
@@ -1930,7 +1930,7 @@ td {
               <th>
                 <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Entity">prov:Entity</a>, rdfs:range prov:Entity). ADIRO uses it between two <a href="#DrawingFile">DrawingFile</a>s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a <a href="#sourceLocation">sourceLocation</a>.</p></td>
+              <td><p>Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain <a href="#Entity">prov:Entity</a>, rdfs:range <a href="#Entity">prov:Entity</a>). ADIRO uses it between two <a href="#DrawingFile">DrawingFile</a>s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a <a href="#sourceLocation">sourceLocation</a>.</p></td>
             </tr>
           </table>
         </div>
@@ -2065,7 +2065,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Distinct from <a href="#assertedBy">assertedBy</a>, which records where the claim was read FROM: a drawn-by name is read from a title-block region (assertedBy) but is a claim about a particular <a href="../../adiro_drawing_metadata.html#DrawingRevision">DrawingRevision</a> (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, <a href="#mapsToFieldProperty">mapsToFieldProperty</a> names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per field kind - <a href="../../adiro_drawing_metadata.html#Titleblock">Titleblock</a>, <a href="../../adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>, DrawingRevision, <a href="../../adiro_drawing_metadata.html#DrawingPackage">DrawingPackage</a>, <a href="../../adiro_drawing_metadata.html#Project">Project</a> - and a narrower range would entail those subjects are of a type they are not.</p></td>
+              <td><p>Distinct from <a href="#assertedBy">assertedBy</a>, which records where the claim was read FROM: a drawn-by name is read from a title-block region (<a href="#assertedBy">assertedBy</a>) but is a claim about a particular <a href="../../adiro_drawing_metadata.html#DrawingRevision">DrawingRevision</a> (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, <a href="#mapsToFieldProperty">mapsToFieldProperty</a> names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per field kind - <a href="../../adiro_drawing_metadata.html#Titleblock">Titleblock</a>, <a href="../../adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>, <a href="../../adiro_drawing_metadata.html#DrawingRevision">DrawingRevision</a>, <a href="../../adiro_drawing_metadata.html#DrawingPackage">DrawingPackage</a>, <a href="../../adiro_drawing_metadata.html#Project">Project</a> - and a narrower range would entail those subjects are of a type they are not.</p></td>
             </tr>
             <tr>
               <th>
@@ -3865,7 +3865,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>On a <a href="#FieldKind">FieldKind</a>, the ADIRO property that an accepted assertion of this kind (<a href="#hasAcceptance">hasAcceptance</a> Accepted) that has a value is promoted to, on the subject of the assertion (<a href="#assertedAbout">assertedAbout</a>).</p></td>
+              <td><p>On a <a href="#FieldKind">FieldKind</a>, the ADIRO property that an accepted assertion of this kind (<a href="#hasAcceptance">hasAcceptance</a> <a href="../../ontologies/adiro_provenance/2.3.2/#Accepted">Accepted</a>) that has a value is promoted to, on the subject of the assertion (<a href="#assertedAbout">assertedAbout</a>).</p></td>
             </tr>
             <tr>
               <th>
