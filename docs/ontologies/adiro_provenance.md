@@ -355,7 +355,7 @@ What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is: one 
 For object-valued field kinds, the entity that is the asserted value - e.g. a [Person](#Person) or [Organisation](#Organisation).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasValueEntity`
-- **Comment:** Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of [TypeField](#TypeField), whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).
+- **Comment:** Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of [DetectedType](#DetectedType), whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### inferredBy {#inferredBy}
@@ -674,10 +674,10 @@ On a [FieldKind](#FieldKind): the type of its value, a datatype (such as xsd:str
 
 ### mapsToFieldProperty {#mapsToFieldProperty}
 
-On a [FieldKind](#FieldKind), the ADIRO property that an accepted assertion of this kind ([hasAcceptance](#hasAcceptance) Accepted) that has a value is promoted to, on the subject of the assertion ([assertedAbout](#assertedAbout)).
+On a [FieldKind](#FieldKind), the property that an accepted assertion of this kind ([hasAcceptance](#hasAcceptance) Accepted) that has a value is promoted to, on the subject of the assertion ([assertedAbout](#assertedAbout)): an ADIRO property, or rdf:type for [DetectedType](#DetectedType).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#mapsToFieldProperty`
-- **Comment:** For example, ?a [assertedAbout](#assertedAbout) ?s ; [assertsFieldKind](#assertsFieldKind) ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of that property is the class of the subject, such as [Titleblock](adiro_drawing_metadata.md#Titleblock) for [assertsClient](adiro_drawing_metadata.md#assertsClient) or [Project](adiro_drawing_metadata.md#Project) for [projectNumber](adiro_drawing_metadata.md#projectNumber). Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning.
+- **Comment:** For example, ?a [assertedAbout](#assertedAbout) ?s ; [assertsFieldKind](#assertsFieldKind) ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of an ADIRO property it names is the class of the subject, such as [Titleblock](adiro_drawing_metadata.md#Titleblock) for [assertsClient](adiro_drawing_metadata.md#assertsClient) or [Project](adiro_drawing_metadata.md#Project) for [projectNumber](adiro_drawing_metadata.md#projectNumber). When it names rdf:type, as for [DetectedType](#DetectedType), the value is the class that the subject becomes an individual of. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning.
 
 ## Named Individuals
 
@@ -792,12 +792,12 @@ A step that reads the text of a region or of a whole page, as it is printed, int
 
 Concepts in no scheme of this ontology.
 
-#### Type Field {#TypeField}
+#### Detected Type {#DetectedType}
 
 The field kind of an assertion that the entity it is about ([assertedAbout](#assertedAbout)) is an individual of a class, the class being the assertion's value ([hasValueEntity](#hasValueEntity)); an accepted assertion of this kind is promoted to rdf:type.
 
-- **IRI:** `https://w3id.org/adiro/adiro_provenance#TypeField`
-- **Comment:** Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an [InferredEntity](#InferredEntity), and the box itself is not given the detected class. The value is a named class of the suite, never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome ([hasOutcome](#hasOutcome)) and no value. An uncertain detection may keep its runner-up class as a second, [Pending](#Pending) assertion. A later step that reads detected types reads the assertions that are [Accepted](#Accepted) or Pending. The kind is kept out of every field-kind scheme, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is, so an extraction never looks for it on a drawing.
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#DetectedType`
+- **Comment:** Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an [InferredEntity](#InferredEntity), and the box itself is not given the detected class. The value is a named class of the suite, recorded with [hasValueEntity](#hasValueEntity) only, never with [hasLiteralValue](#hasLiteralValue) (a class name written as a literal is not a type), and never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome ([hasOutcome](#hasOutcome)) and no value. An uncertain detection may keep its runner-up class as a second, [Pending](#Pending) assertion. A later step that reads detected types reads the assertions that are [Accepted](#Accepted) or Pending. The kind is kept out of every field-kind scheme, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is, so an extraction never looks for it on a drawing.
 - **Type:** [Field Kind](#FieldKind)
 - **expectedRange:** `owl:Class`
 - **mapsToFieldProperty:** `rdf:type`

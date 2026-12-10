@@ -2155,7 +2155,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Used instead of <a href="#hasLiteralValue">hasLiteralValue</a> when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of <a href="ontologies/adiro_provenance/#TypeField">TypeField</a>, whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).</p></td>
+              <td><p>Used instead of <a href="#hasLiteralValue">hasLiteralValue</a> when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of <a href="ontologies/adiro_provenance/#DetectedType">DetectedType</a>, whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).</p></td>
             </tr>
             <tr>
               <th>
@@ -3919,13 +3919,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>On a <a href="#FieldKind">FieldKind</a>, the ADIRO property that an accepted assertion of this kind (<a href="#hasAcceptance">hasAcceptance</a> Accepted) that has a value is promoted to, on the subject of the assertion (<a href="#assertedAbout">assertedAbout</a>).</p></td>
+              <td><p>On a <a href="#FieldKind">FieldKind</a>, the property that an accepted assertion of this kind (<a href="#hasAcceptance">hasAcceptance</a> Accepted) that has a value is promoted to, on the subject of the assertion (<a href="#assertedAbout">assertedAbout</a>): an ADIRO property, or rdf:type for <a href="ontologies/adiro_provenance/#DetectedType">DetectedType</a>.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, ?a <a href="#assertedAbout">assertedAbout</a> ?s ; <a href="#assertsFieldKind">assertsFieldKind</a> ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of that property is the class of the subject, such as <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> for <a href="adiro_drawing_metadata.html#assertsClient">assertsClient</a> or <a href="adiro_drawing_metadata.html#Project">Project</a> for <a href="adiro_drawing_metadata.html#projectNumber">projectNumber</a>. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning.</p></td>
+              <td><p>For example, ?a <a href="#assertedAbout">assertedAbout</a> ?s ; <a href="#assertsFieldKind">assertsFieldKind</a> ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of an ADIRO property it names is the class of the subject, such as <a href="adiro_drawing_metadata.html#Titleblock">Titleblock</a> for <a href="adiro_drawing_metadata.html#assertsClient">assertsClient</a> or <a href="adiro_drawing_metadata.html#Project">Project</a> for <a href="adiro_drawing_metadata.html#projectNumber">projectNumber</a>. When it names rdf:type, as for <a href="ontologies/adiro_provenance/#DetectedType">DetectedType</a>, the value is the class that the subject becomes an individual of. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning.</p></td>
             </tr>
           </table>
         </div>
