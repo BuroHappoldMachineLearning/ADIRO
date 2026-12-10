@@ -51,8 +51,8 @@
 :Grid rdf:type owl:Class;
     rdfs:subClassOf admeta:DrawingElement;
     rdfs:label "Grid";
-    skos:definition "A grid line or grid system used for alignment and reference in architectural drawings."@en;
-    rdfs:comment "Not the grid reference system of ISO 5457:1999 §4.4, which divides the sheet into lettered and numbered fields; Grid is about the building's grid, not the sheet's.";
+    skos:definition "A grid line or grid system used for alignment and reference."@en;
+    rdfs:comment "Grids are typical of architectural drawings. Not the grid reference system of ISO 5457:1999 §4.4, which divides the sheet into lettered and numbered fields; Grid is about the building's grid, not the sheet's.";
     admeta:exampleImage img:Grid_01.png;
     admeta:isComputerVisionLabel "true"^^xsd:boolean.
 
@@ -97,8 +97,8 @@
 :StandaloneDrawingReference rdf:type owl:Class;
     rdfs:subClassOf :DrawingIdentifierMention, :ReferenceExpression;
     rdfs:label "Standalone Drawing Reference";
-    skos:definition "A drawing-identifier occurrence that itself constitutes a complete reference to a drawing. An entry naming a drawing in a drawing index is one."@en;
-    rdfs:comment "One individual is both the DrawingIdentifierMention and the ReferenceExpression: no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard.";
+    skos:definition "A drawing-identifier occurrence that itself constitutes a complete reference to a drawing."@en;
+    rdfs:comment "An entry naming a drawing in a drawing index is one. One individual is both the DrawingIdentifierMention and the ReferenceExpression: no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard.";
     admeta:exampleImage img:StandaloneDrawingReference_02.png;
     admeta:exampleImage img:StandaloneDrawingReference_03.png;
     admeta:exampleImage img:StandaloneDrawingReference_04.png;

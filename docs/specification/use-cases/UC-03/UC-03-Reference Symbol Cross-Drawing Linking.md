@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.14 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.15 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -173,6 +173,7 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
   target set. This does not add the graphical whole-sheet relation deferred in
   [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) or claim that a PDF hyperlink was emitted.
 - **Deferred: bare layout-identifier reference.** A layout identifier that is a complete reference by itself (for example a same-drawing "see detail 3") is a `LayoutIdentifierMention` but not yet a `ReferenceExpression`, so it has no class. A dedicated reference class for it, the layout counterpart of `StandaloneDrawingReference`, is deferred together with [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) and [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20).
+- **Bare drawing number: no target.** A drawing number printed on its own drawing without being part of a reference (an echo of the title block, a note that names the drawing itself) stays a `DrawingIdentifierMention` with no `denotesDrawingSheet`; "same page" is read from the drawing and its `FilePage`, never from the printed string. The rules of this profile are in the [semantic-references design note](design-notes/uc03-semantic-references.md#same-page-references-and-bare-drawing-numbers), and `data-validation/uc03-bare-mentions.shacl.ttl` warns when such a mention has a target ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). *(Added in [v0.15](#10-version-history).)*
 
 ---
 
@@ -408,7 +409,14 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.14 (current)
+### v0.15 (current)
+
+Changes from v0.14: the application profile for same-page references and bare drawing numbers ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). MINOR: no entity, attribute, relation or competency question changes; the profile adds no term.
+
+- **A bare drawing number has no target** (FR 8): a drawing number printed on its own drawing outside any reference stays a `DrawingIdentifierMention` with no `denotesDrawingSheet`, and "same page" is read from the drawing and its `FilePage`, not from the printed string. `data-validation/uc03-bare-mentions.shacl.ttl` warns when such a mention has a target.
+- **The semantic-references design note** gains the section "Same-page references and bare drawing numbers": a reference to the same drawing or page is an ordinary reference, a bare drawing number is kept as a mention only, "same page" is read from identities, and composition, linking and delivery stay separate. Synthetic examples of each case are in `uc03-profile-examples.ttl`, checked by `tests/test_uc03_profile_examples.py`.
+
+### v0.14 (previous)
 
 Change from v0.13: one property states the target Layout of every reference ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)). MAJOR in substance (a relation is re-scoped and another deprecated); the number stays in the 0.x series because the document is still a draft.
 
@@ -417,7 +425,7 @@ Change from v0.13: one property states the target Layout of every reference ([#3
 - **The CQ 2.1 query of §5 types `?sym` as a `ReferenceSymbol`**: with the wider domain, the untyped query would also return an inline reference whose accepted target is the same Layout, while CQ 2.1 asks for the symbol.
 - No competency question changes: CQ 4.2 asks the same question, answered with one property instead of two, and CQ 2.1 still asks for the symbol.
 
-### v0.13 (previous)
+### v0.13
 
 Corrections from v0.12, found in a consistency sweep of the documentation ([#306](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/306)). MINOR: no entity, attribute, relation or competency question changes.
 

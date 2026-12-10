@@ -149,6 +149,36 @@ Rejected or ambiguous target candidates stay in evidence. These are application-
 not OWL geometry cardinality axioms. Geometry roles remain tracked in
 [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93).
 
+## Same-page references and bare drawing numbers
+
+These rules of the application profile come from [#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)
+and Q2 of [Discussion #347](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/347). They add no term.
+*(Added in [UC-03 v0.15](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
+
+- **A reference to the same drawing or the same page is an ordinary reference.** A marker that points to another layout of
+  the drawing it is drawn on is a `ReferenceSymbol`, usually with no `DrawingIdentifierMention`; an inline or standalone
+  reference is typed by its form, wherever its target is. No same-page subclass is needed.
+- **A bare drawing number is kept as a mention only.** A drawing number printed on its own drawing without being part of a
+  reference (an echo of the title block, a note that names the drawing itself) is a `DrawingIdentifierMention` with no
+  `denotesDrawingSheet` and no navigation link. The linking step leaves it out by design: that is to be stated once in the step's
+  `adprov:Configuration`, not as an assertion per mention, so it is not `NotAttempted`; the
+  [provenance profile](uc03-provenance-profile.md) does not state it yet, and
+  [#359](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/359)
+  ([#368](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/368)) adds it. That no parent expression was found does not make it a
+  `StandaloneDrawingReference`.
+- **"Same page" is read from identities, never from the printed string.** A mention is on the page of the drawing that
+  contains it (through its layout), and that drawing `isOnPage` a `FilePage` of one file. Two drawings that print the same
+  number in two files, or in two issues of a set, are two drawings, so a mention on one is not on the page of the other.
+- **Composition, linking and delivery stay separate.** A reference keeps its composition when a target is missing; a partly
+  resolved inline reference has an edge only for the members whose target was accepted; an ambiguous number has no edge
+  until a person chooses among the candidates. A target edge does not prove that a link was written into a PDF
+  ([#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93)).
+
+`data-validation/uc03-bare-mentions.shacl.ttl` warns when a bare drawing number on its own page has a target anyway. The
+synthetic examples in [`uc03-profile-examples.ttl`](../uc03-profile-examples.ttl) show each case (a graphical reference to
+another page, a marker to the same drawing, a partly resolved inline reference, an unresolved one, an ambiguous one, and bare
+numbers in two files that print the same number); `tests/test_uc03_profile_examples.py` checks them.
+
 ## Related terms and deliberate limits
 
 - `admeta:TextualNote.refersToDrawingId` stores an identifier string on a free-form note. A
