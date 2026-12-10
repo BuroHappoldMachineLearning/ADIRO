@@ -38,8 +38,8 @@ def promotion_query() -> str:
 ])
 def test_each_target_kind_maps_to_its_edge_and_takes_an_entity(kind, prop, value_class):
     graph = modules()
-    assert (kind, RDF.type, PROV.FieldKind) in graph
-    assert graph.value(kind, PROV.mapsToFieldProperty) == prop
+    assert (kind, RDF.type, PROV.AssertionKind) in graph
+    assert graph.value(kind, PROV.mapsToProperty) == prop
     assert graph.value(kind, PROV.expectedRange) == value_class
     assert not list(graph.objects(kind, SKOS.inScheme)), "linked, not looked for: in no scheme"
 
@@ -57,22 +57,22 @@ DATA = """
 :reference a adsym:InlineLayoutDrawingReference ; admeta:contains :drawingNumber , :three , :four .
 :drawingNumber a adsym:DrawingIdentifierMention . :three a adsym:LayoutIdentifierMention . :four a adsym:LayoutIdentifierMention .
 :standalone a adsym:StandaloneDrawingReference .
-:toDrawing a adprov:FieldAssertion ; adprov:assertedAbout :drawingNumber ; adprov:assertedBy :drawingNumber ;
-    adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasValueEntity :S601 ;
+:toDrawing a adprov:Assertion ; adprov:assertedAbout :drawingNumber ; adprov:hasSource :drawingNumber ;
+    adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasValueEntity :S601 ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:toThree a adprov:FieldAssertion ; adprov:assertedAbout :reference ; adprov:assertedBy :three ;
-    adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ;
+:toThree a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :three ;
+    adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:toThreeCorrected a adprov:FieldAssertion ; adprov:assertedAbout :reference ; adprov:assertedBy :three ;
-    adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3 ; adprov:supersedes :toThree ;
+:toThreeCorrected a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :three ;
+    adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3 ; adprov:supersedes :toThree ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
-:toFour a adprov:FieldAssertion ; adprov:assertedAbout :reference ; adprov:assertedBy :four ;
-    adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-4 ;
+:toFour a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :four ;
+    adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-4 ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
-:candidate a adprov:FieldAssertion ; adprov:assertedAbout :reference ; adprov:assertedBy :four ;
-    adprov:assertsFieldKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ; adprov:hasAcceptance adprov:Pending .
-:noMatch a adprov:FieldAssertion ; adprov:assertedAbout :standalone ; adprov:assertedBy :standalone ;
-    adprov:assertsFieldKind adsym:ReferencedDrawingField ; adprov:hasOutcome adprov:NotFound ;
+:candidate a adprov:Assertion ; adprov:assertedAbout :reference ; adprov:hasSource :four ;
+    adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :S601-3b ; adprov:hasAcceptance adprov:Pending .
+:noMatch a adprov:Assertion ; adprov:assertedAbout :standalone ; adprov:hasSource :standalone ;
+    adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasOutcome adprov:NotFound ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linkingRule .
 """
 

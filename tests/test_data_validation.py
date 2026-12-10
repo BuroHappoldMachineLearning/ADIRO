@@ -261,42 +261,42 @@ def check_assertions(body):
 
 
 def test_an_assertion_with_a_value_or_with_an_outcome_conforms():
-    assert check_assertions(':a a adprov:FieldAssertion ; adprov:hasLiteralValue "J. Smith" .\n') == []
-    assert check_assertions(":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotPrinted .\n") == []
-    assert check_assertions(":a a adprov:FieldAssertion .\n") == []  # still being filled in
+    assert check_assertions(':a a adprov:Assertion ; adprov:hasLiteralValue "J. Smith" .\n') == []
+    assert check_assertions(":a a adprov:Assertion ; adprov:hasOutcome adprov:NotPrinted .\n") == []
+    assert check_assertions(":a a adprov:Assertion .\n") == []  # still being filled in
 
 
 def test_an_assertion_with_both_a_value_and_an_outcome_is_reported():
-    both = ':a a adprov:FieldAssertion ; adprov:hasLiteralValue "J. Smith" ; adprov:hasOutcome adprov:Empty .\n'
+    both = ':a a adprov:Assertion ; adprov:hasLiteralValue "J. Smith" ; adprov:hasOutcome adprov:Empty .\n'
     assert [r["message"] for r in check_assertions(both)] == ["An assertion has a value or an outcome, never both."]
-    entity = ":a a adprov:FieldAssertion ; adprov:hasValueEntity :p ; adprov:hasOutcome adprov:Illegible .\n"
+    entity = ":a a adprov:Assertion ; adprov:hasValueEntity :p ; adprov:hasOutcome adprov:Illegible .\n"
     assert len(check_assertions(entity)) == 1
 
 
 def test_an_accepted_assertion_needs_an_agent_and_a_pending_one_does_not():
-    assert [r["message"] for r in check_assertions(":a a adprov:FieldAssertion ; adprov:hasAcceptance adprov:Accepted .\n")] == [
+    assert [r["message"] for r in check_assertions(":a a adprov:Assertion ; adprov:hasAcceptance adprov:Accepted .\n")] == [
         "An accepted assertion has an acceptedBy."]
-    assert check_assertions(":a a adprov:FieldAssertion ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .\n") == []
-    assert check_assertions(":a a adprov:FieldAssertion ; adprov:hasAcceptance adprov:Pending .\n") == []
-    assert check_assertions(":a a adprov:FieldAssertion ; adprov:hasAcceptance adprov:Rejected .\n") == []
+    assert check_assertions(":a a adprov:Assertion ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .\n") == []
+    assert check_assertions(":a a adprov:Assertion ; adprov:hasAcceptance adprov:Pending .\n") == []
+    assert check_assertions(":a a adprov:Assertion ; adprov:hasAcceptance adprov:Rejected .\n") == []
 
 
 def test_a_superseding_assertion_is_about_the_same_subject_and_kind():
-    same = """:old a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k .
-:new a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:supersedes :old .
+    same = """:old a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k .
+:new a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:supersedes :old .
 """
     assert check_assertions(same) == []
-    other_kind = same.replace(":new a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k",
-                              ":new a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :other")
-    assert [r["message"] for r in check_assertions(other_kind)] == ["An assertion supersedes another about the same subject and the same field kind."]
-    other_subject = same.replace(":new a adprov:FieldAssertion ; adprov:assertedAbout :d", ":new a adprov:FieldAssertion ; adprov:assertedAbout :e")
+    other_kind = same.replace(":new a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k",
+                              ":new a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :other")
+    assert [r["message"] for r in check_assertions(other_kind)] == ["An assertion supersedes another about the same subject and the same kind."]
+    other_subject = same.replace(":new a adprov:Assertion ; adprov:assertedAbout :d", ":new a adprov:Assertion ; adprov:assertedAbout :e")
     assert len(check_assertions(other_subject)) == 1
 
 
 def test_an_assertion_does_not_supersede_itself_through_a_chain():
-    chain = """:a a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k .
-:b a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:supersedes :a .
-:c a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:supersedes :b .
+    chain = """:a a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k .
+:b a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:supersedes :a .
+:c a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:supersedes :b .
 """
     assert check_assertions(chain) == []
     cycle = chain + ":a adprov:supersedes :c .\n"
@@ -312,35 +312,35 @@ OUTCOME = "An outcome is Empty, Illegible, NotPrinted, NotFound, Failed, Inconcl
 
 
 def test_an_assertion_accepted_and_rejected_is_reported_even_with_an_agent():
-    both = (':a a adprov:FieldAssertion ; adprov:hasLiteralValue "Ground Floor Plan" ;'
+    both = (':a a adprov:Assertion ; adprov:hasLiteralValue "Ground Floor Plan" ;'
             " adprov:hasAcceptance adprov:Accepted , adprov:Rejected ; adprov:acceptedBy :reviewer .\n")
     assert messages_of(both) == ["An assertion has at most one acceptance status."]
 
 
 def test_an_assertion_with_two_outcomes_is_reported():
-    assert messages_of(":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotPrinted , adprov:Illegible .\n") == [
+    assert messages_of(":a a adprov:Assertion ; adprov:hasOutcome adprov:NotPrinted , adprov:Illegible .\n") == [
         "An assertion has at most one outcome."]
 
 
 def test_a_status_or_an_outcome_outside_its_list_is_reported():
-    assert messages_of(":a a adprov:FieldAssertion ; adprov:hasAcceptance :Acceptted .\n") == [STATUS]
-    assert messages_of(':a a adprov:FieldAssertion ; adprov:hasAcceptance "Accepted" .\n') == [STATUS]
-    assert messages_of(":a a adprov:FieldAssertion ; adprov:hasAcceptance adprov:NotPrinted .\n") == [STATUS]  # an outcome
-    assert messages_of(":a a adprov:FieldAssertion ; adprov:hasOutcome :NotPrnted .\n") == [OUTCOME]
-    assert messages_of(':a a adprov:FieldAssertion ; adprov:hasOutcome "NotPrinted" .\n') == [OUTCOME]
-    assert messages_of(":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:Rejected .\n") == [OUTCOME]  # a status
+    assert messages_of(":a a adprov:Assertion ; adprov:hasAcceptance :Acceptted .\n") == [STATUS]
+    assert messages_of(':a a adprov:Assertion ; adprov:hasAcceptance "Accepted" .\n') == [STATUS]
+    assert messages_of(":a a adprov:Assertion ; adprov:hasAcceptance adprov:NotPrinted .\n") == [STATUS]  # an outcome
+    assert messages_of(":a a adprov:Assertion ; adprov:hasOutcome :NotPrnted .\n") == [OUTCOME]
+    assert messages_of(':a a adprov:Assertion ; adprov:hasOutcome "NotPrinted" .\n') == [OUTCOME]
+    assert messages_of(":a a adprov:Assertion ; adprov:hasOutcome adprov:Rejected .\n") == [OUTCOME]  # a status
 
 
 def test_each_allowed_status_and_outcome_conforms():
     for status in ("Pending", "Rejected"):
-        assert check_assertions(f':a a adprov:FieldAssertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:{status} .\n') == []
-    accepted = ':a a adprov:FieldAssertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:Accepted'
+        assert check_assertions(f':a a adprov:Assertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:{status} .\n') == []
+    accepted = ':a a adprov:Assertion ; adprov:hasLiteralValue "X" ; adprov:hasAcceptance adprov:Accepted'
     assert check_assertions(accepted + " ; adprov:acceptedBy :reviewer .\n") == []
     assert messages_of(accepted + " .\n") == ["An accepted assertion has an acceptedBy."]
     for outcome in ("Empty", "Illegible", "NotPrinted", "NotFound", "Failed", "Inconclusive", "NotAttempted"):
         # a NotAttempted assertion's step names the assertion it depended on (below)
-        step = " ; adprov:hasInferenceMeta :s .\n:s <http://www.w3.org/ns/prov#used> :b .\n:b a adprov:FieldAssertion" if outcome == "NotAttempted" else ""
-        assert check_assertions(f":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:{outcome} ; adprov:hasAcceptance adprov:Pending{step} .\n") == []
+        step = " ; adprov:hasInferenceMeta :s .\n:s <http://www.w3.org/ns/prov#used> :b .\n:b a adprov:Assertion" if outcome == "NotAttempted" else ""
+        assert check_assertions(f":a a adprov:Assertion ; adprov:hasOutcome adprov:{outcome} ; adprov:hasAcceptance adprov:Pending{step} .\n") == []
 
 
 # --- a NotAttempted assertion names the assertion it depended on (#353): a warning ---------------------------------------
@@ -352,17 +352,17 @@ NOT_ATTEMPTED = "A NotAttempted assertion's step records the assertion it depend
     ":s adprov:inferredFrom :drawingNumber .\n",  # its sub-property
 ])
 def test_a_not_attempted_assertion_whose_step_used_another_assertion_conforms(step):
-    body = (":layoutNumber a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
-            ':drawingNumber a adprov:FieldAssertion ; adprov:hasLiteralValue "A101" .\n:config a adprov:Configuration ; adprov:configurationContent "{}" .\n' + step)
+    body = (":layoutNumber a adprov:Assertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
+            ':drawingNumber a adprov:Assertion ; adprov:hasLiteralValue "A101" .\n:config a adprov:Configuration ; adprov:configurationContent "{}" .\n' + step)
     assert check_assertions(PROV + body) == []
 
 
 @pytest.mark.parametrize("body", [
-    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted .\n",  # no step
+    ":a a adprov:Assertion ; adprov:hasOutcome adprov:NotAttempted .\n",  # no step
     # a step that used only its configuration: a value left out by design reads like this, and gets no assertion
-    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
+    ":a a adprov:Assertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n"
     ':s prov:used :config .\n:config a adprov:Configuration ; adprov:configurationContent "{}" .\n',
-    ":a a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n:s prov:used :a .\n",  # itself
+    ":a a adprov:Assertion ; adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s .\n:s prov:used :a .\n",  # itself
 ])
 def test_a_not_attempted_assertion_that_names_no_assertion_it_depended_on_is_a_warning(body):
     assert [(r["severity"], r["message"]) for r in check_assertions(PROV + body)] == [("Warning", NOT_ATTEMPTED)]
@@ -370,11 +370,11 @@ def test_a_not_attempted_assertion_that_names_no_assertion_it_depended_on_is_a_w
 
 def test_different_assertions_about_one_field_may_disagree():
     # disagreement or history is kept as separate assertions, each with its own current status
-    two = """:a1 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:hasLiteralValue "Plan" ;
+    two = """:a1 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:hasLiteralValue "Plan" ;
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:hasOutcome adprov:Illegible ;
+:a2 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:hasOutcome adprov:Illegible ;
     adprov:hasAcceptance adprov:Rejected .
-:a3 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind :k ; adprov:hasOutcome adprov:NotPrinted .
+:a3 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:hasOutcome adprov:NotPrinted .
 """
     assert check_assertions(two) == []
 
@@ -382,11 +382,11 @@ def test_different_assertions_about_one_field_may_disagree():
 def test_the_cli_reports_the_cases_of_the_issue(tmp_path, capsys):
     data = tmp_path / "assertion-cases.ttl"
     data.write_text(PREFIXES + APROV + """
-:bothStatuses a adprov:FieldAssertion ; adprov:assertedAbout :drawing ; adprov:hasLiteralValue "Ground Floor Plan" ;
+:bothStatuses a adprov:Assertion ; adprov:assertedAbout :drawing ; adprov:hasLiteralValue "Ground Floor Plan" ;
     adprov:hasAcceptance adprov:Accepted , adprov:Rejected ; adprov:acceptedBy :reviewer .
-:bothOutcomes a adprov:FieldAssertion ; adprov:hasOutcome adprov:NotPrinted , adprov:Illegible .
-:unknownStatus a adprov:FieldAssertion ; adprov:hasAcceptance :Acceptted .
-:unknownOutcome a adprov:FieldAssertion ; adprov:hasOutcome :NotPrnted .
+:bothOutcomes a adprov:Assertion ; adprov:hasOutcome adprov:NotPrinted , adprov:Illegible .
+:unknownStatus a adprov:Assertion ; adprov:hasAcceptance :Acceptted .
+:unknownOutcome a adprov:Assertion ; adprov:hasOutcome :NotPrnted .
 """, encoding="utf-8")
     assert vd.main([str(data)]) == 1
     out = capsys.readouterr().out
@@ -400,7 +400,7 @@ def test_the_cli_reports_the_cases_of_the_issue(tmp_path, capsys):
 # themselves. The shape finds a type assertion by its mapping to rdf:type, not by the kind's name.
 TYPE_FIELD = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-adprov:DetectedType a adprov:FieldKind ; adprov:mapsToFieldProperty rdf:type .
+adprov:DetectedType a adprov:AssertionKind ; adprov:mapsToProperty rdf:type .
 """
 NOT_A_CLASS = "The value of a type assertion is a class declared in the current ADIRO modules: {} is not."
 A_LITERAL = "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {} is a literal."
@@ -408,7 +408,7 @@ DEPRECATED = "The value of a type assertion, {}, is a deprecated class: use {}."
 
 
 def type_assertion(value, node=":t", extra=""):
-    return TYPE_FIELD + f"{node} a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasValueEntity {value} {extra}.\n"
+    return TYPE_FIELD + f"{node} a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity {value} {extra}.\n"
 
 
 def test_a_type_assertion_whose_value_is_a_class_of_the_suite_conforms():
@@ -445,7 +445,7 @@ def test_the_data_cannot_declare_a_class_of_the_suite(value, iri):
 
 
 def test_a_type_assertion_with_a_literal_value_is_reported():
-    literal = TYPE_FIELD + ':t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasLiteralValue "ReferenceSymbol" .\n'
+    literal = TYPE_FIELD + ':t a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "ReferenceSymbol" .\n'
     results = check_assertions(literal)
     assert [(r["severity"], r["message"]) for r in results] == [("Violation", A_LITERAL.format("ReferenceSymbol"))]
 
@@ -453,11 +453,11 @@ def test_a_type_assertion_with_a_literal_value_is_reported():
 def test_a_rejected_type_assertion_is_not_checked():
     # a reviewer rejects a misspelt guess and records the corrected one, which supersedes it
     data = (type_assertion("adsym:ReferenceSymbl", ":bad", "; adprov:hasAcceptance adprov:Rejected ")
-            + ":good a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ;"
+            + ":good a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ;"
             " adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer ;"
             " adprov:supersedes :bad .\n")
     assert check_assertions(data) == []
-    literal = TYPE_FIELD + ':t a adprov:FieldAssertion ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasLiteralValue "x" ; adprov:hasAcceptance adprov:Rejected .\n'
+    literal = TYPE_FIELD + ':t a adprov:Assertion ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "x" ; adprov:hasAcceptance adprov:Rejected .\n'
     assert check_assertions(literal) == []
 
 
@@ -475,7 +475,7 @@ def test_a_deprecated_class_as_the_value_is_a_warning_naming_its_replacement():
 
 def test_only_an_assertion_promoted_to_rdf_type_is_checked():
     # a field kind promoted to another property may take an individual as its value
-    other = ":k a adprov:FieldKind ; adprov:mapsToFieldProperty admeta:assertsClient .\n:a a adprov:FieldAssertion ; adprov:assertsFieldKind :k ; adprov:hasValueEntity :acme .\n"
+    other = ":k a adprov:AssertionKind ; adprov:mapsToProperty admeta:assertsClient .\n:a a adprov:Assertion ; adprov:hasAssertionKind :k ; adprov:hasValueEntity :acme .\n"
     assert check_assertions(other) == []
 
 
@@ -484,7 +484,7 @@ def test_a_field_kind_declared_in_the_modules_is_found(monkeypatch):
     # pyshacl's ont_graph drops (it carries only RDFS and OWL axioms), so validate_data.py merges the modules into the data
     load = vd.load_ontology
     monkeypatch.setattr(vd, "load_ontology", lambda root=ROOT: load(root).parse(data=APROV + TYPE_FIELD, format="turtle"))
-    data = ":t a adprov:FieldAssertion ; adprov:assertedAbout :det42 ; adprov:assertsFieldKind adprov:DetectedType ; adprov:hasValueEntity adsym:ReferenceSymbl .\n"
+    data = ":t a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:ReferenceSymbl .\n"
     assert [r["message"] for r in check_assertions(data)] == [NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl")]
 
 
@@ -581,7 +581,7 @@ def test_the_data_cannot_extend_the_allowlist():
 
 
 def test_an_acceptance_policy_off_the_allowlist_is_a_violation_in_a_release():
-    policy = ':a a adprov:FieldAssertion ; adprov:acceptedUnder "https://intranet.example.com/policies/v3"^^xsd:anyURI .\n'
+    policy = ':a a adprov:Assertion ; adprov:acceptedUnder "https://intranet.example.com/policies/v3"^^xsd:anyURI .\n'
     results = released(policy)
     assert [(r["focus"].rsplit("#", 1)[-1], r["path"].rsplit("#", 1)[-1]) for r in results] == [("a", "acceptedUnder")]
     assert released(policy.replace("intranet.example.com", "tile.loc.gov")) == []
@@ -757,17 +757,17 @@ def test_a_time_with_no_zone_against_one_with_a_zone_names_the_missing_zone():
 TARGETS = """:S601 admeta:hasLayout :S601-3 , :S601-4 . :S602 admeta:hasLayout :S602-3 .
 :ref a adsym:InlineLayoutDrawingReference ; admeta:contains :dn , :l3 , :l4 .
 :dn a adsym:DrawingIdentifierMention . :l3 a adsym:LayoutIdentifierMention . :l4 a adsym:LayoutIdentifierMention .
-:d1 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+:d1 a adprov:Assertion ; adprov:assertedAbout :dn ; adprov:hasSource :dn ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
     adprov:hasValueEntity :S601 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
-:b3 a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l3 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+:b3 a adprov:Assertion ; adprov:assertedAbout :ref ; adprov:hasSource :l3 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
     adprov:hasValueEntity :S601-3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
-:b4 a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l4 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+:b4 a adprov:Assertion ; adprov:assertedAbout :ref ; adprov:hasSource :l4 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
     adprov:hasValueEntity :S601-4 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule .
 """
 TWO_DRAWINGS = "A drawing identifier mention has at most one accepted ReferencedDrawingField assertion in force: supersede or reject the other."
 WRONG_DRAWING = "An accepted ReferencedLayoutField assertion in force targets a Layout of the drawing the reference's drawing number is accepted as naming."
 WRONG_DRAWING_EDGE = "A reference's referencesLayout target is a Layout of the drawing its drawing number denotes."
-OTHER_NUMBER = "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (assertedBy)."
+OTHER_NUMBER = "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (hasSource)."
 
 
 def target_messages(body):
@@ -779,7 +779,7 @@ def test_a_reference_with_one_drawing_and_a_layout_target_per_number_conforms():
 
 
 def test_two_accepted_drawing_targets_in_force_for_one_mention_are_reported():
-    second = """:d2 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    second = """:d2 a adprov:Assertion ; adprov:assertedAbout :dn ; adprov:hasSource :dn ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
     adprov:hasValueEntity :S602 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
 """
     assert target_messages(second).count(TWO_DRAWINGS) == 2
@@ -790,7 +790,7 @@ def test_two_accepted_drawing_targets_in_force_for_one_mention_are_reported():
 
 
 def test_a_layout_target_left_on_a_drawing_the_reference_no_longer_names_is_reported():
-    correction = """:d2 a adprov:FieldAssertion ; adprov:assertedAbout :dn ; adprov:assertedBy :dn ; adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    correction = """:d2 a adprov:Assertion ; adprov:assertedAbout :dn ; adprov:hasSource :dn ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
     adprov:hasValueEntity :S602 ; adprov:supersedes :d1 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
 """
     assert target_messages(correction) == [WRONG_DRAWING, WRONG_DRAWING]
@@ -817,7 +817,10 @@ def test_the_edge_rule_reports_a_promoted_layout_of_another_drawing():
 def test_a_layout_target_supersedes_only_one_read_from_the_same_printed_number():
     other_number = TARGETS.replace("adprov:hasValueEntity :S601-4 ;", "adprov:hasValueEntity :S601-4 ; adprov:supersedes :b3 ;")
     assert [r["message"] for r in check_assertions(other_number) if r["severity"] == "Violation"] == [OTHER_NUMBER]
-    same_number = """:b3new a adprov:FieldAssertion ; adprov:assertedAbout :ref ; adprov:assertedBy :l3 ; adprov:assertsFieldKind adsym:ReferencedLayoutField ;
+    # Data written with the deprecated assertedBy (#400) is checked for one release of the checks.
+    old_name = other_number.replace("adprov:hasSource", "adprov:assertedBy")
+    assert [r["message"] for r in check_assertions(old_name) if r["severity"] == "Violation"] == [OTHER_NUMBER]
+    same_number = """:b3new a adprov:Assertion ; adprov:assertedAbout :ref ; adprov:hasSource :l3 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
     adprov:hasValueEntity :S601-3 ; adprov:supersedes :b3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
 """
     assert target_messages(same_number) == []

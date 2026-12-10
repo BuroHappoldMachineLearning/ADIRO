@@ -5,7 +5,7 @@
       "x": 849,
       "y": 423
     },
-    "FieldAssertion": {
+    "Assertion": {
       "x": 845,
       "y": 819
     },
@@ -13,7 +13,7 @@
       "x": -593,
       "y": 425
     },
-    "FieldKind": {
+    "AssertionKind": {
       "x": 851,
       "y": 1408
     },
@@ -89,19 +89,19 @@
       "x": -580,
       "y": 1168
     },
-    "__dataprop__FieldAssertion__acceptedAt": {
+    "__dataprop__Assertion__acceptedAt": {
       "x": 770,
       "y": 911
     },
-    "__dataprop__FieldAssertion__acceptedUnder": {
+    "__dataprop__Assertion__acceptedUnder": {
       "x": 908,
       "y": 911
     },
-    "__dataprop__FieldAssertion__capturedCaption": {
+    "__dataprop__Assertion__capturedCaption": {
       "x": 845,
       "y": 986
     },
-    "__dataprop__FieldAssertion__hasLiteralValue": {
+    "__dataprop__Assertion__hasLiteralValue": {
       "x": 845,
       "y": 1011
     },
@@ -211,13 +211,13 @@
       "color": "#8026d9",
       "lineType": "solid"
     },
-    "assertedBy": {
+    "hasSource": {
       "show": true,
       "showLabel": true,
       "color": "#4a26d9",
       "lineType": "solid"
     },
-    "assertsFieldKind": {
+    "hasAssertionKind": {
       "show": true,
       "showLabel": true,
       "color": "#264ad9",
@@ -355,13 +355,13 @@
       "color": "#8026d9",
       "lineType": "solid"
     },
-    "https://w3id.org/adiro/adiro_provenance#assertedBy": {
+    "https://w3id.org/adiro/adiro_provenance#hasSource": {
       "show": true,
       "showLabel": true,
       "color": "#4a26d9",
       "lineType": "solid"
     },
-    "https://w3id.org/adiro/adiro_provenance#assertsFieldKind": {
+    "https://w3id.org/adiro/adiro_provenance#hasAssertionKind": {
       "show": true,
       "showLabel": true,
       "color": "#264ad9",
@@ -495,7 +495,7 @@
       "expectedRange": {
         "rules": []
       },
-      "mapsToFieldProperty": {
+      "mapsToProperty": {
         "rules": []
       }
     },
@@ -516,7 +516,7 @@
     "maxInclusive",
     "minInclusive",
     "expectedRange",
-    "mapsToFieldProperty"
+    "mapsToProperty"
   ],
   "viewState": {
     "scale": 0.40493554099343254,

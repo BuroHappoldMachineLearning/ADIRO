@@ -72,14 +72,14 @@ This is the substantive modelling difference, and it is requirement-driven rathe
 heavier model.
 
 DAnO attaches provenance to the **element**: one `DrawingElement`, one `DrawingElementMeta`, one confidence.
-ADIRO reifies the **assertion**: a `FieldAssertion` is a claim that some source states some value for some
-field kind, carrying its own `assertedBy`, `hasInferenceMeta` and `hasConfidence`.
+ADIRO reifies the **assertion**: an `Assertion` is a claim that some source states some value for some
+field kind, carrying its own `hasSource`, `hasInferenceMeta` and `hasConfidence`.
 
 That choice is what makes three ORSD competency questions answerable:
 
 | Competency question | Why assertion-level is needed |
 |---|---|
-| **CQ 4.4** - *which extraction-service results have been aggregated, and from which service did each originate?* | Two services can assert different values for the same field. As separate `FieldAssertion`s each keeps its own provenance and confidence; as one element with one meta object, the second write overwrites the first |
+| **CQ 4.4** - *which extraction-service results have been aggregated, and from which service did each originate?* | Two services can assert different values for the same field. As separate `Assertion`s each keeps its own provenance and confidence; as one element with one meta object, the second write overwrites the first |
 | **CQ 2.4** - *which detected errors are auto-resolvable and which require human intervention?* | Needs a validation status and an explicit conflict relation, both per-claim. DAnO has no human-in-the-loop concept |
 | **CQ 3.2** - *which predicted individuals match their ground-truth counterparts, and which diverge?* | Divergence is a relation between two claims about the same thing, which presupposes that claims are individuals |
 
@@ -118,7 +118,7 @@ vocabulary DAnO has no counterpart for:
 
 - `isComputerVisionLabel`, `exampleImage`, `extractionHint` and related annotations - they tell an annotation tool
   and an extraction pipeline what to label and how, carried by the ontology itself.
-- `expectedRange`, `mapsToFieldProperty` - the bridge from a reified assertion to a validated, promoted
+- `expectedRange`, `mapsToProperty` - the bridge from a reified assertion to a validated, promoted
   statement.
 - A field-kind scheme whose *membership is the extraction profile*, with per-language synonyms.
 - Document structure, parties, revisions, projects and discipline taxonomies, so an extracted value can be
@@ -164,7 +164,7 @@ inconsistent.
 
 **Domain leakage (silent).** `dano:hasConfidence` carries `rdfs:domain dano:DrawingElement`. In OWL a domain is
 an *inference rule*, not a constraint: from `x dano:hasConfidence 0.87` a reasoner concludes `x` **is** a
-`dano:DrawingElement`. Under a sub-property axiom, every `FieldAssertion` ADIRO produces would be entailed to
+`dano:DrawingElement`. Under a sub-property axiom, every `Assertion` ADIRO produces would be entailed to
 be a drawing mark - filing a claim *about* a mark under the class of marks. Nothing errors. The same applies to
 `dano:depicts` (`rdfs:domain dano:DisplayElement`) and, through `owl:inverseOf`, to `dano:isDepictedBy`.
 

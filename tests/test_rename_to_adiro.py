@@ -31,7 +31,10 @@ def last_name(module):
     return module
 
 
-MOVED = set(mig.term_renames(ROOT).values())  # the reference terms of #277, defined in a new place and not in the old final release
+# the reference terms of #277, defined in a new place and not in the old final release: only a term moved to ANOTHER module.
+# A rename inside one module (#390) came after that module's first release, so it is not part of the rename tested here.
+MOVED = {f"{W3ID}{e['to_module']}#{e['to']}" for e in json.loads((ROOT / "config" / "term_renames.json").read_text(encoding="utf-8"))["renames"]
+         if e.get("to_module", e["module"]) != e["module"]}
 
 
 def parse(path):
@@ -192,7 +195,7 @@ JSONLD_CASES = {
     "mixed": ('[{"@id":"https://example.org/a","@type":"%s"},'
               '{"@id":"https://example.org/g","@graph":[{"@id":"https://example.org/b","@type":"%s"}]}]' % (GEOM, PROV),
               {("https://example.org/a", RDF_TYPE, W3ID + "adiro_geometry#BoundingBox", "urn:x-rdflib:default"),
-               ("https://example.org/b", RDF_TYPE, W3ID + "adiro_provenance#FieldAssertion", "https://example.org/g")}),
+               ("https://example.org/b", RDF_TYPE, W3ID + "adiro_provenance#Assertion", "https://example.org/g")}),  # renamed in #390
 }
 
 

@@ -51,10 +51,10 @@ SEEN = """@prefix prov: <http://www.w3.org/ns/prov#> .
 :detect a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; prov:used :small , :p1 .
 :read a adprov:InferenceMeta ; adprov:hasStepKind adprov:FieldExtraction ; adprov:inferredWith :llm ; prov:used :crop , :p1 , :prompt .
 :prompt a adprov:Configuration ; adprov:configurationContent "Read the title block." .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a1 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground floor plan" ; adprov:hasInferenceMeta :read .
 :byHand a adprov:InferenceMeta ; adprov:inferredBy :reviewer .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a2 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground Floor Plan" ; adprov:hasInferenceMeta :byHand .
 """
 

@@ -133,24 +133,24 @@
 #    Field kinds — UC-03 the targets of a reference
 #
 #    A target edge (referencesLayout, denotesDrawingSheet) is written by
-#    promoting an accepted FieldAssertion of one of these kinds, as a
-#    title-block value is. They are in no field-kind scheme: their values
+#    promoting an accepted Assertion of one of these kinds, as a
+#    title-block value is. They are in no scheme of kinds: their values
 #    are linked to entities in an index, not looked for on the drawing.
 #################################################################
 
-:ReferencedLayoutField rdf:type skos:Concept , adprov:FieldKind ;
+:ReferencedLayoutField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Referenced Layout Field" ;
     skos:definition "The field kind of an assertion that a reference points to a Layout, promoted to referencesLayout once accepted."@en ;
-    rdfs:comment "One assertion per printed layout number: it is assertedAbout the reference (a ReferenceExpression) and assertedBy the LayoutIdentifierMention it was read from, so which printed number gave which target stays queryable, and it records the Layout with adprov:hasValueEntity. It is usually made by an entity-linking step, within the drawing that the reference's drawing number was accepted as naming. Several candidates are several pending assertions, for a person to choose. Because one subject has one target per printed number, an assertion of this kind supersedes only one read from the same printed number. A correction of the drawing leaves these assertions in force until they are rejected or superseded; the data checks report a target that is not a Layout of the drawing in force." ;
+    rdfs:comment "One assertion per printed layout number: it is assertedAbout the reference (a ReferenceExpression) and hasSource the LayoutIdentifierMention it was read from, so which printed number gave which target stays queryable, and it records the Layout with adprov:hasValueEntity. It is usually made by an entity-linking step, within the drawing that the reference's drawing number was accepted as naming. Several candidates are several pending assertions, for a person to choose. Because one subject has one target per printed number, an assertion of this kind supersedes only one read from the same printed number. A correction of the drawing leaves these assertions in force until they are rejected or superseded; the data checks report a target that is not a Layout of the drawing in force." ;
     adprov:expectedRange admeta:Layout ;
-    adprov:mapsToFieldProperty :referencesLayout .
+    adprov:mapsToProperty :referencesLayout .
 
-:ReferencedDrawingField rdf:type skos:Concept , adprov:FieldKind ;
+:ReferencedDrawingField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Referenced Drawing Field" ;
     skos:definition "The field kind of an assertion that a printed drawing number names a DrawingSheet, promoted to denotesDrawingSheet once accepted."@en ;
-    rdfs:comment "It is assertedAbout and assertedBy the DrawingIdentifierMention, the subject of denotesDrawingSheet, and records the DrawingSheet with adprov:hasValueEntity. It is usually made by an entity-linking step against the accepted index of a drawing set. A unique match is accepted by the linking rule; several candidates are several pending assertions, for a person to choose; none is one assertion with the outcome adprov:NotFound. A mention has at most one accepted assertion of this kind in force: a second drawing supersedes the first, or one of them is rejected." ;
+    rdfs:comment "It is assertedAbout and hasSource the DrawingIdentifierMention, the subject of denotesDrawingSheet, and records the DrawingSheet with adprov:hasValueEntity. It is usually made by an entity-linking step against the accepted index of a drawing set. A unique match is accepted by the linking rule; several candidates are several pending assertions, for a person to choose; none is one assertion with the outcome adprov:NotFound. A mention has at most one accepted assertion of this kind in force: a second drawing supersedes the first, or one of them is rejected." ;
     adprov:expectedRange admeta:DrawingSheet ;
-    adprov:mapsToFieldProperty :denotesDrawingSheet .
+    adprov:mapsToProperty :denotesDrawingSheet .
 
 #################################################################
 #    Classes — UC-03 Reference Symbol (cross-sheet linking)
@@ -193,10 +193,10 @@
 #
 #    The field kind of an assertion about the identifiers of a whole
 #    reference, when no single identifier can be asserted about. Never
-#    promoted, and in no field-kind scheme, so it is never looked for.
+#    promoted, and in no scheme of kinds, so it is never looked for.
 #################################################################
 
-:ReferenceIdentifiersField rdf:type skos:Concept , adprov:FieldKind ;
+:ReferenceIdentifiersField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Reference Identifiers Field" ;
     skos:definition "The field kind of an assertion about the identifiers printed in a reference as a whole, made when the step that reads them could not settle on any single identifier."@en ;
-    rdfs:comment "An identifier printed in a reference may be a number, a letter or a grid coordinate (see LayoutIdentifierMention and DrawingIdentifierMention). An assertion of this kind is assertedAbout and assertedBy the reference (a ReferenceSymbol or an InlineLayoutDrawingReference) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no adprov:mapsToFieldProperty) and is in no field-kind scheme, so no extraction looks for it, as with UnidentifiedField." .
+    rdfs:comment "An identifier printed in a reference may be a number, a letter or a grid coordinate (see LayoutIdentifierMention and DrawingIdentifierMention). An assertion of this kind is assertedAbout and hasSource the reference (a ReferenceSymbol or an InlineLayoutDrawingReference) and has, instead of a value, an outcome that says the step could not settle on the identifiers, for a person to confirm or overturn. It is never promoted (this kind has no adprov:mapsToProperty) and is in no scheme of kinds, so no extraction looks for it, as with UnidentifiedField." .

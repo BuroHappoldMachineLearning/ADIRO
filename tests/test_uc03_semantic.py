@@ -171,8 +171,8 @@ def promotion_query() -> str:
 def test_the_reference_identifiers_field_is_a_field_kind_in_no_scheme_and_with_no_property() -> None:
     """#356: the kind of an assertion about a whole reference is never looked for and never promoted."""
     graph = load_semantic_modules()
-    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.FieldKind) in graph
-    assert not list(graph.objects(CS.ReferenceIdentifiersField, PROV.mapsToFieldProperty))
+    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.AssertionKind) in graph
+    assert not list(graph.objects(CS.ReferenceIdentifiersField, PROV.mapsToProperty))
     assert not list(graph.objects(CS.ReferenceIdentifiersField, SKOS_IN_SCHEME))
 
 
@@ -185,16 +185,16 @@ def test_the_promotion_adds_no_reference_target_for_an_assertion_of_the_referenc
 @prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
 @prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
 @prefix : <https://example.org/adiro/uc03-check#> .
-:mappedKind a adprov:FieldKind ; adprov:mapsToFieldProperty adsym:referencesLayout .
+:mappedKind a adprov:AssertionKind ; adprov:mapsToProperty adsym:referencesLayout .
 :layout a admeta:Layout .
 :unsettled a adsym:ReferenceSymbol .
 :settled a adsym:ReferenceSymbol .
-:identifiers a adprov:FieldAssertion ; adprov:assertedAbout :unsettled ; adprov:assertedBy :unsettled ;
-    adprov:assertsFieldKind adsym:ReferenceIdentifiersField ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
-:target a adprov:FieldAssertion ; adprov:assertedAbout :settled ; adprov:assertedBy :settled ;
-    adprov:assertsFieldKind :mappedKind ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
+:identifiers a adprov:Assertion ; adprov:assertedAbout :unsettled ; adprov:hasSource :unsettled ;
+    adprov:hasAssertionKind adsym:ReferenceIdentifiersField ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
+:target a adprov:Assertion ; adprov:assertedAbout :settled ; adprov:hasSource :settled ;
+    adprov:hasAssertionKind :mappedKind ; adprov:hasValueEntity :layout ; adprov:hasAcceptance adprov:Accepted .
 """, format="turtle")
-    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.FieldKind) in graph
+    assert (CS.ReferenceIdentifiersField, RDF.type, PROV.AssertionKind) in graph
     promoted = set(graph.query(promotion_query()))
     assert (EX.settled, CS.referencesLayout, EX.layout) in promoted
     assert not {triple for triple in promoted if triple[0] == EX.unsettled}

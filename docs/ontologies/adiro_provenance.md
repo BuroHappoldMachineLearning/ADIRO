@@ -68,7 +68,7 @@ graph BT
 Whether an assertion was taken into the direct properties of its subject: [Pending](#Pending) (not yet decided), [Accepted](#Accepted) or [Rejected](#Rejected).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#AcceptanceStatus`
-- **Comment:** Only an [Accepted](#Accepted) assertion that has a value is promoted by [mapsToFieldProperty](#mapsToFieldProperty).
+- **Comment:** Only an [Accepted](#Accepted) assertion that has a value is promoted by [mapsToProperty](#mapsToProperty).
 - **One of:**
     - [Pending](#Pending)
     - [Accepted](#Accepted)
@@ -86,12 +86,28 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 - **IRI:** `http://www.w3.org/ns/prov#Agent`
 
+### Assertion {#Assertion}
+
+Records a value an extraction step read from a drawing, so that a person or a rule can accept or reject it before it becomes a statement about the drawing.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#Assertion`
+- **Comment:** It can also record that no value was settled on, with an outcome ([hasOutcome](#hasOutcome)) instead of a value. Not to be confused with the assertion axioms of OWL (a class or property assertion), which are statements of the ontology itself: an Assertion is a reified claim held in the data for review. Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it ([hasSource](#hasSource)), what produced it ([hasInferenceMeta](#hasInferenceMeta)), and with what confidence ([hasConfidence](#hasConfidence)) - independently of the value it states. The value is a literal ([hasLiteralValue](#hasLiteralValue)) for datatype-valued kinds or an entity ([hasValueEntity](#hasValueEntity)) for object-valued kinds. It becomes a direct statement on its subject only once it is [Accepted](#Accepted) ([hasAcceptance](#hasAcceptance)), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of [InferredEntity](#InferredEntity), so it carries the shared provenance/confidence; in PROV-O terms the [prov:Entity](#Entity) an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one. It replaces [FieldAssertion](#FieldAssertion) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
+- **Sub class of:** [Inferred Entity](#InferredEntity)
+
+### Assertion Kind {#AssertionKind}
+
+What an assertion states of its subject, kept as data: the property of its subject that the assertion fills, the names it is printed under and the type of its value. Each kind is an individual of this class, usually in a scheme of kinds, so a new kind is a new individual and not a new class or property.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#AssertionKind`
+- **Comment:** For example, the scale, the client or who drew a drawing (title-block fields, in the [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme) of adiro_drawing_metadata), a reference's target, or a detection's type ([DetectedType](#DetectedType)). An Assertion names its kind with [hasAssertionKind](#hasAssertionKind). A kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value becomes ([mapsToProperty](#mapsToProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata. Called a kind, not a type: rdf:type means membership of a class, and a kind is an individual. It replaces [FieldKind](#FieldKind) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
+- **Sub class of:** [Concept](#Concept)
+
 ### Assertion Outcome {#AssertionOutcome}
 
 What a search for a field found, when it settled on no value, or why it did not search: [Empty](#Empty), [Illegible](#Illegible), [NotPrinted](#NotPrinted), [NotFound](#NotFound), [Failed](#Failed), [Inconclusive](#Inconclusive) or [NotAttempted](#NotAttempted).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#AssertionOutcome`
-- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) and [NotAttempted](#NotAttempted) are for a field assertion only.
+- **Comment:** An assertion that has a value needs no outcome (the value is its outcome), and an assertion has a value or an outcome, never both. A [TextReading](#TextReading) that read no text has an outcome from the same list ([hasReadingOutcome](#hasReadingOutcome)); [Inconclusive](#Inconclusive) and [NotAttempted](#NotAttempted) are for an assertion only.
 - **One of:**
     - [Empty](#Empty)
     - [Illegible](#Illegible)
@@ -103,7 +119,7 @@ What a search for a field found, when it settled on no value, or why it did not 
 
 ### Concept {#Concept}
 
-Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the superclass of [FieldKind](#FieldKind) and as the range of [assertsFieldKind](#assertsFieldKind).
+Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the superclass of [AssertionKind](#AssertionKind) and as the range of [hasAssertionKind](#hasAssertionKind).
 
 - **IRI:** `http://www.w3.org/2004/02/skos/core#Concept`
 
@@ -133,25 +149,23 @@ A reference to a document in which drawings are stored: not the bytes, but what 
 
 ### Entity {#Entity}
 
-Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. PROV-O declares prov:Entity owl:disjointWith [prov:Activity](#Activity), which is why the alignment below is seated carefully: a [FieldAssertion](#FieldAssertion) is the Entity produced, an [InferenceMeta](#InferenceMeta) is the Activity that produced it, and nothing may be both.
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. PROV-O declares prov:Entity owl:disjointWith [prov:Activity](#Activity), which is why the alignment below is seated carefully: an [Assertion](#Assertion) is the Entity produced, an [InferenceMeta](#InferenceMeta) is the Activity that produced it, and nothing may be both.
 
 - **IRI:** `http://www.w3.org/ns/prov#Entity`
 
 ### Field Assertion {#FieldAssertion}
 
-A single reified assertion that some source makes a value-claim about a field kind.
+Deprecated: use [Assertion](#Assertion), the same class under a name that does not presuppose a field: an assertion also records a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldAssertion`
-- **Comment:** Reifying the claim (rather than attaching the value straight to a subject) lets each printed occurrence carry its own provenance - which region asserted it ([assertedBy](#assertedBy)), what produced it ([hasInferenceMeta](#hasInferenceMeta)), and with what confidence ([hasConfidence](#hasConfidence)) - independently of the value it states. The value is a literal ([hasLiteralValue](#hasLiteralValue)) for datatype-valued fields or an entity ([hasValueEntity](#hasValueEntity)) for object-valued fields. An assertion has a value or, when none was found, an outcome ([hasOutcome](#hasOutcome)); it is promoted to a direct statement on its subject only once it is [Accepted](#Accepted) ([hasAcceptance](#hasAcceptance)), by tooling and never by reasoning. Conflicting assertions across sources are surfaced, not silently merged, and a later one that replaces an earlier says so with supersedes. A kind of [InferredEntity](#InferredEntity), so it carries the shared provenance/confidence; in PROV-O terms the [prov:Entity](#Entity) an extraction produced, which is why the PROV alignment is seated across two classes rather than all on one.
-- **Sub class of:** [Inferred Entity](#InferredEntity)
+- **Equivalent to:** [Assertion](#Assertion)
 
 ### Field Kind {#FieldKind}
 
-A kind of value read from a drawing, such as the scale, the client or who drew it, kept as data: each kind is an individual of this class, usually in a field-kind scheme, so a new kind is a new individual and not a new class or property.
+Deprecated: use [AssertionKind](#AssertionKind), the same class under a name that does not presuppose a field: a kind also names a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldKind`
-- **Comment:** The [TitleblockFieldScheme](adiro_drawing_metadata.md#TitleblockFieldScheme), in adiro_drawing_metadata, is one such scheme. A [FieldAssertion](#FieldAssertion) names its kind with [assertsFieldKind](#assertsFieldKind). A field kind carries the names it is printed under (skos:prefLabel and skos:altLabel, in each language), examples of values (skos:example), the type of its value ([expectedRange](#expectedRange)) and the property an accepted value is promoted to ([mapsToFieldProperty](#mapsToFieldProperty)), whose domain is the class of the subject the value is about. A kind can be kept out of every scheme, so that it is never looked for, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is in adiro_drawing_metadata.
-- **Sub class of:** [Concept](#Concept)
+- **Equivalent to:** [Assertion Kind](#AssertionKind)
 
 ### File Page {#FilePage}
 
@@ -174,7 +188,7 @@ Provenance metadata for an inferred or extracted assertion: what produced it ([i
 Anything ADIRO infers or extracts that carries its own provenance and confidence - the shared superclass of everything an inference/extraction step produces as a first-class, provenance-bearing individual.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#InferredEntity`
-- **Comment:** A field-value claim ([FieldAssertion](#FieldAssertion), here) is one; a spatial localisation (a [BoundingBox](adiro_geometry.md#BoundingBox), in adiro_geometry) is another. It exists so that [hasInferenceMeta](#hasInferenceMeta) and [hasConfidence](#hasConfidence) apply uniformly to any such product, not only to a field-value claim: a detected box is an inferred entity with its own producer and score, distinct from the confidence in the value read at that box. In PROV-O terms this is the [prov:Entity](#Entity) an inference activity generated. The producing step can be a model or a person: a human annotation (a box drawn by hand, a field typed in) is an inference step performed by a person, recorded with [inferredBy](#inferredBy) that person (an adprov:Person) and no [inferredWith](#inferredWith), and it carries a confidence only if one is given. A model's output and a person's label are told apart by who inferredBy is.
+- **Comment:** A value claim ([Assertion](#Assertion), here) is one; a spatial localisation (a [BoundingBox](adiro_geometry.md#BoundingBox), in adiro_geometry) is another. It exists so that [hasInferenceMeta](#hasInferenceMeta) and [hasConfidence](#hasConfidence) apply uniformly to any such product, not only to a value claim: a detected box is an inferred entity with its own producer and score, distinct from the confidence in the value read at that box. In PROV-O terms this is the [prov:Entity](#Entity) an inference activity generated. The producing step can be a model or a person: a human annotation (a box drawn by hand, a field typed in) is an inference step performed by a person, recorded with [inferredBy](#inferredBy) that person (an adprov:Person) and no [inferredWith](#inferredWith), and it carries a confidence only if one is given. A model's output and a person's label are told apart by who inferredBy is.
 - **Sub class of:** [Entity](#Entity)
 
 ### Organisation {#Organisation}
@@ -252,7 +266,7 @@ The text a step read from one region, or from a whole page ([isReadingOf](#isRea
 The agent that accepted or rejected this assertion: a person for a review, or a software agent for a pipeline rule.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#acceptedBy`
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** [Agent](#Agent)
 
 ### assertedAbout {#assertedAbout}
@@ -260,23 +274,21 @@ The agent that accepted or rejected this assertion: a person for a review, or a 
 The subject the claim is ABOUT - the thing a validated assertion is promoted onto.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedAbout`
-- **Comment:** Distinct from [assertedBy](#assertedBy), which records where the claim was read FROM: a drawn-by name is read from a title-block region (assertedBy) but is a claim about a particular [DrawingRevision](adiro_drawing_metadata.md#DrawingRevision) (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, [mapsToFieldProperty](#mapsToFieldProperty) names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per field kind - [Titleblock](adiro_drawing_metadata.md#Titleblock), [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), DrawingRevision, [DrawingPackage](adiro_drawing_metadata.md#DrawingPackage), [Project](adiro_drawing_metadata.md#Project) - and a narrower range would entail those subjects are of a type they are not.
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Comment:** Distinct from [hasSource](#hasSource), which records where the claim was read FROM: a drawn-by name is read from a title-block region (hasSource) but is a claim about a particular [DrawingRevision](adiro_drawing_metadata.md#DrawingRevision) (assertedAbout), and a sheet has many revisions, so the subject cannot be recovered from the region alone. Without it, [mapsToProperty](#mapsToProperty) names a property but nothing names the individual to hang it on, and promotion is not expressible. No rdfs:range is asserted: the subjects differ per kind - [Titleblock](adiro_drawing_metadata.md#Titleblock), [DrawingSheet](adiro_drawing_metadata.md#DrawingSheet), DrawingRevision, [DrawingPackage](adiro_drawing_metadata.md#DrawingPackage), [Project](adiro_drawing_metadata.md#Project) - and a narrower range would entail those subjects are of a type they are not.
+- **Domain:** [Assertion](#Assertion)
 
 ### assertedBy {#assertedBy}
 
-The source that makes this assertion - typically the drawing region it was read from.
+Deprecated: use [hasSource](#hasSource), the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedBy`
-- **Comment:** The region is, for example, a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout). This is the provenance that lets the same field kind asserted by different regions be distinguished (e.g. a sheet's scale read from the title block versus the same sheet's scale read from a general note), which a fixed domain on a per-field property cannot express.
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### assertsFieldKind {#assertsFieldKind}
 
-The field kind this assertion is about: a [FieldKind](#FieldKind) in a field-kind scheme.
+Deprecated: use [hasAssertionKind](#hasAssertionKind), the same property under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). A statement made with either is a statement of both.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertsFieldKind`
-- **Comment:** For example, the title-block field for the scale or for the client. Keeping the kind as data, rather than a property per field, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is [skos:Concept](#Concept), the superclass of [FieldKind](#FieldKind).
 - **Domain:** [Field Assertion](#FieldAssertion)
 - **Range:** [Concept](#Concept)
 
@@ -312,15 +324,24 @@ Whether this assertion was taken into the direct properties of its subject (an [
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasAcceptance`
 - **Comment:** An assertion with no acceptance recorded is as good as [Pending](#Pending).
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** [Acceptance Status](#AcceptanceStatus)
+
+### hasAssertionKind {#hasAssertionKind}
+
+The kind of this assertion: an [AssertionKind](#AssertionKind), usually in a scheme of kinds.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#hasAssertionKind`
+- **Comment:** For example, the title-block field for the scale or for the client. Keeping the kind as data, rather than a property per kind, lets the names and synonyms of a field live on its kind and keeps the number of properties small. The range is [skos:Concept](#Concept), the superclass of [AssertionKind](#AssertionKind). It replaces [assertsFieldKind](#assertsFieldKind) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
+- **Domain:** [Assertion](#Assertion)
+- **Range:** [Concept](#Concept)
 
 ### hasInferenceMeta {#hasInferenceMeta}
 
 Links an inferred entity to the [InferenceMeta](#InferenceMeta) describing what produced it, from where, and when. Aligned to [prov:wasGeneratedBy](#wasGeneratedBy): the entity (a [prov:Entity](#Entity)) was generated by the inference (a [prov:Activity](#Activity)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasInferenceMeta`
-- **Comment:** For example, a [FieldAssertion](#FieldAssertion) or a [BoundingBox](adiro_geometry.md#BoundingBox).
+- **Comment:** For example, an [Assertion](#Assertion) or a [BoundingBox](adiro_geometry.md#BoundingBox).
 - **Sub property of:** [wasGeneratedBy](#wasGeneratedBy)
 - **Domain:** [Inferred Entity](#InferredEntity)
 - **Range:** [Inference Meta](#InferenceMeta)
@@ -331,7 +352,7 @@ What the search for this field found, when it settled on no value, or why it did
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasOutcome`
 - **Comment:** An assertion with a [hasLiteralValue](#hasLiteralValue) or a [hasValueEntity](#hasValueEntity) has no outcome.
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** [Assertion Outcome](#AssertionOutcome)
 
 ### hasReadingOutcome {#hasReadingOutcome}
@@ -339,9 +360,18 @@ What the search for this field found, when it settled on no value, or why it did
 Why a [TextReading](#TextReading) holds no text (an [AssertionOutcome](#AssertionOutcome)): the region holds none ([Empty](#Empty)), it cannot be read ([Illegible](#Illegible)), or the step failed ([Failed](#Failed)).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasReadingOutcome`
-- **Comment:** A reading with [readText](#readText) has no outcome. A property of its own rather than [hasOutcome](#hasOutcome), whose domain is [FieldAssertion](#FieldAssertion): a reading is not a claim about a field.
+- **Comment:** A reading with [readText](#readText) has no outcome. A property of its own rather than [hasOutcome](#hasOutcome), whose domain is [Assertion](#Assertion): a reading is not a claim about a field.
 - **Domain:** [Text Reading](#TextReading)
 - **Range:** [Assertion Outcome](#AssertionOutcome)
+
+### hasSource {#hasSource}
+
+The drawing element the assertion rests on: what on the drawing states the value, such as the region it was read from, the printed identifier a step matched or the detection whose type is asserted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#hasSource`
+- **Comment:** The region is, for example, a [Titleblock](adiro_drawing_metadata.md#Titleblock) or a [Layout](adiro_drawing_metadata.md#Layout). This is the provenance that lets the same kind asserted from different sources be distinguished (e.g. a drawing's scale read from the title block versus the same drawing's scale read from a general note), which a fixed domain on a per-field property cannot express. The source is not the subject ([assertedAbout](#assertedAbout): whose value it is) nor the agent ([inferredBy](#inferredBy) and [inferredWith](#inferredWith), on the step). It specialises [prov:wasDerivedFrom](#wasDerivedFrom): the assertion was derived from the element, which the step that made it used ([inferredFrom](#inferredFrom), a sub-property of [prov:used](#used)); of all the entities an assertion is derived from, it names the one its value rests on. It replaces [assertedBy](#assertedBy), a name that suggested an agent (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400).
+- **Sub property of:** [wasDerivedFrom](#wasDerivedFrom)
+- **Domain:** [Assertion](#Assertion)
 
 ### hasStepKind {#hasStepKind}
 
@@ -353,11 +383,11 @@ What kind of step of an extraction this [InferenceMeta](#InferenceMeta) is: one 
 
 ### hasValueEntity {#hasValueEntity}
 
-For object-valued field kinds, the entity that is the asserted value.
+For object-valued kinds, the entity that is the asserted value.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasValueEntity`
 - **Comment:** For example, a [Person](#Person) or an [Organisation](#Organisation). Used instead of [hasLiteralValue](#hasLiteralValue) when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of [DetectedType](#DetectedType), whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348).
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 
 ### inferredBy {#inferredBy}
 
@@ -415,8 +445,8 @@ The earlier assertion that this one replaces about the same field of the same su
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#supersedes`
 - **Comment:** It takes effect when this assertion is accepted: until then the earlier one stays in force, and an accepted assertion replaces every one it supersedes, directly or through others. The earlier one stays as a record. Explicit, so a query does not depend on timestamps.
-- **Domain:** [Field Assertion](#FieldAssertion)
-- **Range:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
+- **Range:** [Assertion](#Assertion)
 
 ### used {#used}
 
@@ -432,7 +462,7 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### wasDerivedFrom {#wasDerivedFrom}
 
-Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity). ADIRO uses it between two [DrawingFile](#DrawingFile)s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a [sourceLocation](#sourceLocation).
+Typing stub for the PROV-O term of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative axioms live at the source that rdfs:isDefinedBy points at. (rdfs:domain [prov:Entity](#Entity), rdfs:range prov:Entity). ADIRO uses it between two [DrawingFile](#DrawingFile)s: a file made from another one (a format conversion, a page split out of a PDF) was derived from it, and only the original records a [sourceLocation](#sourceLocation). Its sub-property [hasSource](#hasSource) links an assertion to the drawing element its value rests on.
 
 - **IRI:** `http://www.w3.org/ns/prov#wasDerivedFrom`
 
@@ -461,7 +491,7 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 When this assertion was accepted or rejected.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#acceptedAt`
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** `xsd:dateTime`
 
 ### acceptedUnder {#acceptedUnder}
@@ -470,7 +500,7 @@ An IRI naming the versioned policy under which this assertion was accepted: a co
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#acceptedUnder`
 - **Comment:** The threshold itself lives in the policy, not on each assertion, so a policy can be re-evaluated later.
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** `xsd:anyURI`
 
 ### capturedCaption {#capturedCaption}
@@ -478,8 +508,8 @@ An IRI naming the versioned policy under which this assertion was accepted: a co
 The caption/label text exactly as printed on the drawing for this assertion.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#capturedCaption`
-- **Comment:** For example, 'Verfasser' or 'Dwg. Desc.'. Retained even when the field kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Comment:** For example, 'Verfasser' or 'Dwg. Desc.'. Retained even when the kind is uncertain, so the ground truth of what was on the sheet is never lost and mapping can be revisited later.
+- **Domain:** [Assertion](#Assertion)
 - **Range:** `xsd:string`
 
 ### configurationContent {#configurationContent}
@@ -529,7 +559,7 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 The error that stopped a step, as the step reported it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#errorMessage`
-- **Comment:** On an inferred entity whose outcome is [Failed](#Failed) (a reading, a field assertion), it is the error that stopped the step producing it. On a step (an [InferenceMeta](#InferenceMeta)), it says that the step itself failed before it produced anything, so a page it used was not searched: a region detection that timed out is a failure, not a page with no region on it. It is published with the data, so credentials, keys and private addresses are removed before it is recorded.
+- **Comment:** On an inferred entity whose outcome is [Failed](#Failed) (a reading, an assertion), it is the error that stopped the step producing it. On a step (an [InferenceMeta](#InferenceMeta)), it says that the step itself failed before it produced anything, so a page it used was not searched: a region detection that timed out is a failure, not a page with no region on it. It is published with the data, so credentials, keys and private addresses are removed before it is recorded.
 - **Domain:** ([Inferred Entity](#InferredEntity) or [Inference Meta](#InferenceMeta))
 - **Range:** `xsd:string`
 
@@ -571,7 +601,7 @@ The size of the file in bytes.
 Confidence of the inference behind an inferred entity, as a decimal in [0,1]: the score a model gives, or, for a human annotation, absent (or 1 when the annotator is taken as certain).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasConfidence`
-- **Comment:** Applies to any [InferredEntity](#InferredEntity) - the confidence in a field-value claim ([FieldAssertion](#FieldAssertion)) and the confidence in a detected localisation (a [BoundingBox](adiro_geometry.md#BoundingBox) in adiro_geometry) are separate values, each carried on the individual it belongs to. Carried on the individual rather than on a triple, which keeps confidence in the graph without requiring RDF-star or statement reification. The range is an OWL 2 datatype restriction on xsd:decimal with minInclusive 0 and maxInclusive 1, so the [0,1] bound is asserted rather than only described in prose. Note this cannot fire in CI today: the reasoning gate runs over the T-Box in src/ and the repository holds no instance data, so the bound becomes enforceable when an A-Box exists (GitHub issue #22).
+- **Comment:** Applies to any [InferredEntity](#InferredEntity) - the confidence in a value claim ([Assertion](#Assertion)) and the confidence in a detected localisation (a [BoundingBox](adiro_geometry.md#BoundingBox) in adiro_geometry) are separate values, each carried on the individual it belongs to. Carried on the individual rather than on a triple, which keeps confidence in the graph without requiring RDF-star or statement reification. The range is an OWL 2 datatype restriction on xsd:decimal with minInclusive 0 and maxInclusive 1, so the [0,1] bound is asserted rather than only described in prose. Note this cannot fire in CI today: the reasoning gate runs over the T-Box in src/ and the repository holds no instance data, so the bound becomes enforceable when an A-Box exists (GitHub issue #22).
 - **Domain:** [Inferred Entity](#InferredEntity)
 - **Range:** _anonymous class_
 
@@ -585,10 +615,10 @@ The algorithm that produced the [contentHash](#contentHash), for example sha256.
 
 ### hasLiteralValue {#hasLiteralValue}
 
-For datatype-valued field kinds, the literal value asserted, kept verbatim (not normalised, expanded or translated at extraction time).
+For datatype-valued kinds, the literal value asserted, kept verbatim (not normalised, expanded or translated at extraction time).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#hasLiteralValue`
-- **Domain:** [Field Assertion](#FieldAssertion)
+- **Domain:** [Assertion](#Assertion)
 - **Range:** `rdfs:Literal`
 
 ### inferredAt {#inferredAt}
@@ -679,17 +709,24 @@ Where a copy of the file is stored: an address in a document-management or cloud
 
 ### expectedRange {#expectedRange}
 
-On a [FieldKind](#FieldKind): the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
+On an [AssertionKind](#AssertionKind): the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#expectedRange`
 - **Comment:** For example, the datatype xsd:string or xsd:date, or the class [Person](#Person) or [Organisation](#Organisation).
 
 ### mapsToFieldProperty {#mapsToFieldProperty}
 
-On a [FieldKind](#FieldKind), the property that an accepted assertion of this kind ([hasAcceptance](#hasAcceptance) Accepted) that has a value is promoted to, on the subject of the assertion ([assertedAbout](#assertedAbout)): an ADIRO property, or rdf:type for [DetectedType](#DetectedType).
+Deprecated: use [mapsToProperty](#mapsToProperty), the same annotation under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). It is a sub-property of mapsToProperty; an annotation property cannot be declared equivalent to another in OWL 2 DL, so a query without inference reads both names until its data is migrated.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#mapsToFieldProperty`
-- **Comment:** For example, ?a [assertedAbout](#assertedAbout) ?s ; [assertsFieldKind](#assertsFieldKind) ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of an ADIRO property it names is the class of the subject, such as [Titleblock](adiro_drawing_metadata.md#Titleblock) for [assertsClient](adiro_drawing_metadata.md#assertsClient) or [Project](adiro_drawing_metadata.md#Project) for [projectNumber](adiro_drawing_metadata.md#projectNumber). When it names rdf:type, as for [DetectedType](#DetectedType), the value is the class that the subject becomes an individual of. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning.
+- **Sub property of:** [mapsToProperty](#mapsToProperty)
+
+### mapsToProperty {#mapsToProperty}
+
+On an [AssertionKind](#AssertionKind), the property that an accepted assertion of this kind ([hasAcceptance](#hasAcceptance) Accepted) that has a value becomes, on the subject of the assertion ([assertedAbout](#assertedAbout)): an ADIRO property, or rdf:type for [DetectedType](#DetectedType).
+
+- **IRI:** `https://w3id.org/adiro/adiro_provenance#mapsToProperty`
+- **Comment:** For example, ?a [assertedAbout](#assertedAbout) ?s ; [hasAssertionKind](#hasAssertionKind) ?k . ?k mapsToProperty ?p gives ?s ?p with the value. The domain of an ADIRO property it names is the class of the subject, such as [Titleblock](adiro_drawing_metadata.md#Titleblock) for [assertsClient](adiro_drawing_metadata.md#assertsClient) or [Project](adiro_drawing_metadata.md#Project) for [projectNumber](adiro_drawing_metadata.md#projectNumber). When it names rdf:type, as for [DetectedType](#DetectedType), the value is the class that the subject becomes an individual of. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning. It replaces [mapsToFieldProperty](#mapsToFieldProperty) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390).
 
 ## Named Individuals
 
@@ -709,7 +746,7 @@ The field is printed on the drawing but holds no value (a blank cell). The groun
 
 ### Entity linking {#EntityLinking}
 
-A step that matches a printed identifier to the entity it names in an accepted index, each match recorded as a [FieldAssertion](#FieldAssertion) with [hasValueEntity](#hasValueEntity).
+A step that matches a printed identifier to the entity it names in an accepted index, each match recorded as an [Assertion](#Assertion) with [hasValueEntity](#hasValueEntity).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#EntityLinking`
 - **Comment:** The identifier is, for example, a drawing number, a layout number or a client name. Not called entity resolution, a name that in the literature usually means finding which records refer to the same thing (deduplication): this step links a mention to an entity that already exists, as entity linking does in natural-language processing. The step records the version of the index it matched against with [prov:used](#used), so that its results can be found and linked again when the index changes. What [NotFound](#NotFound) after it means is in the comment of [StepKind](#StepKind).
@@ -725,7 +762,7 @@ The step did not complete: an error, a timeout or an unreadable input stopped it
 
 ### Field extraction {#FieldExtraction}
 
-A step that turns text or an image into the values of fields, each recorded as a [FieldAssertion](#FieldAssertion).
+A step that turns text or an image into the values of fields, each recorded as an [Assertion](#Assertion).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldExtraction`
 - **Comment:** For example, the title, the author and the drawing number.
@@ -807,10 +844,10 @@ Concepts in no scheme of this ontology.
 
 #### Detected Type {#DetectedType}
 
-The field kind of an assertion that the entity it is about ([assertedAbout](#assertedAbout)) is an individual of a class, the class being the assertion's value ([hasValueEntity](#hasValueEntity)); an accepted assertion of this kind is promoted to rdf:type.
+The kind of an assertion that the entity it is about ([assertedAbout](#assertedAbout)) is an individual of a class, the class being the assertion's value ([hasValueEntity](#hasValueEntity)); an accepted assertion of this kind is promoted to rdf:type.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#DetectedType`
-- **Comment:** Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an [InferredEntity](#InferredEntity), and the box itself is not given the detected class. The value is a named class of the suite, recorded with [hasValueEntity](#hasValueEntity) only, never with [hasLiteralValue](#hasLiteralValue) (a class name written as a literal is not a type), and never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome ([hasOutcome](#hasOutcome)) and no value. An uncertain detection may keep its runner-up class as a second, [Pending](#Pending) assertion. A later step that reads detected types reads the assertions that are [Accepted](#Accepted) or Pending. The kind is kept out of every field-kind scheme, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is, so an extraction never looks for it on a drawing.
-- **Type:** [Field Kind](#FieldKind)
+- **Comment:** Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an [InferredEntity](#InferredEntity), and the box itself is not given the detected class. The value is a named class of the suite, recorded with [hasValueEntity](#hasValueEntity) only, never with [hasLiteralValue](#hasLiteralValue) (a class name written as a literal is not a type), and never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome ([hasOutcome](#hasOutcome)) and no value. An uncertain detection may keep its runner-up class as a second, [Pending](#Pending) assertion. A later step that reads detected types reads the assertions that are [Accepted](#Accepted) or Pending. The kind is kept out of every scheme of kinds, as [UnidentifiedField](adiro_drawing_metadata.md#UnidentifiedField) is, so an extraction never looks for it on a drawing.
+- **Type:** [Assertion Kind](#AssertionKind)
 - **expectedRange:** `owl:Class`
-- **mapsToFieldProperty:** `rdf:type`
+- **mapsToProperty:** `rdf:type`

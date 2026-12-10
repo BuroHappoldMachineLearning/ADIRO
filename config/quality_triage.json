@@ -94,7 +94,7 @@
     {
       "key": "oops:P34:adiro_drawing_metadata",
       "decision": "not-applicable",
-      "reason": "skos:Concept and skos:ConceptScheme are SKOS classes, and FieldKind and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports.",
+      "reason": "skos:Concept and skos:ConceptScheme are SKOS classes, and AssertionKind (formerly FieldKind) and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports.",
       "link": ""
     },
     {

@@ -29,7 +29,7 @@ dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro
 
 # An assertion has a value or an outcome, never both. (An assertion with neither is allowed: it may still be being filled in.)
 dv:ValueOrOutcome a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:message "An assertion has a value or an outcome, never both." ;
     sh:not [
@@ -46,7 +46,7 @@ dv:ValueOrOutcome a sh:NodeShape ;
 # status is not a history (Accepted then Rejected): RDF keeps both triples, and Accepted would still be promoted. A different
 # result is a different assertion. No minimum: an assertion with no acceptance is Pending, and one with a value has no outcome.
 dv:OneAllowedStatusAndOutcome a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:property [
         sh:path adprov:hasAcceptance ;
@@ -72,7 +72,7 @@ dv:OneAllowedStatusAndOutcome a sh:NodeShape ;
 
 # An accepted assertion says who accepted it.
 dv:AcceptedHasAgent a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:message "An accepted assertion has an acceptedBy." ;
     sh:or (
@@ -82,25 +82,25 @@ dv:AcceptedHasAgent a sh:NodeShape ;
 
 # An assertion that supersedes another is about the same subject and the same field kind.
 dv:SupersedesTheSameThing a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "An assertion supersedes another about the same subject and the same field kind." ;
+        sh:message "An assertion supersedes another about the same subject and the same kind." ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?other WHERE {
                 $this adprov:supersedes ?other .
                 { $this adprov:assertedAbout ?a . ?other adprov:assertedAbout ?b . FILTER (?a != ?b) }
                 UNION
-                { $this adprov:assertsFieldKind ?a . ?other adprov:assertsFieldKind ?b . FILTER (?a != ?b) }
+                { $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?a . ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) ?b . FILTER (?a != ?b) }
             }
         """
     ] .
 
 # Supersession follows a chain (#221): an assertion that supersedes itself through others would withdraw itself once accepted.
 dv:NoSupersessionCycle a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -116,7 +116,7 @@ dv:NoSupersessionCycle a sh:NodeShape ;
 # link the assertion reads like a value left out by design, which gets no assertion at all. A warning: a pipeline that
 # cannot record the link yet still produces readable data.
 dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -128,7 +128,7 @@ dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
                 FILTER NOT EXISTS {
                     $this adprov:hasInferenceMeta ?step .
                     ?step prov:used|adprov:inferredFrom ?other .
-                    ?other a adprov:FieldAssertion .
+                    ?other a ?otherClass . FILTER (?otherClass IN (adprov:Assertion, adprov:FieldAssertion))
                     FILTER (?other != $this)
                 }
             }
@@ -136,7 +136,7 @@ dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
     ] .
 
 # The value of a type assertion is a class of the suite (#377, condition 4 of #348). A type assertion is one whose field kind
-# is promoted to rdf:type (mapsToFieldProperty), so its value becomes the class of the thing it is about; the shape finds it by
+# is promoted to rdf:type (mapsToProperty), so its value becomes the class of the thing it is about; the shape finds it by
 # that mapping, not by the field kind's IRI. The reasoner check reads src/ only and never sees data, and a misspelt class there
 # would be promoted unnoticed. The value is an entity (hasValueEntity), never a literal, declared an owl:Class in the current
 # ADIRO modules: the modules are read as background (see the header), and a class outside the w3id.org/adiro namespace
@@ -147,7 +147,7 @@ dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
 # never promoted, and a reviewer who rejects a misspelt guess and records the corrected one leaves well-formed data.
 # It serves no competency question of its own: it guards the types that promotion writes and that UC-03 CQ 7.5 reads.
 dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -155,8 +155,8 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?value WHERE {
-                $this adprov:assertsFieldKind ?kind ; adprov:hasValueEntity ?value .
-                ?kind adprov:mapsToFieldProperty rdf:type .
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
                 FILTER NOT EXISTS {
                     ?value a owl:Class .
@@ -170,8 +170,8 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?value WHERE {
-                $this adprov:assertsFieldKind ?kind ; adprov:hasLiteralValue ?value .
-                ?kind adprov:mapsToFieldProperty rdf:type .
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasLiteralValue ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
             }
         """
@@ -181,7 +181,7 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
 # promotion would type the thing with the deprecated stub, and a query on its replacement that runs without a reasoner misses
 # it. A warning, naming the replacement (dcterms:isReplacedBy) when the module records one. A Rejected assertion is not checked.
 dv:TypeValueIsNotDeprecated a sh:NodeShape ;
-    sh:targetClass adprov:FieldAssertion ;
+    sh:targetClass adprov:Assertion , adprov:FieldAssertion ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
@@ -189,8 +189,8 @@ dv:TypeValueIsNotDeprecated a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT $this ?value ?replacement WHERE {
-                $this adprov:assertsFieldKind ?kind ; adprov:hasValueEntity ?value .
-                ?kind adprov:mapsToFieldProperty rdf:type .
+                $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
+                ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
                 ?value a owl:Class ; owl:deprecated true .
                 FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))

@@ -22,7 +22,7 @@ its own competency questions, and a statement that is true of one is routinely f
 whole `src/` listing before generalising, and say *which module* you mean.
 
 Ontology sources live in `src/` as independently versioned modules (dependency order):
-1. `adiro_provenance` — foundational, domain-neutral: reified `FieldAssertion` + `InferenceMeta` carrying
+1. `adiro_provenance` — foundational, domain-neutral: reified `Assertion` + `InferenceMeta` carrying
    extraction provenance and confidence; PROV-O-aligned. Also defines `InferredEntity`, the superclass of
    anything ADIRO infers that bears provenance/confidence. Also holds the file a drawing is stored in (`DrawingFile`,
    `FilePage`) and the agents (`Party`, `Person`, `Organisation`), aligned to ISO 21597-1 (ICDD). Imported by the drawing modules.

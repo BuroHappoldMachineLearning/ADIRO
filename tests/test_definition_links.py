@@ -140,7 +140,7 @@ def test_every_link_on_a_markdown_ontology_page_reaches_an_entry():
 
 def test_the_published_pages_link_the_example_of_the_issue():
     md = (DOCS / "ontologies" / "adiro_provenance.md").read_text(encoding="utf-8")
-    assert "each recorded as a [FieldAssertion](#FieldAssertion)." in md
+    assert "each recorded as an [Assertion](#Assertion)." in md
     html = (DOCS / "adiro_provenance.html").read_text(encoding="utf-8")
     assert '<a href="#errorMessage">errorMessage</a>' in html
 

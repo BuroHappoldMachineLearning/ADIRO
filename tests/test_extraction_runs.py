@@ -45,12 +45,12 @@ RUN = """@prefix prov: <http://www.w3.org/ns/prov#> .
         :lookupTable .
 :read1 a adprov:InferenceMeta ; dcterms:isPartOf :run1 ; adprov:inferredWith :llm ; prov:used :prompt .
 :prompt a adprov:Configuration ; adprov:configurationContent "Read the title block and return each field." .
-:a1 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a1 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground floor plan" ; adprov:hasInferenceMeta :read1 .
 :byHand a adprov:InferenceMeta ; adprov:inferredBy :reviewer .
-:a2 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawingTitleField ;
+:a2 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawingTitleField ;
     adprov:hasLiteralValue "Ground Floor Plan" ; adprov:hasInferenceMeta :byHand ; adprov:supersedes :a1 .
-:a3 a adprov:FieldAssertion ; adprov:assertedAbout :d ; adprov:assertsFieldKind admeta:DrawnByField ;
+:a3 a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind admeta:DrawnByField ;
     adprov:hasLiteralValue "J. Smith" ; adprov:hasInferenceMeta :read1 .
 """
 

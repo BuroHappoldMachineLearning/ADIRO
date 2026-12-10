@@ -9,7 +9,7 @@ before `adiro_provenance` had the file and the page, the runs and steps of an ex
 
 Most of the newer terms named below are in the suite: the step kind `adprov:EntityLinking`
 ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)), the outcomes `adprov:Inconclusive` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) and `adprov:NotAttempted`
-([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:FieldKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)),
+([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:AssertionKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)), *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 the field kinds `adsym:ReferencedLayoutField` and `adsym:ReferencedDrawingField` ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)) and
 `adsym:ReferenceIdentifiersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)), the kind `adprov:DetectedType` of an assertion
 that records a detection's type ([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348), [#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382)), and the
@@ -20,7 +20,7 @@ open: the layout field kinds ([#357](https://github.com/BuroHappoldMachineLearni
 
 The **query layer** holds the direct statements a consumer queries: `adsym:referencesLayout`, `adsym:denotesDrawingSheet`,
 `admeta:layoutIdentifier` and the other properties of a drawing and its layouts. The **record layer** holds the
-`adprov:FieldAssertion`s they were promoted from: what was read or matched, by which step of which run, and whether it was
+`adprov:Assertion`s they were promoted from: what was read or matched, by which step of which run, and whether it was *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 accepted, by whom and under which rule. The promotion query of the
 [UC-01 ORSD](../../UC-01/UC-01-Titleblock-Based%20Drawing%20Search.md) (the block `# Promotion`) writes a direct statement
 for every accepted assertion that has a value, and UC-03 uses it unchanged: a target edge is promoted as a title-block value
@@ -35,14 +35,14 @@ configuration and inputs it used (`prov:used`).
 | # | Step | Produces | Recorded as | Step kind |
 |---|---|---|---|---|
 | 1 | Read the text layer of each page | positioned text | `adprov:TextReading` of the page or region | `TextRecognition` |
-| 2 | Extract the drawing's fields from the title block (number, title, scale) | field values | `FieldAssertion`s with the kinds of the `TitleblockFieldScheme` | `FieldExtraction` |
-| 3 | Extract each layout's number, title and scale from its caption | field values | `FieldAssertion`s promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale` (the layout field kinds, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `FieldExtraction` |
+| 2 | Extract the drawing's fields from the title block (number, title, scale) | field values | `Assertion`s with the kinds of the `TitleblockFieldScheme` | `FieldExtraction` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
+| 3 | Extract each layout's number, title and scale from its caption | field values | `Assertion`s promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale` (the layout field kinds, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `FieldExtraction` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 | 4 | Review the drawing-set index (a person, or a rule that settles a conflict between pages) and freeze it | accepted index | `hasAcceptance`, `acceptedBy` and `acceptedUnder` on the assertions of steps 2 and 3; the accepted, promoted values are the index | — |
 | 5 | Find each printed drawing number on every page by matching the page text against the accepted index | `DrawingIdentifierMention` with its box | an `adgeom:BoundingBox` produced by the step, which used the index (`prov:used`) and `looksFor` `adsym:DrawingIdentifierMention`; the mention's type is a `DetectedType` assertion (convention 11) | `RegionDetection` |
-| 6 | Link each drawing number found to its drawing | target drawing | one `FieldAssertion` per mention, kind `ReferencedDrawingField`, promoted to `adsym:denotesDrawingSheet` | `EntityLinking` |
+| 6 | Link each drawing number found to its drawing | target drawing | one `Assertion` per mention, kind `ReferencedDrawingField`, promoted to `adsym:denotesDrawingSheet` | `EntityLinking` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 | 7 | Detect reference symbols, and assign each drawing-number mention to the symbol that contains it | `ReferenceSymbol` with its box; `admeta:contains` the mention | the symbol's box, from a step that `looksFor` `adsym:ReferenceSymbol`; the symbol's type is a `DetectedType` assertion (convention 11); the containment threshold is part of the step's `adprov:Configuration` | `RegionDetection` |
 | 8 | Read the layout numbers of a symbol, or parse an inline reference: rules first, then two models when the rules cannot decide, which must agree | `LayoutIdentifierMention`s and their text | each mention with a `TextReading`; an abstention as one assertion about the reference (convention 10); the step reads the symbols whose type assertion is `Accepted` or `Pending` | `FieldExtraction` |
-| 9 | Link each layout number to a layout of the accepted drawing | target layout | one `FieldAssertion` per member, kind `ReferencedLayoutField`, promoted to `adsym:referencesLayout` | `EntityLinking` |
+| 9 | Link each layout number to a layout of the accepted drawing | target layout | one `Assertion` per member, kind `ReferencedLayoutField`, promoted to `adsym:referencesLayout` | `EntityLinking` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 | 10 | Draw a layout's box by hand | layout box | a `BoundingBox` from a step `inferredBy` a person, as UC-01 allows | — |
 | 11 | Export the graph, plan the navigation, write links into a PDF | links | outside this profile ([#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93)) | — |
 
@@ -54,8 +54,8 @@ UC-03 reuses these UC-01 terms unchanged:
 | The run, its steps, their model and configuration | a run as a `prov:Activity`; each step an `adprov:InferenceMeta`; `adprov:Configuration` with `prov:used` |
 | Boxes and frames | `adgeom:BoundingBox` (an `InferredEntity`) and `CoordinateFrame`; the page size and rotation on the `FilePage` (`displayWidthPt`, `displayHeightPt`, `pdfRotationDeg`) |
 | The printed text of a mention | a `TextReading` that `isReadingOf` the mention, so `ReferenceSymbol` needs no datatype property for it ([#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20)) |
-| A target edge, its review and its correction | `FieldAssertion` with `hasValueEntity`, `hasAcceptance`, `acceptedBy`, `acceptedAt`, `acceptedUnder` and `supersedes`, and the promotion query |
-| The type of a detection, its review and its rejection | a `FieldAssertion` of kind `adprov:DetectedType` whose `hasValueEntity` is the class, with its confidence and step, promoted to `rdf:type` once `Accepted` |
+| A target edge, its review and its correction | `Assertion` with `hasValueEntity`, `hasAcceptance`, `acceptedBy`, `acceptedAt`, `acceptedUnder` and `supersedes`, and the promotion query *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
+| The type of a detection, its review and its rejection | an `Assertion` of kind `adprov:DetectedType` whose `hasValueEntity` is the class, with its confidence and step, promoted to `rdf:type` once `Accepted` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 | Grouping | one named graph per run and one for corrections, queried through the union default graph |
 
 ## Conventions
@@ -63,8 +63,8 @@ UC-03 reuses these UC-01 terms unchanged:
 1. **Every target edge goes through assertion, acceptance and promotion.** The query layer keeps `referencesLayout` and
    `denotesDrawingSheet` as the direct statements consumers query; the record layer holds the assertions they were promoted
    from.
-2. **One assertion per member, `assertedBy` the printed number.** `assertedAbout` is the subject of the promoted edge (the
-   reference, or the drawing-number mention); `assertedBy` is the `LayoutIdentifierMention` or `DrawingIdentifierMention` the
+2. **One assertion per member, `hasSource` the printed number.** `assertedAbout` is the subject of the promoted edge (the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
+   reference, or the drawing-number mention); `hasSource` is the `LayoutIdentifierMention` or `DrawingIdentifierMention` the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
    value was read from. Which printed number gave which target is then queryable on the record layer, which
    [#342](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/342) takes as the reason to defer `denotesLayout`.
 3. **Automatic checks are acceptance, not steps.** A validation gate, a rule that settles a conflict and a person who freezes
@@ -92,7 +92,7 @@ UC-03 reuses these UC-01 terms unchanged:
    records, and the assertion or step it belongs to carries the record's identifier (`dcterms:identifier`).
 10. **An abstention is an assertion about the whole reference.** When step 8 abstains it does not know how many layout numbers
     the reference has, so there is no member mention to hang an assertion on. One assertion is written about the reference
-    (`assertedAbout` and `assertedBy` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the
+    (`assertedAbout` and `hasSource` the `ReferenceSymbol` or the inline reference), with the outcome `Inconclusive` and the *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
     field kind `adsym:ReferenceIdentifiersField`, which is never promoted. Which references need review is then one query over the
     graph, as a missing title-block field is in UC-01.
 11. **A detection's type is an assertion, and a rejected detection is never typed.** A step that detects a symbol or a
@@ -115,10 +115,10 @@ flowchart LR
     S6["step 6<br/>InferenceMeta<br/>hasStepKind EntityLinking"] -- prov:used --> IDX
     M["mention 'S601'<br/>(InferredEntity)"] -- adgeom:hasBoundingBox --> B["BoundingBox"]
     B -- hasInferenceMeta --> S5
-    T["FieldAssertion<br/>assertsFieldKind DetectedType<br/>hasAcceptance Accepted"] -- assertedAbout --> M
+    T["Assertion<br/>hasAssertionKind DetectedType<br/>hasAcceptance Accepted"] -- assertedAbout --> M
     T -- hasValueEntity --> C["DrawingIdentifierMention<br/>(the class)"]
     T -- hasInferenceMeta --> S5
-    A["FieldAssertion<br/>assertsFieldKind ReferencedDrawingField<br/>hasAcceptance Accepted"] -- assertedAbout / assertedBy --> M
+    A["Assertion<br/>hasAssertionKind ReferencedDrawingField<br/>hasAcceptance Accepted"] -- assertedAbout / hasSource --> M
     A -- hasValueEntity --> D["DrawingSheet S601"]
     A -- hasInferenceMeta --> S6
     M -. "rdf:type<br/>(promoted)" .-> C
@@ -145,9 +145,9 @@ ex:mention-S601 a adprov:InferredEntity ;
     adgeom:hasBoundingBox ex:box1 .
 ex:box1 a adgeom:BoundingBox ; adprov:hasInferenceMeta ex:step5 .
 
-ex:type1 a adprov:FieldAssertion ;
+ex:type1 a adprov:Assertion ;
     adprov:assertedAbout ex:mention-S601 ;
-    adprov:assertsFieldKind adprov:DetectedType ;
+    adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity adsym:DrawingIdentifierMention ;
     adprov:hasConfidence "0.97"^^xsd:decimal ;
     adprov:hasInferenceMeta ex:step5 ;
@@ -155,10 +155,10 @@ ex:type1 a adprov:FieldAssertion ;
     adprov:acceptedBy ex:detector ;
     adprov:acceptedUnder "https://example.org/rules/confidence-gate/1"^^xsd:anyURI .
 
-ex:assertion1 a adprov:FieldAssertion ;
+ex:assertion1 a adprov:Assertion ;
     adprov:assertedAbout ex:mention-S601 ;
-    adprov:assertedBy ex:mention-S601 ;
-    adprov:assertsFieldKind adsym:ReferencedDrawingField ;
+    adprov:hasSource ex:mention-S601 ;
+    adprov:hasAssertionKind adsym:ReferencedDrawingField ;
     adprov:hasValueEntity ex:drawing-S601 ;
     adprov:hasInferenceMeta ex:step6 ;
     adprov:hasAcceptance adprov:Accepted ;
@@ -254,7 +254,7 @@ cardinality rule on detections is a closed-world check, so it belongs in validat
 implemented.)*
 
 **Pairing of numbers and targets.** The query layer holds the accepted target set of an inline reference. Which printed
-layout number produced which target is read from the record layer: each target's assertion is `assertedBy` the printed
+layout number produced which target is read from the record layer: each target's assertion is `hasSource` the printed *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 number (convention 2). *(Amended in [v0.16](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history):
 the pairing was kept only in evidence records.)*
 
