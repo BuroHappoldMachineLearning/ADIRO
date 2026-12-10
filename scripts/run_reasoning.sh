@@ -107,6 +107,37 @@ if [ -s "$OUT_DIR/profile-violations.txt" ]; then
   } | tee -a "$OUT_DIR/reason.out"
   [ "$REASON_RC" = "0" ] && REASON_RC=1
 fi
+
+# Reasoning fixtures (tests/fixtures/reasoning/*.ttl, #376): small data graphs that import every module and record a data
+# pattern a decision relies on, such as a detection that is an adprov:InferredEntity and, once its type assertion is
+# accepted, an individual of the detected class (#348). Each is reasoned over with the suite (one ROBOT run: consistency,
+# then the OWL 2 DL profile, the same standing "Use of undeclared" rows left out), so an axiom that would make the pattern
+# inconsistent fails here like an inconsistency of the suite does.
+for fixture in tests/fixtures/reasoning/*.ttl; do
+  [ -f "$fixture" ] || continue
+  name="$(basename "$fixture" .ttl)"
+  echo "== Reasoning fixture: $fixture =="
+  java -jar "$ROBOT_JAR" merge --catalog "$CATALOG" --input "$fixture" \
+    reason --reasoner "$REASONER" \
+    validate-profile --profile DL --output "$OUT_DIR/fixture-$name-profile.txt" > "$OUT_DIR/fixture-$name.out" 2>&1 || true
+  if [ ! -f "$OUT_DIR/fixture-$name-profile.txt" ]; then
+    {
+      echo "ERROR: the reasoning fixture $fixture is inconsistent or could not be reasoned over:"
+      grep -v '^Use the' "$OUT_DIR/fixture-$name.out" | head -20 | cut -c1-300
+    } | tee -a "$OUT_DIR/reason.out"
+    [ "$REASON_RC" = "0" ] && REASON_RC=1
+    continue
+  fi
+  if grep -v -e '^OWL 2 DL Profile Report' -e '^Use of undeclared' "$OUT_DIR/fixture-$name-profile.txt" > "$OUT_DIR/fixture-$name-violations.txt"; then
+    {
+      echo "ERROR: the reasoning fixture $fixture is not in OWL 2 DL (violations other than undeclared terms):"
+      head -20 "$OUT_DIR/fixture-$name-violations.txt" | cut -c1-300
+    } | tee -a "$OUT_DIR/reason.out"
+    [ "$REASON_RC" = "0" ] && REASON_RC=1
+  else
+    echo "consistent, and in OWL 2 DL apart from the standing undeclared terms"
+  fi
+done
 echo "$REASON_RC" > "$OUT_DIR/reason.rc"
 echo "reason exit code: $REASON_RC"
 
