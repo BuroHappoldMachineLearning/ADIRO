@@ -17,6 +17,7 @@ on:
     paths:
       - 'src/**/*.ttl'
       - 'src/catalog-v001.xml'
+      - 'tests/fixtures/reasoning/*.ttl'
       - 'scripts/run_reasoning.sh'
       - 'config/robot_report_profile.txt'
       - '.github/workflows/reasoning-main.yml'

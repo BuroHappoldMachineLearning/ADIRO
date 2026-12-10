@@ -144,8 +144,8 @@ skos:Concept rdf:type owl:Class ;
 
 :mapsToFieldProperty rdf:type owl:AnnotationProperty ;
     rdfs:label "mapsToFieldProperty" ;
-    skos:definition "On a FieldKind, the ADIRO property that an accepted assertion of this kind (hasAcceptance Accepted) that has a value is promoted to, on the subject of the assertion (assertedAbout)."@en ;
-    rdfs:comment "For example, ?a assertedAbout ?s ; assertsFieldKind ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of that property is the class of the subject, such as Titleblock for assertsClient or Project for projectNumber. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning." .
+    skos:definition "On a FieldKind, the property that an accepted assertion of this kind (hasAcceptance Accepted) that has a value is promoted to, on the subject of the assertion (assertedAbout): an ADIRO property, or rdf:type for DetectedType."@en ;
+    rdfs:comment "For example, ?a assertedAbout ?s ; assertsFieldKind ?k . ?k mapsToFieldProperty ?p gives ?s ?p with the value. The domain of an ADIRO property it names is the class of the subject, such as Titleblock for assertsClient or Project for projectNumber. When it names rdf:type, as for DetectedType, the value is the class that the subject becomes an individual of. Annotation only: the promotion is a query that tooling runs on acceptance, not reasoning." .
 
 #################################################################
 #    Classes
@@ -207,7 +207,7 @@ skos:Concept rdf:type owl:Class ;
 :hasValueEntity rdf:type owl:ObjectProperty ;
     rdfs:label "hasValueEntity" ;
     skos:definition "For object-valued field kinds, the entity that is the asserted value."@en ;
-    rdfs:comment "For example, a Person or an Organisation. Used instead of hasLiteralValue when the field references a thing rather than states a string, which is what makes cross-sheet questions ('everything checked by X') answerable." ;
+    rdfs:comment "For example, a Person or an Organisation. Used instead of hasLiteralValue when the field references a thing rather than states a string, which is what makes cross-drawing questions ('everything checked by X') answerable. No rdfs:range is asserted, on purpose: the value can be a class, as in an assertion of DetectedType, whose value is the class of a detected entity (the class IRI is then also used as an individual, which OWL 2 allows), and a range would make a reasoner infer that every such class is an individual of the range (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348)." ;
     rdfs:domain :FieldAssertion .
 
 :hasInferenceMeta rdf:type owl:ObjectProperty ;
@@ -542,6 +542,22 @@ ct:Organisation rdf:type owl:Class ;
     skos:definition "The text a step read from one region, or from a whole page (isReadingOf), as it is printed and whether or not any of it was read as a field, so a drawing can be found by any word on it."@en ;
     rdfs:comment "The region is, for example, a title block. The text is readText, with the language as the literal's language tag when it is known. A reading that read nothing has an outcome instead (hasReadingOutcome): the region holds no text (Empty), it cannot be read (Illegible), or the step failed (Failed, with its errorMessage). A kind of InferredEntity: each reading has the step that produced it (hasInferenceMeta), so two runs that read the same region keep two readings." ;
     rdfs:subClassOf :InferredEntity .
+
+#################################################################
+#    Field kinds - the type of a detected entity
+#
+#    A detection does not type what it finds: it asserts the type, and the
+#    type is written by promotion once the assertion is Accepted, like any
+#    field value. So a detection found wrong is never typed. This kind is
+#    in no field-kind scheme, so it is never looked for on a drawing.
+#################################################################
+
+:DetectedType rdf:type skos:Concept , :FieldKind ;
+    rdfs:label "Detected Type" ;
+    skos:definition "The field kind of an assertion that the entity it is about (assertedAbout) is an individual of a class, the class being the assertion's value (hasValueEntity); an accepted assertion of this kind is promoted to rdf:type."@en ;
+    rdfs:comment "Decided in https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348. A step that detects something writes the detected entity, its box, and an assertion of this kind with its confidence; before acceptance the entity is only an InferredEntity, and the box itself is not given the detected class. The value is a named class of the suite, recorded with hasValueEntity only, never with hasLiteralValue (a class name written as a literal is not a type), and never owl:Thing or another reserved IRI: when no class could be decided, the assertion records an outcome (hasOutcome) and no value. An uncertain detection may keep its runner-up class as a second, Pending assertion. A later step that reads detected types reads the assertions that are Accepted or Pending. The kind is kept out of every field-kind scheme, as UnidentifiedField is, so an extraction never looks for it on a drawing." ;
+    :expectedRange owl:Class ;
+    :mapsToFieldProperty rdf:type .
 
 #################################################################
 #    Classes - the outcome and the acceptance of an assertion
