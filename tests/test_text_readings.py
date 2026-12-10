@@ -45,7 +45,7 @@ RUNS = """@prefix prov: <http://www.w3.org/ns/prov#> .
 :legend1 a admeta:Legend .
 
 :run1 a prov:Activity ; prov:startedAtTime "2026-10-01T09:00:00Z"^^xsd:dateTime .
-:detect1 a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; dcterms:isPartOf :run1 ; prov:used :p1 , :p2 .
+:detect1 a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock ; dcterms:isPartOf :run1 ; prov:used :p1 , :p2 .
 :ocr1 a adprov:InferenceMeta ; adprov:hasStepKind adprov:TextRecognition ; dcterms:isPartOf :run1 ; adprov:inferredFrom :p1 .
 :r1 a adprov:TextReading ; adprov:isReadingOf :tb1 ; adprov:readText "GROUND FLOOR PLAN  ST-101"@en ; adprov:hasInferenceMeta :ocr1 .
 :r2 a adprov:TextReading ; adprov:isReadingOf :p1 ; adprov:hasReadingOutcome adprov:Failed ;
@@ -115,6 +115,33 @@ def test_cq_11_4_lists_the_pages_searched_for_a_title_block_with_none_detected()
     assert rows(RUNS, "# CQ 11.4", "file", "number") == {("file", "2")}
     # a text recognition that used a page is not a search for a title block
     assert rows(RUNS.replace("prov:used :p1 , :p2 .", "prov:used :p1 ."), "# CQ 11.4", "file", "number") == set()
+
+
+def test_cq_11_4_leaves_out_a_page_searched_only_for_another_class():
+    # page 3 was searched only by a step that looks for printed drawing numbers (#379)
+    other = RUNS + (
+        ":match1 a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ;"
+        " adprov:looksFor adsym:DrawingIdentifierMention ; dcterms:isPartOf :run2 ; prov:used :p3 .\n"
+    )
+    assert rows("@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .\n" + other, "# CQ 11.4", "file", "number") == {("file", "2")}
+    # a step that looks for both classes states each, and is read as a search for a title block
+    both = other.replace("adprov:looksFor adsym:DrawingIdentifierMention ;", "adprov:looksFor adsym:DrawingIdentifierMention , admeta:Titleblock ;")
+    assert rows("@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .\n" + both, "# CQ 11.4", "file", "number") == {("file", "2"), ("file", "3")}
+
+
+def test_cq_11_4_leaves_out_a_region_detection_that_states_nothing_it_looks_for():
+    # every region detection recorded before looksFor existed (adiro_provenance 2.3.x): its pages drop out of CQ 11.4,
+    # and the data checks warn of the step (data-validation/steps.shacl.ttl) (#379)
+    unstated = RUNS.replace("adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock ;",
+                            "adprov:hasStepKind adprov:RegionDetection ;")
+    assert unstated != RUNS
+    assert rows(unstated, "# CQ 11.4", "file", "number") == set()
+
+
+def test_a_step_names_the_class_it_looks_for_with_no_range():
+    assert PROVENANCE.value(APROV.looksFor, RDFS.domain) == APROV.InferenceMeta
+    # a class as a value is punning: a range would type every such class (#348, condition 1)
+    assert PROVENANCE.value(APROV.looksFor, RDFS.range) is None
 
 
 def test_cq_11_4_leaves_out_a_detection_that_failed():

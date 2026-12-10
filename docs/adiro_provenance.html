@@ -949,6 +949,12 @@ td {
                       <sup class="sup-op" title="OWL Object Property">op</sup>
                     </span>
                   </li>
+                  <li>
+                    <span>
+                      <a href="#looksFor">looksFor</a>
+                      <sup class="sup-op" title="OWL Object Property">op</sup>
+                    </span>
+                  </li>
                 </ul>
               </td>
             </tr>
@@ -1620,7 +1626,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number. A page that a region detection used, with no region found on it, was searched by that step and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no <a href="#used">prov:used</a> of it), so such a page is not counted as searched. After an <a href="ontologies/adiro_provenance/#EntityLinking">EntityLinking</a> step, <a href="ontologies/adiro_provenance/#NotFound">NotFound</a> means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.</p></td>
+              <td><p>A closed list, so a new kind of step is a new value and not a new class. It tells steps apart when they use the same model. It does not tell what a step looked for: a region detection may look for a title block or for a printed number, which the step states with <a href="#looksFor">looksFor</a>. A page that a region detection used, with nothing it looked for found on it, was searched by that step for that class and has none, unless the step failed (an <a href="#errorMessage">errorMessage</a> on the step). A region detection that matches the page's text does not use a page that has no text layer (it records no <a href="#used">prov:used</a> of it), so such a page is not counted as searched. After an <a href="ontologies/adiro_provenance/#EntityLinking">EntityLinking</a> step, <a href="ontologies/adiro_provenance/#NotFound">NotFound</a> means that the identifier was read and no entity in the index matched it, not that nothing was read; it is no more confirmed than after another step, since the index may lack the entity or the match may have been missed.</p></td>
             </tr>
             <tr>
               <th>
@@ -2644,6 +2650,42 @@ td {
               <td>
                 <span>
                   <a href="#StepKind">Step Kind</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
+        <div class="property entity" id="looksFor">
+          <h3>looksFor
+            <sup class="sup-op" title="OWL Object Property">op</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>https://w3id.org/adiro/adiro_provenance#looksFor</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+              </th>
+              <td><p>The class of region or thing a step of an extraction looks for, so that a page the step used and on which none was found can be read as searched for that class.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Its value is, for example, admeta:Titleblock or adsym:ReferenceSymbol. The value is a named class, used as a value (punning), never owl:Thing or another reserved IRI. No rdfs:range is declared, on purpose, for the reason given on <a href="#hasValueEntity">hasValueEntity</a>: a range would make every class used as a value an instance of it. A step that looks for several classes states each, one looksFor per class. It is what lets a query tell a search for a title block from a search for a printed number when both are region detections (<a href="#hasStepKind">hasStepKind</a>).</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#domain" title="A domain of the subject property. Defined in The RDF Schema vocabulary (RDFS)">Domain</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#InferenceMeta">Inference Meta</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3759,12 +3801,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#InferredEntity">Inferred Entity</a>
+                  <a href="#InferenceMeta">Inference Meta</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#InferenceMeta">Inference Meta</a>
+                  <a href="#InferredEntity">Inferred Entity</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4194,6 +4236,9 @@ td {
             </li>
             <li>
               <a href="#hasStepKind">hasStepKind</a>
+            </li>
+            <li>
+              <a href="#looksFor">looksFor</a>
             </li>
             <li>
               <a href="#isReadingOf">isReadingOf</a>
