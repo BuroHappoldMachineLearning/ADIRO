@@ -1,6 +1,7 @@
 # Rules for field assertions: one allowed acceptance status and outcome (#220, Failed added by #238, Inconclusive by #352, NotAttempted by #353), a value or an outcome, an accepted assertion
 # has an agent, a superseding assertion is about the same thing (#187), no assertion supersedes itself through a chain (#221),
-# and a NotAttempted assertion names the assertion it depended on (#353, a warning).
+# a NotAttempted assertion names the assertion it depended on (#353, a warning), and the value of a type assertion is a class of
+# the current modules (#377; a deprecated class is a warning).
 #
 # They check DATA (what an extraction pipeline or a ground-truth import produces), not the ontology: OWL cannot say "never both"
 # or "if accepted, then by someone", under the open-world assumption. What is read here is documented in
@@ -8,6 +9,12 @@
 #
 # Severity: sh:Violation for the structural conditions: an assertion that breaks one cannot be read unambiguously. sh:Warning
 # for a NotAttempted assertion whose step records no assertion it depended on (#353): it is incomplete, not malformed.
+#
+# Background: the type-assertion rules (#377) read the classes, the field kinds' mappings and the replacements the ontology
+# modules declare, so the modules must be merged into the data graph, at the versions a release of the checks names in its
+# manifest.json (pyshacl's ont_graph is not enough: it carries only the RDFS and OWL axioms). Without them no class is
+# declared, and every type assertion is reported. scripts/validate_data.py merges the modules of src/ and leaves out the
+# owl:Class declarations the data makes of ADIRO IRIs (see docs/contribute/data-validation.md).
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
@@ -15,7 +22,10 @@
 @prefix dv: <https://w3id.org/adiro/data-validation/assertions#> .
 
 dv: sh:declare [ sh:prefix "adprov" ; sh:namespace "https://w3id.org/adiro/adiro_provenance#"^^xsd:anyURI ] ,
-    [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] .
+    [ sh:prefix "prov" ; sh:namespace "http://www.w3.org/ns/prov#"^^xsd:anyURI ] ,
+    [ sh:prefix "rdf" ; sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ] ,
+    [ sh:prefix "owl" ; sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ] ,
+    [ sh:prefix "dcterms" ; sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ] .
 
 # An assertion has a value or an outcome, never both. (An assertion with neither is allowed: it may still be being filled in.)
 dv:ValueOrOutcome a sh:NodeShape ;
@@ -120,6 +130,76 @@ dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
                     ?step prov:used|adprov:inferredFrom ?other .
                     ?other a adprov:FieldAssertion .
                     FILTER (?other != $this)
+                }
+            }
+        """
+    ] .
+
+# The value of a type assertion is a class of the suite (#377, condition 4 of #348). A type assertion is one whose field kind
+# is promoted to rdf:type (mapsToFieldProperty), so its value becomes the class of the thing it is about; the shape finds it by
+# that mapping, not by the field kind's IRI. The reasoner check reads src/ only and never sees data, and a misspelt class there
+# would be promoted unnoticed. The value is an entity (hasValueEntity), never a literal, declared an owl:Class in the current
+# ADIRO modules: the modules are read as background (see the header), and a class outside the w3id.org/adiro namespace
+# (owl:Thing, an external stub, a class the data declares itself) does not count. An individual is not a class, and a class of
+# a module that has left src/ (an aec_* class, or one of a renamed module) is not a class of the current modules
+# (docs/migrating-from-aec.md moves data to the current IRIs). "No class could be decided" is an outcome, not a value.
+# A Rejected assertion is not checked: promotion reads only Accepted and Pending assertions (#348), so a rejected value is
+# never promoted, and a reviewer who rejects a misspelt guess and records the corrected one leaves well-formed data.
+# It serves no competency question of its own: it guards the types that promotion writes and that UC-03 CQ 7.5 reads.
+dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Violation ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion is a class declared in the current ADIRO modules: {?value} is not." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this adprov:assertsFieldKind ?kind ; adprov:hasValueEntity ?value .
+                ?kind adprov:mapsToFieldProperty rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+                FILTER NOT EXISTS {
+                    ?value a owl:Class .
+                    FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                }
+            }
+        """
+    ] , [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {?value} is a literal." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value WHERE {
+                $this adprov:assertsFieldKind ?kind ; adprov:hasLiteralValue ?value .
+                ?kind adprov:mapsToFieldProperty rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+            }
+        """
+    ] .
+
+# A deprecated class as the value of a type assertion (#377). It is a class of the suite, so it passes the rule above, but
+# promotion would type the thing with the deprecated stub, and a query on its replacement that runs without a reasoner misses
+# it. A warning, naming the replacement (dcterms:isReplacedBy) when the module records one. A Rejected assertion is not checked.
+dv:TypeValueIsNotDeprecated a sh:NodeShape ;
+    sh:targetClass adprov:FieldAssertion ;
+    sh:severity sh:Warning ;
+    sh:sparql [
+        a sh:SPARQLConstraint ;
+        sh:message "The value of a type assertion, {?value}, is a deprecated class: use {?replacement}." ;
+        sh:prefixes dv: ;
+        sh:select """
+            SELECT $this ?value ?replacement WHERE {
+                $this adprov:assertsFieldKind ?kind ; adprov:hasValueEntity ?value .
+                ?kind adprov:mapsToFieldProperty rdf:type .
+                FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
+                ?value a owl:Class ; owl:deprecated true .
+                FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                {
+                    ?value dcterms:isReplacedBy ?by .
+                    BIND (STR(?by) AS ?replacement)
+                } UNION {
+                    FILTER NOT EXISTS { ?value dcterms:isReplacedBy ?any }
+                    BIND ("the class that replaces it" AS ?replacement)
                 }
             }
         """
