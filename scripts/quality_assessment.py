@@ -303,7 +303,7 @@ def render_page(results, triage):
     lines += ["## How to triage a finding", "",
               "Add an entry to [`config/quality_triage.json`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/config/quality_triage.json) "
               "with its key (`<tool>:<check>:<module>`, or `*` for every module), the decision and its reason, and a link: "
-              "the issue for a fix, the design decision for an intentional choice. The page is regenerated from it "
+              "the issue for a fix (or the Discussion deciding it, while it is open), the design decision for an intentional choice. The page is regenerated from it "
               "(`uv run python scripts/quality_assessment.py report`).", ""]
     return "\n".join(lines)
 
@@ -321,7 +321,7 @@ def render_untriaged(items):
     """The body of the tracking issue: every untriaged finding, and how to triage it."""
     lines = ["The latest OOPS! and FOOPS! assessment of the released modules has findings that are not triaged yet "
              "([#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)). For each, add an entry to "
-             "`config/quality_triage.json` (fix with its issue, intentional with its design decision, or not applicable "
+             "`config/quality_triage.json` (fix with its issue or the Discussion deciding it, intentional with its design decision, or not applicable "
              "with the reason). This issue closes itself when nothing is left untriaged.", "",
              "| Key | Title | Detail |", "|---|---|---|"]
     lines += [f"| `{f['key']}` | {_cell(f['title'])} | {_cell(f['detail'])} |" for f in items]
