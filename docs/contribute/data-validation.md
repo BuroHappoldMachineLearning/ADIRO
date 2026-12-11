@@ -71,9 +71,12 @@ namespace belongs to the suite: an IRI the data mints under `https://w3id.org/ad
 `<https://w3id.org/adiro/my-project#d1>`, say) is left out like a term, so the drawing it names is not checked. Mint the IRIs of
 the data in a namespace of its own.
 
-Each triple left out is reported as a **warning** on its subject: the result's `path` is the predicate, its message starts with
-"Left out of the data before the checks ran" and names the predicate and the object, and, since no shape produced it, its
-`shape` is empty. The command line prints these with the other results and says how many triples it left out. A warning never
+What is left out is reported as **one warning per subject**: its message starts with "Left out of the data before the checks
+ran" and gives the number of statements left out and their predicates, for example "…: 2 statements, with
+dcterms:isReplacedBy, owl:deprecated." (a predicate of a common vocabulary or of the suite by its prefixed name, any other by its
+full IRI), its `path` is empty, and, since no shape produced it, so is its `shape`. One warning per subject, not per triple, so
+data copied from a store that holds the ontology does not bury the other results under thousands of warnings. The command line
+prints these with the other results and says how many triples, about how many terms, it left out. A warning never
 fails a run, but a check the data relied on, through a statement it may not make, now runs without it: remove such statements
 from the data. The same holds with `--checks <version>`.
 

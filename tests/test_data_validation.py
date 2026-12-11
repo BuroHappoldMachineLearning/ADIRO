@@ -522,7 +522,7 @@ def test_the_data_cannot_declare_a_class_of_the_suite(value, iri):
     # data exported from a store that also holds an older copy of the ontology declares classes of its own
     declared = type_assertion(value) + f"{value} a owl:Class .\n"
     assert [r["message"] for r in check_assertions(declared)] == [
-        NOT_A_CLASS.format(iri), f"{vd.LEFT_OUT}: <{RDF.type}> <http://www.w3.org/2002/07/owl#Class>."]
+        NOT_A_CLASS.format(iri), f"{vd.LEFT_OUT}: 1 statement, with rdf:type."]
 
 
 def test_a_type_assertion_with_a_literal_value_is_reported():
@@ -625,7 +625,7 @@ def test_a_field_kind_the_data_maps_to_another_property_is_not_read(monkeypatch)
     before, after, left_out = before_and_after(data, monkeypatch)
     assert before == [("Violation", NOT_A_CLASS.format("https://ex.org/d#acme"))]
     assert after == []
-    assert left_out == [("Warning", f"{vd.LEFT_OUT}: <https://w3id.org/adiro/adiro_provenance#mapsToProperty> <{RDF.type}>.")]
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with adprov:mapsToProperty.")]
 
 
 @pytest.mark.parametrize("checks", [None, "2.0.0"])
@@ -635,8 +635,7 @@ def test_a_superclass_the_data_gives_a_class_of_the_suite_is_not_read(monkeypatc
     before, after, left_out = before_and_after(data, monkeypatch, checks)
     assert ("Violation", "An inline layout and drawing reference contains exactly one drawing identifier mention.") in before
     assert after == []
-    assert [m for _, m in left_out] == [
-        f"{vd.LEFT_OUT}: <http://www.w3.org/2000/01/rdf-schema#subClassOf> <https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference>."]
+    assert [m for _, m in left_out] == [f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."]
 
 
 def test_the_data_cannot_deprecate_a_term_of_the_suite(monkeypatch):
@@ -646,7 +645,8 @@ def test_the_data_cannot_deprecate_a_term_of_the_suite(monkeypatch):
     assert before == [("Warning", DEPRECATED.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol",
                                                     "https://w3id.org/adiro/adiro_drawing_symbology#StandaloneDrawingReference"))]
     assert after == []
-    assert len(left_out) == 2
+    # two statements about one term are one warning that names both predicates
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 2 statements, with dcterms:isReplacedBy, owl:deprecated.")]
 
 
 def test_the_data_cannot_name_another_replacement_of_a_deprecated_term(monkeypatch):
@@ -657,7 +657,7 @@ def test_the_data_cannot_name_another_replacement_of_a_deprecated_term(monkeypat
     before, after, left_out = before_and_after(data, monkeypatch)
     assert module in before and len(before) == 2
     assert after == [module]
-    assert len(left_out) == 1
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with dcterms:isReplacedBy.")]
 
 
 def test_an_iri_the_data_mints_under_the_suite_namespace_is_left_out_too(monkeypatch):
@@ -666,7 +666,7 @@ def test_an_iri_the_data_mints_under_the_suite_namespace_is_left_out_too(monkeyp
     before, after, left_out = before_and_after(data, monkeypatch)
     assert before == [("Warning", AUTHOR)]
     assert after == []
-    assert left_out == [("Warning", f"{vd.LEFT_OUT}: <{RDF.type}> <https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet>.")]
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with rdf:type.")]
     # data that passed can fail: the layouts of a drawing named under the namespace are gone, so a layout target of it is
     # no longer a layout of the drawing the reference names
     edges = """:ref a adsym:InlineLayoutDrawingReference ; admeta:contains :dn , :l3 ; adsym:referencesLayout :S601-3 .
@@ -684,20 +684,38 @@ def test_an_iri_outside_the_suite_namespace_is_kept():
         assert [(r["severity"], r["message"]) for r in check(f"{subject} a admeta:DrawingSheet .\n")] == [("Warning", AUTHOR)]
 
 
-def test_a_triple_left_out_is_reported_with_its_subject_and_predicate_and_never_fails_a_run(tmp_path, capsys):
+def test_a_triple_left_out_is_reported_on_its_subject_with_its_predicate_and_never_fails_a_run(tmp_path, capsys):
     data = tmp_path / "d.ttl"
     data.write_text(PREFIXES + SUITE + "admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference .\n"
                     ":tb a admeta:Titleblock .\n", encoding="utf-8")
     graph = Graph().parse(str(data), format="turtle")
     [result] = vd.validate(graph, ROOT)
     assert result == {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock",
-                      "path": "http://www.w3.org/2000/01/rdf-schema#subClassOf", "shape": "",
-                      "message": f"{vd.LEFT_OUT}: <http://www.w3.org/2000/01/rdf-schema#subClassOf> "
-                                 "<https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference>."}
+                      "path": "", "shape": "", "message": f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."}
     assert vd.main([str(data)]) == 0
     out = capsys.readouterr().out
     assert f"[Warning] https://w3id.org/adiro/adiro_drawing_metadata#Titleblock: {vd.LEFT_OUT}" in out
-    assert "1 triple(s) of the data about terms of the suite were left out" in out
+    assert "1 triple(s) of the data about 1 term(s) of the suite were left out" in out
+
+
+def test_what_is_left_out_is_one_warning_per_subject_listing_every_predicate(tmp_path, capsys):
+    # data copied from a store that holds the ontology says many things of each term: one warning per term, not per triple
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + SUITE + """admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference ;
+    rdfs:label "Titleblock" ; rdfs:comment "one" , "two" ; <https://ex.org/vocab#note> "x" .
+adsym:ReferenceSymbol owl:deprecated true .
+""", encoding="utf-8")
+    results = vd.validate(Graph().parse(str(data), format="turtle"), ROOT)
+    assert results == [
+        {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock", "path": "", "shape": "",
+         "message": f"{vd.LEFT_OUT}: 5 statements, with <https://ex.org/vocab#note>, rdfs:comment, rdfs:label, rdfs:subClassOf."},
+        {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol", "path": "", "shape": "",
+         "message": f"{vd.LEFT_OUT}: 1 statement, with owl:deprecated."},
+    ]
+    assert vd.main([str(data)]) == 0
+    out = capsys.readouterr().out
+    assert "6 triple(s) of the data about 2 term(s) of the suite were left out before the checks ran (warnings above)." in out
+    assert "2 result(s), 0 violation(s)" in out
 
 
 def messages_of(body):

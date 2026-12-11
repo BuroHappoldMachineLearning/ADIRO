@@ -25,8 +25,9 @@ The ontology modules are read as background (merged into the data graph), so tha
 is a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion, #377).
 Only the modules say anything about the suite's own terms: every triple of the data whose subject is an IRI under
 https://w3id.org/adiro/ is left out before the merge (#420), so the data cannot declare a class of the suite, map a field
-kind to another property, add a superclass or deprecate a term, and so change what the shapes report. Each triple left out
-is reported as a Warning (its message starts with LEFT_OUT), so the author of the data sees it; a Warning never fails the run.
+kind to another property, add a superclass or deprecate a term, and so change what the shapes report. What was left out
+is reported as one Warning per subject (its message starts with LEFT_OUT and gives the number of statements and their
+predicates), so the author of the data sees it; a Warning never fails the run.
 """
 import json
 import sys
@@ -43,6 +44,20 @@ RELEASE_DIR = "data-validation/release"
 RELEASE = Namespace("https://w3id.org/adiro/data-validation/release#")
 ADIRO = "https://w3id.org/adiro/"
 # The start of the message of a triple left out of the data because its subject is a term of the suite (#420).
+# Prefixes used to name a predicate in that message; any other predicate is written as a full IRI in angle brackets.
+COMPACT_PREFIXES = {
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
+    "owl": "http://www.w3.org/2002/07/owl#",
+    "skos": "http://www.w3.org/2004/02/skos/core#",
+    "dcterms": "http://purl.org/dc/terms/",
+    "adprov": "https://w3id.org/adiro/adiro_provenance#",
+    "admeta": "https://w3id.org/adiro/adiro_drawing_metadata#",
+    "adsym": "https://w3id.org/adiro/adiro_drawing_symbology#",
+    "adgeom": "https://w3id.org/adiro/adiro_geometry#",
+    "adcore": "https://w3id.org/adiro/adiro_discipline_core#",
+    "adfacade": "https://w3id.org/adiro/adiro_facade_discipline#",
+}
 LEFT_OUT = "Left out of the data before the checks ran, because the data may not state anything about a term of the suite"
 CHECKS_DIR = "versions/checks"
 
@@ -121,23 +136,47 @@ def without_suite_statements(data):
     data mints under it is left out too."""
     graph, left_out = Graph(), []
     for triple in data:
-        if isinstance(triple[0], URIRef) and str(triple[0]).startswith(ADIRO):
+        if is_suite_iri(triple[0]):
             left_out.append(triple)
         else:
             graph.add(triple)
     return graph, sorted(left_out)
 
 
-def left_out_result(triple):
-    """The report of one triple left out of the data: a Warning on its subject, naming the predicate and the object."""
-    s, p, o = triple
-    return {
-        "severity": "Warning",
-        "focus": str(s),
-        "path": str(p),
-        "message": f"{LEFT_OUT}: {p.n3()} {o.n3()}.",
-        "shape": "",
-    }
+def is_suite_iri(node):
+    """Whether a node is an IRI under the suite's namespace, https://w3id.org/adiro/ (#420)."""
+    return isinstance(node, URIRef) and str(node).startswith(ADIRO)
+
+
+def compact(iri):
+    """A predicate as a prefixed name when its namespace is one of COMPACT_PREFIXES, else as a full IRI in angle brackets."""
+    for prefix, namespace in COMPACT_PREFIXES.items():
+        local = str(iri)[len(namespace):]
+        if str(iri).startswith(namespace) and local and "/" not in local and "#" not in local:
+            return f"{prefix}:{local}"
+    return f"<{iri}>"
+
+
+def left_out_results(triples):
+    """The report of the triples left out of the data: one Warning per subject (#420), with no path and no shape, whose
+    message gives the number of statements left out and their distinct predicates, sorted. One result per subject, not
+    per triple, so data copied from a store that holds the ontology does not bury the real results under thousands of
+    warnings; each term is still named, with what the data said of it."""
+    by_subject = {}
+    for s, p, _ in triples:
+        by_subject.setdefault(s, []).append(p)
+    results = []
+    for subject, predicates in sorted(by_subject.items()):
+        count = len(predicates)
+        names = ", ".join(sorted({compact(p) for p in predicates}))
+        results.append({
+            "severity": "Warning",
+            "focus": str(subject),
+            "path": "",
+            "message": f"{LEFT_OUT}: {count} statement{'' if count == 1 else 's'}, with {names}.",
+            "shape": "",
+        })
+    return results
 
 
 def load_ontology(root=ROOT, checks=None):
@@ -162,8 +201,9 @@ def validate(data, root=ROOT, public_hosts=None, checks=None):
     (None: the shapes of data-validation/ with the modules of src/).
 
     A triple of the data whose subject is an ADIRO IRI is left out before the shapes run (without_suite_statements) and is
-    reported among the results as a Warning: its focus is the subject, its path the predicate, its message starts with
-    LEFT_OUT and names the predicate and the object, and its shape is empty, since no shape produced it."""
+    reported among the results, one Warning per subject (left_out_results): its focus is the subject, its path is empty,
+    its message starts with LEFT_OUT and gives the number of statements and their predicates, and its shape is empty,
+    since no shape produced it."""
     from pyshacl import validate as shacl_validate  # a dependency of this script only
 
     release = public_hosts is not None
@@ -178,7 +218,7 @@ def validate(data, root=ROOT, public_hosts=None, checks=None):
     # graph, which holds the modules), and the shapes' queries name both terms of a rename instead of relying on a
     # sub-property (#395).
     _, results, _ = shacl_validate(data, shacl_graph=load_shapes(root, release, checks), inference="none")
-    found = [left_out_result(triple) for triple in left_out]
+    found = left_out_results(left_out)
     for result in results.subjects(RDF.type, SH.ValidationResult):
         severity = results.value(result, SH.resultSeverity)
         found.append({
@@ -227,9 +267,11 @@ def main(argv=None):
     for r in results:
         print(f"[{r['severity']}] {r['focus']}: {r['message']}")
     violations = sum(1 for r in results if r["severity"] == "Violation")
-    left_out = sum(1 for r in results if r["message"].startswith(LEFT_OUT))
-    if left_out:
-        print(f"{left_out} triple(s) of the data about terms of the suite were left out before the checks ran (warnings above).")
+    terms = sum(1 for r in results if r["message"].startswith(LEFT_OUT))
+    if terms:
+        left_out = sum(1 for s, _, _ in data if is_suite_iri(s))
+        print(f"{left_out} triple(s) of the data about {terms} term(s) of the suite were left out before the checks ran "
+              "(warnings above).")
     print(f"{len(results)} result(s), {violations} violation(s) ({len(shape_files(release=public_hosts is not None, checks=checks))} shape file(s)).")
     return 1 if violations else 0
 
