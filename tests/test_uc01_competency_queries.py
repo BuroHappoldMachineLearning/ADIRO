@@ -349,12 +349,15 @@ def test_cq_3_5_lists_the_drawings_with_no_recorded_issue_date():
 :rd a admeta:DrawingRevision ; admeta:revisionCode "A" .
 :stray a admeta:DrawingRevision ; admeta:issueDate "2024-01-15"^^<http://www.w3.org/2001/XMLSchema#date> .
 """
-    # c has no date of its own but a revision's date counts; d's revision has none; a revision is not a drawing
-    assert run(query, data) == {"b", "d"}
+    # only the drawing's own date counts: c is listed although its revision is dated, since a revision's date is not
+    # the date of the drawing's current issue; d's revision has none; a revision is not a drawing
+    listed = run(query, data)
+    assert "c" in listed, "a drawing whose only date is on a revision has no issue date of its own"
+    assert listed == {"b", "c", "d"}
 
 
 def test_cq_3_6_says_why_a_drawing_has_no_issue_date():
-    # #401: CQ 4.6 asked of the issue date; only assertions of kind IssueDateField are read
+    # #401: CQ 4.6 asked of the issue date; only assertions of kind IssueDateField about the drawing itself are read
     data = """:imageOnly a admeta:DrawingSheet .
 :a1 a adprov:Assertion ; adprov:assertedAbout :imageOnly ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2022-09-01" .
 :blankTable a admeta:DrawingSheet .
@@ -375,16 +378,18 @@ def test_cq_3_6_says_why_a_drawing_has_no_issue_date():
 """
     graph = Graph().parse(data=PREFIXES + data, format="turtle")
     local = lambda term: "" if term is None else str(term).rsplit("#", 1)[-1]  # noqa: E731
-    rows = sorted((local(r.drawing), local(r.subject), local(r.acceptance), local(r.reason)) for r in graph.query(recorded_query("# CQ 3.6")))
+    rows = sorted((local(r.drawing), local(r.assertion), local(r.acceptance), local(r.reason)) for r in graph.query(recorded_query("# CQ 3.6")))
     # a value awaiting acceptance is Pending; a rejected value superseded by an accepted Empty is not read; an assertion about
-    # the author is not about the date, so that drawing was not processed for its date; a dated drawing is not listed
+    # the author is not about the date, so that drawing was not processed for its date; an assertion about a revision is
+    # not about the drawing's own date, so viaRevision was not processed for it either; a dated drawing is not listed
+    assert "a4" not in {assertion for _, assertion, _, _ in rows}, "an assertion about a revision is not read"
     assert rows == [
         ("authorOnly", "", "", "NotProcessed"),
-        ("blankTable", "blankTable", "Pending", "Empty"),
-        ("imageOnly", "imageOnly", "Pending", "Pending"),
-        ("misread", "misread", "Accepted", "Empty"),
-        ("noPlace", "noPlace", "Pending", "NotPrinted"),
-        ("viaRevision", "r", "Pending", "Illegible"),
+        ("blankTable", "a2", "Pending", "Empty"),
+        ("imageOnly", "a1", "Pending", "Pending"),
+        ("misread", "fix", "Accepted", "Empty"),
+        ("noPlace", "a3", "Pending", "NotPrinted"),
+        ("viaRevision", "", "", "NotProcessed"),
     ]
 
 
@@ -416,8 +421,9 @@ def test_cq_3_6_covers_each_reason_the_old_names_and_the_supersession_chain():
     local = lambda term: "" if term is None else str(term).rsplit("#", 1)[-1]  # noqa: E731
     rows = sorted((local(r.drawing), local(r.assertion), local(r.acceptance), local(r.reason))
                   for r in graph.query(recorded_query("# CQ 3.6")))
-    # o1 is written with the names before the rename; a drawing dated through a revision is not listed; c1 and c2 are
-    # superseded, through a chain, by the accepted c3; f1 stays in force, since its correction f2 was rejected
+    # o1 is written with the names before the rename; a drawing whose only date is on a revision is listed, with the reason
+    # its own assertion gives; c1 and c2 are superseded, through a chain, by the accepted c3; f1 stays in force, since its
+    # correction f2 was rejected
     assert rows == [
         ("chain", "c3", "Accepted", "Empty"),
         ("noValue", "o4", "Pending", "NoValue"),
@@ -426,4 +432,5 @@ def test_cq_3_6_covers_each_reason_the_old_names_and_the_supersession_chain():
         ("rejected", "o3", "Rejected", "Rejected"),
         ("rejectedFix", "f1", "Pending", "Pending"),
         ("rejectedFix", "f2", "Rejected", "Rejected"),
+        ("revisionDated", "o2", "Pending", "Illegible"),
     ]
