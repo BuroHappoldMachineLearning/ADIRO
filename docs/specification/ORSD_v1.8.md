@@ -1,7 +1,7 @@
-# ADIRO Ontology Requirements Specification — v1.7
+# ADIRO Ontology Requirements Specification — v1.8
 
 **Author:** ADIRO project team
-**Version:** 1.7 (December 2026) — see [Version history](#version-history)
+**Version:** 1.8 (December 2026) — see [Version history](#version-history)
 
 ---
 
@@ -82,10 +82,12 @@ The ontology is implemented using RDF and OWL to establish a standardized and in
     needs a per-claim validation status, and **CQ 4.4** needs each result attributed to the service that
     produced it. This is the requirement that justifies the module. *(Amended in [v1.7](#version-history).)*
 
-    **The gap:** the CQGs on this page and the competency questions in the per-use-case ORSDs are two separate
-    systems that do not reference each other, and their numbering collides (this page's CQ 5.2 is about
-    external ontology links; UC-01's is about disciplines; UC-07's is about wall lengths). **No written
-    use-case ORSD currently claims CQG 2, 3 or 4.** Tracked in [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86), with the underlying
+    **The gap:** the CQGs on this page and the competency questions in the per-use-case ORSDs began as two
+    separate systems, and their numbering collides (this page's CQ 5.2 is about external ontology links;
+    UC-01's is about disciplines; UC-07's is about wall lengths). UC-03 now names, for each of its competency
+    questions, the CQ of this page it answers (its §4): its questions on how a reference was found, linked and
+    reviewed answer CQ 2.4, 3.1, 3.4 and 4.4, and those on the links themselves CQ 4.1–4.3. The other use-case
+    ORSDs do not yet, and no CQ on this page names the use case that answers it. *(Amended in [v1.8](#version-history).)* Tracked in [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86), with the underlying
     question - write an extraction ORSD, or cut to use-case demand - in the title-block vocabulary review's
     Decision 2. Cite a CQ from this page as *ORSD CQ n.n* to avoid the collision.
 
@@ -127,6 +129,10 @@ What is the complete set of drawings reachable from a given drawing through refe
 ---
 
 ## Version history
+
+### v1.8 (December 2026)
+
+MINOR: the note under §b no longer says that no use-case ORSD claims CQG 2, 3 or 4. UC-03 names the CQ of this page that each of its competency questions answers, CQ 2.4, 3.1, 3.4 and 4.4 among them ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)); the note says which part of the gap is left. No competency question changes.
 
 ### v1.7 (December 2026)
 
