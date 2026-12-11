@@ -86,7 +86,7 @@ The ontology is implemented using RDF and OWL to establish a standardized and in
     separate systems, and their numbering collides (this page's CQ 5.2 is about external ontology links;
     UC-01's is about disciplines; UC-07's is about wall lengths). UC-03 now names, for each of its competency
     questions, the CQ of this page it answers (its §4): its questions on how a reference was found, linked and
-    reviewed answer CQ 2.4, 3.1, 3.4 and 4.4, and those on the links themselves CQ 4.1–4.3. The other use-case
+    reviewed answer CQ 2.4, 3.1, 3.4 and 4.4, and those on the links themselves CQ 4.1 and 4.2, and CQ 4.3 in part (the drawings one link away). The other use-case
     ORSDs do not yet, and no CQ on this page names the use case that answers it. *(Amended in [v1.8](#version-history).)* Tracked in [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86), with the underlying
     question - write an extraction ORSD, or cut to use-case demand - in the title-block vocabulary review's
     Decision 2. Cite a CQ from this page as *ORSD CQ n.n* to avoid the collision.

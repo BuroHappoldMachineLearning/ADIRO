@@ -281,7 +281,7 @@ Bidirectional reachability around a given Drawing or Layout.
 | ------ | ------------------------------------------------------------------------------------------------------------------ | --- |
 | CQ 3.1 | What Layouts are referenced by drawing "GA-001" through its reference symbols? (outgoing)                            | CQ 4.1 (outgoing) |
 | CQ 3.2 | Which Layouts contain a reference symbol pointing to a Layout on drawing "ST-201"? (incoming)                        | CQ 4.1 (incoming) |
-| CQ 3.3 | What is the complete set of drawings connected to drawing "GA-001" through reference symbols in either direction? *(Amended in [Unreleased](#10-version-history).)* | CQ 4.3 |
+| CQ 3.3 | What is the complete set of drawings connected to drawing "GA-001" through reference symbols in either direction? *(Amended in [Unreleased](#10-version-history).)* | CQ 4.1; CQ 4.3 (in part, one link) |
 
 ### CQ Group 4 — Source reference occurrences (validates FR 7, FR 8)
 
@@ -346,7 +346,7 @@ Notes on Groups 5–7:
 
 ## 5. SPARQL Validation
 
-**Queries of CQ Groups 1–4 and I.** *(Added in [Unreleased](#10-version-history).)* They read the query layer: accepted types and accepted target edges only. A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as in the queries of Groups 5–7, so that no sub-property entailment is needed; a query that starts from the target asks for the drawing whose layout holds the reference, `?drawing admeta:hasLayout ?layout . ?layout (admeta:contains|adsym:hasReferenceSymbol)+ ?reference`, so that a layout is never returned as a drawing. The kind of view a target is comes from `admeta:hasLayoutContentType` or its super-property `admeta:hasProperty`, which UC-01 names for it (UC-01/FR 6) and on which the cardinality of `Layout` is stated; its value is an individual of `Plan`, `Section`, `Elevation`, `Detail`, `Table` or `Perspective`, and the type pattern on it keeps out the other values of `hasProperty`, such as a status code; and a project "X" is the one whose `admeta:projectName` or `admeta:projectNumber` is "X", since a title block may print only one of them. A question about reference symbols keeps the type pattern `adsym:ReferenceSymbol`, since `referencesLayout` also states the targets of an inline reference; a question about any reference (CQ 2.2, CQ 4.2, CQ-I 1) has none. Each has a test on small data in `tests/test_uc03_competency_queries.py`.
+**Queries of CQ Groups 1–4 and I.** *(Added in [Unreleased](#10-version-history).)* They read the query layer: accepted types and accepted target edges only. A reference on a drawing is reached from the drawing with one path in both directions, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as in the queries of Groups 5–7: through its layouts, whether attached with `admeta:hasLayout` or with its super-property `admeta:contains`, and through anything else the drawing contains, such as a note, so that no sub-property entailment is needed. A query that starts from the target asks for the node that holds the reference by that path and has an `admeta:drawingIdentifier` or an `admeta:hasLayout`, whose domain is `DrawingSheet`, `?drawing admeta:drawingIdentifier|admeta:hasLayout [] ; (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference`, so that a layout, a note or a drawing set is never returned as a drawing (in CQ-I 2, `admeta:belongsToProject`, whose domain is `DrawingSheet` too, does it); CQ 3.3 run from either of two drawings then finds the other. A target layout is the one its drawing states with `admeta:hasLayout`, as in CQ 4.2 and the queries of Groups 5–7. *(Amended in [Unreleased](#10-version-history).)* The kind of view a target is comes from `admeta:hasLayoutContentType` or its super-property `admeta:hasProperty`, which UC-01 names for it (UC-01/FR 6) and on which the cardinality of `Layout` is stated; its value is an individual of `Plan`, `Section`, `Elevation`, `Detail`, `Table` or `Perspective`, and the type pattern on it keeps out the other values of `hasProperty`, such as a status code; and a project "X" is the one whose `admeta:projectName` or `admeta:projectNumber` is "X", since a title block may print only one of them. A question about reference symbols keeps the type pattern `adsym:ReferenceSymbol`, since `referencesLayout` also states the targets of an inline reference; a question about any reference (CQ 2.2, CQ 4.2, CQ-I 1) has none. Each has a test on small data in `tests/test_uc03_competency_queries.py`.
 
 **CQ 1.1:** *What reference symbols appear on drawing "GA-001"?*
 
@@ -454,8 +454,8 @@ SELECT DISTINCT ?drawing ?drawingIdentifier WHERE {
                  admeta:hasLayout ?targetLayout .
   ?targetLayout admeta:layoutIdentifier "2" .
   ?reference adsym:referencesLayout ?targetLayout .
-  ?drawing admeta:hasLayout ?sourceLayout .
-  ?sourceLayout (admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  ?drawing admeta:drawingIdentifier|admeta:hasLayout [] ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
   OPTIONAL { ?drawing admeta:drawingIdentifier ?drawingIdentifier }
 }
 ```
@@ -489,10 +489,13 @@ SELECT DISTINCT ?sourceLayout WHERE {
                  admeta:hasLayout ?targetLayout .
   ?symbol a adsym:ReferenceSymbol ;
           adsym:referencesLayout ?targetLayout .
-  ?sourceDrawing admeta:hasLayout ?sourceLayout .
   ?sourceLayout (admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  # a layout: stated with hasLayout, or attached with contains and typed Layout
+  { [] admeta:hasLayout ?sourceLayout } UNION { ?sourceLayout a admeta:Layout }
 }
 ```
+
+A symbol that a drawing holds outside any layout, through a note for example, is on no layout, so CQ 3.2 does not list it; CQ 2.2 and CQ 3.3 still find its drawing. *(Added in [Unreleased](#10-version-history).)*
 
 **CQ 3.3:** *What is the complete set of drawings connected to drawing "GA-001" through reference symbols in either direction?*
 
@@ -512,12 +515,12 @@ SELECT DISTINCT ?connectedDrawing WHERE {
   }
   UNION
   {
-    # incoming: a symbol on a layout of the connected drawing targets a layout of GA-001
+    # incoming: a symbol on the connected drawing targets a layout of GA-001
     ?ga001 admeta:hasLayout ?targetLayout .
     ?symbol a adsym:ReferenceSymbol ;
             adsym:referencesLayout ?targetLayout .
-    ?connectedDrawing admeta:hasLayout ?sourceLayout .
-    ?sourceLayout (admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+    ?connectedDrawing admeta:drawingIdentifier|admeta:hasLayout [] ;
+                      (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
   }
   FILTER(?connectedDrawing != ?ga001)
 }
@@ -527,7 +530,8 @@ Notes:
 - The query uses the current `w3id.org` module namespaces and the existing `admeta:hasLayout` relationship.
 - Both directions are expressible using the defined forward properties; no named inverse property is required.
 - The query traverses Drawing → Layout → ReferenceSymbol → Layout → Drawing at both ends, demonstrating that Layout-level mounting (decision §2) does not obstruct drawing-level user queries — drawing-level results emerge from a single extra hop.
-- It reaches a symbol through the path of the other queries, and was an untested example until now. *(Amended in [Unreleased](#10-version-history).)*
+- It reaches a symbol through the path of the other queries, the same in both directions, so that run from either of two drawings it finds the other, and was an untested example until now. *(Amended in [Unreleased](#10-version-history).)*
+- It gives the drawings one link away. Suite ORSD CQ 4.3 asks for every drawing reachable through any number of links, so CQ 3.3 answers it in part, and suite CQ 4.1 in full. *(Added in [Unreleased](#10-version-history).)*
 
 **CQ 4.1:** *Which distinct drawing-number occurrences are embedded in a symbol or inline reference, and which are standalone references?*
 
@@ -640,9 +644,8 @@ SELECT DISTINCT ?drawing WHERE {
   ?contentType a admeta:Detail .
   ?symbol a adsym:ReferenceSymbol ;
           adsym:referencesLayout ?targetLayout .
-  ?drawing admeta:hasLayout ?sourceLayout ;
-           admeta:belongsToProject ?project .
-  ?sourceLayout (admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?drawing admeta:belongsToProject ?project ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
   ?project admeta:projectName|admeta:projectNumber "X" .
 }
 ```
@@ -1050,10 +1053,10 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | `admeta:Layout`              | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2 | FR 2, FR 3, FR 5 |
 | `admeta:LayoutContentType`   | `adiro_drawing_metadata` | REUSE  | CQ 1.3, CQ 1.4, CQ-I 1, CQ-I 2 *(Amended in [Unreleased](#10-version-history).)* | (derives type)   |
 | `adsym:ReferenceSymbol`      | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2 | FR 1             |
-| `admeta:hasLayout`           | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | (structural)     |
+| `admeta:hasLayout`           | `adiro_drawing_metadata` | REUSE  | CQ 1.x–4.x, CQ-I 1, CQ-I 2 *(Amended in [Unreleased](#10-version-history).)* | (structural)     |
 | `adsym:hasReferenceSymbol`   | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 3.x                       | FR 2             |
 | `adsym:referencesLayout`    | `adiro_drawing_symbology`   | NEW    | CQ 2.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | FR 3, FR 8       |
-| `admeta:drawingIdentifier`       | `adiro_drawing_metadata` | REUSE  | CQ 2.x                               | FR 5 (UC-01 v0.3) |
+| `admeta:drawingIdentifier`       | `adiro_drawing_metadata` | REUSE  | CQ 1.x–4.x, CQ-I 1, CQ-I 2 *(Amended in [Unreleased](#10-version-history).)* | FR 5 (UC-01 v0.3) |
 | `admeta:layoutIdentifier`        | `adiro_drawing_metadata` | REUSE | CQ 2.x | FR 5 |
 | `adsym:ReferenceExpression` | `adiro_drawing_symbology` | NEW | CQ 2.2, CQ 4.1, CQ 4.2, CQ-I 1 *(Amended in [Unreleased](#10-version-history).)* | FR 7 |
 | `adsym:DrawingIdentifierMention` / `LayoutIdentifierMention` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7, FR 8 |
