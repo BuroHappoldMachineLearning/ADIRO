@@ -98,7 +98,7 @@ Under each CQ, *Answered by* names the competency questions of the use-case ORSD
 #### CQG 1. Data Extraction and Organisation
 
 - **CQ 1.1:** Which types of descriptive elements (e.g., project name, sheet number) have been extracted from the title block?
-    - *Answered by:* UC-01 CQ 1.1–1.3, 1.5, 2.1–2.3, 3.1–3.3, 4.1–4.3, 7.1, 8.1–8.3, 11.1 and CQ-I 1–3; UC-07 CQ 1.2 (each in part).
+    - *Answered by:* UC-01 CQ 1.1–1.3, 2.3, 3.1–3.3, 4.1–4.3, 7.1, 7.2, 8.2, 8.3, 11.1, 11.2, CQ-I 1 and CQ-I 2; UC-07 CQ 1.2 (each in part).
 - **CQ 1.2:** What is the origin drawing of a given extracted building element or wall?
     - *Answered by:* UC-07 CQ 2.3; UC-06 CQ 1.2 and 2.2 (in part).
 - **CQ 1.3:** Does the extracted geometry for the walls include orientation attributes (e.g., North/East) for measurement?
@@ -111,7 +111,7 @@ Under each CQ, *Answered by* names the competency questions of the use-case ORSD
 - **CQ 2.2:** Which elements share the same taxonomy class or properties to be identified as "similar" for design checks?
     - *Answered by:* no use case yet.
 - **CQ 2.3:** Can containment, cardinality, co-occurrence, or material inconsistencies be detected from the ontology model?
-    - *Answered by:* UC-01 CQ 2.4, 4.4 and 8.4 (in part).
+    - *Answered by:* UC-01 CQ 1.5, 1.6, 2.4, 4.4 and 8.4 (in part).
 - **CQ 2.4:** For a given set of detected errors, which are classified as auto-resolvable (e.g., duplicate deletion) and which are classified as requiring human intervention?
     - *Answered by:* UC-03 CQ 7.3.
 
@@ -130,15 +130,15 @@ For a given set of evaluation drawings, which predicted individuals match their 
 #### CQG 4. Intra- and Inter-Drawing Information Interrelation
 
 - **CQ 4.1:** What drawings are connected to a given drawing through reference symbols?
-    - *Answered by:* UC-03 CQ 2.2, 3.1, 3.2; UC-03 CQ 4.2, CQ-I 1 and CQ-I 2 (in part).
+    - *Answered by:* UC-03 CQ 2.2, 3.1, 3.2, 3.3; UC-03 CQ 4.2, CQ-I 1 and CQ-I 2 (in part).
 - **CQ 4.2:** What relationships exist among elements inside a drawing or across drawings?
     - *Answered by:* UC-03 CQ 4.1 and 4.3 (in part).
 - **CQ 4.3:** 
 What is the complete set of drawings reachable from a given drawing through reference-symbol links, in both outgoing and incoming directions?
-    - *Answered by:* UC-03 CQ 3.3.
+    - *Answered by:* UC-03 CQ 3.3 (in part: the drawings one link away).
 - **CQ 4.4:** 
  Which extraction-service results have been aggregated into a drawing's unified representation, and from which service did each originate?
-    - *Answered by:* UC-03 CQ 5.2, UC-01 CQ 10.1; UC-01 CQ 10.3 (in part).
+    - *Answered by:* UC-01 CQ 10.1 and 10.3, UC-03 CQ 5.2 (each in part: one field, or one kind of result, of one drawing).
 
 #### CQG 5. Discipline and Data Interoperability
 
@@ -153,7 +153,7 @@ What is the complete set of drawings reachable from a given drawing through refe
 
 ### v1.8 (December 2026)
 
-MINOR: the two levels of requirements name each other ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). Every written use-case ORSD (UC-01, UC-03, UC-06 and UC-07) names, for each of its competency questions, the CQ of this page it answers, and each CQ of §b names, under *Answered by*, the use-case questions that answer it. The note under §b, which said that the two lists never reference each other and that no use-case ORSD claims CQG 2, 3 or 4, now says how they meet and what is left open: the numbering collision, and the CQs no use case answers yet (2.1, 2.2, 3.2, 3.3, 5.1 and 5.2). No competency question changes.
+MINOR: the two levels of requirements name each other ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). Every written use-case ORSD (UC-01, UC-03, UC-06 and UC-07) names, for each of its competency questions, the CQ of this page it answers, and each CQ of §b names, under *Answered by*, the use-case questions that answer it. The note under §b, which said that the two lists never reference each other and that no use-case ORSD claims CQG 2, 3 or 4, now says how they meet and what is left open: the numbering collision, and the CQs no use case answers yet (2.1, 2.2, 3.2, 3.3, 5.1 and 5.2). CQ 4.3 and CQ 4.4 are answered in part only: UC-03 CQ 3.3 gives the drawings one link away, and UC-01 CQ 10.1 and 10.3 and UC-03 CQ 5.2 attribute one field, or one kind of result, of one drawing. A use-case question that reads a title-block value answers CQ 1.1 in part, one that reads only how a drawing is filed does not, and a closed-world check for a missing value answers CQ 2.3 in part. No competency question changes.
 
 ### v1.7 (December 2026)
 
