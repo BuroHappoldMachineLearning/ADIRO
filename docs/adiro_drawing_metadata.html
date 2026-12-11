@@ -1641,6 +1641,12 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Corresponds to the elevation of ISO 10209:2022 §3.2.15 (elevation), a view on a vertical projection plane. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.</p></td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subClassOf" title="The subject is a subclass of a class. Defined in The RDF Schema vocabulary (RDFS)">Sub Class Of</a>
               </th>
               <td>
@@ -1932,7 +1938,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.</p></td>
+              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Close to the document revision of ISO 10209:2022 §3.11.13 (document revision), a formally approved version of a document; ADIRO also records a revision that has not been approved. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.</p></td>
             </tr>
             <tr>
               <th>
@@ -2904,12 +2910,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2953,12 +2959,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>

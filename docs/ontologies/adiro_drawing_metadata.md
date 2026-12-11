@@ -137,7 +137,7 @@ A grouping of [DrawingSheet](#DrawingSheet)s within a [Project](#Project), e.g. 
 A specific revision of a [DrawingSheet](#DrawingSheet).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingRevision`
-- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.
+- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Close to the document revision of ISO 10209:2022 §3.11.13 (document revision), a formally approved version of a document; ADIRO also records a revision that has not been approved. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.
 - **isComputerVisionLabel:** false
 
 ### Elevation {#Elevation}
@@ -145,6 +145,7 @@ A specific revision of a [DrawingSheet](#DrawingSheet).
 A flat, frontal orthographic view of a building facade or interior face, showing surface appearance, window positions, and heights without revealing internal construction.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Elevation`
+- **Comment:** Corresponds to the elevation of ISO 10209:2022 §3.2.15 (elevation), a view on a vertical projection plane. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
