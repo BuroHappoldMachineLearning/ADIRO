@@ -305,7 +305,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :layoutIdentifier rdf:type owl:DatatypeProperty ;
     rdfs:label "layoutIdentifier" ;
     skos:definition "Identifier for a Layout within its parent DrawingSheet."@en ;
-    rdfs:comment "Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'." ;
+    rdfs:comment "Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'. Corresponds to the designation of a view in ISO 128-3:2022 §4.1, a capital letter repeated at the reference and above the view. Also corresponds to the drawing block title identification of A/E/C Graphics Standard 2.2:2023 §4.2.3.1: the row letter and column number of the sheet-grid intersection at the lower left corner of the drawing block." ;
     rdfs:domain :Layout ;
     rdfs:range xsd:string ;
     :isComputerVisionLabel "true"^^xsd:boolean .
@@ -313,7 +313,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :layoutTitle rdf:type owl:DatatypeProperty ;
     rdfs:label "layoutTitle" ;
     skos:definition "The caption naming an individual Layout, distinct from the drawing-level drawingTitle."@en ;
-    rdfs:comment "A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with layoutIdentifier as title-to-number: the identifier says which layout, this says what it depicts." ;
+    rdfs:comment "A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with layoutIdentifier as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the text on the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.2 (drawing block title text)." ;
     rdfs:domain :Layout ;
     rdfs:range xsd:string ;
     skos:altLabel "drawing title"@en, "detail title"@en, "view title"@en,
@@ -324,7 +324,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :layoutScale rdf:type owl:DatatypeProperty ;
     rdfs:label "layoutScale" ;
     skos:definition "The scale printed in an individual Layout's own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'."@en ;
-    rdfs:comment "A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a Layout carries one, it is the more specific value and describes that layout; the drawing-level drawingScale is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of hasScale, so every layoutScale value is also a hasScale value of the layout." ;
+    rdfs:comment "A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a Layout carries one, it is the more specific value and describes that layout; the drawing-level drawingScale is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of hasScale, so every layoutScale value is also a hasScale value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale." ;
     rdfs:subPropertyOf :hasScale ;
     rdfs:domain :Layout ;
     rdfs:range xsd:string ;
@@ -513,7 +513,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
         [ rdf:type owl:Restriction ; owl:onProperty adgeom:hasBoundingBox ; owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ; owl:onClass adgeom:BoundingBox ];
     rdfs:label "Layout" ;
     skos:definition "One view printed on a drawing, such as a plan, a section or a detail, with its own content type and, where printed, its own identifier, title and scale."@en ;
-    rdfs:comment "Contained by a DrawingSheet. Contains DrawingElement(s), annotations, drawing type, and content. It may carry a BoundingBox, its region on the page (adgeom:hasBoundingBox)." ;
+    rdfs:comment "Contained by a DrawingSheet. Contains DrawingElement(s), annotations, drawing type, and content. It may carry a BoundingBox, its region on the page (adgeom:hasBoundingBox). Corresponds to a view in ISO 128-3:2022 §4.1 and to a figure in ISO 9431:1990 cl. 4. It is not a paper-space layout of CAD software. Close to the drawing block of A/E/C Graphics Standard 2.2:2023 §2.1.5 (drawing block), the grid-aligned area in which a view is placed, with its own drawing block title (§4.2.3)." ;
     :exampleImage img:Layout_02.png ;
     :exampleImage img:Layout_03.png ;
     :exampleImage img:Layout_04.png ;
@@ -526,6 +526,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :LayoutContentType rdf:type owl:Class;
     rdfs:label "Layout content type";
     skos:definition "The kind of view a Layout shows, such as a plan, a section, an elevation, a detail, a perspective or a table."@en;
+    rdfs:comment "The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole sheet, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4)."@en ;
     :isComputerVisionLabel "false"^^xsd:boolean.
 
 :Plan rdf:type owl:Class;
@@ -540,7 +541,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
         [ rdf:type owl:Restriction ; owl:onProperty :hasOrientation ; owl:onClass :OrientationValue ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ];
     rdfs:label "Section";
     skos:definition "A layout content type: a view of a building or assembly cut by a plane, showing what lies on and beyond the cut."@en ;
-    rdfs:comment "Has a required property of orientation, which can be vertical or horizontal.";
+    rdfs:comment "Has a required property of orientation, which can be vertical or horizontal. Corresponds to a cut in ISO 128-3:2022 §3.1, which shows the outlines in the cutting plane and those beyond it; §3.2 calls a section only what lies in the cutting plane. Not the cross-section of a structural member (SectionShape). Close to the section of A/E/C Graphics Standard 2.2:2023 §4.2.4.3 (section indicator symbol), which points to a section shown on a sections sheet.";
     :exampleImage img:Section_01.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
 
@@ -556,7 +557,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     [ rdf:type owl:Restriction ; owl:onProperty :hasOrientation ; owl:onClass :OrientationValue ; owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ];
     rdfs:label "Detail" ;
     skos:definition "A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions."@en ;
-    rdfs:comment "Can be vertical or horizontal." ;
+    rdfs:comment "Can be vertical or horizontal. Corresponds to an enlarged view in ISO 128-3:2022 §4.12. It is one layout, not the detail drawing of ISO 7519:2025 §4.2, which is a whole drawing. Close to the detail of A/E/C Graphics Standard 2.2:2023 §4.2.4.4 (detail indicator symbol), which points to a detail shown on a details sheet; enlarged areas have a sheet type of their own." ;
     :exampleImage img:Detail_01.png ;
     :isComputerVisionLabel true .
 
@@ -564,6 +565,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     rdfs:label "Table";
     rdfs:subClassOf :LayoutContentType;
     skos:definition "A table containing structured information, for example a schedule of elements."@en;
+    rdfs:comment "Corresponds to the schedules and lists of ISO 7519:2025 §5.7.6. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which relays more detailed information about items shown in the drawing set."@en ;
     :exampleImage img:Table_01.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
 

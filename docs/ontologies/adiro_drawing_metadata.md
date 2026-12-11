@@ -73,7 +73,7 @@ graph BT
 A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Detail`
-- **Comment:** Can be vertical or horizontal.
+- **Comment:** Can be vertical or horizontal. Corresponds to an enlarged view in ISO 128-3:2022 §4.12. It is one layout, not the detail drawing of ISO 7519:2025 §4.2, which is a whole drawing. Close to the detail of A/E/C Graphics Standard 2.2:2023 §4.2.4.4 (detail indicator symbol), which points to a detail shown on a details sheet; enlarged areas have a sheet type of their own.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **Restrictions:** [hasOrientation](#hasOrientation) exactly 1 [Orientation](#OrientationValue)
 - **isComputerVisionLabel:** true
@@ -186,7 +186,7 @@ A small locator diagram on a drawing showing where the drawing's subject sits wi
 One view printed on a drawing, such as a plan, a section or a detail, with its own content type and, where printed, its own identifier, title and scale.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Layout`
-- **Comment:** Contained by a [DrawingSheet](#DrawingSheet). Contains [DrawingElement](#DrawingElement)(s), annotations, drawing type, and content. It may carry a [BoundingBox](adiro_geometry.md#BoundingBox), its region on the page ([adgeom:hasBoundingBox](adiro_geometry.md#hasBoundingBox)).
+- **Comment:** Contained by a [DrawingSheet](#DrawingSheet). Contains [DrawingElement](#DrawingElement)(s), annotations, drawing type, and content. It may carry a [BoundingBox](adiro_geometry.md#BoundingBox), its region on the page ([adgeom:hasBoundingBox](adiro_geometry.md#hasBoundingBox)). Corresponds to a view in ISO 128-3:2022 §4.1 and to a figure in ISO 9431:1990 cl. 4. It is not a paper-space layout of CAD software. Close to the drawing block of A/E/C Graphics Standard 2.2:2023 §2.1.5 (drawing block), the grid-aligned area in which a view is placed, with its own drawing block title (§4.2.3).
 - **Restrictions:**
     - [`adgeom:hasBoundingBox`](adiro_geometry.md#hasBoundingBox) min 0 [`adgeom:BoundingBox`](adiro_geometry.md#BoundingBox)
     - [contains](#contains) min 0 [Drawing element](#DrawingElement)
@@ -209,6 +209,7 @@ One view printed on a drawing, such as a plan, a section or a detail, with its o
 The kind of view a [Layout](#Layout) shows, such as a plan, a section, an elevation, a detail, a perspective or a table.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutContentType`
+- **Comment:** The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole sheet, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).
 - **isComputerVisionLabel:** false
 
 ### Layout identifier mention {#LayoutIdentifierMention}
@@ -316,7 +317,7 @@ A table recording the documented change history of the drawing, with columns for
 A layout content type: a view of a building or assembly cut by a plane, showing what lies on and beyond the cut.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Section`
-- **Comment:** Has a required property of orientation, which can be vertical or horizontal.
+- **Comment:** Has a required property of orientation, which can be vertical or horizontal. Corresponds to a cut in ISO 128-3:2022 §3.1, which shows the outlines in the cutting plane and those beyond it; §3.2 calls a section only what lies in the cutting plane. Not the cross-section of a structural member ([SectionShape](adiro_discipline_core.md#SectionShape)). Close to the section of A/E/C Graphics Standard 2.2:2023 §4.2.4.3 (section indicator symbol), which points to a section shown on a sections sheet.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **Restrictions:** [hasOrientation](#hasOrientation) exactly 1 [Orientation](#OrientationValue)
 - **isComputerVisionLabel:** true
@@ -348,6 +349,7 @@ A controlled-vocabulary status assigned to a [DrawingRevision](#DrawingRevision)
 A table containing structured information, for example a schedule of elements.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Table`
+- **Comment:** Corresponds to the schedules and lists of ISO 7519:2025 §5.7.6. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which relays more detailed information about items shown in the drawing set.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
@@ -657,7 +659,7 @@ The date a drawing or a revision of it was issued.
 Identifier for a [Layout](#Layout) within its parent [DrawingSheet](#DrawingSheet).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutIdentifier`
-- **Comment:** Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'.
+- **Comment:** Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'. Corresponds to the designation of a view in ISO 128-3:2022 §4.1, a capital letter repeated at the reference and above the view. Also corresponds to the drawing block title identification of A/E/C Graphics Standard 2.2:2023 §4.2.3.1: the row letter and column number of the sheet-grid intersection at the lower left corner of the drawing block.
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -667,7 +669,7 @@ Identifier for a [Layout](#Layout) within its parent [DrawingSheet](#DrawingShee
 The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutScale`
-- **Comment:** A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout.
+- **Comment:** A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale.
 - **Sub property of:** [hasScale](#hasScale)
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
@@ -679,7 +681,7 @@ The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', 
 The caption naming an individual [Layout](#Layout), distinct from the drawing-level [drawingTitle](#drawingTitle).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutTitle`
-- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts.
+- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the text on the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.2 (drawing block title text).
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
 - **extraction hint:** Printed adjacent to its layout rather than in the title block — usually directly beneath or above the drawing, often with the layout number and scale in the same caption line ('3  MULLION HEAD  1:5'). Capture only the descriptive part: that caption decomposes across three properties on the same Layout — layoutIdentifier '3', layoutTitle 'MULLION HEAD', layoutScale '1:5'. Do not confuse with drawingTitle, which is the single sheet-level title inside the title block.
