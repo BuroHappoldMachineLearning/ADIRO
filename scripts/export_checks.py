@@ -6,7 +6,8 @@ A system that writes ADIRO data tests it against the shapes in `data-validation/
 UC-01 ORSD. The checks are released together, as their own versioned artefact (tag `checks-v<semver>`, changelog
 `changelogs/checks.md`), and served under `https://w3id.org/adiro/checks/<semver>/`. This script writes what is served:
 
-    OUT/manifest.json                    the version, the module versions the checks were tested with, and every file
+    OUT/manifest.json                    the version, the module versions the checks were tested with (and the address of
+                                         each module's released file), and every file
     OUT/shapes/<topic>.shacl.ttl         every shape file, as in data-validation/
     OUT/shapes/release/<topic>.shacl.ttl the shapes that run only for a public release
     OUT/queries/uc01/<name>.rq           each recorded UC-01 query (cq-10-1.rq, promotion.rq, ...)
@@ -68,6 +69,12 @@ def module_versions(root=ROOT):
     return versions
 
 
+def module_files(versions):
+    """{module: the address of its released file at a version}: what a consumer merges into the data graph to run the
+    shapes (#395). Each release of a module is served there."""
+    return {module: f"https://w3id.org/adiro/{module}/{version}/{module}.ttl" for module, version in versions.items()}
+
+
 def released_version(root=ROOT):
     """The newest released version in changelogs/checks.md ("## [1.0.0] — date"), or None before the first release."""
     match = re.search(r"^## \[(\d+\.\d+\.\d+)\]", (Path(root) / CHANGELOG).read_text(encoding="utf-8"), re.M)
@@ -106,11 +113,14 @@ def export(out, root=ROOT, version=None):
     (out / "queries" / "uc01").mkdir(parents=True, exist_ok=True)
     for name, text in queries.items():
         (out / "queries" / "uc01" / name).write_text(text, encoding="utf-8", newline="\n")
+    modules = module_versions(root)
     manifest = {
         "artefact": "ADIRO checks",
         "version": version or released_version(root),
-        "testedWithModules": module_versions(root),
+        "testedWithModules": modules,
         "testedWithModulesNote": "The owl:versionInfo of each module in src/ when the checks were released; src/ may hold unreleased changes on top of it.",
+        "moduleFiles": module_files(modules),
+        "moduleFilesNote": "The released file of each module at the version above. Merge them into the data graph before running the shapes: the shapes read the classes, the kinds and the deprecations the modules declare.",
         "shapes": [f"shapes/{name}" for name in shapes],
         "releaseShapes": "The shapes under shapes/release/ run only for a public release, with an allowlist of public hosts.",
         "queries": [f"queries/uc01/{name}" for name in queries],
