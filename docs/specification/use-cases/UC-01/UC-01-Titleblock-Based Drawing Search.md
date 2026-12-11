@@ -375,7 +375,7 @@ SELECT ?drawing ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 }
 ```
 
-CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (the latest dated row, which the extraction can see and a query cannot) as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [Unreleased](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
