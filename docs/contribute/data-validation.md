@@ -54,6 +54,28 @@ modules declare classes of the suite: the script leaves out every `owl:Class` de
 `https://w3id.org/adiro/`, so a misspelt class, or one an older copy of the ontology in the same store still holds, does not pass.
 It exits with 1 when a result is a violation, and with 0 otherwise.
 
+The run uses no inference (`inference="none"`): a subclass already counts as its superclass through SHACL itself, since
+`sh:targetClass` and `sh:class` follow `rdfs:subClassOf` in the data graph, which holds the modules; and the shapes name both
+terms of a renamed term (`mapsToProperty|mapsToFieldProperty`) rather than relying on the sub-property between them. RDFS
+inference gives the same results and is slower ([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)).
+
+**Against a release of the checks.** `--checks <version>` checks the data against a release instead of the current files: the
+shapes of `versions/checks/<version>/shapes/`, with each module at the version the release's `manifest.json` names
+(`testedWithModules`), read from its archived file `versions/<module>/<version>/<module>.ttl`
+([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)):
+
+```bash
+uv run --with pyshacl python scripts/validate_data.py --checks 2.0.0 path/to/data.ttl
+```
+
+A version recorded in a manifest is the module's `owl:versionInfo` in `src/` when the checks were released; `src/` may then have
+held unreleased changes on top of that release, so the archived file is the released module, not necessarily the exact file the
+checks were tested with. A release or a module version that is not in `versions/` is refused.
+
+**Run time.** pyshacl runs each SPARQL constraint once per focus node over the whole graph, so the run time of the SPARQL
+rules grows with the square of the data. Check the data of one drawing, or of one drawing set, at a time rather than a whole
+store.
+
 ## Check data before a public release
 
 Data kept inside an organisation may name its own storage: an internal file's origin is its internal address, and a public
@@ -103,7 +125,7 @@ the checks pins one version of them, so a later change to a shape or a query nev
 
 | Path | What |
 |---|---|
-| `manifest.json` | The version, every file below, and the version of each module in `src/` when the checks were released (the versions they were tested with). |
+| `manifest.json` | The version, every file below, the version of each module in `src/` when the checks were released (the versions they were tested with, `testedWithModules`) and, from the release after 2.0.0, the address of each of those modules' released file (`moduleFiles`, such as `https://w3id.org/adiro/adiro_provenance/3.0.0/adiro_provenance.ttl`). |
 | `shapes/<topic>.shacl.ttl` | Every shape file of `data-validation/`, as in the repository. |
 | `shapes/release/<topic>.shacl.ttl` | The shapes that run only for a public release. |
 | `queries/uc01/<name>.rq` | Each competency query recorded in the UC-01 ORSD (`cq-10-1.rq`, `promotion.rq`, …), as written there. |
@@ -114,7 +136,9 @@ names it (`# CQ 10.1: …`, `# Promotion: …`) into its own file, and a test ru
 an illustration and is not released: in the UC-01 ORSD, only CQ-I 1, which needs a reasoner.
 
 **Load the modules with the data.** A release holds the shapes, not the ontology modules they read. Run the shapes with the
-modules at the versions `manifest.json` names merged into the data graph. pyshacl's `ont_graph` is not enough: it carries only
+modules at the versions `manifest.json` names merged into the data graph: the files its `moduleFiles` lists (for a release that
+has no such list, `https://w3id.org/adiro/<module>/<version>/<module>.ttl` for each entry of `testedWithModules`), or, in this
+repository, `scripts/validate_data.py --checks <version>`. pyshacl's `ont_graph` is not enough: it carries only
 the RDFS and OWL axioms, and loses a field kind's `mapsToProperty` and a deprecated class's `dcterms:isReplacedBy`, which
 the type-assertion rules read. Without the modules a shape loses its subclass matches, and the rule on the value of a type
 assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data any `owl:Class`

@@ -47,6 +47,8 @@ def test_the_export_holds_every_shape_query_and_the_module_versions(tmp_path):
         assert (out / path).is_file(), path
     assert (out / "shapes" / "configuration.shacl.ttl").read_bytes() == (ROOT / "data-validation" / "configuration.shacl.ttl").read_bytes()
     assert set(manifest["testedWithModules"]) == {p.stem for p in (ROOT / "src").glob("*.ttl")}
+    # the released file of each module at that version, which a consumer merges into the data graph (#395)
+    assert manifest["moduleFiles"] == {m: f"https://w3id.org/adiro/{m}/{v}/{m}.ttl" for m, v in manifest["testedWithModules"].items()}
 
 
 def test_the_version_defaults_to_the_newest_release_in_the_changelog(tmp_path):
