@@ -97,10 +97,10 @@ pyshacl unless `--engine` says otherwise: in Jena, its address rule reports ever
 brackets.
 
 **Run time.** Measured on one laptop, with the release shapes and every rule finding something, on synthetic drawing sets
-(`scripts/benchmark_data_validation.py`, about 67 triples a drawing), Jena checks 160 drawings in about 6 s, 640 in about 12 s
-and 1,000 in about 16 s, start of the JVM included; building the merged graph in Python adds about 1 s, 4 s and 9 s. pyshacl
-runs each SPARQL rule once per focus node and parses its query each time, so it takes minutes for 40 drawings and hours for a
-few hundred. The whole store can be checked at once with Jena; checking one drawing set at a time remains possible, and is
+(`scripts/benchmark_data_validation.py`, about 70 triples a drawing), Jena checks 160 drawings in about 4.5 s, 640 in about
+11 s and 1,000 in about 16 s, start of the JVM included; building the merged graph in Python adds about 0.5 s, 3 s and 5 s.
+pyshacl runs each SPARQL rule once per focus node and parses its query each time, so it takes about a minute for 40 drawings
+and hours for a few hundred. The whole store can be checked at once with Jena; checking one drawing set at a time remains possible, and is
 how to use pyshacl on more than a few drawings. To time the engines on your machine:
 
 ```bash
