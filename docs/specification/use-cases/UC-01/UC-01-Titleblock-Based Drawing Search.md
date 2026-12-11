@@ -298,10 +298,10 @@ CQs are grouped by the FR they validate. Each must be translatable directly into
 | CQ 1.1 | What drawings have a drawing number beginning with "ST-"?  | CQ 1.1 (in part) |
 | CQ 1.2 | What is the title of the drawing with drawing number "ST-101"?     | CQ 1.1 (in part) |
 | CQ 1.3 | What drawings are drawn at scale 1:50? (Only drawings with a drawing-level scale are returned; a drawing whose only scale is in its single layout's caption is not.) | CQ 1.1 (in part) |
-| CQ 1.4 | What scale applies to this layout: its own, or otherwise its drawing's? | CQ 4.2 (in part) |
+| CQ 1.4 | What scale applies to this layout: its own, or otherwise its drawing's? | — |
 | CQ 1.5 | Which drawings state no scale at all? | CQ 1.1 (in part) |
-| CQ 1.6 | Which layouts have no scale of their own and sit on a drawing with no scale, so that their scale cannot be determined? | CQ 4.2 (in part) |
-| CQ 1.7 | Which layouts are drawn at a different scale from their drawing? | CQ 4.2 (in part) |
+| CQ 1.6 | Which layouts have no scale of their own and sit on a drawing with no scale, so that their scale cannot be determined? | — |
+| CQ 1.7 | Which layouts are drawn at a different scale from their drawing? | — |
 
 ### CQ Group 2 — Project Membership (validates FR 2)
 
@@ -334,7 +334,7 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.1 | What is the latest revision code of the drawing with drawing number "ST-101"?                 | CQ 1.1 (in part) |
 | CQ 3.2 | What drawings were issued after 1 January 2024?                                               | CQ 1.1 (in part) |
 | CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        | CQ 1.1 (in part) |
-| CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* | CQ 1.2 (in part) |
+| CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* | — |
 | CQ 3.5 | Which drawings have no recorded issue date, neither their own nor a revision's? *(Added in [v0.32](#9-version-history).)* | — |
 | CQ 3.6 | For each drawing with no recorded issue date, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history).)* | — |
 

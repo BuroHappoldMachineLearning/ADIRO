@@ -100,7 +100,7 @@ Under each CQ, *Answered by* names the competency questions of the use-case ORSD
 - **CQ 1.1:** Which types of descriptive elements (e.g., project name, sheet number) have been extracted from the title block?
     - *Answered by:* UC-01 CQ 1.1–1.3, 1.5, 2.1–2.3, 3.1–3.3, 4.1–4.3, 7.1, 8.1–8.3, 11.1 and CQ-I 1–3; UC-07 CQ 1.2 (each in part).
 - **CQ 1.2:** What is the origin drawing of a given extracted building element or wall?
-    - *Answered by:* UC-07 CQ 2.3; UC-01 CQ 3.4, UC-06 CQ 1.2 and 2.2 (in part).
+    - *Answered by:* UC-07 CQ 2.3; UC-06 CQ 1.2 and 2.2 (in part).
 - **CQ 1.3:** Does the extracted geometry for the walls include orientation attributes (e.g., North/East) for measurement?
     - *Answered by:* UC-07 CQ 3.3; UC-07 CQ 3.1, 3.2, 5.1, 5.2 and CQ-I 1–3 (in part).
 
@@ -132,7 +132,7 @@ For a given set of evaluation drawings, which predicted individuals match their 
 - **CQ 4.1:** What drawings are connected to a given drawing through reference symbols?
     - *Answered by:* UC-03 CQ 2.2, 3.1, 3.2; UC-03 CQ 4.2, CQ-I 1 and CQ-I 2 (in part).
 - **CQ 4.2:** What relationships exist among elements inside a drawing or across drawings?
-    - *Answered by:* UC-03 CQ 4.1 and 4.3, UC-01 CQ 1.4, 1.6 and 1.7 (in part).
+    - *Answered by:* UC-03 CQ 4.1 and 4.3 (in part).
 - **CQ 4.3:** 
 What is the complete set of drawings reachable from a given drawing through reference-symbol links, in both outgoing and incoming directions?
     - *Answered by:* UC-03 CQ 3.3.
