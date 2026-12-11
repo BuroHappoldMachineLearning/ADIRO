@@ -1,0 +1,4 @@
+Changes from v{previous}, made when every competency question was given the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: a column and a sentence; no entity, attribute, relation or competency question changes what it means.
+
+- **A Suite ORSD CQ column on every CQ group of §4**, Group I included, as UC-01 and UC-03 have: each question names the CQ of the Suite ORSD it answers, "(in part)" when it answers only part of it, or "—". CQ 3.3 (a wall's facing direction and its angle on the drawing) answers CQ 1.3, and CQ 3.1, 3.2, 5.1, 5.2 and CQ-I 1–3, which filter or total walls by facing direction, answer it in part; CQ 2.3 (on which drawings a wall appears) answers CQ 1.2; CQ 1.2 (the scale ratio) answers CQ 1.1 in part. The North Arrow and the wall lengths alone answer none.
+- **A sentence at the head of §4** says what the column is.
