@@ -110,7 +110,7 @@ shapes, standalone references at a match line, in a legend, general notes, a sch
 |---|---|---|
 | Two separate printed `S601` references | Two distinct `StandaloneDrawingReference` individuals may each `denotesDrawingSheet` the same drawing | Their raw glyphs, text spans and selection histories remain separate evidence records |
 | Marker `2/ST-201` | One `ReferenceSymbol`, with a `DrawingIdentifierMention` and `LayoutIdentifierMention`; the symbol `referencesLayout` only after the target Layout is resolved | Reading `2/ST-201` does not by itself prove target identity |
-| Inline `1, 3, 5 & 7/S601` | One `InlineLayoutDrawingReference`, one shared `DrawingIdentifierMention` for `S601`, and up to four independently evidenced `LayoutIdentifierMention` individuals; each supported target uses `referencesLayout` | Component-to-target pairing, unresolved members and rejected candidates remain in structured evidence |
+| Inline `1, 3, 5 & 7/S601` | One `InlineLayoutDrawingReference`, one shared `DrawingIdentifierMention` for `S601`, and up to four independently evidenced `LayoutIdentifierMention` individuals; each supported target uses `referencesLayout` | Which printed number gave which target, the unresolved members and the rejected candidates are assertions on the record layer, one per number ([provenance profile](uc03-provenance-profile.md), convention 2) *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 
 For example, after one inline member has been accepted:
 
@@ -145,7 +145,7 @@ unknown. Admission requires source-text evidence and an immutable PDF/page/token
 localisation is a separate navigation requirement: an unlocalisable reconstructed text block may retain
 an independently accepted drawing resolution with explicit geometry status and evidence, without a fabricated
 BoundingBox or a clickable link. Such an occurrence is not automatically a StandaloneDrawingReference.
-Rejected or ambiguous target candidates stay in evidence. These are application-profile validation rules,
+Rejected or ambiguous target candidates are assertions on the record layer, not target edges ([provenance profile](uc03-provenance-profile.md), convention 4). *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* These are application-profile validation rules,
 not OWL geometry cardinality axioms. Geometry roles remain tracked in
 [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93).
 
@@ -191,8 +191,8 @@ numbers in two files that print the same number); `tests/test_uc03_profile_examp
 - A bare layout identifier that is a complete reference by itself (for example a same-drawing "see detail 3") has no
   reference class yet. A layout counterpart of `StandaloneDrawingReference` is deferred with [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) and [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20).
 - ADIRO has no `ReferenceTargetBinding` class. Direct accepted target edges answer target-set queries;
-  source-member-to-target pairings require stable member records in evidence, rather than an RDF node per
-  pairing. A partial resolution asserts only its supported edges.
+  which printed number gave which target is the assertion the edge was promoted from, whose `hasSource` is the number
+  (UC-03 CQ 6.1), rather than an RDF node per pairing. A partial resolution asserts only its supported edges. *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 - `ReferenceSymbol` still has no raw-text datatype property. Whether raw extracted text belongs in that class
   remains under [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20). Source text and its
   extraction history can be retained in immutable evidence without altering the symbol's resolved identity.

@@ -12,7 +12,8 @@
 | **Title**         | Reference Symbol Cross-drawing Linking                                                                                                                                                                                                                 |
 | **Statement**     | As a designer, I want to discover accepted connections between drawings through graphical reference symbols and evidenced inline or standalone drawing references, so that I can trace how a building element is documented across drawings and drawing sets in both directions. |
 | **Primary Actor** | Designer                                                                                                                                                                                                                                             |
-| **Goal**          | Given a drawing or Layout, retrieve accepted target Layouts reached through graphical markers and accepted drawing/layout targets reached through evidenced textual references; keep outgoing and incoming source relationships queryable. |
+| **Supporting Actor** | Reviewer, who accepts, corrects or rejects the targets a linking step proposes, and works through what the steps left open. *(Added in [Unreleased](#10-version-history).)* |
+| **Goal**          | Given a drawing or Layout, retrieve accepted target Layouts reached through graphical markers and accepted drawing/layout targets reached through evidenced textual references; keep outgoing and incoming source relationships queryable. For every target, show which printed number it came from and who accepted it, and list what is left for review. *(Amended in [Unreleased](#10-version-history).)* |
 
 > **Terminology note:** A `DrawingSheet` and its `Layout` are target identities, while a `DrawingIdentifierMention` is one occurrence of source text. Graphical symbols normally reference a specific Layout, such as view 2 on ST-201. An evidenced standalone drawing-number reference may denote a DrawingSheet without claiming a Layout target or an emitted PDF link. *(Amended in [v0.6](#10-version-history).)*
 
@@ -33,13 +34,18 @@
 | `InlineLayoutDrawingReference` | `adiro_drawing_symbology` | NEW | One complete inline expression, possibly with several layout-number components and accepted target Layouts. |
 | `StandaloneDrawingReference` | `adiro_drawing_symbology` | NEW | One occurrence typed as both `DrawingIdentifierMention` and `ReferenceExpression`. |
 
+| `Assertion`, `InferenceMeta`, `TextReading`, `InferredEntity` | `adiro_provenance` | REUSE | The record layer that FR 9–11 ask about: what a step read, matched or detected, in which run, and how it was reviewed. UC-01 owns these (UC-01/FR 9–11); the [provenance profile](design-notes/uc03-provenance-profile.md) says how UC-03 uses them. *(Added in [Unreleased](#10-version-history).)* |
+| `BoundingBox`, `CoordinateFrame` | `adiro_geometry` | REUSE | Where a detected reference or printed number is on its page. *(Added in [Unreleased](#10-version-history).)* |
+
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
+
+> **Design note — a detection and its type.** A step that detects a reference symbol or a printed drawing number writes the detected individual, linked to its box by `adgeom:hasBoundingBox`, and an assertion of kind `adprov:DetectedType` about it, whose value is the class. Before that assertion is accepted, the individual is only an `adprov:InferredEntity`; the promotion query writes `a adsym:ReferenceSymbol` (or `a adsym:DrawingIdentifierMention`) once it is `Accepted`, automatically at the confidence gate or by a person. The box itself is never typed with the detected class. A detection whose type assertion is rejected, by the reading step or by a person, is never typed, so a query for reference symbols needs no filter. A later step that reads detected types, such as reading the numbers of a symbol, reads the type assertions that are `Accepted` or `Pending`, as it does for values. Decided in [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348); the [provenance profile](design-notes/uc03-provenance-profile.md#a-detection-later-found-wrong) gives the details. *(Added in [Unreleased](#10-version-history).)*
 
 > **Design note — graphical symbols and text.** `adsym:ReferenceSymbol` is the established class for graphical cross-drawing markers. `adsym:ReferenceExpression` now groups it with inline and standalone textual forms for source-reference queries. A graphical marker is still a `admeta:DrawingElement`; its accepted `adsym:referencesLayout` target remains Layout-level. *(Amended in [v0.6](#10-version-history) and [v0.10](#10-version-history).)*
 
 > **Design note — Layout-level mounting.** v0.1 had ReferenceSymbol link `Drawing → Drawing`. v0.2 links `Layout → Layout`: a marker like "2/ST-201" specifies view 2 on drawing ST-201, a specific Layout. Layout-level mounting also keeps ReferenceSymbol architecturally consistent with `Dimension`, `Grid`, and other `DrawingElement` subclasses, which are all contained by Layout, not Drawing.
 
-> **Design note — resolved identity and source evidence.** `ReferenceSymbol` still has no raw-text datatype property. Its accepted target can supply a display label, but that derived label does not replace the text actually printed on the source. Keep source text, localisation and extraction decisions in evidence; whether a direct raw-text term belongs on the symbol remains open in [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20). Separate source occurrences retain separate RDF identities even when they display the same number. *(Amended in [v0.6](#10-version-history).)*
+> **Design note — resolved identity and source evidence.** `ReferenceSymbol` still has no raw-text datatype property. Its accepted target can supply a display label, but that derived label does not replace the text actually printed on the source. The printed text of each number is a `TextReading` of its mention, and the decisions of each step are assertions on the record layer (FR 9–11); whether a direct raw-text term belongs on the symbol remains open in [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20). Separate source occurrences retain separate RDF identities even when they display the same number. *(Amended in [v0.6](#10-version-history) and [Unreleased](#10-version-history).)*
 
 > **Design note — localisation.** Source occurrences need immutable PDF/page/text evidence. An independently accepted drawing resolution may be retained for an unlocalisable reconstructed block, but precise localisation remains required for a clickable link; no bounding box is fabricated. The shared `adiro_geometry` module supplies `BoundingBox` and `CoordinateFrame`; UC-03 geometry roles and output navigation regions are tracked in [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93). The semantic classes here do not invent a `LayoutRegion` or require a geometry by OWL cardinality. *(Amended in [v0.6](#10-version-history).)*
 
@@ -56,8 +62,10 @@
 
 **ReferenceSymbol currently has no datatype properties.** Direct storage of source text remains under discussion in [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20); the target-derived display label is not a substitute for original evidence.
 
-The new mention classes likewise add no raw-text datatype property. Text, character spans and candidate
-decisions remain in immutable source evidence; an accepted target edge is asserted only after resolution.
+The new mention classes likewise add no raw-text datatype property. The text read for a mention is an
+`adprov:TextReading` of it (UC-01/FR 11); character spans and the answers of each model remain in source evidence.
+Candidate targets are assertions on the record layer (FR 9), and a target edge is promoted only once its assertion
+is accepted. *(Amended in [Unreleased](#10-version-history).)*
 
 ### 2.3 Relations — Object Properties
 
@@ -157,8 +165,8 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
   `InlineLayoutDrawingReference`, `StandaloneDrawingReference`
 - Export condition: a semantic Mention has source-text and immutable PDF/page evidence. An unlocalisable
   reconstructed block may retain an independently accepted Drawing resolution with explicit source status
-  and no navigation link. Unresolved target candidates remain in extraction evidence; OWL subclassing
-  does not itself verify these application-profile conditions.
+  and no navigation link. Unresolved target candidates are pending assertions on the record layer (FR 9, FR 11); OWL subclassing
+  does not itself verify these application-profile conditions. *(Amended in [Unreleased](#10-version-history).)*
 
 ---
 
@@ -169,11 +177,70 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
 
 - Source: UC-03 source-to-target traceability ([#95](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/95))
 - Derived terms: `adsym:denotesDrawingSheet`, `adsym:referencesLayout` *(Amended in [v0.14](#10-version-history).)*
-- Detailed component-to-target pairing stays in structured evidence; the graph contains the supported
-  target set. This does not add the graphical whole-sheet relation deferred in
+- The query layer holds the accepted target set. Which printed number gave which target is on the record layer:
+  one assertion per number, whose `hasSource` is the number (FR 9, CQ 6.1). *(Amended in [Unreleased](#10-version-history).)*
+  This does not add the graphical whole-sheet relation deferred in
   [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) or claim that a PDF hyperlink was emitted.
 - **Deferred: bare layout-identifier reference.** A layout identifier that is a complete reference by itself (for example a same-drawing "see detail 3") is a `LayoutIdentifierMention` but not yet a `ReferenceExpression`, so it has no class. A dedicated reference class for it, the layout counterpart of `StandaloneDrawingReference`, is deferred together with [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) and [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20).
 - **Bare drawing number: no target.** A drawing number printed on its own drawing without being part of a reference (an echo of the title block, a note that names the drawing itself) stays a `DrawingIdentifierMention` with no `denotesDrawingSheet`; "same page" is read from the drawing and its `FilePage`, never from the printed string. The rules of this profile are in the [semantic-references design note](design-notes/uc03-semantic-references.md#same-page-references-and-bare-drawing-numbers), and `data-validation/uc03-bare-mentions.shacl.ttl` warns when such a mention has a target ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)). *(Added in [v0.15](#10-version-history).)*
+
+---
+
+UC-03 does not restate how a reference was found and read. UC-01/FR 9–11 state what the graph says about the file and
+page, the run and step, and the text read, for any region a step detected; CQ Group 5 validates them for a reference.
+FR 9–11 below state only what is new in UC-03: linking a printed number to its target, reading the layouts of the
+index it is linked against, and the review work that linking leaves ([Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349)).
+The [provenance profile](design-notes/uc03-provenance-profile.md) says how each step is recorded. *(Added in [Unreleased](#10-version-history).)*
+
+---
+
+**FR 9 — How a Target Was Linked and Reviewed** — MUST *(Added in [Unreleased](#10-version-history).)*
+
+> The ontology MUST record, for each printed drawing or layout number of a reference, the step that found it, the
+> step that linked it, the target it was linked to or that none was found, the version of the drawing-set index it
+> was linked against, and whether and by whom (a person, or a rule with its version) the target was accepted,
+> corrected or rejected, such that every target edge can be traced to the printed number it came from and to the
+> review that accepted it, and the targets affected by a change of the index can be found.
+
+- Source: UC-03 (a target edge is a claim: a reviewer must see which printed number gave it, and link it again when the index changes)
+- Derived terms: the step kind `adprov:EntityLinking`, the widened `adprov:RegionDetection` with `adprov:looksFor`, the
+  assertion kinds `adsym:ReferencedDrawingField` and `adsym:ReferencedLayoutField`, and `prov:wasRevisionOf` between
+  versions of the index; reused: `adprov:Assertion`, `assertedAbout`, `hasSource`, `hasValueEntity`, `hasAcceptance`,
+  `acceptedBy`, `acceptedUnder`, `supersedes`, `prov:used`, and the promotion query of UC-01
+- One assertion per printed number, `hasSource` the number; a unique match is accepted under the linker's rule, several
+  candidates are one pending assertion each, and none is the outcome `NotFound` (profile, conventions 2 and 4).
+
+---
+
+**FR 10 — How a Layout of the Index Was Read** — MUST *(Added in [Unreleased](#10-version-history).)*
+
+> The ontology MUST record how the number, title and scale of each layout in the drawing-set index were read: by
+> which step of which run, and whether and by whom they were accepted, such that a target layout can be traced to the
+> reading that put it in the index.
+
+- Source: UC-03 (a target is only as good as the index entry it was matched against)
+- Derived terms: `admeta:LayoutFieldScheme` and its three field kinds, promoted to `admeta:layoutIdentifier`,
+  `layoutTitle` and `layoutScale` (proposed in [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357),
+  not yet in the suite); reused: the UC-01 terms of FR 10
+- Until [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357) lands, CQ 6.4 has no recorded query.
+
+---
+
+**FR 11 — What Is Left for Review** — MUST *(Added in [Unreleased](#10-version-history).)*
+
+> The ontology MUST record, in the graph, every reference an automatic step could not settle: a printed number with no
+> target, with several candidates, or not looked up because a number it depends on has no accepted target; a reference
+> whose numbers could not be read; and a detection whose type was rejected or waits for review; and it MUST tell apart
+> what a rule accepted from what waits for a person, such that the open review work of a drawing set can be listed by
+> query.
+
+- Source: UC-03 (the steps abstain rather than guess; what they leave open must be found)
+- Derived terms: the outcomes `adprov:Inconclusive` and `adprov:NotAttempted`, the assertion kind
+  `adsym:ReferenceIdentifiersField` (never promoted), the assertion kind `adprov:DetectedType`; reused: the outcomes
+  `NotFound` and `Failed`, the acceptance values `Pending` and `Rejected`; the warning on layout numbers that repeat
+  within a drawing (`data-validation/uc03-composition.shacl.ttl`, [#358](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/358))
+- A number left unresolved by design, such as a bare drawing number on its own drawing ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)),
+  gets no assertion: it is stated once, in the step's `adprov:Configuration`, and is not review work.
 
 ---
 
@@ -183,7 +250,7 @@ See the [semantic design note](design-notes/uc03-semantic-references.md) for the
 
 ## 4. Competency Questions
 
-CQs are grouped by query shape. The original three symbol-focused groups remain; Group 4 covers the new source-occurrence forms. *(Amended in [v0.6](#10-version-history).)*
+CQs are grouped by query shape. The original three symbol-focused groups remain; Group 4 covers the new source-occurrence forms. *(Amended in [v0.6](#10-version-history).)* Groups 1–4 ask about accepted targets, on the query layer. Group 5 validates UC-01/FR 9–11 for a reference, and Groups 6 and 7 ask about the record layer: how a target was linked and reviewed, and what is left for review. *(Amended in [Unreleased](#10-version-history).)*
 
 ### CQ Group 1 — Discovery (validates FR 1, FR 2)
 
@@ -220,8 +287,52 @@ Bidirectional reachability around a given Drawing or Layout.
 | ID | Competency Question |
 |---|---|
 | CQ 4.1 | Which distinct drawing-number occurrences are embedded in a symbol or inline reference, and which are standalone references? |
-| CQ 4.2 | For `1, 3, 5 & 7/S601`, which accepted target Layouts belong to S601? |
+| CQ 4.2 | For a reference with several layout numbers on one drawing, such as `1, 3, 5 & 7/S601` or a four-way elevation marker, which accepted target Layouts does it have on that drawing? *(Amended in [Unreleased](#10-version-history).)* |
 | CQ 4.3 | Which accepted DrawingSheet does a given evidenced drawing-number occurrence denote, if any? |
+
+### CQ Group 5 — How a reference was found and read (validates UC-01/FR 9, FR 10, FR 11)
+
+*(Added in [Unreleased](#10-version-history).)*
+
+| ID | Competency Question | Validates | Suite ORSD CQ |
+|---|---|---|---|
+| CQ 5.1 | In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read? | UC-01/FR 9 (as UC-01 CQ 9.1) | — |
+| CQ 5.2 | Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration? | UC-01/FR 10 (as UC-01 CQ 10.1) | CQ 4.4 |
+| CQ 5.3 | For a given reference symbol: with what confidence was it detected, and in which box of which frame? | UC-01/FR 10 | CQ 3.1 |
+| CQ 5.4 | For the reference "1, 3/S601": what text was read for each printed number in it, and by which step? | UC-01/FR 11 (as UC-01 CQ 11.2) | — |
+| CQ 5.5 | Which pages of file "A101.pdf" were searched for reference symbols, or for printed drawing numbers, by a step that did not fail, and have none in the store? | UC-01/FR 11 (as UC-01 CQ 11.4) | — |
+
+### CQ Group 6 — How a target was linked and reviewed (validates FR 9, FR 10)
+
+*(Added in [Unreleased](#10-version-history).)*
+
+| ID | Competency Question | Validates | Suite ORSD CQ |
+|---|---|---|---|
+| CQ 6.1 | For the reference "1, 3/S601": which step found each printed number and which step linked it, which target each was linked to, and was each target accepted, by whom, and under which rule? | FR 9 | CQ 3.4 (in part) |
+| CQ 6.2 | Which targets were linked against an index version that has since been revised? | FR 9 | — |
+| CQ 6.3 | Which layout targets were linked within a drawing-number assertion that has since been superseded? | FR 9 | — |
+| CQ 6.4 | For layout "3" of drawing "S601": from which run and step were its number, title and scale read, and who accepted them? | FR 10 | — |
+
+### CQ Group 7 — What is left for review (validates FR 11)
+
+*(Added in [Unreleased](#10-version-history).)*
+
+| ID | Competency Question | Validates | Suite ORSD CQ |
+|---|---|---|---|
+| CQ 7.1 | For each printed drawing or layout number in a reference symbol or an inline reference on drawing "GA-001" that has no accepted target, why: no such drawing or layout, several candidates, not looked up (and why the number it depends on has no target), awaiting acceptance, rejected, accepted and not yet promoted, failed, or not processed? | FR 11 | — |
+| CQ 7.2 | Which references on drawing "GA-001" have numbers that could not be read? | FR 11 | — |
+| CQ 7.3 | Of the targets of the references in drawing set "X", which were accepted by a rule, which by a person, and which wait for a person? | FR 11 | CQ 2.4 |
+| CQ 7.4 | Which drawings have two accepted layouts with the same number? | FR 11 | — |
+| CQ 7.5 | Which detections of a reference symbol have a type assertion that is pending or rejected? | FR 11 | — |
+
+Notes on Groups 5–7:
+
+- **The Suite ORSD CQ column** names the CQ of the [Suite ORSD](../../ORSD_v1.7.md) that each question answers for UC-03, as [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86) asks. UC-03 does not claim suite CQ 3.2 (predictions against ground truth), which belongs to an evaluation, nor CQ 3.3 (refining uncertain classifications by context). CQ 6.1 answers suite CQ 3.4 only in part: it names the rule (`acceptedUnder`), but the rule's label and description are not in the graph.
+- **CQ 7.1 follows UC-01 CQ 4.6**: one row per assertion read from the number, the reason taken from its outcome and its acceptance. Several `Pending` rows for one number are several candidates (profile, convention 4). For a number that was not looked up (`NotAttempted`), the row also gives the assertion about the reference's drawing number that the linking step depended on (`prov:used`, convention 7) and that assertion's reason, so one row reads "not looked up, because the drawing number has two candidates".
+- **CQ 7.1 asks only about numbers inside a reference symbol or an inline reference**, so that a bare drawing number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) is not reported. A number inside a detection whose type is not yet accepted is not listed either; CQ 7.5 lists that detection.
+- **CQ 7.3 counts a target as a person's** when `acceptedBy` is an `adprov:Person`, and as a rule's otherwise: a software agent accepting under the versioned rule it names with `acceptedUnder` (profile, convention 3). A drawing set is a `DrawingPackage`, named by `packageName`.
+- **CQ 7.4 is answered by a data check, not a query**: the warning in `data-validation/uc03-composition.shacl.ttl` ([#358](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/358)) reports each drawing that prints two layouts with the same number.
+- **CQ 6.4 waits for its terms** ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)): it is recorded here and gets its query and test with them.
 
 ### CQ Group I — Integration / Multi-field Queries
 
@@ -288,16 +399,16 @@ with an **accepted** edge to the resolved Layout. The type pattern keeps the ans
 `referencesLayout` also states the targets of an inline reference. *(Amended in [v0.14](#10-version-history).)* The query does not prove what text was printed inside any
 particular symbol; inspect that symbol's source evidence for a text comparison.
 
-**CQ 4.2 (accepted inline targets) example:**
+**CQ 4.2 (accepted targets of a reference with several layout numbers) example:**
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adsym: <https://w3id.org/adiro/adiro_drawing_symbology#>
 
+# CQ 4.2: the accepted target layouts that a reference to drawing S601 has on it, whether a symbol or an inline reference
 SELECT DISTINCT ?targetLayout WHERE {
-  ?inline a adsym:InlineLayoutDrawingReference ;
-          admeta:contains ?sheetMention ;
-          adsym:referencesLayout ?targetLayout .
+  ?reference admeta:contains ?sheetMention ;
+             adsym:referencesLayout ?targetLayout .
   ?sheetMention a adsym:DrawingIdentifierMention ;
                 adsym:denotesDrawingSheet ?sheet .
   ?sheet admeta:drawingIdentifier "S601" ;
@@ -305,8 +416,373 @@ SELECT DISTINCT ?targetLayout WHERE {
 }
 ```
 
-The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* The query returns only asserted target edges. It does not invent an edge for every number in the source
-string; member-level pairings and unresolved decisions require the indexed evidence record. A consumer holding only the graph cannot tell which printed layout number produced which target; the evidence record is intended to be delivered alongside the graph (delivery policy to be confirmed).
+The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* It has no type pattern, so it answers for a reference symbol with several layout numbers, such as a four-way elevation marker, as for an inline reference. *(Amended in [Unreleased](#10-version-history).)* The query returns only accepted target edges. It does not invent an edge for every number in the source
+string. Which printed layout number gave which target, and why a number has none, are on the record layer: CQ 6.1 and CQ 7.1. *(Amended in [Unreleased](#10-version-history).)*
+
+**Queries of CQ Groups 5–7.** *(Added in [Unreleased](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 6.4 has no query until its terms land ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), and CQ 7.4 is answered by a data check (Section 4). A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
+
+**CQ 5.1:** *In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
+
+# CQ 5.1: the file and the page of each reference to drawing S601 on drawing GA-001
+SELECT DISTINCT ?reference ?fileName ?pageNumber WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
+  ?reference admeta:contains ?drawingNumber .
+  ?reading adprov:isReadingOf ?drawingNumber ;
+           adprov:readText    ?printed .
+  FILTER (STR(?printed) = "S601")
+  # the box of the reference, or of a number in it, gives the page
+  ?reference admeta:contains? ?located .
+  ?located adgeom:hasBoundingBox/adgeom:inCoordinateFrame/adgeom:describesPage ?page .
+  ?page adprov:pageNumber    ?pageNumber ;
+        adprov:belongsToFile ?file .
+  ?file adprov:fileName ?fileName .
+}
+```
+
+**CQ 5.2:** *Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration?*
+
+```sparql
+PREFIX admeta:  <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:   <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov:  <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom:  <https://w3id.org/adiro/adiro_geometry#>
+PREFIX prov:    <http://www.w3.org/ns/prov#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# CQ 5.2: the run, the step, the model and the configuration that detected each reference symbol on drawing GA-001
+SELECT ?symbol ?run ?started ?step ?model ?agent ?configuration WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol ;
+          adgeom:hasBoundingBox/adprov:hasInferenceMeta ?step .
+  OPTIONAL { ?step adprov:inferredWith ?model }
+  OPTIONAL { ?step adprov:inferredBy ?agent }
+  OPTIONAL { ?step dcterms:isPartOf ?run . OPTIONAL { ?run prov:startedAtTime ?started } }
+  OPTIONAL { ?step prov:used ?configuration . ?configuration a adprov:Configuration }
+}
+```
+
+**CQ 5.3:** *For a given reference symbol: with what confidence was it detected, and in which box of which frame?*
+
+```sparql
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
+
+# CQ 5.3: the confidence of the detection of a reference symbol, and its box in its frame
+SELECT ?confidence ?box ?xyxy ?frame ?space ?unit WHERE {
+  VALUES ?symbol { <https://example.org/adiro/uc03#symbol-1> }   # the symbol asked about
+  ?symbol adgeom:hasBoundingBox ?box .
+  OPTIONAL { ?box adgeom:bboxXYXY ?xyxy }
+  OPTIONAL {
+    ?box adgeom:inCoordinateFrame ?frame .
+    OPTIONAL { ?frame adgeom:coordinateSpace ?space }
+    OPTIONAL { ?frame adgeom:unit ?unit }
+  }
+  # the confidence is that of the assertion of its type, in force
+  OPTIONAL {
+    ?type adprov:assertedAbout    ?symbol ;
+          adprov:hasAssertionKind adprov:DetectedType ;
+          adprov:hasValueEntity   adsym:ReferenceSymbol ;
+          adprov:hasConfidence    ?confidence .
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?type ; adprov:hasAcceptance adprov:Accepted }
+  }
+}
+```
+
+**CQ 5.4:** *For the reference "1, 3/S601": what text was read for each printed number in it, and by which step?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 5.4: the text read for each printed number of a reference to drawing S601 on drawing GA-001, and the step that read it
+SELECT ?reference ?number ?text ?step WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
+  ?reference admeta:contains ?drawingNumber .
+  ?drawingReading adprov:isReadingOf ?drawingNumber ;
+                  adprov:readText    ?printed .
+  FILTER (STR(?printed) = "S601")
+  ?reference admeta:contains ?number .
+  ?reading adprov:isReadingOf ?number ;
+           adprov:readText    ?text .
+  OPTIONAL { ?reading adprov:hasInferenceMeta ?step }
+}
+```
+
+**CQ 5.5:** *Which pages of file "A101.pdf" were searched for reference symbols, or for printed drawing numbers, by a step that did not fail, and have none in the store?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
+PREFIX prov:   <http://www.w3.org/ns/prov#>
+
+# CQ 5.5: the pages a detection searched for reference symbols or printed drawing numbers, on which none is in the store
+SELECT DISTINCT ?number ?lookedFor WHERE {
+  VALUES ?lookedFor { adsym:ReferenceSymbol adsym:DrawingIdentifierMention }
+  ?file adprov:fileName "A101.pdf" .
+  ?step adprov:hasStepKind adprov:RegionDetection ;
+        adprov:looksFor    ?lookedFor ;
+        prov:used|adprov:inferredFrom ?page .
+  FILTER NOT EXISTS { ?step adprov:errorMessage ?error }
+  ?page adprov:belongsToFile ?file ;
+        adprov:pageNumber    ?number .
+  FILTER NOT EXISTS {
+    # one of them on the page: typed, or detected with a type assertion not rejected
+    { ?found a ?lookedFor }
+    UNION
+    { ?type adprov:assertedAbout    ?found ;
+            adprov:hasAssertionKind adprov:DetectedType ;
+            adprov:hasValueEntity   ?lookedFor .
+      FILTER NOT EXISTS { ?type adprov:hasAcceptance adprov:Rejected } }
+    { ?found adgeom:hasBoundingBox/adgeom:inCoordinateFrame/adgeom:describesPage ?page }
+    UNION
+    { ?drawing admeta:isOnPage ?page ;
+               (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?found }
+  }
+}
+```
+
+The step names what it looked for (`adprov:looksFor`), so a page that only a title-block detection searched is not listed here, and a page that only a UC-03 detection searched is not listed by UC-01 CQ 11.4. A detection whose type assertion is pending counts as found: the page has something to review, which CQ 7.5 lists.
+
+**CQ 6.1:** *For the reference "1, 3/S601": which step found each printed number and which step linked it, which target each was linked to, and was each target accepted, by whom, and under which rule?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
+
+# CQ 6.1: for each printed number of a reference to drawing S601 on drawing GA-001: the step that found it, the step that
+# linked it, its target, and its review
+SELECT ?number ?text ?foundBy ?assertion ?linkedBy ?target ?outcome ?acceptance ?acceptedBy ?rule WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
+  ?reference admeta:contains ?drawingNumber .
+  ?drawingReading adprov:isReadingOf ?drawingNumber ;
+                  adprov:readText    ?printed .
+  FILTER (STR(?printed) = "S601")
+  ?reference admeta:contains ?number .
+  # a drawing number was found by the detection that drew its box; a layout number by the step that read it
+  OPTIONAL { ?number adgeom:hasBoundingBox/adprov:hasInferenceMeta ?detectedBy }
+  OPTIONAL { ?reading adprov:isReadingOf ?number ;
+                      adprov:hasInferenceMeta ?readBy .
+             OPTIONAL { ?reading adprov:readText ?text } }
+  BIND (COALESCE(?detectedBy, ?readBy) AS ?foundBy)
+  OPTIONAL {
+    ?assertion adprov:hasSource        ?number ;
+               adprov:hasAssertionKind ?kind ;
+               adprov:hasInferenceMeta ?linkedBy .
+    FILTER (?kind IN (adsym:ReferencedDrawingField, adsym:ReferencedLayoutField))
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+    OPTIONAL { ?assertion adprov:hasValueEntity ?target }
+    OPTIONAL { ?assertion adprov:hasOutcome ?outcome }
+    OPTIONAL { ?assertion adprov:hasAcceptance ?status }
+    OPTIONAL { ?assertion adprov:acceptedBy ?acceptedBy }
+    OPTIONAL { ?assertion adprov:acceptedUnder ?rule }
+    BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
+  }
+}
+```
+
+**CQ 6.2:** *Which targets were linked against an index version that has since been revised?*
+
+```sparql
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:   <http://www.w3.org/ns/prov#>
+
+# CQ 6.2: the targets linked against a version of the index that has since been revised
+SELECT DISTINCT ?assertion ?target ?usedVersion WHERE {
+  ?step adprov:hasStepKind adprov:EntityLinking ;
+        prov:used          ?usedVersion .
+  ?newer prov:wasRevisionOf+ ?usedVersion .
+  ?assertion adprov:hasInferenceMeta ?step .
+  OPTIONAL { ?assertion adprov:hasValueEntity ?target }
+}
+```
+
+Each version of the index records the version it revises (`prov:wasRevisionOf`, profile convention 6), so a version that some other version revises is no longer the latest.
+
+**CQ 6.3:** *Which layout targets were linked within a drawing-number assertion that has since been superseded?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:   <http://www.w3.org/ns/prov#>
+
+# CQ 6.3: the layout targets linked within a drawing-number assertion that an accepted correction has since superseded
+SELECT ?assertion ?reference ?target ?drawingAssertion ?supersededBy WHERE {
+  ?assertion adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+             adprov:assertedAbout    ?reference ;
+             adprov:hasInferenceMeta/prov:used ?drawingAssertion .
+  # the assertion the step used about the drawing number of the same reference (profile, convention 7)
+  ?drawingAssertion adprov:hasAssertionKind adsym:ReferencedDrawingField ;
+                    adprov:hasSource        ?drawingNumber .
+  ?reference admeta:contains ?drawingNumber .
+  ?supersededBy adprov:supersedes ?drawingAssertion ;
+                adprov:hasAcceptance adprov:Accepted .
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+  OPTIONAL { ?assertion adprov:hasValueEntity ?target }
+}
+```
+
+A layout result that a later linking has already superseded is not listed: it has been redone.
+
+**CQ 7.1:** *For each printed drawing or layout number in a reference symbol or an inline reference on drawing "GA-001" that has no accepted target, why?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:   <http://www.w3.org/ns/prov#>
+
+# CQ 7.1: why a printed number in a reference on drawing GA-001 has no accepted target, one row per assertion read from it
+SELECT ?reference ?number ?assertion ?value ?reason ?dependsOn ?dependencyReason WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  ?reference a ?referenceClass ;
+             admeta:contains ?number .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
+  ?number a ?numberClass .
+  FILTER (?numberClass IN (adsym:DrawingIdentifierMention, adsym:LayoutIdentifierMention))
+  # an accepted target: an accepted assertion read from the number, in force, whose edge was promoted
+  FILTER NOT EXISTS {
+    ?accepted adprov:hasSource      ?number ;
+              adprov:assertedAbout  ?subject ;
+              adprov:hasValueEntity ?target ;
+              adprov:hasAcceptance  adprov:Accepted .
+    { ?accepted adprov:hasAssertionKind adsym:ReferencedDrawingField . ?subject adsym:denotesDrawingSheet ?target }
+    UNION
+    { ?accepted adprov:hasAssertionKind adsym:ReferencedLayoutField . ?subject adsym:referencesLayout ?target }
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?accepted ; adprov:hasAcceptance adprov:Accepted }
+  }
+  OPTIONAL {
+    ?assertion adprov:hasSource        ?number ;
+               adprov:hasAssertionKind ?kind .
+    FILTER (?kind IN (adsym:ReferencedDrawingField, adsym:ReferencedLayoutField))
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+    OPTIONAL { ?assertion adprov:hasValueEntity ?value }
+    OPTIONAL { ?assertion adprov:hasOutcome ?o }
+    OPTIONAL { ?assertion adprov:hasAcceptance ?s }
+    BIND (STRAFTER(STR(?o), "#") AS ?outcome)
+    BIND (STRAFTER(STR(COALESCE(?s, adprov:Pending)), "#") AS ?acceptance)
+    # not looked up: the assertion about the reference's drawing number that the step depended on, and why it has no target
+    OPTIONAL {
+      ?assertion adprov:hasInferenceMeta/prov:used ?dependsOn .
+      ?dependsOn adprov:hasAssertionKind adsym:ReferencedDrawingField ;
+                 adprov:hasSource        ?drawingNumber .
+      ?reference admeta:contains ?drawingNumber .
+      FILTER (?o = adprov:NotAttempted)
+      FILTER NOT EXISTS { ?newerDependency adprov:supersedes+ ?dependsOn ; adprov:hasAcceptance adprov:Accepted }
+      OPTIONAL { ?dependsOn adprov:hasOutcome ?dependencyOutcome }
+      OPTIONAL { ?dependsOn adprov:hasAcceptance ?dependencyStatus }
+      BIND (STRAFTER(STR(COALESCE(?dependencyOutcome, ?dependencyStatus, adprov:Pending)), "#") AS ?dependencyReason)
+    }
+  }
+  BIND (IF(!BOUND(?assertion), "NotProcessed",
+        IF(?acceptance = "Rejected", "Rejected",
+        IF(BOUND(?outcome), ?outcome,
+        IF(!BOUND(?value), "NoValue",
+        IF(?acceptance = "Accepted", "AcceptedNotPromoted", "Pending"))))) AS ?reason)
+}
+```
+
+The reasons are those of UC-01 CQ 4.6: an outcome (`NotFound`, `NotAttempted`, `Inconclusive`, `Failed`), `Rejected`, `Pending` (several `Pending` rows for one number are several candidates), `AcceptedNotPromoted` (the promotion query has not run), `NoValue`, and `NotProcessed` (no assertion was read from the number, which points to a fault). A row with `NotAttempted` also names the assertion it depended on and its reason, such as `Pending` when the drawing number has two candidates.
+
+**CQ 7.2:** *Which references on drawing "GA-001" have numbers that could not be read?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 7.2: the references on drawing GA-001 whose numbers the reading step could not read
+SELECT ?reference ?assertion ?step WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  ?assertion adprov:assertedAbout    ?reference ;
+             adprov:hasAssertionKind adsym:ReferenceIdentifiersField ;
+             adprov:hasOutcome       adprov:Inconclusive .
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+  OPTIONAL { ?assertion adprov:hasInferenceMeta ?step }
+}
+```
+
+An abstention is one assertion about the whole reference, since the step does not know how many numbers it has (profile, convention 10).
+
+**CQ 7.3:** *Of the targets of the references in drawing set "X", which were accepted by a rule, which by a person, and which wait for a person?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 7.3: the targets of the references in drawing set X, accepted by a rule, accepted by a person, or waiting for a person
+SELECT DISTINCT ?reference ?assertion ?target ?review WHERE {
+  ?set admeta:packageName "X" .
+  ?drawing admeta:belongsToPackage ?set ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
+  # a layout target is asserted about the reference, a drawing target about the drawing number in it
+  ?reference admeta:contains? ?subject .
+  ?assertion adprov:assertedAbout    ?subject ;
+             adprov:hasAssertionKind ?kind ;
+             adprov:hasValueEntity   ?target .
+  FILTER (?kind IN (adsym:ReferencedDrawingField, adsym:ReferencedLayoutField))
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+  OPTIONAL { ?assertion adprov:hasAcceptance ?status }
+  OPTIONAL { ?assertion adprov:acceptedBy ?acceptedBy }
+  BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
+  FILTER (?acceptance IN (adprov:Accepted, adprov:Pending))
+  BIND (IF(?acceptance = adprov:Pending, "WaitsForPerson",
+        IF(EXISTS { ?acceptedBy a adprov:Person }, "AcceptedByPerson", "AcceptedByRule")) AS ?review)
+}
+```
+
+**CQ 7.5:** *Which detections of a reference symbol have a type assertion that is pending or rejected?*
+
+```sparql
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 7.5: the detections of a reference symbol whose type assertion, in force, is pending or rejected
+SELECT ?detection ?assertion ?acceptance ?confidence ?step WHERE {
+  ?assertion adprov:assertedAbout    ?detection ;
+             adprov:hasAssertionKind adprov:DetectedType ;
+             adprov:hasValueEntity   adsym:ReferenceSymbol .
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+  OPTIONAL { ?assertion adprov:hasAcceptance ?status }
+  BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
+  FILTER (?acceptance IN (adprov:Pending, adprov:Rejected))
+  OPTIONAL { ?assertion adprov:hasConfidence ?confidence }
+  OPTIONAL { ?assertion adprov:hasInferenceMeta ?step }
+}
+```
+
+A rejected detection is never typed, so it is not a `ReferenceSymbol` in any other query (Section 2.1); this query is how it is found.
 
 ---
 
@@ -328,6 +804,20 @@ string; member-level pairings and unresolved decisions require the indexed evide
 | `adsym:InlineLayoutDrawingReference` / `StandaloneDrawingReference` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7 |
 | `adsym:denotesDrawingSheet` | `adiro_drawing_symbology` | NEW | CQ 4.2, CQ 4.3 | FR 8 |
 | `adsym:inlineReferencesLayout` (deprecated; replaced by `referencesLayout`) | `adiro_drawing_symbology` | NEW | — | — |
+| `adsym:ReferencedDrawingField`, `adsym:ReferencedLayoutField` | `adiro_drawing_symbology` | NEW | CQ 6.1–6.3, CQ 7.1, CQ 7.3 | FR 9, FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adsym:ReferenceIdentifiersField` | `adiro_drawing_symbology` | NEW | CQ 7.2 | FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:EntityLinking` | `adiro_provenance` | NEW | CQ 6.1, CQ 6.2 | FR 9 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:RegionDetection` (widened), `adprov:looksFor` | `adiro_provenance` | NEW | CQ 5.2, CQ 5.5, CQ 6.1 | FR 9, UC-01/FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:NotAttempted`, `adprov:Inconclusive` | `adiro_provenance` | NEW | CQ 7.1, CQ 7.2 | FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:DetectedType` | `adiro_provenance` | NEW | CQ 5.3, CQ 5.5, CQ 7.5 | FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `prov:wasRevisionOf` (typing stub) | `adiro_provenance` | NEW | CQ 6.2 | FR 9 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:Assertion`, `assertedAbout`, `hasSource`, `hasValueEntity`, `hasOutcome`, `hasAcceptance`, `acceptedBy`, `acceptedUnder`, `supersedes`, `hasConfidence` | `adiro_provenance` | REUSE | CQ 5.3, CQ 6.1–6.3, CQ 7.1–7.3, CQ 7.5 | FR 9, FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:InferenceMeta`, `inferredWith`, `inferredBy`, `adprov:Configuration`, `dcterms:isPartOf`, `prov:used` | `adiro_provenance` | REUSE | CQ 5.2, CQ 6.2, CQ 6.3, CQ 7.1 | UC-01/FR 10, FR 9 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:TextReading`, `isReadingOf`, `readText` | `adiro_provenance` | REUSE | CQ 5.1, CQ 5.4, CQ 6.1 | UC-01/FR 11 *(Added in [Unreleased](#10-version-history).)* |
+| `adprov:DrawingFile`, `adprov:FilePage`, `fileName`, `pageNumber`, `belongsToFile`, `admeta:isOnPage` | `adiro_provenance`, `adiro_drawing_metadata` | REUSE | CQ 5.1, CQ 5.5 | UC-01/FR 9 *(Added in [Unreleased](#10-version-history).)* |
+| `adgeom:BoundingBox`, `hasBoundingBox`, `inCoordinateFrame`, `describesPage`, `bboxXYXY` | `adiro_geometry` | REUSE | CQ 5.1–5.3, CQ 5.5, CQ 6.1 | UC-01/FR 9, UC-01/FR 10 *(Added in [Unreleased](#10-version-history).)* |
+| `admeta:LayoutFieldScheme` and its field kinds ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357), proposed) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [Unreleased](#10-version-history).)* |
+| `admeta:DrawingPackage`, `packageName`, `belongsToPackage` | `adiro_drawing_metadata` | REUSE | CQ 7.3 | FR 11 *(Added in [Unreleased](#10-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
@@ -358,7 +848,8 @@ adiro_provenance                      (foundational, domain-neutral: provenance 
 | Module                 | UC-03 contribution                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `adiro_drawing_metadata` | Reuses `DrawingSheet`, `Layout`, `hasLayout`, `layoutIdentifier` and `drawingIdentifier`; it defines no reference term itself. The IRIs that held the reference expression terms before v0.10 stay there, deprecated and equivalent to the terms of `adiro_drawing_symbology`. |
-| `adiro_drawing_symbology`   | Defines every reference term: `ReferenceSymbol` (graphical), `InlineLayoutDrawingReference` and `StandaloneDrawingReference`, their superclass `ReferenceExpression`, the `DrawingIdentifierMention` and `LayoutIdentifierMention` occurrences, and the properties `hasReferenceSymbol`, `referencesLayout` and `denotesDrawingSheet`, and the deprecated `inlineReferencesLayout` (FR 1–3, FR 7–8). *(Amended in [v0.14](#10-version-history).)* |
+| `adiro_drawing_symbology`   | Defines every reference term: `ReferenceSymbol` (graphical), `InlineLayoutDrawingReference` and `StandaloneDrawingReference`, their superclass `ReferenceExpression`, the `DrawingIdentifierMention` and `LayoutIdentifierMention` occurrences, and the properties `hasReferenceSymbol`, `referencesLayout` and `denotesDrawingSheet`, and the deprecated `inlineReferencesLayout` (FR 1–3, FR 7–8). *(Amended in [v0.14](#10-version-history).)* It also holds the assertion kinds of a reference: `ReferencedDrawingField` and `ReferencedLayoutField`, promoted to `denotesDrawingSheet` and `referencesLayout`, and `ReferenceIdentifiersField`, never promoted (FR 9, FR 11). *(Amended in [Unreleased](#10-version-history).)* |
+| `adiro_provenance` | Records how each reference was found, read, linked and reviewed (FR 9–11): the step kind `EntityLinking`, the widened `RegionDetection` with `looksFor`, the outcomes `NotAttempted` and `Inconclusive`, the assertion kind `DetectedType`, and the `prov:wasRevisionOf` stub between versions of the index; UC-03 reuses the record layer of UC-01 for the rest. *(Added in [Unreleased](#10-version-history).)* |
 | `adiro_discipline_core`    | No UC-03 contribution.                                                                                                                                              |
 | `adiro_facade_discipline`    | No UC-03 contribution.                                                                                                                                              |
 
@@ -397,7 +888,7 @@ These items were raised during UC-03 drafting. **UC03-1 and UC03-2 are resolved*
 
 For the full design-debate reasoning behind the v0.2 modelling choices, see the design notes of this use case ([semantic references](design-notes/uc03-semantic-references.md), [three-layer model](design-notes/uc03-three-layer-model.md), [provenance profile](design-notes/uc03-provenance-profile.md)). The key decisions, in summary:
 
-1. **§1 — Ontology role:** The semantic terms hold accepted reference identities, composition and targets. Parsing, candidate decisions and original-text evidence remain in referenced extraction records. *(Amended in [v0.6](#10-version-history).)*
+1. **§1 — Ontology role:** The semantic terms hold accepted reference identities, composition and targets, on the query layer. How each was found, read, linked and reviewed, including the candidates and what is left open, is on the record layer of `adiro_provenance`, as for UC-01 (FR 9–11, [provenance profile](design-notes/uc03-provenance-profile.md)). The answers of each model, crops and scores remain in evidence records. *(Amended in [v0.6](#10-version-history) and [Unreleased](#10-version-history).)*
 2. **§2 — Layout-level mounting:** Both ends of a ReferenceSymbol link `Layout → Layout`, not `Sheet → Sheet`. Better precision; aligns with the existing DrawingElement architecture.
 3. **§3 — No `SymbolType`:** Marker type (Detail / Section / Elevation) can be derived from an accepted target Layout's `LayoutContentType` when known. FR 2 from v0.1 removed.
 4. **§4 — No `symbolLabel`:** An accepted target can provide a display label, but it is not evidence of the original printed text. Raw-text placement remains open in [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20). *(Amended in [v0.6](#10-version-history).)*
