@@ -335,18 +335,18 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.2 | What drawings were issued after 1 January 2024?                                               |
 | CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        |
 | CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* |
-| CQ 3.5 | Which drawings have no recorded issue date, neither their own nor a revision's? *(Added in [v0.32](#9-version-history).)* |
-| CQ 3.6 | For each drawing with no recorded issue date, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history).)* |
+| CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [Unreleased](#9-version-history).)* |
+| CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [Unreleased](#9-version-history).)* |
 
-CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. A revision's issue date counts when the drawing records none, as for the author. Any revision's date counts, not only the latest one's: ADIRO records no order of a drawing's revisions, so a query cannot tell which of them is the current issue. A drawing whose earlier revision is dated and whose latest revision's date was not read is therefore not listed, although its current issue date is unknown; CQ 3.3 lists each revision with its issue date, for a reader who knows their order.
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and ADIRO records no order of the revisions from which the current one could be picked. A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [Unreleased](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 
-# CQ 3.5: the drawings with no recorded issue date (a revision's issue date counts when the drawing records none)
+# CQ 3.5: the drawings with no recorded issue date of their own (a revision's issue date does not count)
 SELECT ?drawing WHERE {
   ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  FILTER NOT EXISTS { ?drawing admeta:issueDate ?date }
 }
 ```
 
@@ -354,13 +354,12 @@ SELECT ?drawing WHERE {
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
 
-# CQ 3.6: why a drawing has no recorded issue date, one row per assertion about it or one of its revisions
-SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
+# CQ 3.6: why a drawing has no recorded issue date of its own, one row per assertion about the drawing itself
+SELECT ?drawing ?assertion ?value ?outcome ?acceptance ?reason WHERE {
   ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  FILTER NOT EXISTS { ?drawing admeta:issueDate ?date }
   OPTIONAL {
-    ?drawing (admeta:hasRevision)? ?subject .
-    ?assertion adprov:assertedAbout ?subject ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
+    ?assertion adprov:assertedAbout ?drawing ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
     FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
     OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
     OPTIONAL { ?assertion adprov:hasOutcome ?o }
