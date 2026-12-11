@@ -5,7 +5,7 @@ Of the UC-03 competency questions, only CQ 4.2 of Groups 1-4 had a recorded quer
 - Suite ORSD v1.8 (renamed, links in README, docs/index.md, mkdocs.yml, generate_docs.py): the note under §b says UC-03 names the suite CQ of each question, and what is left of the gap.
 - The UC-03 page in plain words and the use-case README no longer say these questions have no query.
 - Tests: `tests/test_uc03_competency_queries.py`, one network of six drawings in two projects for all the new queries, with the distractors each must exclude (inline and standalone references, a symbol to the drawing's own layout, a title-block drawing number, layouts of the same number on other drawings, a project Y drawing). Mutation checks, each caught by its test: CQ 3.3 without its filter, CQ 3.3 starting the incoming side from any node (returns a layout), CQ 1.1 through `hasReferenceSymbol` only, CQ-I 1 without the section check, CQ 4.1 from any container, CQ 4.1 unscoped, CQ 4.3 with bare numbers.
-- Not done: #378 (the rest of the detection-type wording in UC-01 and UC-03) stays with its issue; UC-01 still has no Suite ORSD CQ column.
+- Not done: #378 is not listed in §8, since its UC-03 part (the §2.1 design note on a detection's type) landed in v0.18 and it stays open for UC-01 only; UC-01 still has no Suite ORSD CQ column.
 
 ## 2026-12-11 - UC-01 and UC-03 in plain words, with annotated examples; the use-case README's status is current ([#92](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/92))
 
