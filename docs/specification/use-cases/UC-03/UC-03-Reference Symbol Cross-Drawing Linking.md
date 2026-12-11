@@ -222,7 +222,7 @@ The [provenance profile](design-notes/uc03-provenance-profile.md) says how each 
 - Derived terms: `admeta:LayoutFieldScheme` and its three field kinds, promoted to `admeta:layoutIdentifier`,
   `layoutTitle` and `layoutScale` (proposed in [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357),
   not yet in the suite); reused: the UC-01 terms of FR 10
-- Until #357 lands, CQ 6.4 has no recorded query.
+- Until [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357) lands, CQ 6.4 has no recorded query.
 
 ---
 
@@ -433,6 +433,9 @@ PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
 SELECT DISTINCT ?reference ?fileName ?pageNumber WHERE {
   ?drawing admeta:drawingIdentifier "GA-001" ;
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
   ?reference admeta:contains ?drawingNumber .
   ?reading adprov:isReadingOf ?drawingNumber ;
            adprov:readText    ?printed .
@@ -508,6 +511,9 @@ PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
 SELECT ?reference ?number ?text ?step WHERE {
   ?drawing admeta:drawingIdentifier "GA-001" ;
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
   ?reference admeta:contains ?drawingNumber .
   ?drawingReading adprov:isReadingOf ?drawingNumber ;
                   adprov:readText    ?printed .
@@ -569,6 +575,9 @@ PREFIX adgeom: <https://w3id.org/adiro/adiro_geometry#>
 SELECT ?number ?text ?foundBy ?assertion ?linkedBy ?target ?outcome ?acceptance ?acceptedBy ?rule WHERE {
   ?drawing admeta:drawingIdentifier "GA-001" ;
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
   ?reference admeta:contains ?drawingNumber .
   ?drawingReading adprov:isReadingOf ?drawingNumber ;
                   adprov:readText    ?printed .
@@ -734,6 +743,9 @@ SELECT DISTINCT ?reference ?assertion ?target ?review WHERE {
   ?set admeta:packageName "X" .
   ?drawing admeta:belongsToPackage ?set ;
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  # a reference symbol or an inline reference: not a layout, which contains its references, nor a mention in one
+  ?reference a ?referenceClass .
+  FILTER (?referenceClass IN (adsym:ReferenceSymbol, adsym:InlineLayoutDrawingReference))
   # a layout target is asserted about the reference, a drawing target about the drawing number in it
   ?reference admeta:contains? ?subject .
   ?assertion adprov:assertedAbout    ?subject ;

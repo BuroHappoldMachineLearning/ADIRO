@@ -59,17 +59,35 @@ def test_cq_4_2_answers_for_a_reference_symbol_with_several_layout_numbers():
 
 DRAWING_GA001 = """:ga001 admeta:drawingIdentifier "GA-001" ; admeta:hasLayout :layout .
 """
+# a layout contains its standalone references and other elements, and is not itself a reference
+LAYOUT_DISTRACTORS = """:layout a admeta:Layout ; admeta:contains :standalone , :dim .
+:standalone a adsym:StandaloneDrawingReference ; adgeom:hasBoundingBox :sbox .
+:rs adprov:isReadingOf :standalone ; adprov:readText "S601" .
+:sbox adgeom:inCoordinateFrame :frame5 ; adprov:hasInferenceMeta :standaloneDetector .
+:dim a admeta:DrawingElement ; adgeom:hasBoundingBox :dbox . :dbox adgeom:inCoordinateFrame :frame5 ; adprov:hasInferenceMeta :dimDetector .
+:frame5 adgeom:describesPage :p5 . :p5 adprov:pageNumber 5 ; adprov:belongsToFile :file .
+"""
+# another reference on the same drawing, to another drawing
+OTHER_REFERENCE = """:layout adsym:hasReferenceSymbol :sym602 .
+:sym602 a adsym:ReferenceSymbol ; admeta:contains :dn602 , :n7 .
+:dn602 a adsym:DrawingIdentifierMention .
+:r602 adprov:isReadingOf :dn602 ; adprov:readText "S602" ; adprov:hasInferenceMeta :s1 .
+:r7 adprov:isReadingOf :n7 ; adprov:readText "7" ; adprov:hasInferenceMeta :s8 .
+:a7 adprov:hasSource :n7 ; adprov:assertedAbout :sym602 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+    adprov:hasValueEntity :layout7 ; adprov:hasInferenceMeta :s9 .
+"""
 
 
 def test_cq_5_1_gives_the_file_and_page_of_each_reference_to_the_drawing():
-    data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :sym , :sym602 ; admeta:contains :inline .
-:sym admeta:contains :dn ; adgeom:hasBoundingBox :box1 .
+    data = DRAWING_GA001 + LAYOUT_DISTRACTORS + """:layout adsym:hasReferenceSymbol :sym , :sym602 ; admeta:contains :inline .
+:sym a adsym:ReferenceSymbol ; admeta:contains :dn ; adgeom:hasBoundingBox :box1 .
+:dn a adsym:DrawingIdentifierMention . :dnInline a adsym:DrawingIdentifierMention . :dn602 a adsym:DrawingIdentifierMention .
 :r1 adprov:isReadingOf :dn ; adprov:readText "S601" .
 :box1 adgeom:inCoordinateFrame :frame2 . :frame2 adgeom:describesPage :p2 .
-:inline admeta:contains :dnInline .
+:inline a adsym:InlineLayoutDrawingReference ; admeta:contains :dnInline .
 :r2 adprov:isReadingOf :dnInline ; adprov:readText "S601"@en .
 :dnInline adgeom:hasBoundingBox :box2 . :box2 adgeom:inCoordinateFrame :frame4 . :frame4 adgeom:describesPage :p4 .
-:sym602 admeta:contains :dn602 ; adgeom:hasBoundingBox :box3 .
+:sym602 a adsym:ReferenceSymbol ; admeta:contains :dn602 ; adgeom:hasBoundingBox :box3 .
 :r3 adprov:isReadingOf :dn602 ; adprov:readText "S602" .
 :box3 adgeom:inCoordinateFrame :frame3 . :frame3 adgeom:describesPage :p3 .
 :p2 adprov:pageNumber 2 ; adprov:belongsToFile :file .
@@ -77,7 +95,8 @@ def test_cq_5_1_gives_the_file_and_page_of_each_reference_to_the_drawing():
 :p4 adprov:pageNumber 4 ; adprov:belongsToFile :file .
 :file adprov:fileName "A101.pdf" .
 """
-    # the inline reference has no box of its own: the box of its drawing number gives the page; S602 is another reference
+    # the inline reference has no box of its own: the box of its drawing number gives the page; S602 is another reference;
+    # the layout, which contains a standalone reference read "S601", is not a reference
     assert rows("# CQ 5.1", data, "reference", "fileName", "pageNumber") == {
         ("sym", "A101.pdf", "2"), ("inline", "A101.pdf", "4")}
 
@@ -107,19 +126,27 @@ def test_cq_5_3_gives_the_confidence_in_force_and_the_box_in_its_frame():
 :t2 adprov:assertedAbout <https://example.org/adiro/uc03#symbol-1> ; adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasConfidence "0.95"^^xsd:decimal ;
     adprov:supersedes :t1 ; adprov:hasAcceptance adprov:Accepted .
+:tOther adprov:assertedAbout <https://example.org/adiro/uc03#symbol-1> ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+    adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasConfidence "0.10"^^xsd:decimal .
+:tTitle adprov:assertedAbout <https://example.org/adiro/uc03#symbol-1> ; adprov:hasAssertionKind adprov:DetectedType ;
+    adprov:hasValueEntity admeta:Titleblock ; adprov:hasConfidence "0.20"^^xsd:decimal .
+:symbol2 adgeom:hasBoundingBox :box2 . :box2 adgeom:bboxXYXY "1 2 3 4" ; adgeom:inCoordinateFrame :frame2 .
+:frame2 adgeom:coordinateSpace "page_pixel" ; adgeom:unit "px" .
 """
-    # t1 is superseded by an accepted correction, so only t2's confidence is in force
+    # tOther is of another kind and tTitle a detected title block; t1 is superseded by an accepted correction, so only t2's confidence is in force
     assert rows("# CQ 5.3", data, "confidence", "xyxy", "space", "unit") == {
         ("0.95", "10 20 30 40", "page_display_pt", "pt")}
 
 
 def test_cq_5_4_gives_the_text_read_for_each_number_and_its_step():
-    data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :sym .
-:sym admeta:contains :dn , :n1 , :n3 .
+    data = DRAWING_GA001 + LAYOUT_DISTRACTORS + OTHER_REFERENCE + """:layout adsym:hasReferenceSymbol :sym .
+:sym a adsym:ReferenceSymbol ; admeta:contains :dn , :n1 , :n3 .
+:dn a adsym:DrawingIdentifierMention .
 :rdn adprov:isReadingOf :dn ; adprov:readText "S601" ; adprov:hasInferenceMeta :s1 .
 :rn1 adprov:isReadingOf :n1 ; adprov:readText "1" ; adprov:hasInferenceMeta :s8 .
 :rn3 adprov:isReadingOf :n3 ; adprov:readText "3" ; adprov:hasInferenceMeta :s8 .
 """
+    # sym602 is a reference to S602; the layout, which contains a standalone reference read "S601", is not a reference
     assert rows("# CQ 5.4", data, "number", "text", "step") == {
         ("dn", "S601", "s1"), ("n1", "1", "s8"), ("n3", "3", "s8")}
 
@@ -130,7 +157,8 @@ def test_cq_5_5_lists_the_pages_searched_for_references_on_which_none_is_in_the_
 :p2 adprov:belongsToFile :file ; adprov:pageNumber 2 .
 :p3 adprov:belongsToFile :file ; adprov:pageNumber 3 .
 :p4 adprov:belongsToFile :file ; adprov:pageNumber 4 .
-:d1 adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor adsym:ReferenceSymbol ; prov:used :p1 , :p2 , :p3 .
+:q9 adprov:belongsToFile :otherFile ; adprov:pageNumber 9 . :otherFile adprov:fileName "B202.pdf" .
+:d1 adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor adsym:ReferenceSymbol ; prov:used :p1 , :p2 , :p3 , :q9 .
 :d2 adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock ; prov:used :p4 .
 :d3 adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor adsym:ReferenceSymbol ; prov:used :p4 ;
     adprov:errorMessage "timeout" .
@@ -143,16 +171,21 @@ def test_cq_5_5_lists_the_pages_searched_for_references_on_which_none_is_in_the_
 :b3 adgeom:inCoordinateFrame :f3 . :f3 adgeom:describesPage :p3 .
 :t3 adprov:assertedAbout :rejected ; adprov:hasAssertionKind adprov:DetectedType ;
     adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasAcceptance adprov:Rejected .
+:odd adgeom:hasBoundingBox :b4 . :b4 adgeom:inCoordinateFrame :f3 .
+:t4 adprov:assertedAbout :odd ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity adsym:ReferenceSymbol .
+:titleblock adgeom:hasBoundingBox :b5 . :b5 adgeom:inCoordinateFrame :f3 .
+:t5 adprov:assertedAbout :titleblock ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity admeta:Titleblock .
 """
-    # p1 has a symbol, p2 a detection waiting for review; p3's only detection was rejected; p4 was searched for a title
+    # p1 has a symbol, p2 a detection waiting for review; p3's only detection of a symbol was rejected (t4 is of another
+    # kind, t5 a title block); p4 was searched for a title
     # block, and by a step that failed
     assert rows("# CQ 5.5", data, "number", "lookedFor") == {("3", "ReferenceSymbol")}
 
 
 def test_cq_6_1_gives_for_each_number_the_steps_the_target_and_its_review():
-    data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :sym .
-:sym admeta:contains :dn , :n1 , :n3 .
-:dn adgeom:hasBoundingBox :box . :box adprov:hasInferenceMeta :s5 .
+    data = DRAWING_GA001 + LAYOUT_DISTRACTORS + OTHER_REFERENCE + """:layout adsym:hasReferenceSymbol :sym .
+:sym a adsym:ReferenceSymbol ; admeta:contains :dn , :n1 , :n3 .
+:dn a adsym:DrawingIdentifierMention ; adgeom:hasBoundingBox :box . :box adprov:hasInferenceMeta :s5 .
 :rdn adprov:isReadingOf :dn ; adprov:readText "S601" ; adprov:hasInferenceMeta :s1 .
 :rn1 adprov:isReadingOf :n1 ; adprov:readText "1" ; adprov:hasInferenceMeta :s8 .
 :rn3 adprov:isReadingOf :n3 ; adprov:readText "3" ; adprov:hasInferenceMeta :s8 .
@@ -161,6 +194,8 @@ def test_cq_6_1_gives_for_each_number_the_steps_the_target_and_its_review():
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linker ; adprov:acceptedUnder "rule:unique-match/1" .
 :a1 adprov:hasSource :n1 ; adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
     adprov:hasValueEntity :layout1 ; adprov:hasInferenceMeta :s9 .
+:aX adprov:hasSource :n1 ; adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ;
+    adprov:hasValueEntity :somethingElse ; adprov:hasInferenceMeta :sX .
 :a3 adprov:hasSource :n3 ; adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
     adprov:hasValueEntity :layout2 ; adprov:hasInferenceMeta :s9 ; adprov:hasAcceptance adprov:Accepted .
 :a3b adprov:hasSource :n3 ; adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
@@ -168,7 +203,8 @@ def test_cq_6_1_gives_for_each_number_the_steps_the_target_and_its_review():
     adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :alice .
 """
     # the drawing number was found by the detection that drew its box, the layout numbers by the step that read them; a1
-    # waits for review; a3 was corrected by a person, so only a3b is in force
+    # waits for review; a3 was corrected by a person, so only a3b is in force. sym602's number 7 is in a reference to S602,
+    # and the layout's dimension is not a printed number of a reference
     assert rows("# CQ 6.1", data, "number", "foundBy", "linkedBy", "target", "acceptance", "acceptedBy", "rule") == {
         ("dn", "s5", "s6", "s601", "Accepted", "linker", "rule:unique-match/1"),
         ("n1", "s8", "s9", "layout1", "Pending", None, None),
@@ -194,6 +230,8 @@ def test_cq_6_3_finds_the_layout_targets_whose_drawing_assertion_was_superseded_
 :dA2 adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasSource :dnA ;
      adprov:supersedes :dA1 ; adprov:hasAcceptance adprov:Accepted .
 :dB1 adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasSource :dnB ; adprov:hasAcceptance adprov:Accepted .
+:dB2 adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasSource :dnB ; adprov:supersedes :dB1 ;
+     adprov:hasAcceptance adprov:Pending .
 :s9 prov:used :dA1 , :dB1 .
 :la1 adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:assertedAbout :refA ; adprov:hasInferenceMeta :s9 ;
      adprov:hasValueEntity :layout1 .
@@ -202,7 +240,7 @@ def test_cq_6_3_finds_the_layout_targets_whose_drawing_assertion_was_superseded_
      adprov:hasAcceptance adprov:Accepted .
 :lb1 adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:assertedAbout :refB ; adprov:hasInferenceMeta :s9 .
 """
-    # the step used the drawing assertions of both references, but lb1 is in refB, whose drawing assertion stands; la2 was
+    # the step used the drawing assertions of both references, but lb1 is in refB, whose drawing assertion stands (its correction dB2 is only pending); la2 was
     # linked again (la3)
     assert rows("# CQ 6.3", data, "assertion", "reference", "target", "drawingAssertion", "supersededBy") == {
         ("la1", "refA", "layout1", "dA1", "dA2")}
@@ -210,10 +248,21 @@ def test_cq_6_3_finds_the_layout_targets_whose_drawing_assertion_was_superseded_
 
 def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
     data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :symA ; admeta:contains :inlineB , :detection , :bare .
-:symA a adsym:ReferenceSymbol ; admeta:contains :dnA , :lA1 , :lA2 , :lA3 , :lA4 , :lA5 .
+:symA a adsym:ReferenceSymbol ; admeta:contains :dnA , :lA1 , :lA2 , :lA3 , :lA4 , :lA5 , :lA6 , :lA7 , :leader .
+:leader a admeta:DrawingElement .
 :dnA a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :drawingA .
 :lA1 a adsym:LayoutIdentifierMention . :lA2 a adsym:LayoutIdentifierMention . :lA3 a adsym:LayoutIdentifierMention .
 :lA4 a adsym:LayoutIdentifierMention . :lA5 a adsym:LayoutIdentifierMention .
+:lA6 a adsym:LayoutIdentifierMention . :lA7 a adsym:LayoutIdentifierMention .
+:aA1x adprov:hasSource :lA1 ; adprov:assertedAbout :symA ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ;
+      adprov:hasOutcome adprov:Inconclusive .
+:aA6 adprov:hasSource :lA6 ; adprov:assertedAbout :symA ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+     adprov:hasValueEntity :layoutA6 ; adprov:hasAcceptance adprov:Accepted .
+:symA adsym:referencesLayout :layoutA6 .
+:aA6b adprov:hasSource :lA6 ; adprov:assertedAbout :symA ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+      adprov:hasValueEntity :layoutA6b ; adprov:hasAcceptance adprov:Accepted ; adprov:supersedes :aA6 .
+:aA7 adprov:hasSource :lA7 ; adprov:assertedAbout :symA ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
+     adprov:hasValueEntity :layoutA2 .
 :aDnA adprov:hasSource :dnA ; adprov:assertedAbout :dnA ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
       adprov:hasValueEntity :drawingA ; adprov:hasAcceptance adprov:Accepted .
 :aA1 adprov:hasSource :lA1 ; adprov:assertedAbout :symA ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
@@ -233,7 +282,13 @@ def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
      adprov:hasValueEntity :drawingB2 .
 :aLB1 adprov:hasSource :lB1 ; adprov:assertedAbout :inlineB ; adprov:hasAssertionKind adsym:ReferencedLayoutField ;
       adprov:hasOutcome adprov:NotAttempted ; adprov:hasInferenceMeta :s9 .
-:s9 prov:used :aB1 , :aB2 , :aDnA .
+:aB3 adprov:hasSource :dnB ; adprov:assertedAbout :dnB ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
+     adprov:hasOutcome adprov:NotFound ; adprov:hasInferenceMeta :s10 .
+:aBold adprov:hasSource :dnB ; adprov:assertedAbout :dnB ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
+       adprov:hasValueEntity :drawingBold .
+:aBfix adprov:hasSource :dnB ; adprov:assertedAbout :dnB ; adprov:hasAssertionKind adsym:ReferencedDrawingField ;
+       adprov:hasOutcome adprov:NotFound ; adprov:supersedes :aBold ; adprov:hasAcceptance adprov:Accepted .
+:s9 prov:used :aB1 , :aB2 , :aDnA , :aBold .
 :detection a adprov:InferredEntity ; admeta:contains :lX .
 :lX a adsym:LayoutIdentifierMention .
 :bare a adsym:DrawingIdentifierMention .
@@ -242,8 +297,14 @@ def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
     # dnA and lA2 have targets; lA3 is accepted, not promoted; lA4 has no assertion; the drawing number of the inline
     # reference has two candidates, so its layout number was not looked up, and the row names both; the step also used
     # aDnA, which is about another reference, and lA1 was looked up by the same step, so it names no dependency. A detection
-    # not yet typed and a bare drawing number are left out.
+    # not yet typed and a bare drawing number are left out. lA6's promoted target came from aA6, which aA6b corrected, so it
+    # has none in force; lA7's pending assertion names a layout promoted from another number; the assertion of another kind
+    # read from lA1 gives no row; aB3, made by a later step, is not what lB1's step depended on, and aBold, which it did
+    # use, has been corrected (aBfix). The symbol's leader line is not a printed number.
     assert found == {
+        ("lA6", "AcceptedNotPromoted", None, None),
+        ("lA7", "Pending", None, None),
+        ("dnB", "NotFound", None, None),
         ("lA1", "NotFound", None, None),
         ("lA3", "AcceptedNotPromoted", None, None),
         ("lA4", "NotProcessed", None, None),
@@ -253,7 +314,10 @@ def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
         ("lB1", "NotAttempted", "aB2", "Pending"),
     }
     graph = Graph().parse(data=PREFIXES + data, format="turtle")
-    dnb_rows = [r for r in graph.query(recorded_query("# CQ 7.1")) if short(r["number"]) == "dnB"]
+    results = list(graph.query(recorded_query("# CQ 7.1")))
+    # a superseded assertion gives no row of its own
+    assert {short(r["assertion"]) for r in results if short(r["number"]) == "lA6"} == {"aA6b"}
+    dnb_rows = [r for r in results if short(r["number"]) == "dnB" and short(r["reason"]) == "Pending"]
     # several Pending rows for one number are several candidates
     assert sorted(short(r["value"]) for r in dnb_rows) == ["drawingB1", "drawingB2"]
 
@@ -265,10 +329,11 @@ def test_cq_7_2_lists_the_references_whose_numbers_could_not_be_read():
 :aB adprov:assertedAbout :symB ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ; adprov:hasOutcome adprov:Inconclusive .
 :aB2 adprov:assertedAbout :symB ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ;
      adprov:supersedes :aB ; adprov:hasAcceptance adprov:Accepted .
+:aBx adprov:assertedAbout :symB ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasOutcome adprov:Inconclusive .
 :other admeta:hasLayout :l2 . :l2 adsym:hasReferenceSymbol :symC .
 :aC adprov:assertedAbout :symC ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ; adprov:hasOutcome adprov:Inconclusive .
 """
-    # symB's abstention was resolved by a person; symC is on another drawing
+    # symB's abstention was resolved by a person, and aBx is of another kind; symC is on another drawing
     assert rows("# CQ 7.2", data, "reference", "step") == {("symA", "s8")}
 
 
@@ -276,8 +341,12 @@ def test_cq_7_3_tells_apart_what_a_rule_accepted_what_a_person_accepted_and_what
     data = """:set admeta:packageName "X" . :setY admeta:packageName "Y" .
 :d1 admeta:belongsToPackage :set ; admeta:hasLayout :layout .
 :d2 admeta:belongsToPackage :setY ; admeta:hasLayout :layoutY .
-:layout adsym:hasReferenceSymbol :sym . :layoutY adsym:hasReferenceSymbol :symY .
-:sym admeta:contains :dn .
+:layout adsym:hasReferenceSymbol :sym ; admeta:contains :inline . :layoutY adsym:hasReferenceSymbol :symY .
+:sym a adsym:ReferenceSymbol ; admeta:contains :dn . :symY a adsym:ReferenceSymbol .
+:dn a adsym:DrawingIdentifierMention .
+:inline a adsym:InlineLayoutDrawingReference .
+:aI adprov:assertedAbout :inline ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :tI ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linker .
 :alice a adprov:Person .
 :aDn adprov:assertedAbout :dn ; adprov:hasAssertionKind adsym:ReferencedDrawingField ; adprov:hasValueEntity :t0 ;
      adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linker ; adprov:acceptedUnder "rule:unique-match/1" .
@@ -289,12 +358,18 @@ def test_cq_7_3_tells_apart_what_a_rule_accepted_what_a_person_accepted_and_what
 :a4 adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :t4 .
 :a5 adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :t5 ;
     adprov:supersedes :a4 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :alice .
+:aX adprov:assertedAbout :sym ; adprov:hasAssertionKind adsym:ReferenceIdentifiersField ; adprov:hasValueEntity :tX ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :linker .
 :aY adprov:assertedAbout :symY ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity :tY .
 """
-    # a3 was rejected and a4 superseded; symY is in another drawing set
-    assert rows("# CQ 7.3", data, "assertion", "target", "review") == {
-        ("aDn", "t0", "AcceptedByRule"), ("a1", "t1", "AcceptedByPerson"), ("a2", "t2", "WaitsForPerson"),
-        ("a5", "t5", "AcceptedByPerson")}
+    # a3 was rejected and a4 superseded; symY is in another drawing set. Each target is listed once, under its reference:
+    # not again under the drawing number in the symbol, nor under the layout that contains the inline reference
+    expected = {
+        ("sym", "aDn", "t0", "AcceptedByRule"), ("sym", "a1", "t1", "AcceptedByPerson"), ("sym", "a2", "t2", "WaitsForPerson"),
+        ("sym", "a5", "t5", "AcceptedByPerson"), ("inline", "aI", "tI", "AcceptedByRule")}
+    assert rows("# CQ 7.3", data, "reference", "assertion", "target", "review") == expected
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    assert len(list(graph.query(recorded_query("# CQ 7.3")))) == len(expected)
 
 
 def test_cq_7_5_lists_the_detections_whose_type_is_pending_or_rejected():
@@ -310,8 +385,10 @@ def test_cq_7_5_lists_the_detections_whose_type_is_pending_or_rejected():
 :t5b adprov:assertedAbout :det5 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:ReferenceSymbol ;
      adprov:supersedes :t5 ; adprov:hasAcceptance adprov:Accepted .
 :t6 adprov:assertedAbout :det4 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity admeta:Titleblock .
+:t7 adprov:assertedAbout :det7 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity adsym:ReferenceSymbol .
 """
-    # det4 is accepted (its pending runner-up class is not a reference symbol); det5's rejection was overturned
+    # det4 is accepted (its pending runner-up class is not a reference symbol); det5's rejection was overturned; t7 is of
+    # another kind
     assert rows("# CQ 7.5", data, "detection", "acceptance", "confidence") == {
         ("det1", "Pending", "0.4"), ("det2", "Pending", None), ("det3", "Rejected", None)}
 
