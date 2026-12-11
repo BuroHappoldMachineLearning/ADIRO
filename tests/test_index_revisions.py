@@ -1,4 +1,5 @@
 """A version of an index names the version it revises (#371), so the results linked against an earlier version can be found."""
+import re
 from pathlib import Path
 
 import pytest
@@ -11,16 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PROV = Namespace("http://www.w3.org/ns/prov#")
 PROVENANCE = Graph().parse(ROOT / "src" / "adiro_provenance.ttl", format="turtle")
 
-# The query of #371 for UC-03 CQ 6.2, until the UC-03 ORSD records it with the other UC-03 competency questions (#360).
-LINKED_AGAINST_A_REVISED_INDEX = """
-PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
-PREFIX prov:   <http://www.w3.org/ns/prov#>
-SELECT DISTINCT ?assertion ?usedVersion WHERE {
-  ?step adprov:hasStepKind ?kind ; prov:used ?usedVersion .
-  ?assertion adprov:hasInferenceMeta ?step .
-  ?newer prov:wasRevisionOf+ ?usedVersion .
-}
-"""
+# The query of UC-03 CQ 6.2, as the UC-03 ORSD records it (#360).
+UC03_ORSD = ROOT / "docs" / "specification" / "use-cases" / "UC-03" / "UC-03-Reference Symbol Cross-Drawing Linking.md"
+LINKED_AGAINST_A_REVISED_INDEX = next(
+    block for block in re.findall(r"```sparql\n(.*?)```", UC03_ORSD.read_text(encoding="utf-8"), re.S) if "# CQ 6.2:" in block)
 
 # Two drawing sets, each with its own index. Set A's index was revised twice (v1 -> v2 -> v3); set B's never was.
 DATA = """@prefix : <https://ex.org/d#> .
@@ -28,10 +23,10 @@ DATA = """@prefix : <https://ex.org/d#> .
 @prefix prov: <http://www.w3.org/ns/prov#> .
 :indexA-v2 prov:wasRevisionOf :indexA-v1 .
 :indexA-v3 prov:wasRevisionOf :indexA-v2 .
-:linkA1 adprov:hasStepKind :linking ; prov:used :indexA-v1 .
-:linkA2 adprov:hasStepKind :linking ; prov:used :indexA-v2 .
-:linkA3 adprov:hasStepKind :linking ; prov:used :indexA-v3 .
-:linkB1 adprov:hasStepKind :linking ; prov:used :indexB-v1 .
+:linkA1 adprov:hasStepKind adprov:EntityLinking ; prov:used :indexA-v1 .
+:linkA2 adprov:hasStepKind adprov:EntityLinking ; prov:used :indexA-v2 .
+:linkA3 adprov:hasStepKind adprov:EntityLinking ; prov:used :indexA-v3 .
+:linkB1 adprov:hasStepKind adprov:EntityLinking ; prov:used :indexB-v1 .
 :a1 adprov:hasInferenceMeta :linkA1 .
 :a2 adprov:hasInferenceMeta :linkA2 .
 :a3 adprov:hasInferenceMeta :linkA3 .
