@@ -63,16 +63,18 @@ accepted it, and a link that was wrong can be corrected without losing what was 
 
 ## What can then be asked
 
-The specification lists the questions UC-03 must answer, each with a query. Among them:
+The specification lists the questions UC-03 must answer. Many of them have a recorded query, run by a test on small data;
+the others are stated in the specification without one yet. Among them:
 
-| A question, in plain words | In the specification |
-|---|---|
-| Which reference symbols appear on drawing GA-001? | CQ 1.1 |
-| Which drawings point to the detail at 3/S601? | CQ 2.2 |
-| Which layouts does GA-001 point to, and which layouts point into S601? | CQ 3.1, CQ 3.2 |
-| For the reference "3/S601": which step found its numbers, which step matched them, and who accepted the match? | CQ 6.1 |
-| From which reading did the index learn that S601 has a layout 3, and who accepted it? | CQ 6.4 |
-| Which printed numbers on GA-001 have no accepted target, and why? | CQ 7.1 |
+| A question, in plain words | In the specification | Recorded query |
+|---|---|:---:|
+| Which reference symbols appear on drawing GA-001? | CQ 1.1 | not yet |
+| Which drawings point to the detail at 3/S601? | CQ 2.2 | not yet |
+| Which layouts does GA-001 point to, and which layouts point into S601? | CQ 3.1, CQ 3.2 | not yet |
+| For a reference that names several details of one drawing, which details does it point to? | CQ 4.2 | yes |
+| For the reference "3/S601": which step found its numbers, which step matched them, and who accepted the match? | CQ 6.1 | yes |
+| From which reading did the index learn that S601 has a layout 3, and who accepted it? | CQ 6.4 | yes |
+| Which printed numbers on GA-001 have no accepted target, and why? | CQ 7.1 | yes |
 
 ## Words used on the other UC-03 pages
 
@@ -86,12 +88,14 @@ The specification lists the questions UC-03 must answer, each with a query. Amon
 | Index | The accepted drawing and layout numbers of the drawing set, against which printed numbers are matched. |
 | Assertion | A value read by a machine (or entered by a person), kept with its evidence until it is accepted or rejected. |
 | Accepted, pending | Whether a person or a rule has accepted an assertion; only accepted ones become links. |
-| Competency question (CQ) | A question the ontology must be able to answer; each comes with a query that answers it. |
+| Competency question (CQ) | A question the ontology must be able to answer. Many have a recorded query that answers it, tested on small data. |
 
 ## Read further
 
 - The [UC-03 specification](<UC-03-Reference Symbol Cross-Drawing Linking.md>): requirements, competency questions and their
   queries.
+- [UC-01 in plain words](<../UC-01/uc01-in-plain-words.md>): how a drawing's title block is read and searched, which gives UC-03
+  its index.
 - [How references are modelled](design-notes/uc03-semantic-references.md), with worked examples, and
   [how a link is recorded and reviewed](design-notes/uc03-provenance-profile.md), step by step.
 - The terms themselves: [`adiro_drawing_symbology`](../../../ontologies/adiro_drawing_symbology.md) (references),

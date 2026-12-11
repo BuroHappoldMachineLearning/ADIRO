@@ -89,7 +89,80 @@ def uc03_target_drawing():
     return syn.finish(fig)
 
 
+def uc01_drawing():
+    """Drawing ST-101: a full title block, a framing plan at the drawing's scale and a detail with a scale of its own."""
+    fig, ax = syn.canvas(1300, 860)
+    syn.box(ax, 10, 10, 1280, 840, lw=2.4)
+    syn.box(ax, 30, 30, 1240, 800, lw=1.2)
+    tb = 960  # the title-block column
+    syn.line(ax, [tb, tb], [30, 830], lw=1.4)
+    syn.text(ax, (tb + 1270) / 2, 800, "EXAMPLE STUDIO", 14, "bold", "center")
+
+    def cell(top, height, label, lines, size=11):
+        syn.line(ax, [tb, 1270], [top, top], lw=0.9)
+        syn.text(ax, tb + 10, top - 13, label, 8)
+        for i, value in enumerate(lines):
+            syn.text(ax, tb + 10, top - 36 - i * 20, value, size, "bold")
+        return top - height
+
+    y = cell(775, 70, "PROJECT", ["Sample Project  SP-400"])
+    y = cell(y, 60, "CLIENT", ["Sample Client Ltd"])
+    revisions_top = y
+    syn.line(ax, [tb, 1270], [y, y], lw=0.9)
+    syn.text(ax, tb + 10, y - 13, "REVISIONS", 8)
+    for i, (rev, date, note) in enumerate([("A", "2026-03-02", "First issue"), ("B", "2026-05-11", "Beams revised"),
+                                           ("C", "2026-07-20", "For construction")]):
+        syn.text(ax, tb + 10, y - 38 - i * 22, rev, 10, "bold")
+        syn.text(ax, tb + 40, y - 38 - i * 22, date, 10)
+        syn.text(ax, tb + 150, y - 38 - i * 22, note, 10)
+    y -= 110
+    people_top = y
+    syn.line(ax, [tb, 1270], [y, y], lw=0.9)
+    for i, (role, name) in enumerate([("DRAWN", "J. Smith"), ("CHECKED", "A. Chen"), ("APPROVED", "R. Patel")]):
+        syn.text(ax, tb + 10 + i * 103, y - 13, role, 8)
+        syn.text(ax, tb + 10 + i * 103, y - 36, name, 10, "bold")
+    y -= 55
+    y = cell(y, 60, "STATUS", ["Issued for Construction"])
+    scale_top = y
+    y = cell(y, 60, "SCALE", ["1:50 @ A1"])
+    title_top = y
+    y = cell(y, 90, "DRAWING TITLE", ["FIRST FLOOR", "FRAMING PLAN"])
+    number_top = y
+    cell(y, 70, "DRAWING NUMBER   REV", ["ST-101         C"], 13)
+
+    # layout 1: the plan, drawn at the drawing's scale (no scale in its caption)
+    syn.line(ax, [50, 940, 940, 50, 50], [330, 330, 810, 810, 330], lw=1.4, ls="--")
+    syn.box(ax, 130, 400, 720, 340, lw=3.6)
+    for x in (310, 490, 670):
+        syn.line(ax, [x, x], [400, 740], lw=1.6, ls="-.")
+    syn.line(ax, [130, 850], [570, 570], lw=1.6, ls="-.")
+    syn.bubble(ax, 90, 360, "1", r=20, size=12)
+    syn.text(ax, 122, 360, "FIRST FLOOR FRAMING PLAN", 13, "bold")
+    # layout 2: a detail, with its own scale in its caption
+    syn.line(ax, [50, 940, 940, 50, 50], [50, 50, 310, 310, 50], lw=1.4, ls="--")
+    syn._mini(ax, "detail", 300, 110, 400, 190)
+    syn.bubble(ax, 90, 80, "2", r=20, size=12)
+    syn.text(ax, 122, 80, "EXTERNAL WALL DETAIL", 13, "bold")
+    syn.text(ax, 930, 80, "1:5", 13, "normal", "right")
+
+    ring(ax, tb + 3, number_top - 68, 304, 66)
+    callout(ax, "A", tb - 18, number_top - 35)
+    ring(ax, tb + 3, title_top - 88, 304, 86)
+    callout(ax, "B", tb - 18, title_top - 45)
+    ring(ax, tb + 3, scale_top - 58, 304, 56)
+    callout(ax, "C", tb - 18, scale_top - 29)
+    ring(ax, tb + 3, revisions_top - 108, 304, 106)
+    callout(ax, "D", tb - 18, revisions_top - 54)
+    ring(ax, tb + 3, people_top - 53, 304, 51)
+    callout(ax, "E", tb - 18, people_top - 27)
+    ring(ax, 895, 64, 44, 32)
+    callout(ax, "F", 917, 125)
+    pointer(ax, (917, 108), (917, 98))
+    return syn.finish(fig)
+
+
 ILLUSTRATIONS = {
+    "UC-01": {"uc01-drawing.png": uc01_drawing},
     "UC-03": {"uc03-source-drawing.png": uc03_source_drawing, "uc03-target-drawing.png": uc03_target_drawing},
 }
 
