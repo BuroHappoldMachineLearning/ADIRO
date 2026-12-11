@@ -376,6 +376,8 @@ SELECT (COUNT(DISTINCT ?symbol) AS ?symbols) WHERE {
 }
 ```
 
+CQ 1.1 and CQ 1.2 count only the symbols whose type is accepted: a detection whose `DetectedType` assertion is pending or rejected is not yet typed `adsym:ReferenceSymbol` (§2.1, design note on a detection and its type). CQ 7.5 lists those detections, so CQ 1.2 can be lower than the number of symbols printed on the drawing.
+
 **CQ 1.3:** *What detail markers appear on drawing "GA-001"?*
 
 ```sparql
@@ -533,9 +535,11 @@ Notes:
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 
-# CQ 4.1: each printed drawing number, whether it is embedded in a reference symbol or an inline reference, or is a
-# standalone reference
+# CQ 4.1: each printed drawing number on drawing GA-001, whether it is embedded in a reference symbol or an inline
+# reference, or is a standalone reference
 SELECT DISTINCT ?occurrence ?form ?reference WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?occurrence .
   {
     VALUES ?referenceClass { adsym:ReferenceSymbol adsym:InlineLayoutDrawingReference }
     ?reference a ?referenceClass ;
@@ -551,7 +555,7 @@ SELECT DISTINCT ?occurrence ?form ?reference WHERE {
 }
 ```
 
-A drawing number that is neither, such as the drawing's own number in its title block, is not listed.
+A drawing number that is neither, such as the drawing's own number in its title block, is not listed. The question names no drawing; the query is shown for drawing GA-001, as the others are, and without its first pattern it classifies every drawing number in the store.
 
 **CQ 4.2 (accepted targets of a reference with several layout numbers) example:**
 
@@ -579,13 +583,21 @@ string. Which printed layout number gave which target, and why a number has none
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 
-# CQ 4.3: for each printed drawing number on drawing GA-001, in a reference or standing alone, the drawing it denotes,
-# if one is accepted
+# CQ 4.3: for each printed drawing number on drawing GA-001 in a reference symbol or an inline reference, or standing
+# alone as a reference, the drawing it denotes, if one is accepted
 SELECT DISTINCT ?occurrence ?drawing ?drawingIdentifier WHERE {
-  VALUES ?occurrenceClass { adsym:DrawingIdentifierMention adsym:StandaloneDrawingReference }
   ?source admeta:drawingIdentifier "GA-001" ;
           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?occurrence .
-  ?occurrence a ?occurrenceClass .
+  {
+    VALUES ?referenceClass { adsym:ReferenceSymbol adsym:InlineLayoutDrawingReference }
+    ?reference a ?referenceClass ;
+               admeta:contains ?occurrence .
+    ?occurrence a adsym:DrawingIdentifierMention .
+  }
+  UNION
+  {
+    ?occurrence a adsym:StandaloneDrawingReference .
+  }
   OPTIONAL {
     ?occurrence adsym:denotesDrawingSheet ?drawing .
     OPTIONAL { ?drawing admeta:drawingIdentifier ?drawingIdentifier }
@@ -593,7 +605,7 @@ SELECT DISTINCT ?occurrence ?drawing ?drawingIdentifier WHERE {
 }
 ```
 
-A number with no accepted drawing is listed with none; CQ 7.1 says why, for a number in a reference. A bare drawing number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) is listed with none as well.
+A number with no accepted drawing is listed with none, and CQ 7.1 says why. A drawing number that is in no reference, such as the drawing's own number in its title block or a bare number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)), is not listed, as in CQ 7.1: so a row with none is always a link that is missing.
 
 **CQ-I 1:** *What section views in project "X" are referenced from drawing "GA-001"?*
 

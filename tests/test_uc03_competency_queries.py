@@ -538,17 +538,18 @@ def test_cq_3_3_finds_the_drawings_connected_in_either_direction_and_never_a_lay
 
 
 def test_cq_4_1_tells_embedded_drawing_numbers_from_standalone_references():
-    # the layout number g1ln and the drawing's own number in its title block are neither
+    # the layout number g1ln and the drawing's own number in its title block are neither; z1dn is on C-300
     assert rows("# CQ 4.1", NETWORK, "occurrence", "form", "reference") == {
         ("g1dn", "embedded", "g1"), ("g4dn", "embedded", "g4"), ("inldn", "embedded", "inl"),
-        ("z1dn", "embedded", "z1"), ("std", "standalone", None)}
+        ("std", "standalone", None)}
 
 
-def test_cq_4_3_gives_the_accepted_drawing_of_each_drawing_number_or_none():
-    # g4dn has no accepted drawing yet and the title block's own number is not resolved; z1dn is on C-300
+def test_cq_4_3_gives_the_accepted_drawing_of_each_drawing_number_in_a_reference_or_none():
+    # g4dn has no accepted drawing yet, a missing link; the title block's own number tbdn is in no reference, so it is
+    # not listed at all; z1dn is on C-300
     assert rows("# CQ 4.3", NETWORK, "occurrence", "drawing", "drawingIdentifier") == {
         ("g1dn", "st201", "ST-201"), ("inldn", "st201", "ST-201"), ("std", "st202", "ST-202"),
-        ("g4dn", None, None), ("tbdn", None, None)}
+        ("g4dn", None, None)}
 
 
 def test_cq_i_1_lists_the_sections_of_a_project_referenced_from_a_drawing():
