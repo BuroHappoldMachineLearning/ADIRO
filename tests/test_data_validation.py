@@ -252,7 +252,9 @@ def test_a_release_of_the_checks_runs_its_own_shapes_with_the_module_versions_it
     ontology = vd.load_ontology(ROOT, checks=version)
     versions = {str(o) for o in ontology.objects(None, URIRef("http://www.w3.org/2002/07/owl#versionIRI"))}
     named = {f"https://w3id.org/adiro/{m}/{v}" for m, v in manifest["testedWithModules"].items()}
-    assert named <= versions, f"a module at another version than the manifest names: {sorted(named - versions)}"
+    # Equal, not a subset: a module loaded beside the ones the manifest names (today's src/, say) would let an old release
+    # accept today's terms, which is what --checks exists to prevent.
+    assert versions == named, f"missing: {sorted(named - versions)}; not named by the manifest: {sorted(versions - named)}"
 
 
 def test_the_first_release_of_the_checks_loads_the_modules_of_its_time():
@@ -285,6 +287,21 @@ def test_the_command_line_runs_a_release_of_the_checks(tmp_path, capsys):
     assert "A drawing identifier mention has at most one accepted denotesDrawingSheet target." in out
     released = len(list((ROOT / vd.CHECKS_DIR / "2.0.0" / "shapes").glob("*.shacl.ttl")))
     assert f"({released} shape file(s))" in out
+
+
+def test_the_command_line_runs_the_shapes_of_the_release_it_is_given(tmp_path, capsys):
+    # Two starts break a rule of runs.shacl.ttl, added in checks 2.0.0: the current shapes and 2.0.0 report it, 1.0.0 does
+    # not. Without this, a command line that ignored --checks would pass, since 2.0.0's shapes are today's.
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + TIMES + ':r a prov:Activity ; prov:startedAtTime "2026-10-28T09:00:00Z"^^xsd:dateTime , '
+                    '"2026-10-28T10:00:00Z"^^xsd:dateTime .\n', encoding="utf-8")
+    two_starts = "A run or a step has at most one prov:startedAtTime."
+    assert vd.main([str(data)]) == 1
+    assert two_starts in capsys.readouterr().out
+    assert vd.main(["--checks", "2.0.0", str(data)]) == 1
+    assert two_starts in capsys.readouterr().out
+    assert vd.main(["--checks", "1.0.0", str(data)]) == 0
+    assert two_starts not in capsys.readouterr().out
 
 
 # --- UC-01: a drawing has an author (#179) -----------------------------------------------------------------------------
