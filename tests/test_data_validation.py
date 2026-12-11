@@ -225,6 +225,68 @@ def test_the_shape_files_follow_the_naming_convention():
     assert set(files) < set(release), "the release adds its own shapes to the others"
 
 
+# --- the modules merged into the data graph (#395) -----------------------------------------------------------------------
+CHECKS_RELEASES = sorted(p.parent.name for p in (ROOT / vd.CHECKS_DIR).glob("*/manifest.json"))
+
+
+def test_no_shape_reports_the_modules_themselves():
+    # The modules are merged into the data graph, so every shape also sees their individuals (the kinds, the values of
+    # the closed lists, the typing stubs) as data. A shape that targets one of them (sh:targetClass skos:Concept, say)
+    # would report the modules on every run. Every shape runs here, the release ones too (with an empty allowlist, which
+    # rejects every address: the modules record none), on the modules alone.
+    assert vd.validate(Graph(), ROOT, public_hosts=[]) == []
+
+
+@pytest.mark.parametrize("version", CHECKS_RELEASES)
+def test_no_released_shape_reports_the_modules_it_was_released_with(version):
+    assert vd.validate(Graph(), ROOT, public_hosts=[], checks=version) == []
+
+
+@pytest.mark.parametrize("version", CHECKS_RELEASES)
+def test_a_release_of_the_checks_runs_its_own_shapes_with_the_module_versions_it_names(version):
+    import json
+    folder = ROOT / vd.CHECKS_DIR / version
+    manifest = json.loads((folder / "manifest.json").read_text(encoding="utf-8"))
+    assert vd.shape_files(ROOT, release=True, checks=version) == sorted((folder / "shapes").glob("*.shacl.ttl")) + sorted(
+        (folder / "shapes" / "release").glob("*.shacl.ttl"))
+    ontology = vd.load_ontology(ROOT, checks=version)
+    versions = {str(o) for o in ontology.objects(None, URIRef("http://www.w3.org/2002/07/owl#versionIRI"))}
+    named = {f"https://w3id.org/adiro/{m}/{v}" for m, v in manifest["testedWithModules"].items()}
+    assert named <= versions, f"a module at another version than the manifest names: {sorted(named - versions)}"
+
+
+def test_the_first_release_of_the_checks_loads_the_modules_of_its_time():
+    # checks 1.0.0 were tested with adiro_provenance 2.2.0 and adiro_common_symbols, which has since left src/
+    ontology = vd.load_ontology(ROOT, checks="1.0.0")
+    assert (URIRef("https://w3id.org/adiro/adiro_common_symbols"), RDF.type, URIRef("http://www.w3.org/2002/07/owl#Ontology")) in ontology
+    assert (None, URIRef("http://www.w3.org/2002/07/owl#versionIRI"), URIRef("https://w3id.org/adiro/adiro_provenance/2.2.0")) in ontology
+
+
+def test_a_release_of_the_checks_that_does_not_exist_is_refused(tmp_path, capsys):
+    with pytest.raises(FileNotFoundError, match="no release 0.0.1 of the checks"):
+        vd.load_ontology(ROOT, checks="0.0.1")
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + INLINE_OK, encoding="utf-8")
+    assert vd.main(["--checks", "0.0.1", str(data)]) == 2
+    assert "no release 0.0.1 of the checks" in capsys.readouterr().out
+    assert vd.main(["--checks"]) == 2
+
+
+def test_a_module_version_that_is_not_archived_is_refused(tmp_path):
+    with pytest.raises(FileNotFoundError, match="adiro_provenance 0.0.1 is not archived"):
+        vd.module_files({"adiro_provenance": "0.0.1"}, ROOT)
+
+
+def test_the_command_line_runs_a_release_of_the_checks(tmp_path, capsys):
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + ":m a adsym:StandaloneDrawingReference ; adsym:denotesDrawingSheet :s1 , :s2 .\n", encoding="utf-8")
+    assert vd.main(["--checks", "2.0.0", str(data)]) == 1
+    out = capsys.readouterr().out
+    assert "A drawing identifier mention has at most one accepted denotesDrawingSheet target." in out
+    released = len(list((ROOT / vd.CHECKS_DIR / "2.0.0" / "shapes").glob("*.shacl.ttl")))
+    assert f"({released} shape file(s))" in out
+
+
 # --- UC-01: a drawing has an author (#179) -----------------------------------------------------------------------------
 def test_a_drawing_with_an_author_conforms():
     assert check(":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith .\n") == []
@@ -479,11 +541,27 @@ def test_only_an_assertion_promoted_to_rdf_type_is_checked():
     assert check_assertions(other) == []
 
 
+@pytest.mark.parametrize("assertion, kind_property, mapping", [
+    ("adprov:Assertion", "adprov:hasAssertionKind", "adprov:mapsToProperty"),  # the names since #390
+    ("adprov:FieldAssertion", "adprov:assertsFieldKind", "adprov:mapsToFieldProperty"),  # the names before it
+    ("adprov:Assertion", "adprov:hasAssertionKind", "adprov:mapsToFieldProperty"),  # a kind declared before the rename
+    ("adprov:FieldAssertion", "adprov:assertsFieldKind", "adprov:mapsToProperty"),
+])
+def test_the_type_rule_reads_the_old_and_the_new_names_of_the_rename(assertion, kind_property, mapping):
+    # During the rename of #390 the rule finds a type assertion by either mapping (#395, point 5): without inference, the
+    # sub-property mapsToFieldProperty of mapsToProperty is read only because the shape names both.
+    data = (f":k a adprov:AssertionKind ; {mapping} rdf:type .\n"
+            f":t a {assertion} ; adprov:assertedAbout :det42 ; {kind_property} :k ; adprov:hasValueEntity adsym:ReferenceSymbl .\n"
+            ":ok a adprov:Assertion ; adprov:assertedAbout :det43 ; adprov:hasAssertionKind :k ; adprov:hasValueEntity adsym:ReferenceSymbol .\n")
+    body = "@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n" + data
+    assert [r["message"] for r in check_assertions(body)] == [NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl")]
+
+
 def test_a_field_kind_declared_in_the_modules_is_found(monkeypatch):
     # once #382 declares DetectedType in src/, the data does not repeat it: the shape must see the modules' mapping, which
     # pyshacl's ont_graph drops (it carries only RDFS and OWL axioms), so validate_data.py merges the modules into the data
     load = vd.load_ontology
-    monkeypatch.setattr(vd, "load_ontology", lambda root=ROOT: load(root).parse(data=APROV + TYPE_FIELD, format="turtle"))
+    monkeypatch.setattr(vd, "load_ontology", lambda root=ROOT, checks=None: load(root, checks).parse(data=APROV + TYPE_FIELD, format="turtle"))
     data = ":t a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:ReferenceSymbl .\n"
     assert [r["message"] for r in check_assertions(data)] == [NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbl")]
 
