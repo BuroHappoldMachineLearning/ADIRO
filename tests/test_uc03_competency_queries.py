@@ -246,6 +246,30 @@ def test_cq_6_3_finds_the_layout_targets_whose_drawing_assertion_was_superseded_
         ("la1", "refA", "layout1", "dA1", "dA2")}
 
 
+def test_cq_6_4_gives_how_the_caption_fields_of_a_layout_were_read_and_reviewed():
+    data = """:s601 admeta:drawingIdentifier "S601" ; admeta:hasLayout :l3 , :l4 .
+:s602 admeta:drawingIdentifier "S602" ; admeta:hasLayout :m3 .
+:l3 admeta:layoutIdentifier "3" . :l4 admeta:layoutIdentifier "4" . :m3 admeta:layoutIdentifier "3" .
+:s3 dcterms:isPartOf :run1 . :review dcterms:isPartOf :run2 .
+:num adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutNumberField ; adprov:hasLiteralValue "3" ;
+     adprov:hasInferenceMeta :s3 ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :rule ; adprov:acceptedUnder "rule:caption/1" .
+:title adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutTitleField ; adprov:hasLiteralValue "MULLION HEAD" ;
+     adprov:hasInferenceMeta :s3 .
+:scale adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutScaleField ; adprov:hasLiteralValue "1:50" ;
+     adprov:hasInferenceMeta :s3 ; adprov:hasAcceptance adprov:Accepted .
+:scale2 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutScaleField ; adprov:hasLiteralValue "1:5" ;
+     adprov:hasInferenceMeta :review ; adprov:supersedes :scale ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :alice .
+:target adprov:assertedAbout :l3 ; adprov:hasAssertionKind adsym:ReferencedLayoutField .
+:other adprov:assertedAbout :l4 ; adprov:hasAssertionKind admeta:LayoutTitleField ; adprov:hasLiteralValue "SILL" .
+:elsewhere adprov:assertedAbout :m3 ; adprov:hasAssertionKind admeta:LayoutTitleField ; adprov:hasLiteralValue "PLAN" .
+"""
+    # the scale read as 1:50 was corrected by a person, so only the correction is in force; the title waits for review; an
+    # assertion of another kind about the layout, the other layout of S601 and layout 3 of S602 are not listed
+    assert rows("# CQ 6.4", data, "assertion", "kind", "value", "step", "run", "acceptance", "acceptedBy", "rule") == {
+        ("num", "LayoutNumberField", "3", "s3", "run1", "Accepted", "rule", "rule:caption/1"),
+        ("title", "LayoutTitleField", "MULLION HEAD", "s3", "run1", "Pending", None, None),
+        ("scale2", "LayoutScaleField", "1:5", "review", "run2", "Accepted", "alice", None)}
+
 def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
     data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :symA ; admeta:contains :inlineB , :detection , :bare .
 :symA a adsym:ReferenceSymbol ; admeta:contains :dnA , :lA1 , :lA2 , :lA3 , :lA4 , :lA5 , :lA6 , :lA7 , :leader .
@@ -393,8 +417,9 @@ def test_cq_7_5_lists_the_detections_whose_type_is_pending_or_rejected():
         ("det1", "Pending", "0.4"), ("det2", "Pending", None), ("det3", "Rejected", None)}
 
 
-def test_every_query_of_groups_5_to_7_is_recorded_except_cq_6_4():
+def test_every_query_of_groups_5_to_7_is_recorded_except_cq_7_4():
+    """CQ 7.4 is answered by a data check; CQ 6.4 has its query since its terms landed (#357)."""
     text = ORSD.read_text(encoding="utf-8")
-    for cq in ("5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "7.1", "7.2", "7.3", "7.5"):
+    for cq in ("5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "6.4", "7.1", "7.2", "7.3", "7.5"):
         assert recorded_query(f"# CQ {cq}:")
-    assert "# CQ 6.4" not in text and "# CQ 7.4" not in text
+    assert "# CQ 7.4" not in text

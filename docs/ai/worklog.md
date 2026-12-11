@@ -1,3 +1,12 @@
+## 2026-12-11 - The layout field kinds: LayoutFieldScheme and three kinds ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357))
+
+The review against the UC-01 design is recorded on #357 (confirmed by the maintainer, no change): UC-01's scale rules put a caption scale in `layoutScale` (never `drawingScale`); a scheme of its own keeps the unique-synonym rule ("drawing title", "view title" name both a drawing's and a layout's title); the subject is the `Layout` (domain of the three properties) and so is the source; no UC-01 CQ changes.
+- `adiro_drawing_metadata`: `LayoutFieldScheme` (definition, comment, scope note and the unique-synonym note, parallel to `TitleblockFieldScheme`) and `LayoutNumberField` → `layoutIdentifier`, `LayoutTitleField` → `layoutTitle`, `LayoutScaleField` → `layoutScale` (`adprov:AssertionKind`, `mapsToProperty`, names, examples, `expectedRange xsd:string`); changelog Added (MINOR).
+- Tests: `test_labellable_text_fields.py` checks that a layout kind fills each labelled `Layout` property (fails without the terms), that the kinds are assertion kinds in their own scheme promoted to `Layout` properties, and the unique-synonym rule in both schemes (no test held it before).
+- UC-03: CQ 6.4 gets its query (§5) and test; FR 10, the §4 note, the §5 intro and the §7 table no longer say "proposed"; the provenance profile lists the scheme; `unreleased/357-layout-field-kinds.md` (MINOR).
+- Verified: `validate_ontology.py`, `run_reasoning.sh` ENFORCE=1, the full suite, `use_case_versions.py check`, `compat_diff.py`.
+- Next: #350 closes once #357 and #360 are closed; tick #357's boxes after merge.
+
 ## 2026-12-10 - UC-01 CQ 3.5 and CQ 3.6: drawings with no issue date, and why ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401))
 
 CQ 4.4 and CQ 4.6 ask why a drawing has no author, but on real drawing sets the author is missing from whole sets whose title block has no place for one, so nearly every reason is `NotPrinted`. The issue date is printed on most drawings, so its gaps show the other reasons. CQ 3.5 and CQ 3.6 ask the author questions of the issue date; no ontology term changes (`issueDate` and `IssueDateField` exist).

@@ -219,10 +219,9 @@ The [provenance profile](design-notes/uc03-provenance-profile.md) says how each 
 > reading that put it in the index.
 
 - Source: UC-03 (a target is only as good as the index entry it was matched against)
-- Derived terms: `admeta:LayoutFieldScheme` and its three field kinds, promoted to `admeta:layoutIdentifier`,
-  `layoutTitle` and `layoutScale` (proposed in [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357),
-  not yet in the suite); reused: the UC-01 terms of FR 10
-- Until [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357) lands, CQ 6.4 has no recorded query.
+- Derived terms: `admeta:LayoutFieldScheme` and its three field kinds (`LayoutNumberField`, `LayoutTitleField`,
+  `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale`;
+  reused: the UC-01 terms of FR 10 *(Amended in [Unreleased](#10-version-history).)*
 
 ---
 
@@ -332,7 +331,7 @@ Notes on Groups 5–7:
 - **CQ 7.1 asks only about numbers inside a reference symbol or an inline reference**, so that a bare drawing number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) is not reported. A number inside a detection whose type is not yet accepted is not listed either; CQ 7.5 lists that detection.
 - **CQ 7.3 counts a target as a person's** when `acceptedBy` is an `adprov:Person`, and as a rule's otherwise: a software agent accepting under the versioned rule it names with `acceptedUnder` (profile, convention 3). A drawing set is a `DrawingPackage`, named by `packageName`.
 - **CQ 7.4 is answered by a data check, not a query**: the warning in `data-validation/uc03-composition.shacl.ttl` ([#358](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/358)) reports each drawing that prints two layouts with the same number.
-- **CQ 6.4 waits for its terms** ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)): it is recorded here and gets its query and test with them.
+- **CQ 6.4 reads the layout's caption fields** ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)): the assertions about the layout whose kind is in the `LayoutFieldScheme`, each with its step, its run and its review, as the UC-01 queries of FR 10 read a title-block value. *(Amended in [Unreleased](#10-version-history).)*
 
 ### CQ Group I — Integration / Multi-field Queries
 
@@ -419,7 +418,7 @@ SELECT DISTINCT ?targetLayout WHERE {
 The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* It has no type pattern, so it answers for a reference symbol with several layout numbers, such as a four-way elevation marker, as for an inline reference. *(Amended in [v0.18](#10-version-history).)* The query returns only accepted target edges. It does not invent an edge for every number in the source
 string. Which printed layout number gave which target, and why a number has none, are on the record layer: CQ 6.1 and CQ 7.1. *(Amended in [v0.18](#10-version-history).)*
 
-**Queries of CQ Groups 5–7.** *(Added in [v0.18](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 6.4 has no query until its terms land ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), and CQ 7.4 is answered by a data check (Section 4). A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
+**Queries of CQ Groups 5–7.** *(Added in [v0.18](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 7.4 is answered by a data check (Section 4). *(Amended in [Unreleased](#10-version-history).)* A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
 
 **CQ 5.1:** *In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read?*
 
@@ -649,6 +648,34 @@ SELECT ?assertion ?reference ?target ?drawingAssertion ?supersededBy WHERE {
 
 A layout result that a later linking has already superseded is not listed: it has been redone.
 
+**CQ 6.4:** *For layout "3" of drawing "S601": from which run and step were its number, title and scale read, and who accepted them?* *(Amended in [Unreleased](#10-version-history).)*
+
+```sparql
+PREFIX admeta:  <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:  <https://w3id.org/adiro/adiro_provenance#>
+PREFIX dcterms: <http://purl.org/dc/terms/>
+
+# CQ 6.4: how the number, title and scale of layout 3 of drawing S601 were read (the step and its run) and reviewed
+SELECT ?layout ?assertion ?kind ?value ?outcome ?step ?run ?acceptance ?acceptedBy ?rule WHERE {
+  ?drawing admeta:drawingIdentifier "S601" ;
+           admeta:hasLayout ?layout .
+  ?layout admeta:layoutIdentifier "3" .
+  ?assertion adprov:assertedAbout    ?layout ;
+             adprov:hasAssertionKind ?kind .
+  FILTER (?kind IN (admeta:LayoutNumberField, admeta:LayoutTitleField, admeta:LayoutScaleField))
+  FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+  OPTIONAL { ?assertion adprov:hasLiteralValue ?value }
+  OPTIONAL { ?assertion adprov:hasOutcome ?outcome }
+  OPTIONAL { ?assertion adprov:hasInferenceMeta ?step . OPTIONAL { ?step dcterms:isPartOf ?run } }
+  OPTIONAL { ?assertion adprov:hasAcceptance ?status }
+  OPTIONAL { ?assertion adprov:acceptedBy ?acceptedBy }
+  OPTIONAL { ?assertion adprov:acceptedUnder ?rule }
+  BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
+}
+```
+
+The layout is found by the values the index holds: its accepted, promoted number and its drawing's. One row per assertion in force about it, so a value read and then corrected shows only the correction, and a caption that printed no scale shows the assertion with its outcome, or no scale row at all.
+
 **CQ 7.1:** *For each printed drawing or layout number in a reference symbol or an inline reference on drawing "GA-001" that has no accepted target, why?*
 
 ```sparql
@@ -816,7 +843,7 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | `adprov:TextReading`, `isReadingOf`, `readText` | `adiro_provenance` | REUSE | CQ 5.1, CQ 5.4, CQ 6.1 | UC-01/FR 11 *(Added in [v0.18](#10-version-history).)* |
 | `adprov:DrawingFile`, `adprov:FilePage`, `fileName`, `pageNumber`, `belongsToFile`, `admeta:isOnPage` | `adiro_provenance`, `adiro_drawing_metadata` | REUSE | CQ 5.1, CQ 5.5 | UC-01/FR 9 *(Added in [v0.18](#10-version-history).)* |
 | `adgeom:BoundingBox`, `hasBoundingBox`, `inCoordinateFrame`, `describesPage`, `bboxXYXY` | `adiro_geometry` | REUSE | CQ 5.1–5.3, CQ 5.5, CQ 6.1 | UC-01/FR 9, UC-01/FR 10 *(Added in [v0.18](#10-version-history).)* |
-| `admeta:LayoutFieldScheme` and its field kinds ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357), proposed) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* |
+| `admeta:LayoutFieldScheme` and its field kinds (`LayoutNumberField`, `LayoutTitleField`, `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* *(Amended in [Unreleased](#10-version-history).)* |
 | `admeta:DrawingPackage`, `packageName`, `belongsToPackage` | `adiro_drawing_metadata` | REUSE | CQ 7.3 | FR 11 *(Added in [v0.18](#10-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
