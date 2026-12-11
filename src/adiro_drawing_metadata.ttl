@@ -313,7 +313,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :layoutTitle rdf:type owl:DatatypeProperty ;
     rdfs:label "layoutTitle" ;
     skos:definition "The caption naming an individual Layout, distinct from the drawing-level drawingTitle."@en ;
-    rdfs:comment "A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with layoutIdentifier as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the text on the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.2 (drawing block title text)." ;
+    rdfs:comment "A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with layoutIdentifier as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the title text of the drawing block title of A/E/C Graphics Standard 2.2:2023 §4.2.3." ;
     rdfs:domain :Layout ;
     rdfs:range xsd:string ;
     skos:altLabel "drawing title"@en, "detail title"@en, "view title"@en,
@@ -359,14 +359,14 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :projectName rdf:type owl:DatatypeProperty ;
     rdfs:label "projectName" ;
     skos:definition "The name of a project."@en ;
-    rdfs:comment "Close to the project/contract description of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project/contract description)."@en ;
+    rdfs:comment "Close to the description of the project given in A/E/C Graphics Standard 2.2:2023 §2.1.10."@en ;
     rdfs:domain :Project ;
     rdfs:range xsd:string .
 
 :projectNumber rdf:type owl:DatatypeProperty ;
     rdfs:label "projectNumber" ;
     skos:definition "The number that identifies a project."@en ;
-    rdfs:comment "Close to the project identifier of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project identifier), which can also hold other project identification."@en ;
+    rdfs:comment "Close to the project identifier given in A/E/C Graphics Standard 2.2:2023 §2.1.10."@en ;
     rdfs:domain :Project ;
     rdfs:range xsd:string .
 
@@ -490,7 +490,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
         [ rdf:type owl:Restriction ; owl:onProperty :drawingScale ; owl:minQualifiedCardinality "0"^^xsd:nonNegativeInteger ; owl:onDataRange xsd:string ];
     rdfs:label "Drawing Sheet" ;
     skos:definition "A drawing as issued: the top-level container that holds its title block and its layouts, with any notes, legends, key plans and revision tables printed on it."@en ;
-    rdfs:comment "Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each sheet has its own sheet identifier (§2.1.11)." ;
+    rdfs:comment "Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each drawing has its own sheet identifier (§2.1.11)." ;
     :exampleImage img:DrawingSheet_01.png ;
     :exampleImage img:DrawingSheet_02.png ;
     :exampleImage img:DrawingSheet_03.png ;
@@ -526,7 +526,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :LayoutContentType rdf:type owl:Class;
     rdfs:label "Layout content type";
     skos:definition "The kind of view a Layout shows, such as a plan, a section, an elevation, a detail, a perspective or a table."@en;
-    rdfs:comment "The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole sheet, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4)."@en ;
+    rdfs:comment "The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole drawing, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4)."@en ;
     :isComputerVisionLabel "false"^^xsd:boolean.
 
 :Plan rdf:type owl:Class;
@@ -566,7 +566,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
     rdfs:label "Table";
     rdfs:subClassOf :LayoutContentType;
     skos:definition "A table containing structured information, for example a schedule of elements."@en;
-    rdfs:comment "Corresponds to the schedules and lists of ISO 7519:2025 §5.7.6. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which relays more detailed information about items shown in the drawing set."@en ;
+    rdfs:comment "ISO 7519:2025 §4.2 lists a drawing of schedules and lists among its drawing types, which classify a whole drawing; a Table is one layout on a drawing, which may carry other layouts beside it. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which gives further information about items in the drawing set."@en ;
     :exampleImage img:Table_01.png ;
     :isComputerVisionLabel "true"^^xsd:boolean.
 
@@ -620,7 +620,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :DrawingRevision rdf:type owl:Class ;
     rdfs:label "DrawingRevision" ;
     skos:definition "A specific revision of a DrawingSheet."@en ;
-    rdfs:comment "Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Close to the document revision of ISO 10209:2022 §3.11.13 (document revision), a formally approved version of a document; ADIRO also records a revision that has not been approved. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage." ;
+    rdfs:comment "Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. The nearest ISO term is ISO 10209:2022 §3.11.13 (document revision), which counts a revision only once it has been approved; ADIRO records every revision a drawing shows, approved or not. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage." ;
     :isComputerVisionLabel "false"^^xsd:boolean .
 
 :Project rdf:type owl:Class ;

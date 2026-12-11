@@ -1012,7 +1012,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each sheet has its own sheet identifier (§2.1.11).</p></td>
+              <td><p>Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each drawing has its own sheet identifier (§2.1.11).</p></td>
             </tr>
             <tr>
               <th>
@@ -1457,7 +1457,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole sheet, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).</p></td>
+              <td><p>The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole drawing, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).</p></td>
             </tr>
             <tr>
               <th>
@@ -1754,7 +1754,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to the schedules and lists of ISO 7519:2025 §5.7.6. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which relays more detailed information about items shown in the drawing set.</p></td>
+              <td><p>ISO 7519:2025 §4.2 lists a drawing of schedules and lists among its drawing types, which classify a whole drawing; a Table is one layout on a drawing, which may carry other layouts beside it. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which gives further information about items in the drawing set.</p></td>
             </tr>
             <tr>
               <th>
@@ -1938,7 +1938,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Close to the document revision of ISO 10209:2022 §3.11.13 (document revision), a formally approved version of a document; ADIRO also records a revision that has not been approved. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.</p></td>
+              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. The nearest ISO term is ISO 10209:2022 §3.11.13 (document revision), which counts a revision only once it has been approved; ADIRO records every revision a drawing shows, approved or not. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.</p></td>
             </tr>
             <tr>
               <th>
@@ -2861,12 +2861,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2910,12 +2910,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3650,12 +3650,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#Layout">Layout</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#Layout">Layout</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3834,7 +3834,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with <a href="#layoutIdentifier">layoutIdentifier</a> as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the text on the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.2 (drawing block title text).</p></td>
+              <td><p>A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with <a href="#layoutIdentifier">layoutIdentifier</a> as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the title text of the drawing block title of A/E/C Graphics Standard 2.2:2023 §4.2.3.</p></td>
             </tr>
             <tr>
               <th>
@@ -3985,12 +3985,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4061,7 +4061,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Close to the project/contract description of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project/contract description).</p></td>
+              <td><p>Close to the description of the project given in A/E/C Graphics Standard 2.2:2023 §2.1.10.</p></td>
             </tr>
             <tr>
               <th>
@@ -4105,7 +4105,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Close to the project identifier of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project identifier), which can also hold other project identification.</p></td>
+              <td><p>Close to the project identifier given in A/E/C Graphics Standard 2.2:2023 §2.1.10.</p></td>
             </tr>
             <tr>
               <th>

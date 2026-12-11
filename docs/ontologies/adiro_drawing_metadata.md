@@ -104,7 +104,7 @@ Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same cl
 A drawing as issued: the top-level container that holds its title block and its layouts, with any notes, legends, key plans and revision tables printed on it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet`
-- **Comment:** Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each sheet has its own sheet identifier (§2.1.11).
+- **Comment:** Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each drawing has its own sheet identifier (§2.1.11).
 - **Restrictions:**
     - [contains](#contains) exactly 1 [Titleblock](#Titleblock)
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -137,7 +137,7 @@ A grouping of [DrawingSheet](#DrawingSheet)s within a [Project](#Project), e.g. 
 A specific revision of a [DrawingSheet](#DrawingSheet).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingRevision`
-- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. Close to the document revision of ISO 10209:2022 §3.11.13 (document revision), a formally approved version of a document; ADIRO also records a revision that has not been approved. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.
+- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. The nearest ISO term is ISO 10209:2022 §3.11.13 (document revision), which counts a revision only once it has been approved; ADIRO records every revision a drawing shows, approved or not. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.
 - **isComputerVisionLabel:** false
 
 ### Elevation {#Elevation}
@@ -210,7 +210,7 @@ One view printed on a drawing, such as a plan, a section or a detail, with its o
 The kind of view a [Layout](#Layout) shows, such as a plan, a section, an elevation, a detail, a perspective or a table.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutContentType`
-- **Comment:** The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole sheet, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).
+- **Comment:** The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole drawing, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).
 - **isComputerVisionLabel:** false
 
 ### Layout identifier mention {#LayoutIdentifierMention}
@@ -350,7 +350,7 @@ A controlled-vocabulary status assigned to a [DrawingRevision](#DrawingRevision)
 A table containing structured information, for example a schedule of elements.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Table`
-- **Comment:** Corresponds to the schedules and lists of ISO 7519:2025 §5.7.6. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which relays more detailed information about items shown in the drawing set.
+- **Comment:** ISO 7519:2025 §4.2 lists a drawing of schedules and lists among its drawing types, which classify a whole drawing; a Table is one layout on a drawing, which may carry other layouts beside it. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which gives further information about items in the drawing set.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
@@ -682,7 +682,7 @@ The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', 
 The caption naming an individual [Layout](#Layout), distinct from the drawing-level [drawingTitle](#drawingTitle).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutTitle`
-- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the text on the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.2 (drawing block title text).
+- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the title text of the drawing block title of A/E/C Graphics Standard 2.2:2023 §4.2.3.
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
 - **extraction hint:** Printed adjacent to its layout rather than in the title block — usually directly beneath or above the drawing, often with the layout number and scale in the same caption line ('3  MULLION HEAD  1:5'). Capture only the descriptive part: that caption decomposes across three properties on the same Layout — layoutIdentifier '3', layoutTitle 'MULLION HEAD', layoutScale '1:5'. Do not confuse with drawingTitle, which is the single sheet-level title inside the title block.
@@ -720,7 +720,7 @@ The name of a person.
 The name of a project.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#projectName`
-- **Comment:** Close to the project/contract description of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project/contract description).
+- **Comment:** Close to the description of the project given in A/E/C Graphics Standard 2.2:2023 §2.1.10.
 - **Domain:** [Project](#Project)
 - **Range:** `xsd:string`
 
@@ -729,7 +729,7 @@ The name of a project.
 The number that identifies a project.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#projectNumber`
-- **Comment:** Close to the project identifier of A/E/C Graphics Standard 2.2:2023 §2.1.10 (project identifier), which can also hold other project identification.
+- **Comment:** Close to the project identifier given in A/E/C Graphics Standard 2.2:2023 §2.1.10.
 - **Domain:** [Project](#Project)
 - **Range:** `xsd:string`
 
