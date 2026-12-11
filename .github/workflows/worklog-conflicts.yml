@@ -106,6 +106,15 @@ jobs:
       - name: Set up Python
         run: uv python install 3.12
 
+      - name: Set up Java (Temurin 17)
+        # The verification runs the tests, and tests/test_data_validation_engines.py compares Apache Jena with pyshacl on
+        # every graph the tests check (#421), through Java's source launcher (a JDK). No cache of Jena: this job runs the
+        # pull request's code, so scripts/validate_data.py downloads it.
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Merge, resolve the worklog and verify
         env:
           # The validator runs as validate-ontology.yml runs it, which skips the bot's merge commits (#316).
