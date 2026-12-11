@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Added
-- **Queries `cq-3-5.rq` and `cq-3-6.rq`** ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)): the drawings with no recorded issue date, their own or a revision's (CQ 3.5), and why, one row per assertion with the reasons of CQ 4.6 (CQ 3.6). New queries only: nothing that passed fails.
+- **Queries `cq-3-5.rq` and `cq-3-6.rq`** ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)): the drawings with no recorded issue date of their own (CQ 3.5; a revision's date does not count), and why, one row per assertion about the drawing with the reasons of CQ 4.6 (CQ 3.6). New queries only: nothing that passed fails.
 - **The manifest names the file of each module to load with the data** ([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)): `manifest.json` gains `moduleFiles`, the address of each module's released file at the version `testedWithModules` names (`https://w3id.org/adiro/<module>/<version>/<module>.ttl`), which a consumer merges into the data graph before running the shapes. In the repository, `scripts/validate_data.py --checks <version>` runs a release's shapes with those modules, read from `versions/`, instead of the current shapes with `src/`. MINOR: a field added to the manifest, and no shape or query changed, so nothing that passed fails.
 
 ### Changed
