@@ -5,6 +5,7 @@ The review against the UC-01 design is recorded on #357 (confirmed by the mainta
 - Tests: `test_labellable_text_fields.py` checks that a layout kind fills each labelled `Layout` property (fails without the terms), that the kinds are assertion kinds in their own scheme promoted to `Layout` properties, and the unique-synonym rule in both schemes (no test held it before).
 - UC-03: CQ 6.4 gets its query (§5) and test; FR 10, the §4 note, the §5 intro and the §7 table no longer say "proposed"; the provenance profile lists the scheme; `unreleased/357-layout-field-kinds.md` (MINOR).
 - Verified: `validate_ontology.py`, `run_reasoning.sh` ENFORCE=1, the full suite, `use_case_versions.py check`, `compat_diff.py`.
+- Review of the PR (one medium, three minor), fixed: names such as "scale" and "drawing title" now name a kind in each scheme, so the changelog and the scheme note say a consumer matches within the scheme it reads; the tests check the layout kinds' `expectedRange` and the scheme's type; a second CQ 6.4 test (an outcome, an assertion with no step, a pending correction, a chain of corrections) catches the five query changes that slipped past the tests in the review; the §7 term placement row names the scheme.
 - Next: #350 closes once #357 and #360 are closed; tick #357's boxes after merge.
 
 ## 2026-12-11 - pull_request_target runs again, through a repository Actions event policy ([#380](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/380))

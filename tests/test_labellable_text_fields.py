@@ -128,8 +128,12 @@ def test_the_layout_field_kinds_are_assertion_kinds_in_their_own_scheme(metadata
     for scheme, owner in ((M.LayoutFieldScheme, M.Layout), (M.TitleblockFieldScheme, None)):
         for kind, prop in _promotions(metadata, scheme).items():
             assert (kind, RDF.type, APROV.AssertionKind) in metadata, kind
+            assert (kind, RDF.type, SKOS.Concept) in metadata, kind
             if owner is not None:
                 assert (prop, RDFS.domain, owner) in metadata, (kind, prop)
+                assert metadata.value(kind, APROV.expectedRange) == XSD.string, kind
+    assert (M.LayoutFieldScheme, RDF.type, SKOS.ConceptScheme) in metadata
+    assert len(_promotions(metadata, M.LayoutFieldScheme)) == 3
     shared = set(metadata.subjects(SKOS.inScheme, M.LayoutFieldScheme)) & set(metadata.subjects(SKOS.inScheme, M.TitleblockFieldScheme))
     assert shared == set()
     assert M.hasScale not in _promotions(metadata, M.LayoutFieldScheme).values()

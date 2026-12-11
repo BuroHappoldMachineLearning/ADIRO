@@ -270,6 +270,32 @@ def test_cq_6_4_gives_how_the_caption_fields_of_a_layout_were_read_and_reviewed(
         ("title", "LayoutTitleField", "MULLION HEAD", "s3", "run1", "Pending", None, None),
         ("scale2", "LayoutScaleField", "1:5", "review", "run2", "Accepted", "alice", None)}
 
+
+def test_cq_6_4_keeps_outcomes_unstepped_assertions_and_what_a_pending_or_chained_correction_leaves_in_force():
+    data = """:s601 admeta:drawingIdentifier "S601" ; admeta:hasLayout :l3 .
+:l3 admeta:layoutIdentifier "3" .
+:s3 dcterms:isPartOf :run1 .
+:n1 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutNumberField ; adprov:hasLiteralValue "8" ;
+    adprov:hasInferenceMeta :s3 .
+:n2 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutNumberField ; adprov:hasLiteralValue "B" ;
+    adprov:supersedes :n1 ; adprov:hasAcceptance adprov:Rejected .
+:n3 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutNumberField ; adprov:hasLiteralValue "3" ;
+    adprov:hasInferenceMeta :s3 ; adprov:supersedes :n2 ; adprov:hasAcceptance adprov:Accepted .
+:t1 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutTitleField ; adprov:hasLiteralValue "MULLION" .
+:t2 adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutTitleField ; adprov:hasLiteralValue "MULLION HEAD" ;
+    adprov:hasInferenceMeta :s3 ; adprov:supersedes :t1 .
+:sc adprov:assertedAbout :l3 ; adprov:hasAssertionKind admeta:LayoutScaleField ; adprov:hasOutcome adprov:NotPrinted ;
+    adprov:hasInferenceMeta :s3 ; adprov:hasAcceptance adprov:Accepted .
+"""
+    # n1 is superseded through a chain: its direct correction n2 was rejected, and n3, accepted, corrects n2; t1 was entered
+    # with no step and its correction t2 is only pending, so both are in force; the caption printed no scale (an outcome)
+    assert rows("# CQ 6.4", data, "assertion", "value", "outcome", "step", "run", "acceptance") == {
+        ("n3", "3", None, "s3", "run1", "Accepted"),
+        ("t1", "MULLION", None, None, None, "Pending"),
+        ("t2", "MULLION HEAD", None, "s3", "run1", "Pending"),
+        ("sc", None, "NotPrinted", "s3", "run1", "Accepted")}
+
+
 def test_cq_7_1_gives_why_each_number_has_no_accepted_target():
     data = DRAWING_GA001 + """:layout adsym:hasReferenceSymbol :symA ; admeta:contains :inlineB , :detection , :bare .
 :symA a adsym:ReferenceSymbol ; admeta:contains :dnA , :lA1 , :lA2 , :lA3 , :lA4 , :lA5 , :lA6 , :lA7 , :leader .
