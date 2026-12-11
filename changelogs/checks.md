@@ -12,6 +12,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 - **Queries `cq-3-5.rq` and `cq-3-6.rq`** ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)): the drawings with no recorded issue date of their own (CQ 3.5; a revision's date does not count), and why, one row per assertion about the drawing with the reasons of CQ 4.6 (CQ 3.6). New queries only: nothing that passed fails.
 - **The manifest names the file of each module to load with the data** ([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)): `manifest.json` gains `moduleFiles`, the address of each module's released file at the version `testedWithModules` names (`https://w3id.org/adiro/<module>/<version>/<module>.ttl`), which a consumer merges into the data graph before running the shapes. In the repository, `scripts/validate_data.py --checks <version>` runs a release's shapes with those modules, read from `versions/`, instead of the current shapes with `src/`. MINOR: a field added to the manifest, and no shape or query changed, so nothing that passed fails.
 
+### Changed
+- **How the checks run in this repository** ([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)), not part of a release: `scripts/validate_data.py` runs the shapes in Apache Jena's SHACL validator (5.6.0, Java 17 or later, downloaded at run time and never shipped with the checks) by default, so a drawing set of 1,000 drawings is checked in about 20 s instead of days; `--engine pyshacl` keeps pyshacl, which gives the same results. A result now also carries its `value` and its constraint `component`.
+
+### Fixed
+- **The shapes give the same results in every SHACL-SPARQL engine** ([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)). Four changes to the released shape files, none of which changes what pyshacl reports (shown on every graph the tests check and on a synthetic drawing set):
+  - `release/public-locations.shacl.ttl`: the `[` and `]` inside a character class of the URL pattern are escaped. Python's regular expressions accept them bare, the SPARQL grammar (XPath's) does not, and an engine that follows it, such as Apache Jena, failed on the pattern and reported **every** address of a public release as not on the allowlist.
+  - The messages that name an IRI (the value of a type assertion that is not a class of the suite or is deprecated, and what a step looks for) name `STR(?value)`: engines write a bare IRI in a message differently (Jena in angle brackets). The result's `sh:value` is unchanged.
+  - Every SPARQL rule selects `DISTINCT` rows, so a rule whose `UNION` branches both match (`SupersedesTheSameThing`, `BareSamePageMentionIsNotResolved`) gives one result in every engine, as it did in pyshacl.
+  - `LayoutNumbersUniqueWithinADrawing` reads each `layoutIdentifier` inside the branch that starts from the drawing: the same results, without pairing every layout of the graph for each drawing (in pyshacl, 3 s per drawing at 160 drawings).
+
+  PATCH: the same results in pyshacl, and the expected ones, where they were wrong, in other engines. 1.0.0 and 2.0.0 keep the old files; `scripts/validate_data.py --checks 1.0.0|2.0.0` runs them in pyshacl.
+
 ## [2.0.0] — 2026-12-10
 
 ### Added

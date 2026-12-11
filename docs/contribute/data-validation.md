@@ -45,10 +45,10 @@ Each shape states `sh:severity`:
 ## Run the checks
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py path/to/data.ttl
+uv run python scripts/validate_data.py path/to/data.ttl
 ```
 
-The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
+The shapes run in [Apache Jena](https://jena.apache.org/)'s SHACL validator (below). The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
 a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion). Only the
 modules declare classes of the suite: the script leaves out every `owl:Class` declaration the data makes of an IRI under
 `https://w3id.org/adiro/`, so a misspelt class, or one an older copy of the ontology in the same store still holds, does not pass.
@@ -65,16 +65,47 @@ shapes of `versions/checks/<version>/shapes/`, with each module at the version t
 ([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)):
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py --checks 2.0.0 path/to/data.ttl
+uv run --with pyshacl python scripts/validate_data.py --checks 2.0.0 path/to/data.ttl   # 2.0.0 runs in pyshacl (below)
 ```
 
 A version recorded in a manifest is the module's `owl:versionInfo` in `src/` when the checks were released; `src/` may then have
 held unreleased changes on top of that release, so the archived file is the released module, not necessarily the exact file the
 checks were tested with. A release or a module version that is not in `versions/` is refused.
 
-**Run time.** pyshacl runs each SPARQL constraint once per focus node over the whole graph, so the run time of the SPARQL
-rules grows with the square of the data. Check the data of one drawing, or of one drawing set, at a time rather than a whole
-store.
+### The engine
+
+`scripts/validate_data.py` runs the shapes in one of two SHACL engines, chosen with `--engine`
+([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)):
+
+- **`jena`** (the default): Apache Jena's SHACL validator, version 5.6.0. It needs **Java 17 or later** on `PATH` (or under
+  `JAVA_HOME`), as the reasoner check does; how to install one is in `AGENTS.md` ("Local ontology reasoning"). Jena itself is
+  downloaded on the first run into `.tools/jena/`, which git ignores, from Maven Central (or Apache's archive), and is unpacked
+  only if its SHA-512 is the one Apache publishes for that version. `JENA_HOME` points the script at a Jena already installed.
+  Jena is licensed Apache-2.0; it is fetched when the checks run and is never part of this repository or of a release of the
+  checks, which stays CC BY 4.0.
+- **`pyshacl`**: the Python engine, for comparison and where Java cannot be installed. It needs the `pyshacl` package:
+
+  ```bash
+  uv run --with pyshacl python scripts/validate_data.py --engine pyshacl path/to/data.ttl
+  ```
+
+The two engines report the same results: `tests/test_data_validation_engines.py` runs both on every graph the other tests
+check and on a synthetic drawing set, and fails on any difference in a result's severity, focus node, path, value, message,
+shape or constraint component, counting duplicates. Without Java the run stops with an error that says so; it never switches to
+the other engine on its own. A release of the checks published before the shapes were made portable (1.0.0 and 2.0.0) runs in
+pyshacl unless `--engine` says otherwise: in Jena, its address rule reports every address and its messages write an IRI in angle
+brackets.
+
+**Run time.** Measured on one laptop, with the release shapes and every rule finding something, on synthetic drawing sets
+(`scripts/benchmark_data_validation.py`, about 67 triples a drawing), Jena checks 160 drawings in about 6 s, 640 in about 12 s
+and 1,000 in about 16 s, start of the JVM included; building the merged graph in Python adds about 1 s, 4 s and 9 s. pyshacl
+runs each SPARQL rule once per focus node and parses its query each time, so it takes minutes for 40 drawings and hours for a
+few hundred. The whole store can be checked at once with Jena; checking one drawing set at a time remains possible, and is
+how to use pyshacl on more than a few drawings. To time the engines on your machine:
+
+```bash
+uv run python scripts/benchmark_data_validation.py 160 640 1000
+```
 
 ## Check data before a public release
 
@@ -83,7 +114,7 @@ file copied there has that copy as a `storageLocation`. Data that is published n
 `data-validation/release/` check that, and run only when an allowlist of public hosts is given:
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py --public-hosts public-hosts.txt path/to/data.ttl
+uv run python scripts/validate_data.py --public-hosts public-hosts.txt path/to/data.ttl
 ```
 
 `public-hosts.txt` lists one host per line (`#` starts a comment); a host also allows its subdomains, so `loc.gov` allows
@@ -110,6 +141,19 @@ is published by whoever produces it, and its publication step owns the rest:
 3. Say in the shape file's header, or in the use case's ORSD, which competency question or requirement the rule serves. A rule
    that no use case needs is not added.
 4. Update this page if the file is new.
+
+Write a SPARQL rule so that every SHACL-SPARQL engine gives the same results, not only the one the script runs
+([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)):
+
+- `SELECT DISTINCT`: an engine may report one result per solution row, so two identical rows (both branches of a `UNION`
+  matching, say) would be two results in one engine and one in another.
+- A message that names an IRI names `STR(?value)`, bound to a variable of its own (`BIND (STR(?value) AS ?valueText)`, then
+  `{?valueText}`): engines write a bare IRI in a message differently. `?value` itself stays the IRI, the result's `sh:value`.
+- A regular expression follows the SPARQL grammar (XPath's), not Python's: inside a character class, `[` and `]` are escaped.
+- Start each pattern from `$this`: put a pattern about a node bound to `$this` inside the branch that binds it, so an engine that
+  evaluates a `UNION` branch on its own does not pair every node of the graph.
+
+`tests/test_data_validation_engines.py` runs the new tests in both engines and fails when they differ.
 
 The tests also check that every ADIRO term a shape names is declared by the ontology, so a renamed term cannot leave a shape
 that silently matches nothing.
@@ -144,6 +188,9 @@ the type-assertion rules read. Without the modules a shape loses its subclass ma
 assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data any `owl:Class`
 declaration of an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does, so that the data cannot declare a
 class of the suite.
+
+**Any SHACL-SPARQL engine.** A release holds the shapes and names no engine. From the first release after 2.0.0, its shapes give
+the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected results in pyshacl only.
 
 **What a version number means.** The checks follow SemVer, read from the point of view of the data being checked:
 
