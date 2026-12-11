@@ -346,7 +346,7 @@ Notes on Groups 5–7:
 
 ## 5. SPARQL Validation
 
-**Queries of CQ Groups 1–4 and I.** *(Added in [Unreleased](#10-version-history).)* They read the query layer: accepted types and accepted target edges only. A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as in the queries of Groups 5–7, so that no sub-property entailment is needed; a query that starts from the target asks for the drawing whose layout holds the reference, `?drawing admeta:hasLayout ?layout . ?layout (admeta:contains|adsym:hasReferenceSymbol)+ ?reference`, so that a layout is never returned as a drawing. The kind of view a target is comes from `admeta:hasLayoutContentType`, whose value is an individual of `Plan`, `Section`, `Elevation`, `Detail`, `Table` or `Perspective`, and a project "X" is the one whose `admeta:projectName` or `admeta:projectNumber` is "X", since a title block may print only one of them. A question about reference symbols keeps the type pattern `adsym:ReferenceSymbol`, since `referencesLayout` also states the targets of an inline reference; a question about any reference (CQ 2.2, CQ 4.2, CQ-I 1) has none. Each has a test on small data in `tests/test_uc03_competency_queries.py`.
+**Queries of CQ Groups 1–4 and I.** *(Added in [Unreleased](#10-version-history).)* They read the query layer: accepted types and accepted target edges only. A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as in the queries of Groups 5–7, so that no sub-property entailment is needed; a query that starts from the target asks for the drawing whose layout holds the reference, `?drawing admeta:hasLayout ?layout . ?layout (admeta:contains|adsym:hasReferenceSymbol)+ ?reference`, so that a layout is never returned as a drawing. The kind of view a target is comes from `admeta:hasLayoutContentType` or its super-property `admeta:hasProperty`, which UC-01 names for it (UC-01/FR 6) and on which the cardinality of `Layout` is stated; its value is an individual of `Plan`, `Section`, `Elevation`, `Detail`, `Table` or `Perspective`, and the type pattern on it keeps out the other values of `hasProperty`, such as a status code; and a project "X" is the one whose `admeta:projectName` or `admeta:projectNumber` is "X", since a title block may print only one of them. A question about reference symbols keeps the type pattern `adsym:ReferenceSymbol`, since `referencesLayout` also states the targets of an inline reference; a question about any reference (CQ 2.2, CQ 4.2, CQ-I 1) has none. Each has a test on small data in `tests/test_uc03_competency_queries.py`.
 
 **CQ 1.1:** *What reference symbols appear on drawing "GA-001"?*
 
@@ -390,7 +390,7 @@ SELECT DISTINCT ?symbol ?targetLayout WHERE {
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
   ?symbol a adsym:ReferenceSymbol ;
           adsym:referencesLayout ?targetLayout .
-  ?targetLayout admeta:hasLayoutContentType ?contentType .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
   ?contentType a admeta:Detail .
 }
 ```
@@ -412,7 +412,7 @@ SELECT ?type (COUNT(DISTINCT ?symbol) AS ?symbols) WHERE {
            (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
   ?symbol a adsym:ReferenceSymbol ;
           adsym:referencesLayout ?targetLayout .
-  ?targetLayout admeta:hasLayoutContentType ?contentType .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
   ?contentType a ?type .
 }
 GROUP BY ?type
@@ -618,7 +618,7 @@ SELECT DISTINCT ?targetLayout WHERE {
   ?source admeta:drawingIdentifier "GA-001" ;
           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
   ?reference adsym:referencesLayout ?targetLayout .
-  ?targetLayout admeta:hasLayoutContentType ?contentType .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
   ?contentType a admeta:Section .
   ?targetDrawing admeta:hasLayout ?targetLayout ;
                  admeta:belongsToProject ?project .
@@ -636,7 +636,7 @@ PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 SELECT DISTINCT ?drawing WHERE {
   ?targetDrawing admeta:drawingIdentifier "ST-201" ;
                  admeta:hasLayout ?targetLayout .
-  ?targetLayout admeta:hasLayoutContentType ?contentType .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
   ?contentType a admeta:Detail .
   ?symbol a adsym:ReferenceSymbol ;
           adsym:referencesLayout ?targetLayout .
@@ -1074,7 +1074,7 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | `adgeom:BoundingBox`, `hasBoundingBox`, `inCoordinateFrame`, `describesPage`, `bboxXYXY` | `adiro_geometry` | REUSE | CQ 5.1–5.3, CQ 5.5, CQ 6.1 | UC-01/FR 9, UC-01/FR 10 *(Added in [v0.18](#10-version-history).)* |
 | `admeta:LayoutFieldScheme` and its field kinds (`LayoutNumberField`, `LayoutTitleField`, `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* *(Amended in [v0.19](#10-version-history).)* |
 | `admeta:DrawingPackage`, `packageName`, `belongsToPackage` | `adiro_drawing_metadata` | REUSE | CQ 7.3 | FR 11 *(Added in [v0.18](#10-version-history).)* |
-| `admeta:hasLayoutContentType` | `adiro_drawing_metadata` | REUSE | CQ 1.3, CQ 1.4, CQ-I 1, CQ-I 2 | (derives type) *(Added in [Unreleased](#10-version-history).)* |
+| `admeta:hasLayoutContentType`, `hasProperty` | `adiro_drawing_metadata` | REUSE | CQ 1.3, CQ 1.4, CQ-I 1, CQ-I 2 | (derives type) *(Added in [Unreleased](#10-version-history).)* |
 | `admeta:Project`, `projectName`, `projectNumber`, `belongsToProject` | `adiro_drawing_metadata` | REUSE | CQ 1.4, CQ-I 1, CQ-I 2 | UC-01/FR 2 *(Added in [Unreleased](#10-version-history).)* |
 | `admeta:contains` | `adiro_drawing_metadata` | REUSE | CQ 1.x, CQ 2.2, CQ 3.x, CQ 4.1, CQ 4.3, CQ-I 1, CQ-I 2, CQ 5.x–7.x | (structural) *(Added in [Unreleased](#10-version-history).)* |
 

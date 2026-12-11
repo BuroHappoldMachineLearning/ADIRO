@@ -584,3 +584,20 @@ def test_a_project_is_found_by_its_name_or_by_its_number():
     assert rows("# CQ 1.4", data, "type", "symbols") == {("Detail", "1"), ("Section", "1")}
     assert rows("# CQ-I 1", data, "targetLayout") == {("s1",)}
     assert rows("# CQ-I 2", data, "drawing") == {("ga001",)}
+
+
+def test_the_content_type_is_read_through_has_property_too():
+    # UC-01 attaches the content type with hasProperty (UC-01/FR 6), the super-property of hasLayoutContentType; the
+    # layout's other hasProperty value, a status code here, is not a content type and is not counted
+    data = """:px admeta:projectName "X" .
+:st201 admeta:drawingIdentifier "ST-201" ; admeta:belongsToProject :px ; admeta:hasLayout :d2 , :s1 .
+:d2 admeta:hasProperty :t2 , :status . :t2 a admeta:Detail . :status a admeta:StatusCode .
+:s1 admeta:hasProperty :t1 . :t1 a admeta:Section .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :px ; admeta:hasLayout :g .
+:g adsym:hasReferenceSymbol :m1 , :m2 . :m1 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+:m2 a adsym:ReferenceSymbol ; adsym:referencesLayout :s1 .
+"""
+    assert rows("# CQ 1.3", data, "symbol", "targetLayout") == {("m1", "d2")}
+    assert rows("# CQ 1.4", data, "type", "symbols") == {("Detail", "1"), ("Section", "1")}
+    assert rows("# CQ-I 1", data, "targetLayout") == {("s1",)}
+    assert rows("# CQ-I 2", data, "drawing") == {("ga001",)}
