@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.18 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.19 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -221,7 +221,7 @@ The [provenance profile](design-notes/uc03-provenance-profile.md) says how each 
 - Source: UC-03 (a target is only as good as the index entry it was matched against)
 - Derived terms: `admeta:LayoutFieldScheme` and its three field kinds (`LayoutNumberField`, `LayoutTitleField`,
   `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)), promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale`;
-  reused: the UC-01 terms of FR 10 *(Amended in [Unreleased](#10-version-history).)*
+  reused: the UC-01 terms of FR 10 *(Amended in [v0.19](#10-version-history).)*
 
 ---
 
@@ -331,7 +331,7 @@ Notes on Groups 5–7:
 - **CQ 7.1 asks only about numbers inside a reference symbol or an inline reference**, so that a bare drawing number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) is not reported. A number inside a detection whose type is not yet accepted is not listed either; CQ 7.5 lists that detection.
 - **CQ 7.3 counts a target as a person's** when `acceptedBy` is an `adprov:Person`, and as a rule's otherwise: a software agent accepting under the versioned rule it names with `acceptedUnder` (profile, convention 3). A drawing set is a `DrawingPackage`, named by `packageName`.
 - **CQ 7.4 is answered by a data check, not a query**: the warning in `data-validation/uc03-composition.shacl.ttl` ([#358](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/358)) reports each drawing that prints two layouts with the same number.
-- **CQ 6.4 reads the layout's caption fields** ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)): the assertions about the layout whose kind is in the `LayoutFieldScheme`, each with its step, its run and its review, as the UC-01 queries of FR 10 read a title-block value. *(Amended in [Unreleased](#10-version-history).)*
+- **CQ 6.4 reads the layout's caption fields** ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)): the assertions about the layout whose kind is in the `LayoutFieldScheme`, each with its step, its run and its review, as the UC-01 queries of FR 10 read a title-block value. *(Amended in [v0.19](#10-version-history).)*
 
 ### CQ Group I — Integration / Multi-field Queries
 
@@ -418,7 +418,7 @@ SELECT DISTINCT ?targetLayout WHERE {
 The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* It has no type pattern, so it answers for a reference symbol with several layout numbers, such as a four-way elevation marker, as for an inline reference. *(Amended in [v0.18](#10-version-history).)* The query returns only accepted target edges. It does not invent an edge for every number in the source
 string. Which printed layout number gave which target, and why a number has none, are on the record layer: CQ 6.1 and CQ 7.1. *(Amended in [v0.18](#10-version-history).)*
 
-**Queries of CQ Groups 5–7.** *(Added in [v0.18](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 7.4 is answered by a data check (Section 4). *(Amended in [Unreleased](#10-version-history).)* A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
+**Queries of CQ Groups 5–7.** *(Added in [v0.18](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 7.4 is answered by a data check (Section 4). *(Amended in [v0.19](#10-version-history).)* A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
 
 **CQ 5.1:** *In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read?*
 
@@ -648,7 +648,7 @@ SELECT ?assertion ?reference ?target ?drawingAssertion ?supersededBy WHERE {
 
 A layout result that a later linking has already superseded is not listed: it has been redone.
 
-**CQ 6.4:** *For layout "3" of drawing "S601": from which run and step were its number, title and scale read, and who accepted them?* *(Amended in [Unreleased](#10-version-history).)*
+**CQ 6.4:** *For layout "3" of drawing "S601": from which run and step were its number, title and scale read, and who accepted them?* *(Amended in [v0.19](#10-version-history).)*
 
 ```sparql
 PREFIX admeta:  <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -843,7 +843,7 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | `adprov:TextReading`, `isReadingOf`, `readText` | `adiro_provenance` | REUSE | CQ 5.1, CQ 5.4, CQ 6.1 | UC-01/FR 11 *(Added in [v0.18](#10-version-history).)* |
 | `adprov:DrawingFile`, `adprov:FilePage`, `fileName`, `pageNumber`, `belongsToFile`, `admeta:isOnPage` | `adiro_provenance`, `adiro_drawing_metadata` | REUSE | CQ 5.1, CQ 5.5 | UC-01/FR 9 *(Added in [v0.18](#10-version-history).)* |
 | `adgeom:BoundingBox`, `hasBoundingBox`, `inCoordinateFrame`, `describesPage`, `bboxXYXY` | `adiro_geometry` | REUSE | CQ 5.1–5.3, CQ 5.5, CQ 6.1 | UC-01/FR 9, UC-01/FR 10 *(Added in [v0.18](#10-version-history).)* |
-| `admeta:LayoutFieldScheme` and its field kinds (`LayoutNumberField`, `LayoutTitleField`, `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* *(Amended in [Unreleased](#10-version-history).)* |
+| `admeta:LayoutFieldScheme` and its field kinds (`LayoutNumberField`, `LayoutTitleField`, `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* *(Amended in [v0.19](#10-version-history).)* |
 | `admeta:DrawingPackage`, `packageName`, `belongsToPackage` | `adiro_drawing_metadata` | REUSE | CQ 7.3 | FR 11 *(Added in [v0.18](#10-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
@@ -874,7 +874,7 @@ adiro_provenance                      (foundational, domain-neutral: provenance 
 
 | Module                 | UC-03 contribution                                                                                                                                                  |
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adiro_drawing_metadata` | Reuses `DrawingSheet`, `Layout`, `hasLayout`, `layoutIdentifier` and `drawingIdentifier`; it defines no reference term itself. It holds the `LayoutFieldScheme` and its three field kinds, by which a layout's number, title and scale are read from its caption ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). *(Amended in [Unreleased](#10-version-history).)* The IRIs that held the reference expression terms before v0.10 stay there, deprecated and equivalent to the terms of `adiro_drawing_symbology`. |
+| `adiro_drawing_metadata` | Reuses `DrawingSheet`, `Layout`, `hasLayout`, `layoutIdentifier` and `drawingIdentifier`; it defines no reference term itself. It holds the `LayoutFieldScheme` and its three field kinds, by which a layout's number, title and scale are read from its caption ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). *(Amended in [v0.19](#10-version-history).)* The IRIs that held the reference expression terms before v0.10 stay there, deprecated and equivalent to the terms of `adiro_drawing_symbology`. |
 | `adiro_drawing_symbology`   | Defines every reference term: `ReferenceSymbol` (graphical), `InlineLayoutDrawingReference` and `StandaloneDrawingReference`, their superclass `ReferenceExpression`, the `DrawingIdentifierMention` and `LayoutIdentifierMention` occurrences, and the properties `hasReferenceSymbol`, `referencesLayout` and `denotesDrawingSheet`, and the deprecated `inlineReferencesLayout` (FR 1–3, FR 7–8). *(Amended in [v0.14](#10-version-history).)* It also holds the assertion kinds of a reference: `ReferencedDrawingField` and `ReferencedLayoutField`, promoted to `denotesDrawingSheet` and `referencesLayout`, and `ReferenceIdentifiersField`, never promoted (FR 9, FR 11). *(Amended in [v0.18](#10-version-history).)* |
 | `adiro_provenance` | Records how each reference was found, read, linked and reviewed (FR 9–11): the step kind `EntityLinking`, the widened `RegionDetection` with `looksFor`, the outcomes `NotAttempted` and `Inconclusive`, the assertion kind `DetectedType`, and the `prov:wasRevisionOf` stub between versions of the index; UC-03 reuses the record layer of UC-01 for the rest. *(Added in [v0.18](#10-version-history).)* |
 | `adiro_discipline_core`    | No UC-03 contribution.                                                                                                                                              |
@@ -927,7 +927,16 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.18 (current)
+### v0.19 (current)
+
+Changes from v0.18, made when the layout field kinds entered `adiro_drawing_metadata` ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). MINOR: CQ 6.4 gets its query; no entity, attribute, relation or competency question changes what it means.
+
+- **FR 10 names the terms it derives**: the `LayoutFieldScheme` and its kinds `LayoutNumberField`, `LayoutTitleField` and `LayoutScaleField`, no longer proposed. The table of terms in §7 follows.
+- **CQ 6.4 has its query** (§5), tested in `tests/test_uc03_competency_queries.py`: the assertions in force about the layout whose kind is in the scheme, each with its step, its run and its review. The note in §4 that it waited for its terms is replaced.
+- **The provenance profile** names the scheme in its list of terms in the suite and in step 3.
+- **The term placement of §7** says that `adiro_drawing_metadata` holds the scheme and its kinds.
+
+### v0.18 (previous)
 
 Changes from v0.17, made when the requirements and competency questions of how a reference was found, linked and reviewed were settled ([#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360), decided in [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349)), together with the recording of a detection's type decided in [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348) ([#378](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/378), its UC-03 part). MAJOR in substance (requirements and competency questions added, one competency question re-scoped); the number stays in the 0.x series because the document is still a draft. No term changes: every term the new questions need is in the suite, except the layout field kinds of CQ 6.4 ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)).
 
@@ -941,7 +950,7 @@ Changes from v0.17, made when the requirements and competency questions of how a
 - **§6 and §7**: the traceability matrix lists the terms of FR 9–11 against their CQs, and the module placement gains a row for `adiro_provenance` and the assertion kinds of `adiro_drawing_symbology`.
 - **The semantic-references design note** no longer says that the pairing of a number with its target, unresolved members and rejected candidates stay only in evidence.
 
-### v0.17 (previous)
+### v0.17
 
 Changes from v0.16, made when the assertion terms of `adiro_provenance` were renamed so that they no longer presuppose a field ([#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390), decided in [Discussion #386](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/386)). MINOR: no entity, attribute, relation or competency question changes what it means.
 
