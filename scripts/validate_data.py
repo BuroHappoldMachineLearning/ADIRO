@@ -23,15 +23,17 @@ from `versions/<module>/<version>/<module>.ttl`. Without it, the shapes of `data
 Exit code 1 when a result has severity Violation; a Warning or an Info is reported and never fails the run.
 The ontology modules are read as background (merged into the data graph), so that a subclass counts as its superclass (a standalone reference
 is a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion, #377).
-Only the modules declare ADIRO classes: an `owl:Class` declaration the data makes of an ADIRO IRI is left out, so a
-misspelt class, an individual or a class an older copy of the ontology still holds does not pass as a class of the suite.
+Only the modules say anything about the suite's own terms: every triple of the data whose subject is an IRI under
+https://w3id.org/adiro/ is left out before the merge (#420), so the data cannot declare a class of the suite, map a field
+kind to another property, add a superclass or deprecate a term, and so change what the shapes report. Each triple left out
+is reported as a Warning (its message starts with LEFT_OUT), so the author of the data sees it; a Warning never fails the run.
 """
 import json
 import sys
 from pathlib import Path
 
-from rdflib import BNode, Graph, Literal, Namespace
-from rdflib.namespace import OWL, RDF
+from rdflib import BNode, Graph, Literal, Namespace, URIRef
+from rdflib.namespace import RDF
 
 ROOT = Path(__file__).resolve().parent.parent
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -40,6 +42,8 @@ SHAPES_GLOB = "*.shacl.ttl"
 RELEASE_DIR = "data-validation/release"
 RELEASE = Namespace("https://w3id.org/adiro/data-validation/release#")
 ADIRO = "https://w3id.org/adiro/"
+# The start of the message of a triple left out of the data because its subject is a term of the suite (#420).
+LEFT_OUT = "Left out of the data before the checks ran, because the data may not state anything about a term of the suite"
 CHECKS_DIR = "versions/checks"
 
 
@@ -108,16 +112,32 @@ def with_public_hosts(data, hosts):
     return graph
 
 
-def without_adiro_class_declarations(data):
-    """A copy of the data graph without the triples that declare an ADIRO IRI an owl:Class.
+def without_suite_statements(data):
+    """Split the data graph: (a copy without the triples whose subject is an ADIRO IRI, those triples, sorted).
 
-    The classes of the suite are the ones its modules declare (the background); the data merged with them cannot add one (#377)."""
-    graph = Graph()
+    What the suite's terms are is said by its modules (the background), never by the data merged with them (#377, #420):
+    a statement about a term of the suite (a class declaration, a field kind's mapsToProperty, a superclass, owl:deprecated
+    or dcterms:isReplacedBy) would change what the shapes report. The whole namespace belongs to the suite, so an IRI the
+    data mints under it is left out too."""
+    graph, left_out = Graph(), []
     for triple in data:
-        s, p, o = triple
-        if not (p == RDF.type and o == OWL.Class and str(s).startswith(ADIRO)):
+        if isinstance(triple[0], URIRef) and str(triple[0]).startswith(ADIRO):
+            left_out.append(triple)
+        else:
             graph.add(triple)
-    return graph
+    return graph, sorted(left_out)
+
+
+def left_out_result(triple):
+    """The report of one triple left out of the data: a Warning on its subject, naming the predicate and the object."""
+    s, p, o = triple
+    return {
+        "severity": "Warning",
+        "focus": str(s),
+        "path": str(p),
+        "message": f"{LEFT_OUT}: {p.n3()} {o.n3()}.",
+        "shape": "",
+    }
 
 
 def load_ontology(root=ROOT, checks=None):
@@ -139,11 +159,15 @@ def validate(data, root=ROOT, public_hosts=None, checks=None):
 
     public_hosts, a list of hosts, runs the release shapes as well, with that allowlist (None: not a release).
     checks, a version of the checks such as "2.0.0", runs that release's shapes with the module versions it names
-    (None: the shapes of data-validation/ with the modules of src/)."""
+    (None: the shapes of data-validation/ with the modules of src/).
+
+    A triple of the data whose subject is an ADIRO IRI is left out before the shapes run (without_suite_statements) and is
+    reported among the results as a Warning: its focus is the subject, its path the predicate, its message starts with
+    LEFT_OUT and names the predicate and the object, and its shape is empty, since no shape produced it."""
     from pyshacl import validate as shacl_validate  # a dependency of this script only
 
     release = public_hosts is not None
-    data = without_adiro_class_declarations(data)
+    data, left_out = without_suite_statements(data)
     if release:
         data = with_public_hosts(data, public_hosts)
     # The modules are merged into the data graph, not passed as pyshacl's ont_graph: ont_graph carries only the RDFS and
@@ -154,7 +178,7 @@ def validate(data, root=ROOT, public_hosts=None, checks=None):
     # graph, which holds the modules), and the shapes' queries name both terms of a rename instead of relying on a
     # sub-property (#395).
     _, results, _ = shacl_validate(data, shacl_graph=load_shapes(root, release, checks), inference="none")
-    found = []
+    found = [left_out_result(triple) for triple in left_out]
     for result in results.subjects(RDF.type, SH.ValidationResult):
         severity = results.value(result, SH.resultSeverity)
         found.append({
@@ -203,6 +227,9 @@ def main(argv=None):
     for r in results:
         print(f"[{r['severity']}] {r['focus']}: {r['message']}")
     violations = sum(1 for r in results if r["severity"] == "Violation")
+    left_out = sum(1 for r in results if r["message"].startswith(LEFT_OUT))
+    if left_out:
+        print(f"{left_out} triple(s) of the data about terms of the suite were left out before the checks ran (warnings above).")
     print(f"{len(results)} result(s), {violations} violation(s) ({len(shape_files(release=public_hosts is not None, checks=checks))} shape file(s)).")
     return 1 if violations else 0
 
