@@ -7,14 +7,14 @@ the first version of this profile ([#96](https://github.com/BuroHappoldMachineLe
 before `adiro_provenance` had the file and the page, the runs and steps of an extraction, text readings and step kinds.
 *(Amended in [v0.16](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
-Most of the newer terms named below are in the suite: the step kind `adprov:EntityLinking`
+The newer terms named below are in the suite: the step kind `adprov:EntityLinking`
 ([#351](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/351)), the outcomes `adprov:Inconclusive` ([#352](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/352)) and `adprov:NotAttempted`
 ([#353](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/353)), the wider `adprov:RegionDetection` and `adprov:AssertionKind` ([#354](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/354)), *(Amended in [UC-03 v0.17](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 the field kinds `adsym:ReferencedLayoutField` and `adsym:ReferencedDrawingField` ([#355](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/355)) and
 `adsym:ReferenceIdentifiersField` ([#356](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/356)), the kind `adprov:DetectedType` of an assertion
 that records a detection's type ([#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348), [#382](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/382)), and the
-property `adprov:looksFor`, by which a step names the class of region it looks for ([#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383)). One is still
-open: the layout field kinds ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)).
+property `adprov:looksFor`, by which a step names the class of region it looks for ([#383](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/383)), and
+the layout field kinds of the `admeta:LayoutFieldScheme` ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)*
 
 ## Two layers: the statements and the records they come from
 
@@ -36,7 +36,7 @@ configuration and inputs it used (`prov:used`).
 |---|---|---|---|---|
 | 1 | Read the text layer of each page | positioned text | `adprov:TextReading` of the page or region | `TextRecognition` |
 | 2 | Extract the drawing's fields from the title block (number, title, scale) | field values | `Assertion`s with the kinds of the `TitleblockFieldScheme` | `FieldExtraction` *(Amended in [UC-03 v0.17](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
-| 3 | Extract each layout's number, title and scale from its caption | field values | `Assertion`s promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale` (the layout field kinds, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `FieldExtraction` *(Amended in [UC-03 v0.17](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
+| 3 | Extract each layout's number, title and scale from its caption | field values | `Assertion`s with the kinds of the `admeta:LayoutFieldScheme`, promoted to `admeta:layoutIdentifier`, `layoutTitle` and `layoutScale` ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `FieldExtraction` *(Amended in [UC-03 Unreleased](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* *(Amended in [UC-03 v0.17](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |
 | 4 | Review the drawing-set index (a person, or a rule that settles a conflict between pages) and freeze it | accepted index | `hasAcceptance`, `acceptedBy` and `acceptedUnder` on the assertions of steps 2 and 3; the accepted, promoted values are the index | — |
 | 5 | Find each printed drawing number on every page by matching the page text against the accepted index | `DrawingIdentifierMention` with its box | an `adgeom:BoundingBox` produced by the step, which used the index (`prov:used`) and `looksFor` `adsym:DrawingIdentifierMention`; the mention's type is a `DetectedType` assertion (convention 11) | `RegionDetection` |
 | 6 | Link each drawing number found to its drawing | target drawing | one `Assertion` per mention, kind `ReferencedDrawingField`, promoted to `adsym:denotesDrawingSheet` | `EntityLinking` *(Amended in [UC-03 v0.17](../UC-03-Reference%20Symbol%20Cross-Drawing%20Linking.md#10-version-history).)* |

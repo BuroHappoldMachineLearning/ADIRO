@@ -829,6 +829,57 @@ An [OrientationValue](#OrientationValue): the view is taken on a vertical plane.
 
 ## Concepts
 
+### Layout Field Scheme {#LayoutFieldScheme}
+
+The kinds of field an extraction looks for in the caption of a layout: its number, its title and its scale; each member is an [adprov:AssertionKind](adiro_provenance.md#AssertionKind).
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutFieldScheme`
+- **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) about the [Layout](#Layout) ([adprov:assertedAbout](adiro_provenance.md#assertedAbout)) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and what it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), the Layout whose caption prints it). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is Layout. A scheme of its own, beside the [TitleblockFieldScheme](#TitleblockFieldScheme), for two reasons: a caption is not in the title block, so a different extraction looks for it; and a layout's title is printed under names a drawing's title also has ('drawing title', 'view title'), which one scheme with unique synonyms could not keep apart. UC-03 reads these values to build the index of the layouts a reference can target (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357).
+- **Scope note:** Public content. Every name, synonym and example in this scheme is generic: standard AEC caption names, their common German equivalents, and example values that identify nothing.
+- **Note:** Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, as in the [TitleblockFieldScheme](#TitleblockFieldScheme). A name may also name a kind of the TitleblockFieldScheme ('scale', 'drawing title', 'Maßstab'), so a printed name is matched to a kind within the scheme of the region read (skos:inScheme), never across all field kinds.
+
+#### Layout Number Field {#LayoutNumberField}
+
+The number or letter that identifies a layout within its drawing, as printed in the layout's caption.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutNumberField`
+- **Comment:** Printed at the start of the caption line or in a circle beside it ('3  MULLION HEAD  1:5'); a reference to the layout prints the same number ('3/S601').
+- **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
+- **In scheme:** [Layout Field Scheme](#LayoutFieldScheme)
+- **Preferred labels:** "Layout Number" (en)
+- **Alternative labels:** "Detail No." (en), "detail number" (en), "layout number" (en), "view number" (en)
+- **Examples:** "3", "A"
+- **expectedRange:** `xsd:string`
+- **mapsToProperty:** [layoutIdentifier](#layoutIdentifier)
+
+#### Layout Scale Field {#LayoutScaleField}
+
+The scale printed in a layout's caption - a ratio such as 1:5, or a note such as NTS ('not to scale') or 'as shown'.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutScaleField`
+- **Comment:** Promoted to [layoutScale](#layoutScale) on the [Layout](#Layout), never to [drawingScale](#drawingScale): the scale of the title block is the [ScaleField](#ScaleField). A layout that prints no scale gets no assertion of this kind with a value.
+- **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
+- **In scheme:** [Layout Field Scheme](#LayoutFieldScheme)
+- **Preferred labels:** "Layout Scale" (en), "Maßstab" (de)
+- **Alternative labels:** "NTS" (en), "as shown" (en), "scale" (en)
+- **Examples:** "1:20", "1:5", "NTS"
+- **expectedRange:** `xsd:string`
+- **mapsToProperty:** [layoutScale](#layoutScale)
+
+#### Layout Title Field {#LayoutTitleField}
+
+The descriptive title of a layout, as printed in its caption.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutTitleField`
+- **Comment:** Distinct from the [DrawingTitleField](#DrawingTitleField) of the title block, which is the title of the drawing as a whole, although both are printed under names such as 'drawing title'.
+- **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
+- **In scheme:** [Layout Field Scheme](#LayoutFieldScheme)
+- **Preferred labels:** "Layout Title" (en), "Zeichnungstitel" (de)
+- **Alternative labels:** "detail title" (en), "drawing title" (en), "view title" (en)
+- **Examples:** "Ground Floor Plan", "Mullion Head Detail"
+- **expectedRange:** `xsd:string`
+- **mapsToProperty:** [layoutTitle](#layoutTitle)
+
 ### Titleblock Field Scheme {#TitleblockFieldScheme}
 
 The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an [adprov:AssertionKind](adiro_provenance.md#AssertionKind).

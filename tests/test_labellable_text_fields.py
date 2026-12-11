@@ -107,3 +107,46 @@ def test_the_rule_catches_a_labelled_property_its_owner_does_not_name(metadata):
     graph.add((extra, RDFS.domain, M.DrawingSheet))
     graph.add((extra, M.isComputerVisionLabel, Literal(True)))
     assert _labelled_but_not_named_by_owner(graph) == [extra]
+
+
+def _promotions(graph, scheme):
+    """Property that each field kind of `scheme` is promoted to (adprov:mapsToProperty)."""
+    return {kind: graph.value(kind, APROV.mapsToProperty) for kind in graph.subjects(SKOS.inScheme, scheme)}
+
+
+def test_each_labelled_layout_field_is_where_a_layout_field_kind_is_promoted(metadata):
+    """A labelled layout property that no layout field kind promotes to is a label that extraction never fills (#357)."""
+    labelled = {p for p in metadata.subjects(RDFS.domain, M.Layout)
+                if (p, RDF.type, OWL.DatatypeProperty) in metadata and _is_label(metadata, p)}
+    assert labelled == {M.layoutIdentifier, M.layoutTitle, M.layoutScale}
+    assert labelled - set(_promotions(metadata, M.LayoutFieldScheme).values()) == set()
+
+
+def test_the_layout_field_kinds_are_assertion_kinds_in_their_own_scheme(metadata):
+    """A caption is read by another extraction than the title block's, so no kind is in both schemes, and each kind is
+    promoted to a property of the class its scheme reads (#357)."""
+    for scheme, owner in ((M.LayoutFieldScheme, M.Layout), (M.TitleblockFieldScheme, None)):
+        for kind, prop in _promotions(metadata, scheme).items():
+            assert (kind, RDF.type, APROV.AssertionKind) in metadata, kind
+            assert (kind, RDF.type, SKOS.Concept) in metadata, kind
+            if owner is not None:
+                assert (prop, RDFS.domain, owner) in metadata, (kind, prop)
+                assert metadata.value(kind, APROV.expectedRange) == XSD.string, kind
+    assert (M.LayoutFieldScheme, RDF.type, SKOS.ConceptScheme) in metadata
+    assert len(_promotions(metadata, M.LayoutFieldScheme)) == 3
+    shared = set(metadata.subjects(SKOS.inScheme, M.LayoutFieldScheme)) & set(metadata.subjects(SKOS.inScheme, M.TitleblockFieldScheme))
+    assert shared == set()
+    assert M.hasScale not in _promotions(metadata, M.LayoutFieldScheme).values()
+
+
+@pytest.mark.parametrize("scheme", [M.TitleblockFieldScheme, M.LayoutFieldScheme], ids=lambda s: str(s).rsplit("#", 1)[-1])
+def test_within_a_scheme_a_name_in_a_language_names_at_most_one_field_kind(metadata, scheme):
+    """The scheme's note: a printed name (skos:prefLabel or skos:altLabel) in one language, ignoring case, names one kind, so
+    a match is never ambiguous. A name may recur in another scheme ("drawing title" names a drawing's and a layout's title)."""
+    owners = {}
+    for kind in metadata.subjects(SKOS.inScheme, scheme):
+        for prop in (SKOS.prefLabel, SKOS.altLabel):
+            for name in metadata.objects(kind, prop):
+                owners.setdefault((str(name).casefold(), name.language), set()).add(kind)
+    clashes = {name: sorted(map(str, kinds)) for name, kinds in owners.items() if len(kinds) > 1}
+    assert clashes == {}
