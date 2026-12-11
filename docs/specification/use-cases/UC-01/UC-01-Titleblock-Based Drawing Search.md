@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.32 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.33 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -335,18 +335,18 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.2 | What drawings were issued after 1 January 2024?                                               | CQ 1.1 (in part) |
 | CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        | CQ 1.1 (in part) |
 | CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* | — |
-| CQ 3.5 | Which drawings have no recorded issue date, neither their own nor a revision's? *(Added in [v0.32](#9-version-history).)* | — |
-| CQ 3.6 | For each drawing with no recorded issue date, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history).)* | — |
+| CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
+| CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
 
-CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. A revision's issue date counts when the drawing records none, as for the author. Any revision's date counts, not only the latest one's: ADIRO records no order of a drawing's revisions, so a query cannot tell which of them is the current issue. A drawing whose earlier revision is dated and whose latest revision's date was not read is therefore not listed, although its current issue date is unknown; CQ 3.3 lists each revision with its issue date, for a reader who knows their order.
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and ADIRO records no order of the revisions from which the current one could be picked. A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 
-# CQ 3.5: the drawings with no recorded issue date (a revision's issue date counts when the drawing records none)
+# CQ 3.5: the drawings with no recorded issue date of their own (a revision's issue date does not count)
 SELECT ?drawing WHERE {
   ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  FILTER NOT EXISTS { ?drawing admeta:issueDate ?date }
 }
 ```
 
@@ -354,13 +354,12 @@ SELECT ?drawing WHERE {
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
 
-# CQ 3.6: why a drawing has no recorded issue date, one row per assertion about it or one of its revisions
-SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
+# CQ 3.6: why a drawing has no recorded issue date of its own, one row per assertion about the drawing itself
+SELECT ?drawing ?assertion ?value ?outcome ?acceptance ?reason WHERE {
   ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  FILTER NOT EXISTS { ?drawing admeta:issueDate ?date }
   OPTIONAL {
-    ?drawing (admeta:hasRevision)? ?subject .
-    ?assertion adprov:assertedAbout ?subject ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
+    ?assertion adprov:assertedAbout ?drawing ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
     FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
     OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
     OPTIONAL { ?assertion adprov:hasOutcome ?o }
@@ -376,7 +375,7 @@ SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 }
 ```
 
-CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (the latest dated row, which the extraction can see and a query cannot) as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [v0.33](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
@@ -1092,7 +1091,14 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.32 (current — draft)
+### v0.33 (current — draft)
+
+Changes from v0.32, made when CQ 3.5 and CQ 3.6 were restricted to the drawing's own issue date ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)). MAJOR: two competency questions are re-scoped.
+
+- **CQ 3.5 and CQ 3.6 read only the drawing's own issue date** (§4, the two questions, their queries and the note under them). In v0.32 a revision's issue date counted when the drawing recorded none, as for the author (CQ 4.4), and CQ 3.6 read the assertions about the drawing and each of its revisions. The issue date of a drawing is the date of its current issue; a revision's date is that revision's, and ADIRO records no order of a drawing's revisions, so the current one cannot be picked from them. A drawing whose own date is missing is now listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself (its `?subject` column is removed). CQ 3.3 still lists each revision with its issue date.
+- **A drawing whose title block prints its date only in an issue / revision table** (§4, the note under the CQ 3.5 and CQ 3.6 queries). The extraction records the date of the current issue, the latest dated row, as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`: the extraction sees the order of the rows, which a query cannot. Without it, such a drawing would be listed by CQ 3.5, and CQ 3.6 would report it `NotProcessed` although its date was read.
+
+### v0.32 (draft)
 
 Changes from v0.31, made when competency questions about drawings with no issue date were added ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)). MAJOR: two competency questions are added.
 
