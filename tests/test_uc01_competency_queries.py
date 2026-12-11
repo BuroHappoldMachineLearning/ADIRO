@@ -386,3 +386,44 @@ def test_cq_3_6_says_why_a_drawing_has_no_issue_date():
         ("noPlace", "noPlace", "Pending", "NotPrinted"),
         ("viaRevision", "r", "Pending", "Illegible"),
     ]
+
+
+def test_cq_3_6_covers_each_reason_the_old_names_and_the_supersession_chain():
+    """Review of #404: each condition of the CQ 3.6 query has a case that fails without it."""
+    date = "<http://www.w3.org/2001/XMLSchema#date>"
+    data = f""":oldNames a admeta:DrawingSheet .
+:o1 a adprov:FieldAssertion ; adprov:assertedAbout :oldNames ; adprov:assertsFieldKind admeta:IssueDateField ; adprov:hasOutcome adprov:Illegible .
+:revisionDated a admeta:DrawingSheet ; admeta:hasRevision :rv .
+:rv a admeta:DrawingRevision ; admeta:issueDate "2024-01-15"^^{date} .
+:o2 a adprov:Assertion ; adprov:assertedAbout :revisionDated ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Illegible .
+:rejected a admeta:DrawingSheet .
+:o3 a adprov:Assertion ; adprov:assertedAbout :rejected ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-13-01" ; adprov:hasAcceptance adprov:Rejected .
+:noValue a admeta:DrawingSheet .
+:o4 a adprov:Assertion ; adprov:assertedAbout :noValue ; adprov:hasAssertionKind admeta:IssueDateField .
+:notPromoted a admeta:DrawingSheet .
+:o5 a adprov:Assertion ; adprov:assertedAbout :notPromoted ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-02-02" ; adprov:hasAcceptance adprov:Accepted .
+:chain a admeta:DrawingSheet .
+:c1 a adprov:Assertion ; adprov:assertedAbout :chain ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-01-01" .
+:c2 a adprov:Assertion ; adprov:assertedAbout :chain ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-01-02" ; adprov:supersedes :c1 .
+:c3 a adprov:Assertion ; adprov:assertedAbout :chain ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Empty ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:supersedes :c2 .
+:rejectedFix a admeta:DrawingSheet .
+:f1 a adprov:Assertion ; adprov:assertedAbout :rejectedFix ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasLiteralValue "2024-03-03" .
+:f2 a adprov:Assertion ; adprov:assertedAbout :rejectedFix ; adprov:hasAssertionKind admeta:IssueDateField ; adprov:hasOutcome adprov:Empty ;
+    adprov:hasAcceptance adprov:Rejected ; adprov:supersedes :f1 .
+"""
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    local = lambda term: "" if term is None else str(term).rsplit("#", 1)[-1]  # noqa: E731
+    rows = sorted((local(r.drawing), local(r.assertion), local(r.acceptance), local(r.reason))
+                  for r in graph.query(recorded_query("# CQ 3.6")))
+    # o1 is written with the names before the rename; a drawing dated through a revision is not listed; c1 and c2 are
+    # superseded, through a chain, by the accepted c3; f1 stays in force, since its correction f2 was rejected
+    assert rows == [
+        ("chain", "c3", "Accepted", "Empty"),
+        ("noValue", "o4", "Pending", "NoValue"),
+        ("notPromoted", "o5", "Accepted", "AcceptedNotPromoted"),
+        ("oldNames", "o1", "Pending", "Illegible"),
+        ("rejected", "o3", "Rejected", "Rejected"),
+        ("rejectedFix", "f1", "Pending", "Pending"),
+        ("rejectedFix", "f2", "Rejected", "Rejected"),
+    ]

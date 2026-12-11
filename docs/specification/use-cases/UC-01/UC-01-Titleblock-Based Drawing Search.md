@@ -250,7 +250,6 @@ Each FR describes one representational capability the ontology must have, in imp
 - Source: UC-01
 - Derived terms: `admeta:DrawingPackage` (NEW), `admeta:belongsToPackage` (NEW), `admeta:assertsPackage` (NEW, from a `Titleblock` to the package it names, when it names one), `admeta:packageName` (NEW)
 
-
 ---
 
 **FR 9 — Source File and Page**
@@ -339,6 +338,46 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.5 | Which drawings have no recorded issue date, neither their own nor a revision's? *(Added in [Unreleased](#9-version-history).)* |
 | CQ 3.6 | For each drawing with no recorded issue date, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [Unreleased](#9-version-history).)* |
 
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [Unreleased](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. A revision's issue date counts when the drawing records none, as for the author. Any revision's date counts, not only the latest one's: ADIRO records no order of a drawing's revisions, so a query cannot tell which of them is the current issue. A drawing whose earlier revision is dated and whose latest revision's date was not read is therefore not listed, although its current issue date is unknown; CQ 3.3 lists each revision with its issue date, for a reader who knows their order.
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 3.5: the drawings with no recorded issue date (a revision's issue date counts when the drawing records none)
+SELECT ?drawing WHERE {
+  ?drawing a admeta:DrawingSheet .
+  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+}
+```
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+
+# CQ 3.6: why a drawing has no recorded issue date, one row per assertion about it or one of its revisions
+SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
+  ?drawing a admeta:DrawingSheet .
+  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
+  OPTIONAL {
+    ?drawing (admeta:hasRevision)? ?subject .
+    ?assertion adprov:assertedAbout ?subject ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
+    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
+    OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
+    OPTIONAL { ?assertion adprov:hasOutcome ?o }
+    OPTIONAL { ?assertion adprov:hasAcceptance ?s }
+    BIND (STRAFTER(STR(?o), "#") AS ?outcome)
+    BIND (STRAFTER(STR(COALESCE(?s, adprov:Pending)), "#") AS ?acceptance)
+  }
+  BIND (IF(!BOUND(?assertion), "NotProcessed",
+        IF(?acceptance = "Rejected", "Rejected",
+        IF(BOUND(?outcome), ?outcome,
+        IF(!BOUND(?value), "NoValue",
+        IF(?acceptance = "Accepted", "AcceptedNotPromoted", "Pending"))))) AS ?reason)
+}
+```
+
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
+
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
 | ID     | Competency Question                                          |
@@ -411,46 +450,6 @@ The query reads the assertions about the drawing and about each of its revisions
 - `NotProcessed` means no assertion about the author of the drawing or its revisions exists, so the field was not looked at.
 
 *(Amended in [v0.13](#9-version-history), [v0.16](#9-version-history) and [v0.18](#9-version-history).)*
-
-CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [Unreleased](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. A revision's issue date counts when the drawing records none, as for the author.
-
-```sparql
-PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
-
-# CQ 3.5: the drawings with no recorded issue date (a revision's issue date counts when the drawing records none)
-SELECT ?drawing WHERE {
-  ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
-}
-```
-
-```sparql
-PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
-PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
-
-# CQ 3.6: why a drawing has no recorded issue date, one row per assertion about it or one of its revisions
-SELECT ?drawing ?subject ?assertion ?value ?outcome ?acceptance ?reason WHERE {
-  ?drawing a admeta:DrawingSheet .
-  FILTER NOT EXISTS { ?drawing admeta:issueDate|(admeta:hasRevision/admeta:issueDate) ?date }
-  OPTIONAL {
-    ?drawing (admeta:hasRevision)? ?subject .
-    ?assertion adprov:assertedAbout ?subject ; adprov:hasAssertionKind|adprov:assertsFieldKind admeta:IssueDateField .
-    FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
-    OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
-    OPTIONAL { ?assertion adprov:hasOutcome ?o }
-    OPTIONAL { ?assertion adprov:hasAcceptance ?s }
-    BIND (STRAFTER(STR(?o), "#") AS ?outcome)
-    BIND (STRAFTER(STR(COALESCE(?s, adprov:Pending)), "#") AS ?acceptance)
-  }
-  BIND (IF(!BOUND(?assertion), "NotProcessed",
-        IF(?acceptance = "Rejected", "Rejected",
-        IF(BOUND(?outcome), ?outcome,
-        IF(!BOUND(?value), "NoValue",
-        IF(?acceptance = "Accepted", "AcceptedNotPromoted", "Pending"))))) AS ?reason)
-}
-```
-
-CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 5 — Discipline (validates FR 5)
 

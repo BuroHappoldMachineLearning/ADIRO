@@ -8,6 +8,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+### Added
+- **Queries `cq-3-5.rq` and `cq-3-6.rq`** ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)): the drawings with no recorded issue date, their own or a revision's (CQ 3.5), and why, one row per assertion with the reasons of CQ 4.6 (CQ 3.6). New queries only: nothing that passed fails.
+
 ## [2.0.0] — 2026-12-10
 
 ### Added
