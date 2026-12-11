@@ -7,6 +7,14 @@ The review against the UC-01 design is recorded on #357 (confirmed by the mainta
 - Verified: `validate_ontology.py`, `run_reasoning.sh` ENFORCE=1, the full suite, `use_case_versions.py check`, `compat_diff.py`.
 - Next: #350 closes once #357 and #360 are closed; tick #357's boxes after merge.
 
+## 2026-12-11 - pull_request_target runs again, through a repository Actions event policy ([#380](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/380))
+
+Cause: GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02 (changelog 2026-11-02, "pull_request_target blocked by default December 2"; brownouts on 11-09 and 11-16). Both `worklog-conflicts.yml` and `pr-comments-fork.yml` ended in `startup_failure` with no job; `gh run view` said "a workflow file issue", the API gave nothing, and the repo/org Actions settings were unrelated. `repos/.../actions/policies` was empty.
+- Fix (option A, chosen with the maintainer over a rewrite to `pull_request` + `workflow_run` and a more frequent schedule): the maintainer created the repository policy "Allow pull_request_target for the bot workflows (#380)" (id 29752, active), `workflow_path` include = the two files, `restrict_action_events` = every event (harmless, the two files declare only pull_request_target, push and schedule; could be narrowed to those three).
+- Verified on the scratch PR #414 (closed): Worklog conflicts started (find and clear succeeded), PR comments for forks finished as skipped; #404's push started it too.
+- This PR records it: a comment in both workflows, AGENTS.md, and `tests/test_pull_request_target.py` (the workflows using pull_request_target are exactly the two the policy names).
+- Next: nothing; if the plan of the organisation changes or GitHub changes the policy model, recheck. Option B stays possible if the policy is ever unwanted.
+
 ## 2026-12-10 - UC-01 CQ 3.5 and CQ 3.6: drawings with no issue date, and why ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401))
 
 CQ 4.4 and CQ 4.6 ask why a drawing has no author, but on real drawing sets the author is missing from whole sets whose title block has no place for one, so nearly every reason is `NotPrinted`. The issue date is printed on most drawings, so its gaps show the other reasons. CQ 3.5 and CQ 3.6 ask the author questions of the issue date; no ontology term changes (`issueDate` and `IssueDateField` exist).

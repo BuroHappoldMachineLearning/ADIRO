@@ -11,6 +11,12 @@ name: PR comments for forks
 #   - the bot token is created with the app's own limited permissions and is never given to fork-controlled code.
 # Do not add a step that executes anything from the fork's checkout.
 #
+# GitHub blocks `pull_request_target` by default in public repositories since 2026-12-02 (#380): the run ends in
+# startup_failure with no job. The repository Actions event policy "Allow pull_request_target for the bot workflows
+# (#380)" (Settings > Actions > Policies) allows it for worklog-conflicts.yml and pr-comments-fork.yml
+# only. Renaming either file, or adding another `pull_request_target` workflow, means editing that policy too
+# (tests/test_pull_request_target.py fails until the list below it is updated).
+#
 # The ontology-reasoning QC comment is not repeated here: its job still runs and GATES for fork PRs, and its
 # report is written to that run's job summary (see ontology-reasoning.yml).
 
