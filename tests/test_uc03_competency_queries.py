@@ -565,3 +565,21 @@ def test_cq_i_2_lists_the_drawings_of_a_project_with_a_symbol_to_a_detail_of_a_d
 def test_every_query_of_groups_1_to_4_and_i_is_recorded():
     for cq in ("1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "-I 1", "-I 2"):
         assert recorded_query(f"# CQ{'' if cq.startswith('-') else ' '}{cq}:")
+
+
+def test_a_project_is_found_by_its_name_or_by_its_number():
+    # a title block may print only the project number: project N has no name, and its number is the one asked for
+    data = """:pn admeta:projectNumber "X" .
+:pm admeta:projectName "M" ; admeta:projectNumber "M-1" .
+:st201 admeta:drawingIdentifier "ST-201" ; admeta:belongsToProject :pn ; admeta:hasLayout :d2 , :s1 .
+:d2 admeta:hasLayoutContentType :t2 . :t2 a admeta:Detail .
+:s1 admeta:hasLayoutContentType :t1 . :t1 a admeta:Section .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :pn ; admeta:hasLayout :g .
+:g adsym:hasReferenceSymbol :m1 , :m2 . :m1 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+:m2 a adsym:ReferenceSymbol ; adsym:referencesLayout :s1 .
+:other admeta:drawingIdentifier "B-1" ; admeta:belongsToProject :pm ; admeta:hasLayout :o .
+:o adsym:hasReferenceSymbol :m3 . :m3 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+"""
+    assert rows("# CQ 1.4", data, "type", "symbols") == {("Detail", "1"), ("Section", "1")}
+    assert rows("# CQ-I 1", data, "targetLayout") == {("s1",)}
+    assert rows("# CQ-I 2", data, "drawing") == {("ga001",)}
