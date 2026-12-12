@@ -73,7 +73,7 @@ graph BT
 A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Detail`
-- **Comment:** Can be vertical or horizontal.
+- **Comment:** Can be vertical or horizontal. Corresponds to an enlarged view in ISO 128-3:2022 §4.12. It is one layout, not the detail drawing of ISO 7519:2025 §4.2, which is a whole drawing. Close to the detail of A/E/C Graphics Standard 2.2:2023 §4.2.4.4 (detail indicator symbol), which points to a detail shown on a details sheet; enlarged areas have a sheet type of their own.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **Restrictions:** [hasOrientation](#hasOrientation) exactly 1 [Orientation](#OrientationValue)
 - **isComputerVisionLabel:** true
@@ -104,7 +104,7 @@ Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same cl
 A drawing as issued: the top-level container that holds its title block and its layouts, with any notes, legends, key plans and revision tables printed on it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingSheet`
-- **Comment:** Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing.
+- **Comment:** Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each drawing has its own sheet identifier (§2.1.11).
 - **Restrictions:**
     - [contains](#contains) exactly 1 [Titleblock](#Titleblock)
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -137,7 +137,7 @@ A grouping of [DrawingSheet](#DrawingSheet)s within a [Project](#Project), e.g. 
 A specific revision of a [DrawingSheet](#DrawingSheet).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingRevision`
-- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution.
+- **Comment:** Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. The nearest ISO term is ISO 10209:2022 §3.11.13 (document revision), which counts a revision only once it has been approved; ADIRO records every revision a drawing shows, approved or not. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.
 - **isComputerVisionLabel:** false
 
 ### Elevation {#Elevation}
@@ -145,6 +145,7 @@ A specific revision of a [DrawingSheet](#DrawingSheet).
 A flat, frontal orthographic view of a building facade or interior face, showing surface appearance, window positions, and heights without revealing internal construction.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Elevation`
+- **Comment:** Corresponds to the elevation of ISO 10209:2022 §3.2.15 (elevation), a view on a vertical projection plane. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
@@ -186,7 +187,7 @@ A small locator diagram on a drawing showing where the drawing's subject sits wi
 One view printed on a drawing, such as a plan, a section or a detail, with its own content type and, where printed, its own identifier, title and scale.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Layout`
-- **Comment:** Contained by a [DrawingSheet](#DrawingSheet). Contains [DrawingElement](#DrawingElement)(s), annotations, drawing type, and content. It may carry a [BoundingBox](adiro_geometry.md#BoundingBox), its region on the page ([adgeom:hasBoundingBox](adiro_geometry.md#hasBoundingBox)).
+- **Comment:** Contained by a [DrawingSheet](#DrawingSheet). Contains [DrawingElement](#DrawingElement)(s), annotations, drawing type, and content. It may carry a [BoundingBox](adiro_geometry.md#BoundingBox), its region on the page ([adgeom:hasBoundingBox](adiro_geometry.md#hasBoundingBox)). Corresponds to a view in ISO 128-3:2022 §4.1 and to a figure in ISO 9431:1990 cl. 4. It is not a paper-space layout of CAD software. Close to the drawing block of A/E/C Graphics Standard 2.2:2023 §2.1.5 (drawing block), the grid-aligned area in which a view is placed, with its own drawing block title (§4.2.3).
 - **Restrictions:**
     - [`adgeom:hasBoundingBox`](adiro_geometry.md#hasBoundingBox) min 0 [`adgeom:BoundingBox`](adiro_geometry.md#BoundingBox)
     - [contains](#contains) min 0 [Drawing element](#DrawingElement)
@@ -209,6 +210,7 @@ One view printed on a drawing, such as a plan, a section or a detail, with its o
 The kind of view a [Layout](#Layout) shows, such as a plan, a section, an elevation, a detail, a perspective or a table.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutContentType`
+- **Comment:** The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole drawing, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).
 - **isComputerVisionLabel:** false
 
 ### Layout identifier mention {#LayoutIdentifierMention}
@@ -303,7 +305,7 @@ Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class d
 A table recording the documented change history of the drawing, with columns for revision number, date, and description of each amendment.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RevisionTable`
-- **Comment:** Corresponds to the revision table of ISO 9431:1990 §5.2.6.
+- **Comment:** Corresponds to the revision table of ISO 9431:1990 §5.2.6. Corresponds to the revision (issue) block of A/E/C Graphics Standard 2.2:2023 §7.3 (revision (issue) block), which has no approval column.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **isComputerVisionLabel:** true
 
@@ -316,7 +318,7 @@ A table recording the documented change history of the drawing, with columns for
 A layout content type: a view of a building or assembly cut by a plane, showing what lies on and beyond the cut.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Section`
-- **Comment:** Has a required property of orientation, which can be vertical or horizontal.
+- **Comment:** Has a required property of orientation, which can be vertical or horizontal. Corresponds to a cut in ISO 128-3:2022 §3.1, which shows the outlines in the cutting plane and those beyond it; §3.2 calls a section only what lies in the cutting plane. Not the cross-section of a structural member ([SectionShape](adiro_discipline_core.md#SectionShape)). Close to the section of A/E/C Graphics Standard 2.2:2023 §4.2.4.3 (section indicator symbol), which points to a section shown on a sections sheet.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **Restrictions:** [hasOrientation](#hasOrientation) exactly 1 [Orientation](#OrientationValue)
 - **isComputerVisionLabel:** true
@@ -348,6 +350,7 @@ A controlled-vocabulary status assigned to a [DrawingRevision](#DrawingRevision)
 A table containing structured information, for example a schedule of elements.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Table`
+- **Comment:** ISO 7519:2025 §4.2 lists a drawing of schedules and lists among its drawing types, which classify a whole drawing; a Table is one layout on a drawing, which may carry other layouts beside it. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which gives further information about items in the drawing set.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
@@ -372,7 +375,7 @@ A free-form block of text, such as numbered lists or paragraphs, containing gene
 The region of a drawing that prints the information about the drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Titleblock`
-- **Comment:** For example, it prints the project name, the drawing title and the drawing number. May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet). Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.
+- **Comment:** For example, it prints the project name, the drawing title and the drawing number. May itself contain a [KeyPlan](#KeyPlan), [Legend](#Legend) or [RevisionTable](#RevisionTable), which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the [DrawingSheet](#DrawingSheet). Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet. Corresponds to the title block area of A/E/C Graphics Standard 2.2:2023 §2.1.6 (title block area), which divides it into five blocks.
 - **Sub class of:** [MetadataContainer](#MetadataContainer)
 - **Restrictions:**
     - [contains](#contains) min 0 [Key Plan](#KeyPlan)
@@ -393,7 +396,7 @@ The region of a drawing that prints the information about the drawing.
 The organisation commissioning the work — the client or employer — as named by this title block.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsClient`
-- **Comment:** Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from [assertsOriginator](#assertsOriginator), which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value. Corresponds to the client of ISO 19650-1:2018 §3.2.5.
+- **Comment:** Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from [assertsOriginator](#assertsOriginator), which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value. Corresponds to the client of ISO 19650-1:2018 §3.2.5. The owner entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (owner) names the issuing agency that owns the information; that agency is the client only where it also commissioned the work.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **extraction hint:** Often the most prominent organisation name on the sheet, sometimes a logo rather than text. Frequently in its own cell above or beside the originator's block.
@@ -413,7 +416,7 @@ Links a titleblock region to the drawing whose metadata it asserts.
 The organisation that produced the drawing, as named by this title block.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#assertsOriginator`
-- **Comment:** It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from [assertsClient](#assertsClient), which names who commissioned the work. It is not the legal owner of ISO 7200:2004 §5.1.2, which names who owns the document.
+- **Comment:** It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from [assertsClient](#assertsClient), which names who commissioned the work. It is not the legal owner of ISO 7200:2004 §5.1.2, which names who owns the document. Close to the design firm entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (design firm), which may be left blank for in-house design.
 - **Domain:** [Titleblock](#Titleblock)
 - **Range:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **extraction hint:** Usually the organisation whose logo sits in or beside the title block, and whose code appears in the drawing-number originator segment.
@@ -559,7 +562,7 @@ The layout that a reference placed in the running text of a drawing names. Depre
 The Person who approved a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having approved it; on a [DrawingRevision](#DrawingRevision) it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.4 (approval person).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having approved it; on a [DrawingRevision](#DrawingRevision) it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.4 (approval person). A/E/C Graphics Standard 2.2:2023 differs for a revision: its revision block (§7.3) has no approval column.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -568,7 +571,7 @@ The Person who approved a drawing or a revision of it.
 The Person who authored a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isAuthoredBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having drawn it; on a [DrawingRevision](#DrawingRevision) it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | [hasRevision](#hasRevision)/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having drawn it; on a [DrawingRevision](#DrawingRevision) it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | [hasRevision](#hasRevision)/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator). For a DrawingSheet, also corresponds to A/E/C Graphics Standard 2.2:2023 §2.1.9 (drawn by). That standard has a separate designed-by entry.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -577,7 +580,7 @@ The Person who authored a drawing or a revision of it.
 The Person who checked a drawing or a revision of it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#isCheckedBy`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having checked it; on a [DrawingRevision](#DrawingRevision) it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). ISO 7200:2004 defines no separate checker field. Under §5.3.4, specialists who checked the document may be identified in the title block or elsewhere in the document.
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the person the drawing names as having checked it; on a [DrawingRevision](#DrawingRevision) it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). ISO 7200:2004 defines no separate checker field. Under §5.3.4, specialists who checked the document may be identified in the title block or elsewhere in the document. A/E/C Graphics Standard 2.2:2023 §2.1.9 (checked by) has an entry for the person who verified the sheet against the design intent.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** [`adprov:Person`](adiro_provenance.md#Person)
 
@@ -607,7 +610,7 @@ A second (or third) identifier the title block prints for the same drawing, issu
 The identifier of a drawing, e.g. 'ST-201'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#drawingIdentifier`
-- **Comment:** Also known as 'drawing number'. Corresponds to the identification number of ISO 7200:2004 §5.1.3, which identifies a document rather than a drawing.
+- **Comment:** Also known as 'drawing number'. Corresponds to the identification number of ISO 7200:2004 §5.1.3, which identifies a document rather than a drawing. Also corresponds to the sheet identifier of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet identifier), which combines a discipline designator, a sheet type designator and a sheet sequence number. ADIRO accepts any numbering scheme.
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -629,7 +632,7 @@ The scale of a [DrawingSheet](#DrawingSheet) as a whole, e.g. '1:50', or a note 
 The title of a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#drawingTitle`
-- **Comment:** Corresponds to ISO 7200:2004 §5.2.2 (title).
+- **Comment:** Corresponds to ISO 7200:2004 §5.2.2 (title). Also corresponds to the sheet title of A/E/C Graphics Standard 2.2:2023 §2.1.10 (sheet title).
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -648,7 +651,7 @@ Scale notation, e.g. '1:50'.
 The date a drawing or a revision of it was issued.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#issueDate`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue).
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
 - **Range:** `xsd:date`
 
@@ -657,7 +660,7 @@ The date a drawing or a revision of it was issued.
 Identifier for a [Layout](#Layout) within its parent [DrawingSheet](#DrawingSheet).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutIdentifier`
-- **Comment:** Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A').
+- **Comment:** Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'. Corresponds to the designation of a view in ISO 128-3:2022 §4.1, a capital letter repeated at the reference and above the view. Also corresponds to the drawing block title identification of A/E/C Graphics Standard 2.2:2023 §4.2.3.1: the row letter and column number of the sheet-grid intersection at the lower left corner of the drawing block.
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
 - **isComputerVisionLabel:** true
@@ -667,7 +670,7 @@ Identifier for a [Layout](#Layout) within its parent [DrawingSheet](#DrawingShee
 The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', or a note such as 'NTS' or 'As shown'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutScale`
-- **Comment:** A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout.
+- **Comment:** A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a [Layout](#Layout) carries one, it is the more specific value and describes that layout; the drawing-level [drawingScale](#drawingScale) is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of [hasScale](#hasScale), so every layoutScale value is also a hasScale value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale.
 - **Sub property of:** [hasScale](#hasScale)
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
@@ -679,7 +682,7 @@ The scale printed in an individual [Layout](#Layout)'s own caption, e.g. '1:5', 
 The caption naming an individual [Layout](#Layout), distinct from the drawing-level [drawingTitle](#drawingTitle).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#layoutTitle`
-- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts.
+- **Comment:** A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with [layoutIdentifier](#layoutIdentifier) as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the title text of the drawing block title of A/E/C Graphics Standard 2.2:2023 §4.2.3.
 - **Domain:** [Layout](#Layout)
 - **Range:** `xsd:string`
 - **extraction hint:** Printed adjacent to its layout rather than in the title block — usually directly beneath or above the drawing, often with the layout number and scale in the same caption line ('3  MULLION HEAD  1:5'). Capture only the descriptive part: that caption decomposes across three properties on the same Layout — layoutIdentifier '3', layoutTitle 'MULLION HEAD', layoutScale '1:5'. Do not confuse with drawingTitle, which is the single sheet-level title inside the title block.
@@ -700,6 +703,7 @@ The name of an organisation as printed.
 The name of a drawing package.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#packageName`
+- **Comment:** Close to the volume of A/E/C Graphics Standard 2.2:2023 §2.2.4 (volume), an optional entry on the cover sheet for a contract with more than one volume of drawings.
 - **Domain:** [DrawingPackage](#DrawingPackage)
 - **Range:** `xsd:string`
 
@@ -716,6 +720,7 @@ The name of a person.
 The name of a project.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#projectName`
+- **Comment:** Close to the description of the project given in A/E/C Graphics Standard 2.2:2023 §2.1.10.
 - **Domain:** [Project](#Project)
 - **Range:** `xsd:string`
 
@@ -724,6 +729,7 @@ The name of a project.
 The number that identifies a project.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#projectNumber`
+- **Comment:** Close to the project identifier given in A/E/C Graphics Standard 2.2:2023 §2.1.10.
 - **Domain:** [Project](#Project)
 - **Range:** `xsd:string`
 
@@ -740,7 +746,7 @@ References another Drawing by using a drawing identifier, like a drawing number.
 The code identifying a specific revision.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#revisionCode`
-- **Comment:** For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.
+- **Comment:** For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02. Also corresponds to the mark of A/E/C Graphics Standard 2.2:2023 §7.3 (mark), which uses numbers for amendments and capital letters for modifications.
 - **Domain:** [DrawingRevision](#DrawingRevision)
 - **Range:** `xsd:string`
 
@@ -749,7 +755,7 @@ The code identifying a specific revision.
 Sheet size designation.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#sheetSize`
-- **Comment:** For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.
+- **Comment:** For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' ([drawingIdentifier](#drawingIdentifier), [drawingTitle](#drawingTitle), [drawingScale](#drawingScale)). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3. Also corresponds to the size entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (size).
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 

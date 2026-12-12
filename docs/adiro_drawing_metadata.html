@@ -592,7 +592,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, it prints the project name, the drawing title and the drawing number. May itself contain a <a href="#KeyPlan">KeyPlan</a>, <a href="#Legend">Legend</a> or <a href="#RevisionTable">RevisionTable</a>, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the <a href="#DrawingSheet">DrawingSheet</a>. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet.</p></td>
+              <td><p>For example, it prints the project name, the drawing title and the drawing number. May itself contain a <a href="#KeyPlan">KeyPlan</a>, <a href="#Legend">Legend</a> or <a href="#RevisionTable">RevisionTable</a>, which are commonly printed inside the title-block strip rather than standing alone on the page; all three are optional, and each may alternatively be contained directly by the <a href="#DrawingSheet">DrawingSheet</a>. Corresponds to the title block of ISO 9431:1990 cl. 3; ISO 7200:2004 specifies its data fields. ISO 5457:1999 §4.1, as amended by ISO 5457:1999/Amd 1:2010, specifies the position of the title block on the drawing sheet. Corresponds to the title block area of A/E/C Graphics Standard 2.2:2023 §2.1.6 (title block area), which divides it into five blocks.</p></td>
             </tr>
             <tr>
               <th>
@@ -737,7 +737,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to the revision table of ISO 9431:1990 §5.2.6.</p></td>
+              <td><p>Corresponds to the revision table of ISO 9431:1990 §5.2.6. Corresponds to the revision (issue) block of A/E/C Graphics Standard 2.2:2023 §7.3 (revision (issue) block), which has no approval column.</p></td>
             </tr>
             <tr>
               <th>
@@ -1012,7 +1012,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing.</p></td>
+              <td><p>Corresponds to the sheet of ISO 7200:2004 §3.5, and is close to the information container of ISO 19650-1:2018 §3.3.12, which need not be a whole file. ISO 7200 identifies a document and numbers its sheets; ADIRO identifies each drawing. Close to the border sheet of A/E/C Graphics Standard 2.2:2023 §2.1.3 (border sheet). Each drawing has its own sheet identifier (§2.1.11).</p></td>
             </tr>
             <tr>
               <th>
@@ -1272,7 +1272,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Contained by a <a href="#DrawingSheet">DrawingSheet</a>. Contains <a href="#Drawingelement">DrawingElement</a>(s), annotations, drawing type, and content. It may carry a <a href="adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>).</p></td>
+              <td><p>Contained by a <a href="#DrawingSheet">DrawingSheet</a>. Contains <a href="#Drawingelement">DrawingElement</a>(s), annotations, drawing type, and content. It may carry a <a href="adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>). Corresponds to a view in ISO 128-3:2022 §4.1 and to a figure in ISO 9431:1990 cl. 4. It is not a paper-space layout of CAD software. Close to the drawing block of A/E/C Graphics Standard 2.2:2023 §2.1.5 (drawing block), the grid-aligned area in which a view is placed, with its own drawing block title (§4.2.3).</p></td>
             </tr>
             <tr>
               <th>
@@ -1455,6 +1455,12 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>The drawing types of ISO 7519:2025 §4.2 (site plan, general arrangement drawing, detail drawing, …) classify a whole drawing; a LayoutContentType classifies one layout on it. The sheet type designator of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet type designator) likewise classifies a whole drawing, for example 2 for elevations, 3 for sections and 5 for details (§§4.2.4.2–4.2.4.4).</p></td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="https://w3id.org/profile/ontdoc/inRangeOf" title="Inverse of rdfs:range. Defined in Ontology Documentation Profile">In Range Of</a>
               </th>
               <td>
@@ -1572,7 +1578,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Has a required property of orientation, which can be vertical or horizontal.</p></td>
+              <td><p>Has a required property of orientation, which can be vertical or horizontal. Corresponds to a cut in ISO 128-3:2022 §3.1, which shows the outlines in the cutting plane and those beyond it; §3.2 calls a section only what lies in the cutting plane. Not the cross-section of a structural member (<a href="adiro_discipline_core.html#SectionShape">SectionShape</a>). Close to the section of A/E/C Graphics Standard 2.2:2023 §4.2.4.3 (section indicator symbol), which points to a section shown on a sections sheet.</p></td>
             </tr>
             <tr>
               <th>
@@ -1635,6 +1641,12 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Corresponds to the elevation of ISO 10209:2022 §3.2.15 (elevation), a view on a vertical projection plane. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.</p></td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subClassOf" title="The subject is a subclass of a class. Defined in The RDF Schema vocabulary (RDFS)">Sub Class Of</a>
               </th>
               <td>
@@ -1677,7 +1689,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Can be vertical or horizontal.</p></td>
+              <td><p>Can be vertical or horizontal. Corresponds to an enlarged view in ISO 128-3:2022 §4.12. It is one layout, not the detail drawing of ISO 7519:2025 §4.2, which is a whole drawing. Close to the detail of A/E/C Graphics Standard 2.2:2023 §4.2.4.4 (detail indicator symbol), which points to a detail shown on a details sheet; enlarged areas have a sheet type of their own.</p></td>
             </tr>
             <tr>
               <th>
@@ -1737,6 +1749,12 @@ td {
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
               <td><p>A table containing structured information, for example a schedule of elements.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>ISO 7519:2025 §4.2 lists a drawing of schedules and lists among its drawing types, which classify a whole drawing; a Table is one layout on a drawing, which may carry other layouts beside it. Close to the schedule (or table) of A/E/C Graphics Standard 2.2:2023 §6.1 (schedule), which gives further information about items in the drawing set.</p></td>
             </tr>
             <tr>
               <th>
@@ -1920,7 +1938,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution.</p></td>
+              <td><p>Carries revision-specific metadata: code, issue date, status, and role-differentiated person attribution. The nearest ISO term is ISO 10209:2022 §3.11.13 (document revision), which counts a revision only once it has been approved; ADIRO records every revision a drawing shows, approved or not. Corresponds to the amendment (during contract advertisement) and the modification (after contract award) of A/E/C Graphics Standard 2.2:2023 §§7.1–7.3 (revision). ADIRO does not tie a revision to a contract stage.</p></td>
             </tr>
             <tr>
               <th>
@@ -2835,7 +2853,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having drawn it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | <a href="#hasRevision">hasRevision</a>/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator).</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having drawn it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | <a href="#hasRevision">hasRevision</a>/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator). For a DrawingSheet, also corresponds to A/E/C Graphics Standard 2.2:2023 §2.1.9 (drawn by). That standard has a separate designed-by entry.</p></td>
             </tr>
             <tr>
               <th>
@@ -2884,7 +2902,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having checked it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). ISO 7200:2004 defines no separate checker field. Under §5.3.4, specialists who checked the document may be identified in the title block or elsewhere in the document.</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having checked it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who checked that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). ISO 7200:2004 defines no separate checker field. Under §5.3.4, specialists who checked the document may be identified in the title block or elsewhere in the document. A/E/C Graphics Standard 2.2:2023 §2.1.9 (checked by) has an entry for the person who verified the sheet against the design intent.</p></td>
             </tr>
             <tr>
               <th>
@@ -2933,7 +2951,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having approved it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.4 (approval person).</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having approved it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who approved that revision, who can differ from the one named for the drawing. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.4 (approval person). A/E/C Graphics Standard 2.2:2023 differs for a revision: its revision block (§7.3) has no approval column.</p></td>
             </tr>
             <tr>
               <th>
@@ -3081,7 +3099,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from <a href="#assertsOriginator">assertsOriginator</a>, which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value. Corresponds to the client of ISO 19650-1:2018 §3.2.5.</p></td>
+              <td><p>Universal on AEC title blocks and absent from ISO 7200, which provides only a legal-owner field. Distinct from <a href="#assertsOriginator">assertsOriginator</a>, which names the organisation that produced the drawing: on an in-house drawing both may print the same name, so the distinction is carried by the property, not by the value. Corresponds to the client of ISO 19650-1:2018 §3.2.5. The owner entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (owner) names the issuing agency that owns the information; that agency is the client only where it also commissioned the work.</p></td>
             </tr>
             <tr>
               <th>
@@ -3266,7 +3284,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from <a href="#assertsClient">assertsClient</a>, which names who commissioned the work. It is not the legal owner of ISO 7200:2004 §5.1.2, which names who owns the document.</p></td>
+              <td><p>It is the originator in ISO 19650-2 terms, and one segment of the information-container identifier. This is the practice or consultancy whose name and logo appear as author of the drawing. Distinct from <a href="#assertsClient">assertsClient</a>, which names who commissioned the work. It is not the legal owner of ISO 7200:2004 §5.1.2, which names who owns the document. Close to the design firm entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (design firm), which may be left blank for in-house design.</p></td>
             </tr>
             <tr>
               <th>
@@ -3515,7 +3533,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Also known as 'drawing number'. Corresponds to the identification number of ISO 7200:2004 §5.1.3, which identifies a document rather than a drawing.</p></td>
+              <td><p>Also known as 'drawing number'. Corresponds to the identification number of ISO 7200:2004 §5.1.3, which identifies a document rather than a drawing. Also corresponds to the sheet identifier of A/E/C Graphics Standard 2.2:2023 §2.1.11 (sheet identifier), which combines a discipline designator, a sheet type designator and a sheet sequence number. ADIRO accepts any numbering scheme.</p></td>
             </tr>
             <tr>
               <th>
@@ -3559,7 +3577,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Corresponds to ISO 7200:2004 §5.2.2 (title).</p></td>
+              <td><p>Corresponds to ISO 7200:2004 §5.2.2 (title). Also corresponds to the sheet title of A/E/C Graphics Standard 2.2:2023 §2.1.10 (sheet title).</p></td>
             </tr>
             <tr>
               <th>
@@ -3632,12 +3650,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#Layout">Layout</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#Layout">Layout</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3728,7 +3746,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (<a href="#drawingIdentifier">drawingIdentifier</a>, <a href="#drawingTitle">drawingTitle</a>, <a href="#drawingScale">drawingScale</a>). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3.</p></td>
+              <td><p>For example, 'A1' or 'A0'. Named for the sheet of paper, which has a size; the printed fields of the drawing itself say 'drawing' (<a href="#drawingIdentifier">drawingIdentifier</a>, <a href="#drawingTitle">drawingTitle</a>, <a href="#drawingScale">drawingScale</a>). 'Drawing size' is a synonym of this term, not a second term. Corresponds to ISO 7200:2004 §5.3.11 (paper size); the sizes are those of ISO 5457:1999 cl. 3. Also corresponds to the size entry of A/E/C Graphics Standard 2.2:2023 §2.1.9 (size).</p></td>
             </tr>
             <tr>
               <th>
@@ -3772,7 +3790,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A').</p></td>
+              <td><p>Also known as 'layout number'. Typically a small integer or letter ('1', '2', 'A'), or a sheet-grid coordinate such as 'B3'. Corresponds to the designation of a view in ISO 128-3:2022 §4.1, a capital letter repeated at the reference and above the view. Also corresponds to the drawing block title identification of A/E/C Graphics Standard 2.2:2023 §4.2.3.1: the row letter and column number of the sheet-grid intersection at the lower left corner of the drawing block.</p></td>
             </tr>
             <tr>
               <th>
@@ -3816,7 +3834,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with <a href="#layoutIdentifier">layoutIdentifier</a> as title-to-number: the identifier says which layout, this says what it depicts.</p></td>
+              <td><p>A drawing routinely carries several layouts — details, sections, plans at different scales — each with its own printed title such as 'Mullion Head Detail' or 'Ground Floor Plan'. Pairs with <a href="#layoutIdentifier">layoutIdentifier</a> as title-to-number: the identifier says which layout, this says what it depicts. Corresponds to the title text of the drawing block title of A/E/C Graphics Standard 2.2:2023 §4.2.3.</p></td>
             </tr>
             <tr>
               <th>
@@ -3860,7 +3878,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout.</p></td>
+              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale.</p></td>
             </tr>
             <tr>
               <th>
@@ -3915,7 +3933,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02.</p></td>
+              <td><p>For example, 'A', 'B' or 'P01'. Corresponds to the revision index of ISO 7200:2004 §5.1.4. The UK guidance on BS EN ISO 19650-2 illustrates preliminary revisions with P01, P02 and contractual revisions with C01, C02. Also corresponds to the mark of A/E/C Graphics Standard 2.2:2023 §7.3 (mark), which uses numbers for amendments and capital letters for modifications.</p></td>
             </tr>
             <tr>
               <th>
@@ -3959,7 +3977,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the date the title block prints for the drawing (the date of its current issue); on a <a href="#DrawingRevision">DrawingRevision</a> it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue).</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the date the title block prints for the drawing (the date of its current issue); on a <a href="#DrawingRevision">DrawingRevision</a> it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released.</p></td>
             </tr>
             <tr>
               <th>
@@ -4041,6 +4059,12 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Close to the description of the project given in A/E/C Graphics Standard 2.2:2023 §2.1.10.</p></td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#domain" title="A domain of the subject property. Defined in The RDF Schema vocabulary (RDFS)">Domain</a>
               </th>
               <td>
@@ -4079,6 +4103,12 @@ td {
             </tr>
             <tr>
               <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Close to the project identifier given in A/E/C Graphics Standard 2.2:2023 §2.1.10.</p></td>
+            </tr>
+            <tr>
+              <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#domain" title="A domain of the subject property. Defined in The RDF Schema vocabulary (RDFS)">Domain</a>
               </th>
               <td>
@@ -4114,6 +4144,12 @@ td {
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
               <td><p>The name of a drawing package.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>Close to the volume of A/E/C Graphics Standard 2.2:2023 §2.2.4 (volume), an optional entry on the cover sheet for a contract with more than one volume of drawings.</p></td>
             </tr>
             <tr>
               <th>
