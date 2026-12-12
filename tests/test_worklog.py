@@ -16,9 +16,9 @@ import worklog_conflicts as wc  # noqa: E402
 
 ARCHIVE = ROOT / wc.WORKLOG
 FOLDER = ROOT / wc.WORKLOG_DIR
-FROZEN_SHA256 = "635b72e2eb2bcf1bfa4969272e8b533e906eb2f3d8e4fb69cc125d850253f60b"
+FROZEN_SHA256 = "a6599063d745c447b162fc640dab36d2d00e65db28852274873b12aa6a11498b"
 # The newest entry of the archive: anything above it, apart from the pointer, was added after the freeze.
-NEWEST_ARCHIVED = "## 2026-12-11 - The suite ORSD and the use-case ORSDs name each other"
+NEWEST_ARCHIVED = "## 2026-12-11 - Data checks: the data may not state anything about the suite's own terms"
 
 
 def added_entries(text: str) -> str:
