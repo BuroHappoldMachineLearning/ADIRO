@@ -116,52 +116,54 @@
 
 ## 4. Competency Questions
 
+Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-06 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. The questions on which drawings a material appears on answer CQ 1.2 (the origin drawing of an extracted element) in part. `Material` and `HazardClassification` are classes of this use case, not external ontology classes, so UC-06 does not answer CQ 5.2; how `depictsMaterial` relates to the linking property that CQ 5.2 needs is open ([#80](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/80)).
+
 ### CQ Group 1 — Material Discovery (validates FR 1, FR 2)
 
-|ID|Competency Question|
-|---|---|
-|CQ 1.1|What materials are depicted on drawing "GA-001"?|
-|CQ 1.2|On which drawings does the material named "Asbestos Insulating Board" appear?|
-|CQ 1.3|What distinct materials are mentioned across all drawings in project "X"?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 1.1|What materials are depicted on drawing "GA-001"?|—|
+|CQ 1.2|On which drawings does the material named "Asbestos Insulating Board" appear?|CQ 1.2 (in part)|
+|CQ 1.3|What distinct materials are mentioned across all drawings in project "X"?|—|
 
 ---
 
 ### CQ Group 2 — Symbol Search (validates FR 4)
 
-|ID|Competency Question|
-|---|---|
-|CQ 2.1|What material has the symbol "ACM"?|
-|CQ 2.2|On which drawings does the material with symbol "Pb" appear?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 2.1|What material has the symbol "ACM"?|—|
+|CQ 2.2|On which drawings does the material with symbol "Pb" appear?|CQ 1.2 (in part)|
 
 ---
 
 ### CQ Group 3 — Hazard Classification Filtering (validates FR 3)
 
-|ID|Competency Question|
-|---|---|
-|CQ 3.1|What materials are classified as "Asbestos-containing"?|
-|CQ 3.2|Does drawing "GA-001" contain any hazardous materials?|
-|CQ 3.3|What hazard classification categories are represented in project "X"?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 3.1|What materials are classified as "Asbestos-containing"?|—|
+|CQ 3.2|Does drawing "GA-001" contain any hazardous materials?|—|
+|CQ 3.3|What hazard classification categories are represented in project "X"?|—|
 
 ---
 
 ### CQ Group 4 — Cross-Drawing Aggregation (validates FR 5, FR 6)
 
-|ID|Competency Question|
-|---|---|
-|CQ 4.1|How many drawings in project "X" contain asbestos-containing materials?|
-|CQ 4.2|Which drawings in project "X" depict lead-based materials?|
-|CQ 4.3|For each hazardous material in project "X", how many drawings does it appear on?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 4.1|How many drawings in project "X" contain asbestos-containing materials?|—|
+|CQ 4.2|Which drawings in project "X" depict lead-based materials?|—|
+|CQ 4.3|For each hazardous material in project "X", how many drawings does it appear on?|—|
 
 ---
 
 ### CQ Group I — Integration / Multi-field Queries
 
-|ID|Competency Question|FRs exercised|
-|---|---|---|
-|CQ-I 1|What asbestos-containing materials appear on Structural discipline drawings in project "X"?|FR 2, FR 3, UC-01/FR 2, UC-01/FR 5|
-|CQ-I 2|Which drawings approved by "J. Smith" in project "X" contain hazardous materials?|FR 2, FR 3, UC-01/FR 2, UC-01/FR 4|
-|CQ-I 3|List all hazardous materials in project "X" with their drawing numbers, grouped by hazard classification.|FR 1, FR 2, FR 3, FR 5, UC-01/FR 1, UC-01/FR 2|
+|ID|Competency Question|FRs exercised|Suite ORSD CQ|
+|---|---|---|---|
+|CQ-I 1|What asbestos-containing materials appear on Structural discipline drawings in project "X"?|FR 2, FR 3, UC-01/FR 2, UC-01/FR 5|—|
+|CQ-I 2|Which drawings approved by "J. Smith" in project "X" contain hazardous materials?|FR 2, FR 3, UC-01/FR 2, UC-01/FR 4|—|
+|CQ-I 3|List all hazardous materials in project "X" with their drawing numbers, grouped by hazard classification.|FR 1, FR 2, FR 3, FR 5, UC-01/FR 1, UC-01/FR 2|—|
 
 ---
 

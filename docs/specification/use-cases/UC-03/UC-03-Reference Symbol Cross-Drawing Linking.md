@@ -298,7 +298,7 @@ Bidirectional reachability around a given Drawing or Layout.
 | ID | Competency Question | Validates | Suite ORSD CQ |
 |---|---|---|---|
 | CQ 5.1 | In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read? | UC-01/FR 9 (as UC-01 CQ 9.1) | — |
-| CQ 5.2 | Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration? | UC-01/FR 10 (as UC-01 CQ 10.1) | CQ 4.4 |
+| CQ 5.2 | Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration? | UC-01/FR 10 (as UC-01 CQ 10.1) | CQ 4.4 (in part) *(Amended in [Unreleased](#10-version-history).)* |
 | CQ 5.3 | For a given reference symbol: with what confidence was it detected, and in which box of which frame? | UC-01/FR 10 | CQ 3.1 |
 | CQ 5.4 | For the reference "1, 3/S601": what text was read for each printed number in it, and by which step? | UC-01/FR 11 (as UC-01 CQ 11.2) | — |
 | CQ 5.5 | Which pages of file "A101.pdf" were searched for reference symbols, or for printed drawing numbers, by a step that did not fail, and have none in the store? | UC-01/FR 11 (as UC-01 CQ 11.4) | — |
