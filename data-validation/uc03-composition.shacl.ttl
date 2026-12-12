@@ -74,7 +74,8 @@ dv:MentionTarget a sh:NodeShape ;
 # their lexical forms are equal once the white space around them is removed, whatever their datatype or language tag:
 # " 3" and "3" are the same number. Case and leading zeros are kept: "A" and "a", "03" and "3" are different numbers, since
 # a drawing may print both. There is one result per drawing and duplicated number, however many layouts share it, and the
-# message names the number.
+# message names the number. Each layoutIdentifier is read inside the branch that starts from $this, so an engine that
+# evaluates the branches on their own pairs only the layouts of this drawing, not every layout of the graph (#421).
 dv: sh:declare [ sh:prefix "admeta" ; sh:namespace "https://w3id.org/adiro/adiro_drawing_metadata#"^^xsd:anyURI ] .
 
 dv:LayoutNumbersUniqueWithinADrawing a sh:NodeShape ;
@@ -88,11 +89,11 @@ dv:LayoutNumbersUniqueWithinADrawing a sh:NodeShape ;
         sh:prefixes dv: ;
         sh:select """
             SELECT DISTINCT $this ?value WHERE {
-                { $this admeta:hasLayout ?a } UNION { $this admeta:contains ?a . ?a a admeta:Layout }
-                { $this admeta:hasLayout ?b } UNION { $this admeta:contains ?b . ?b a admeta:Layout }
+                { $this admeta:hasLayout ?a . ?a admeta:layoutIdentifier ?first }
+                UNION { $this admeta:contains ?a . ?a a admeta:Layout ; admeta:layoutIdentifier ?first }
+                { $this admeta:hasLayout ?b . ?b admeta:layoutIdentifier ?second }
+                UNION { $this admeta:contains ?b . ?b a admeta:Layout ; admeta:layoutIdentifier ?second }
                 FILTER (STR(?a) < STR(?b))
-                ?a admeta:layoutIdentifier ?first .
-                ?b admeta:layoutIdentifier ?second .
                 BIND (REPLACE(STR(?first), "^\\\\s+|\\\\s+$", "") AS ?value)
                 FILTER (?value = REPLACE(STR(?second), "^\\\\s+|\\\\s+$", ""))
             }

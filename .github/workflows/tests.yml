@@ -12,6 +12,9 @@ on:
 permissions:
   contents: read
 
+env:
+  JENA_VERSION: "5.6.0"  # scripts/validate_data.py's JENA_VERSION; tests/test_data_validation_engines.py keeps them equal
+
 jobs:
   tests:
     # Not on a merge commit the worklog bot pushed (#316): it ran this check on that exact tree before pushing, and
@@ -28,6 +31,21 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0   # some tests read the history: a released changelog section is compared with its tag
+
+      - name: Set up Java (Temurin 17)
+        # The data checks run in Apache Jena by default, and tests/test_data_validation_engines.py compares it with pyshacl
+        # on every graph the tests check (#421). A JDK: the comparison runs Jena through Java's source launcher.
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Apache Jena
+        # scripts/validate_data.py downloads the pinned Jena into .tools/jena/ when it is missing (#421).
+        uses: actions/cache@v4
+        with:
+          path: .tools/jena
+          key: jena-${{ env.JENA_VERSION }}
 
       - name: Install uv
         uses: astral-sh/setup-uv@v4

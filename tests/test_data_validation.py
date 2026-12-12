@@ -475,19 +475,20 @@ def test_the_cli_reports_the_cases_of_the_issue(tmp_path, capsys):
 
 
 # --- the value of a type assertion is a class of the suite (#377) -----------------------------------------------------
-# The field kind that promotes to rdf:type is added by #382 (DetectedType); until it is in src/, the test graphs declare it
-# themselves. The shape finds a type assertion by its mapping to rdf:type, not by the kind's name.
-TYPE_FIELD = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+# The field kind that promotes to rdf:type, DetectedType, is declared by adiro_provenance (#382); the test graphs do not
+# repeat it, since the data may not state anything about a term of the suite (#420). The shape finds a type assertion by
+# its mapping to rdf:type, not by the kind's name.
+TYPE_PREFIXES = """@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
-adprov:DetectedType a adprov:AssertionKind ; adprov:mapsToProperty rdf:type .
 """
+TYPE_FIELD = TYPE_PREFIXES + "adprov:DetectedType a adprov:AssertionKind ; adprov:mapsToProperty rdf:type .\n"
 NOT_A_CLASS = "The value of a type assertion is a class declared in the current ADIRO modules: {} is not."
 A_LITERAL = "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {} is a literal."
 DEPRECATED = "The value of a type assertion, {}, is a deprecated class: use {}."
 
 
 def type_assertion(value, node=":t", extra=""):
-    return TYPE_FIELD + f"{node} a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity {value} {extra}.\n"
+    return TYPE_PREFIXES + f"{node} a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity {value} {extra}.\n"
 
 
 def test_a_type_assertion_whose_value_is_a_class_of_the_suite_conforms():
@@ -520,11 +521,12 @@ def test_a_class_the_data_declares_outside_the_suite_is_not_a_class_of_the_suite
 def test_the_data_cannot_declare_a_class_of_the_suite(value, iri):
     # data exported from a store that also holds an older copy of the ontology declares classes of its own
     declared = type_assertion(value) + f"{value} a owl:Class .\n"
-    assert [r["message"] for r in check_assertions(declared)] == [NOT_A_CLASS.format(iri)]
+    assert [r["message"] for r in check_assertions(declared)] == [
+        NOT_A_CLASS.format(iri), f"{vd.LEFT_OUT}: 1 statement, with rdf:type."]
 
 
 def test_a_type_assertion_with_a_literal_value_is_reported():
-    literal = TYPE_FIELD + ':t a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "ReferenceSymbol" .\n'
+    literal = TYPE_PREFIXES + ':t a adprov:Assertion ; adprov:assertedAbout :det42 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "ReferenceSymbol" .\n'
     results = check_assertions(literal)
     assert [(r["severity"], r["message"]) for r in results] == [("Violation", A_LITERAL.format("ReferenceSymbol"))]
 
@@ -536,7 +538,7 @@ def test_a_rejected_type_assertion_is_not_checked():
             " adprov:hasValueEntity adsym:ReferenceSymbol ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer ;"
             " adprov:supersedes :bad .\n")
     assert check_assertions(data) == []
-    literal = TYPE_FIELD + ':t a adprov:Assertion ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "x" ; adprov:hasAcceptance adprov:Rejected .\n'
+    literal = TYPE_PREFIXES + ':t a adprov:Assertion ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasLiteralValue "x" ; adprov:hasAcceptance adprov:Rejected .\n'
     assert check_assertions(literal) == []
 
 
@@ -586,10 +588,181 @@ def test_a_field_kind_declared_in_the_modules_is_found(monkeypatch):
 def test_without_the_modules_every_type_assertion_is_reported():
     # why the modules must be loaded with the data (docs/contribute/data-validation.md): no class is declared without them
     from pyshacl import validate as shacl_validate
-    data = Graph().parse(data=PREFIXES + APROV + type_assertion("adsym:ReferenceSymbol"), format="turtle")
+    # only the kind's mapping is given (as adiro_provenance would give it), so the assertion is read as a type assertion
+    data = Graph().parse(data=PREFIXES + APROV + TYPE_FIELD + type_assertion("adsym:ReferenceSymbol"), format="turtle")
     conforms, _, text = shacl_validate(data, shacl_graph=vd.load_shapes(ROOT), inference="none")
     assert not conforms
     assert NOT_A_CLASS.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol") in text
+
+
+# --- the data may not state anything about a term of the suite (#420) ---------------------------------------------------
+# Each statement below, about a term of the suite, changes a result once merged with the modules: `before` runs the checks
+# with nothing left out of the data (the filter of #377 left out only owl:Class declarations, which none of these makes),
+# `after` runs them as validate_data.py does. After, the statement changes nothing and is reported as left out.
+SUITE = TYPE_PREFIXES + """@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+"""
+AUTHOR = "A drawing has at least one recorded author."
+
+
+def before_and_after(body, monkeypatch, checks=None):
+    """(the results with nothing left out, the results of validate_data.py without the left-out reports, those reports)."""
+    def run():
+        data = Graph().parse(data=PREFIXES + APROV + SUITE + body, format="turtle")
+        return [(r["severity"], r["message"]) for r in vd.validate(data, ROOT, checks=checks)]
+    after = run()
+    with monkeypatch.context() as m:
+        m.setattr(vd, "without_suite_statements", lambda data: (data, []))
+        before = run()
+    left_out = [r for r in after if r[1].startswith(vd.LEFT_OUT)]
+    return before, [r for r in after if r not in left_out], left_out
+
+
+def test_a_field_kind_the_data_maps_to_another_property_is_not_read(monkeypatch):
+    # a title-block field kind mapped to rdf:type by the data would make its assertion a type assertion, with :acme as a class
+    data = ("admeta:DrawingTitleField adprov:mapsToProperty rdf:type .\n"
+            ":a a adprov:Assertion ; adprov:assertedAbout :d1 ; adprov:hasAssertionKind admeta:DrawingTitleField ; adprov:hasValueEntity :acme .\n")
+    before, after, left_out = before_and_after(data, monkeypatch)
+    assert before == [("Violation", NOT_A_CLASS.format("https://ex.org/d#acme"))]
+    assert after == []
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with adprov:mapsToProperty.")]
+
+
+SUPERCLASS = "admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference .\n:tb a admeta:Titleblock .\n"
+ONE_MENTION = "An inline layout and drawing reference contains exactly one drawing identifier mention."
+
+
+def test_a_superclass_the_data_gives_a_class_of_the_suite_is_not_read(monkeypatch):
+    # a title block made an inline reference by the data would be checked for drawing and layout identifiers
+    before, after, left_out = before_and_after(SUPERCLASS, monkeypatch)
+    assert ("Violation", ONE_MENTION) in before
+    assert after == []
+    assert [m for _, m in left_out] == [f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."]
+
+
+@pytest.mark.parametrize("checks", ["1.0.0", "2.0.0"])
+def test_a_pinned_release_up_to_2_0_0_keeps_the_filter_it_was_released_with(monkeypatch, checks):
+    # a pinned release keeps giving its released results: 1.0.0 and 2.0.0 leave out only the owl:Class declarations of
+    # ADIRO IRIs, so the superclass the data gives is read, as it was, and nothing is reported as left out
+    before, after, left_out = before_and_after(SUPERCLASS, monkeypatch, checks)
+    assert after == before and left_out == []
+    if checks == "2.0.0":  # 1.0.0 has no shape on inline references
+        assert ("Violation", ONE_MENTION) in after
+    declared = Graph().parse(data=PREFIXES + "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+                             "adsym:Misspelt a owl:Class .\n", format="turtle")
+    assert len(vd.without_adiro_class_declarations(declared)[0]) == 0
+
+
+def test_which_filter_a_release_uses_is_decided_by_comparing_versions():
+    # every release after 2.0.0 leaves out every statement about an ADIRO IRI, with no list of versions to keep up to date
+    assert vd.leaves_out_every_suite_statement(None)
+    for version in ("2.0.1", "2.1.0", "2.10.0", "3.0.0", "10.0.0"):
+        assert vd.leaves_out_every_suite_statement(version), version
+    for version in ("1.0.0", "1.9.9", "2.0.0"):
+        assert not vd.leaves_out_every_suite_statement(version), version
+
+
+def test_a_release_after_2_0_0_uses_the_new_filter(tmp_path, monkeypatch):
+    # a release of the checks after 2.0.0, simulated as a copy of 2.0.0 under a later version number
+    import shutil
+    root = tmp_path / "repo"
+    shutil.copytree(ROOT / vd.CHECKS_DIR / "2.0.0", root / vd.CHECKS_DIR / "3.0.0")
+    shutil.copytree(ROOT / "versions", root / "versions", ignore=shutil.ignore_patterns("checks"), dirs_exist_ok=True)
+    data = Graph().parse(data=PREFIXES + "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" + SUPERCLASS,
+                         format="turtle")
+    results = vd.validate(data, root, checks="3.0.0")
+    assert [(r["severity"], r["message"]) for r in results] == [
+        ("Warning", f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf.")]
+
+
+def test_the_data_cannot_deprecate_a_term_of_the_suite(monkeypatch):
+    data = ("adsym:ReferenceSymbol owl:deprecated true ; dcterms:isReplacedBy adsym:StandaloneDrawingReference .\n"
+            + type_assertion("adsym:ReferenceSymbol"))
+    before, after, left_out = before_and_after(data, monkeypatch)
+    assert before == [("Warning", DEPRECATED.format("https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol",
+                                                    "https://w3id.org/adiro/adiro_drawing_symbology#StandaloneDrawingReference"))]
+    assert after == []
+    # two statements about one term are one warning that names both predicates
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 2 statements, with dcterms:isReplacedBy, owl:deprecated.")]
+
+
+def test_the_data_cannot_name_another_replacement_of_a_deprecated_term(monkeypatch):
+    # the module records the replacement; the data's would be a second one, named in a second warning
+    data = "admeta:DrawingIdentifierMention dcterms:isReplacedBy adsym:ReferenceSymbol .\n" + type_assertion("admeta:DrawingIdentifierMention")
+    module = ("Warning", DEPRECATED.format("https://w3id.org/adiro/adiro_drawing_metadata#DrawingIdentifierMention",
+                                           "https://w3id.org/adiro/adiro_drawing_symbology#DrawingIdentifierMention"))
+    before, after, left_out = before_and_after(data, monkeypatch)
+    assert module in before and len(before) == 2
+    assert after == [module]
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with dcterms:isReplacedBy.")]
+
+
+def test_an_iri_the_data_mints_under_the_suite_namespace_is_left_out_too(monkeypatch):
+    # the namespace belongs to the suite: a drawing given an IRI under it is not checked, and is reported as left out
+    data = "<https://w3id.org/adiro/my-project#d1> a admeta:DrawingSheet .\n"
+    before, after, left_out = before_and_after(data, monkeypatch)
+    assert before == [("Warning", AUTHOR)]
+    assert after == []
+    assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with rdf:type.")]
+    # data that passed can fail: the layouts of a drawing named under the namespace are gone, so a layout target of it is
+    # no longer a layout of the drawing the reference names
+    edges = """:ref a adsym:InlineLayoutDrawingReference ; admeta:contains :dn , :l3 ; adsym:referencesLayout :S601-3 .
+:dn a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet <https://w3id.org/adiro/my-project#S601> .
+:l3 a adsym:LayoutIdentifierMention . <https://w3id.org/adiro/my-project#S601> admeta:hasLayout :S601-3 .
+"""
+    before, after, _ = before_and_after(edges, monkeypatch)
+    assert [m for s, m in before if s == "Violation"] == []
+    assert [m for s, m in after if s == "Violation"] == [WRONG_DRAWING_EDGE]
+
+
+def test_an_iri_outside_the_suite_namespace_is_kept():
+    # only IRIs under https://w3id.org/adiro/ (with its slash) belong to the suite; a term of the suite as an object is data
+    # only https:// is the suite's namespace: an http://w3id.org/adiro/ IRI is the data's and is kept
+    for subject in ("<https://w3id.org/adiro-data/d1>", "<https://w3id.org/adirox/d1>", ":d1", "[]",
+                    "<http://w3id.org/adiro/my-project#d1>"):
+        assert [(r["severity"], r["message"]) for r in check(f"{subject} a admeta:DrawingSheet .\n")] == [("Warning", AUTHOR)]
+
+
+def test_the_repository_data_fixtures_mint_no_iri_under_the_suite_namespace():
+    # the data the repository ships follows its own rule: nothing of it would be left out of the data checks
+    for fixture in sorted((ROOT / "tests" / "fixtures" / "reasoning").glob("*.ttl")):
+        assert vd.without_suite_statements(Graph().parse(str(fixture), format="turtle"))[1] == [], fixture.name
+
+
+def test_a_triple_left_out_is_reported_on_its_subject_with_its_predicate_and_never_fails_a_run(tmp_path, capsys):
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + SUITE + "admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference .\n"
+                    ":tb a admeta:Titleblock .\n", encoding="utf-8")
+    graph = Graph().parse(str(data), format="turtle")
+    [result] = vd.validate(graph, ROOT)
+    assert result == {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock",
+                      "path": "", "shape": "", "value": "", "component": "",
+                      "message": f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."}
+    assert vd.main([str(data)]) == 0
+    out = capsys.readouterr().out
+    assert f"[Warning] https://w3id.org/adiro/adiro_drawing_metadata#Titleblock: {vd.LEFT_OUT}" in out
+    assert "1 triple(s) of the data about 1 subject(s) under the suite's namespace (https://w3id.org/adiro/) were left out" in out
+
+
+def test_what_is_left_out_is_one_warning_per_subject_listing_every_predicate(tmp_path, capsys):
+    # data copied from a store that holds the ontology says many things of each term: one warning per term, not per triple
+    data = tmp_path / "d.ttl"
+    data.write_text(PREFIXES + SUITE + """admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference ;
+    rdfs:label "Titleblock" ; rdfs:comment "one" , "two" ; <https://ex.org/vocab#note> "x" .
+adsym:ReferenceSymbol owl:deprecated true .
+""", encoding="utf-8")
+    results = vd.validate(Graph().parse(str(data), format="turtle"), ROOT)
+    assert results == [
+        {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock", "path": "", "shape": "",
+         "value": "", "component": "", "message": f"{vd.LEFT_OUT}: 5 statements, with <https://ex.org/vocab#note>, rdfs:comment, rdfs:label, rdfs:subClassOf."},
+        {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol", "path": "", "shape": "",
+         "value": "", "component": "", "message": f"{vd.LEFT_OUT}: 1 statement, with owl:deprecated."},
+    ]
+    assert vd.main([str(data)]) == 0
+    out = capsys.readouterr().out
+    assert ("6 triple(s) of the data about 2 subject(s) under the suite's namespace (https://w3id.org/adiro/) were left out"
+            " before the checks ran (warnings above).") in out
+    assert "2 result(s), 0 violation(s)" in out
 
 
 def messages_of(body):

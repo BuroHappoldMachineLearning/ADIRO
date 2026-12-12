@@ -15,10 +15,10 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 **Current status.**
 
 - **7 use cases** are defined, covering search, linking, comparison, aggregation and measurement.
-- **UC-01 and UC-03** have reviewed ORSDs, implemented in the suite. Their competency questions on where a value came from
-  and how it was reviewed, and some of the others, have recorded SPARQL queries, each run by a test on small data written
-  for it (a closed-world rule is a data check instead); the other questions are stated in each ORSD without a recorded query
-  yet. The UC-01 queries are released with the data-validation shapes as [the checks](../../contribute/data-validation.md). UC-03's three open issues are
+- **UC-01 and UC-03** have reviewed ORSDs, implemented in the suite. Every UC-03 competency question has a recorded SPARQL
+  query, and so do the UC-01 questions on where a value came from and how it was reviewed and some of its others, each run by
+  a test on small data written for it (a closed-world rule is a data check instead); the other UC-01 questions are stated in
+  its ORSD without a recorded query yet. The UC-01 queries are released with the data-validation shapes as [the checks](../../contribute/data-validation.md). UC-03's three open issues are
   deferred ([#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36), [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37), [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38)).
 - **UC-06 and UC-07** have draft ORSDs, not yet aligned with the current ontology.
 - **UC-02, UC-04 and UC-05** have no ORSD yet.
@@ -36,7 +36,7 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 | **Actor**       | Engineer                                                                                                  |
 | **Goal**        | Search drawings based on titleblock information                                                          |
 | **Description** | As an engineer, I want to search easily a number of drawings based on the information in the titleblock. |
-| **ORSD Status** | ✅ [Completed (v0.33)](<UC-01/UC-01-Titleblock-Based Drawing Search.md>) |
+| **ORSD Status** | ✅ [Completed (v0.34)](<UC-01/UC-01-Titleblock-Based Drawing Search.md>) |
 | **In plain words** | [UC-01 in plain words](UC-01/uc01-in-plain-words.md): the use case for a reader new to ontologies, with an annotated example |
 
 ### UC-02: Facade Performance Lines
@@ -55,7 +55,7 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 | **Actor**       | Designer                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
 | **Goal**        | Navigate across sheets via reference symbols                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | **Description** | As a designer, I want to understand how a certain building element or parts are designed, so I want to find all the drawings that are connected to a drawing. In engineering drawings, there are typically Reference Symbols such as Detail Markers, Section Markers, and Elevation Markers. By recognising these Reference Symbols, we can automatically match and link the Sections, Details, and Elevations they reference -- enabling navigation across sheets and even across drawing sets. |
-| **ORSD Status** | ✅ [Semantic extension (v0.19)](<UC-03/UC-03-Reference Symbol Cross-Drawing Linking.md>) — geometry and navigation cases deferred |
+| **ORSD Status** | ✅ [Semantic extension (v0.20)](<UC-03/UC-03-Reference Symbol Cross-Drawing Linking.md>) — geometry and navigation cases deferred |
 | **In plain words** | [UC-03 in plain words](UC-03/uc03-in-plain-words.md): the use case for a reader new to ontologies, with an annotated example |
 
 ### UC-04: Element Similarity Search
@@ -92,7 +92,7 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 | **Actor** | Engineer |
 | **Goal** | Measure all walls facing a specific cardinal direction in a plan drawing |
 | **Description** | As an engineer, I want to measure all walls that are facing north or east in a plan drawing. |
-| **ORSD Status** | ⚠️ [Draft (v0.3)](<UC-07/UC-07 Wall Orientation Identification & Measurement in Plan Drawings.md>) — not yet aligned with the current ontology |
+| **ORSD Status** | ⚠️ [Draft (v0.4)](<UC-07/UC-07 Wall Orientation Identification & Measurement in Plan Drawings.md>) — not yet aligned with the current ontology |
 
 ---
 
@@ -130,7 +130,7 @@ Following the LOT pipeline (`Use Case → Information Needs → Functional Requi
 
 | Milestone | UC-01 | UC-03 |
 |---|:---:|:---:|
-| ORSD (Use Case → CQs) | ✅ v0.33 | ✅ v0.19 |
+| ORSD (Use Case → CQs) | ✅ v0.34 | ✅ v0.20 |
 | OWL Terms Specification | ✅ | ✅ |
 | ORSD Review & Alignment | ✅ | ✅ (3 open issues) |
 | T-Box Implementation (.owl/.ttl) | ✅ | ✅ |
@@ -139,7 +139,7 @@ Following the LOT pipeline (`Use Case → Information Needs → Functional Requi
 
 The T-Box (schema-level ontology) of UC-01 and UC-03 is in place, and the competency questions that have a recorded query are
 answered by it on small data written for that question (`tests/test_uc01_competency_queries.py`,
-`tests/test_uc03_competency_queries.py`). The others have no recorded query yet.
+`tests/test_uc03_competency_queries.py`). The other UC-01 questions have no recorded query yet.
 The next phase is **validation on representative data**, a curated A-Box ([#22](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/22)):
 
 **Step 1 — A-Box Test Data Creation**

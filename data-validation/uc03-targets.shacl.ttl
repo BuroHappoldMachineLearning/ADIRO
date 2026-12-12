@@ -33,7 +33,7 @@ dv:OneDrawingTargetInForce a sh:NodeShape ;
         sh:message "A drawing identifier mention has at most one accepted ReferencedDrawingField assertion in force: supersede or reject the other." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?other WHERE {
+            SELECT DISTINCT $this ?other WHERE {
                 $this (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
                       adprov:assertedAbout ?mention ; adprov:hasValueEntity ?drawing .
                 ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedDrawingField ; adprov:hasAcceptance adprov:Accepted ;
@@ -57,7 +57,7 @@ dv:LayoutTargetAssertionOnTheNamedDrawing a sh:NodeShape ;
         sh:message "An accepted ReferencedLayoutField assertion in force targets a Layout of the drawing the reference's drawing number is accepted as naming." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?layout ?drawing WHERE {
+            SELECT DISTINCT $this ?layout ?drawing WHERE {
                 $this (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; adprov:hasAcceptance adprov:Accepted ;
                       adprov:assertedAbout ?reference ; adprov:hasValueEntity ?layout .
                 FILTER NOT EXISTS { ?newer adprov:supersedes+ $this ; adprov:hasAcceptance adprov:Accepted }
@@ -81,7 +81,7 @@ dv:LayoutTargetOnTheNamedDrawing a sh:NodeShape ;
         sh:message "A reference's referencesLayout target is a Layout of the drawing its drawing number denotes." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?layout ?drawing WHERE {
+            SELECT DISTINCT $this ?layout ?drawing WHERE {
                 $this adsym:referencesLayout|adsym:inlineReferencesLayout|admeta:inlineReferencesLayout ?layout .
                 $this admeta:contains? ?mention .
                 ?mention adsym:denotesDrawingSheet|admeta:denotesDrawingSheet ?drawing .
@@ -102,7 +102,7 @@ dv:LayoutTargetSupersedesTheSameNumber a sh:NodeShape ;
         sh:message "A ReferencedLayoutField assertion supersedes only one read from the same printed layout number (hasSource)." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?other WHERE {
+            SELECT DISTINCT $this ?other WHERE {
                 $this adprov:supersedes ?other ; (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; (adprov:hasSource|adprov:assertedBy) ?number .
                 ?other (adprov:hasAssertionKind|adprov:assertsFieldKind) adsym:ReferencedLayoutField ; (adprov:hasSource|adprov:assertedBy) ?otherNumber .
                 FILTER (?number != ?otherNumber)

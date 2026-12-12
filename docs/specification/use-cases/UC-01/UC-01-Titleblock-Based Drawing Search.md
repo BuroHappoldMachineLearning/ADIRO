@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.33 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.34 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -289,28 +289,28 @@ Each FR describes one representational capability the ontology must have, in imp
 
 ## 4. Competency Questions
 
-CQs are grouped by the FR they validate. Each must be translatable directly into a SPARQL query against the term inventory above.
+CQs are grouped by the FR they validate. Each must be translatable directly into a SPARQL query against the term inventory above. Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-01 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. A question that reads a value printed in the title block answers CQ 1.1 (which descriptive elements were extracted from it) in part; one that reads only how a drawing is filed (`belongsToProject`, `belongsToPackage`) or how its layouts are classified does not. The questions on how a value was produced answer CQ 3.1 and CQ 4.4 in part, since each asks about one field of one drawing. CQ 2.3 (inconsistencies) is answered in part by the questions that compare a title block with how its drawing is filed, and by the closed-world checks, which report a value a drawing should have and lacks: CQ 1.5 and CQ 1.6 (the scale) and CQ 4.4 (the author). CQ 3.5 and CQ 4.5 are plain queries, not checks, and answer none. UC-01 answers none of CQG 5. *(Amended in [v0.34](#9-version-history).)*
 
 ### CQ Group 1 — Drawing Identity (validates FR 1)
 
-| ID     | Competency Question                                              |
-| ------ | ---------------------------------------------------------------- |
-| CQ 1.1 | What drawings have a drawing number beginning with "ST-"?  |
-| CQ 1.2 | What is the title of the drawing with drawing number "ST-101"?     |
-| CQ 1.3 | What drawings are drawn at scale 1:50? (Only drawings with a drawing-level scale are returned; a drawing whose only scale is in its single layout's caption is not.) |
-| CQ 1.4 | What scale applies to this layout: its own, or otherwise its drawing's? |
-| CQ 1.5 | Which drawings state no scale at all? |
-| CQ 1.6 | Which layouts have no scale of their own and sit on a drawing with no scale, so that their scale cannot be determined? |
-| CQ 1.7 | Which layouts are drawn at a different scale from their drawing? |
+| ID     | Competency Question                                              | Suite ORSD CQ |
+| ------ | ---------------------------------------------------------------- | --- |
+| CQ 1.1 | What drawings have a drawing number beginning with "ST-"?  | CQ 1.1 (in part) |
+| CQ 1.2 | What is the title of the drawing with drawing number "ST-101"?     | CQ 1.1 (in part) |
+| CQ 1.3 | What drawings are drawn at scale 1:50? (Only drawings with a drawing-level scale are returned; a drawing whose only scale is in its single layout's caption is not.) | CQ 1.1 (in part) |
+| CQ 1.4 | What scale applies to this layout: its own, or otherwise its drawing's? | — |
+| CQ 1.5 | Which drawings state no scale at all? | CQ 2.3 (in part) |
+| CQ 1.6 | Which layouts have no scale of their own and sit on a drawing with no scale, so that their scale cannot be determined? | CQ 2.3 (in part) |
+| CQ 1.7 | Which layouts are drawn at a different scale from their drawing? | — |
 
 ### CQ Group 2 — Project Membership (validates FR 2)
 
-| ID     | Competency Question                                                 |
-| ------ | ------------------------------------------------------------------- |
-| CQ 2.1 | What drawings belong to project "HS 2-N 400"?                 |
-| CQ 2.2 | How many drawings are currently registered under project "X"? |
-| CQ 2.3 | Which project does the title block of drawing "ST-101" name? *(Added in [v0.8](#9-version-history).)* |
-| CQ 2.4 | Which drawings are filed under a project other than the one their title block names? *(Added in [v0.8](#9-version-history).)* |
+| ID     | Competency Question                                                 | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------------- | --- |
+| CQ 2.1 | What drawings belong to project "HS 2-N 400"?                 | — |
+| CQ 2.2 | How many drawings are currently registered under project "X"? | — |
+| CQ 2.3 | Which project does the title block of drawing "ST-101" name? *(Added in [v0.8](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 2.4 | Which drawings are filed under a project other than the one their title block names? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
 
 CQ 2.4 as a query (`assertsProject` is the title block's claim, `belongsToProject` the filing):
 
@@ -329,14 +329,14 @@ SELECT ?drawing ?named ?filed WHERE {
 
 ### CQ Group 3 — Revision History (validates FR 3)
 
-| ID     | Competency Question                                                                         |
-| ------ | ------------------------------------------------------------------------------------------- |
-| CQ 3.1 | What is the latest revision code of the drawing with drawing number "ST-101"?                 |
-| CQ 3.2 | What drawings were issued after 1 January 2024?                                               |
-| CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        |
-| CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* |
-| CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* |
-| CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* |
+| ID     | Competency Question                                                                         | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------------------------------------- | --- |
+| CQ 3.1 | What is the latest revision code of the drawing with drawing number "ST-101"?                 | CQ 1.1 (in part) |
+| CQ 3.2 | What drawings were issued after 1 January 2024?                                               | CQ 1.1 (in part) |
+| CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        | CQ 1.1 (in part) |
+| CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* | — |
+| CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
+| CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
 
 CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and ADIRO records no order of the revisions from which the current one could be picked. A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
 
@@ -379,14 +379,14 @@ CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of ki
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
-| ID     | Competency Question                                          |
-| ------ | ------------------------------------------------------------ |
-| CQ 4.1 | What drawings were authored by "J. Smith"?                     |
-| CQ 4.2 | What drawings were checked by "A. Chen"?                       |
-| CQ 4.3 | For drawing "ST-101 Rev C", who was the approving authority?   |
-| CQ 4.4 | Which drawings have no recorded author, neither their own nor a revision's? *(Added in [v0.8](#9-version-history).)* |
-| CQ 4.5 | Which drawings have no recorded checker, or no recorded approver? *(Added in [v0.8](#9-version-history).)* |
-| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history), [v0.28](#9-version-history) and [v0.29](#9-version-history).)* |
+| ID     | Competency Question                                          | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------ | --- |
+| CQ 4.1 | What drawings were authored by "J. Smith"?                     | CQ 1.1 (in part) |
+| CQ 4.2 | What drawings were checked by "A. Chen"?                       | CQ 1.1 (in part) |
+| CQ 4.3 | For drawing "ST-101 Rev C", who was the approving authority?   | CQ 1.1 (in part) |
+| CQ 4.4 | Which drawings have no recorded author, neither their own nor a revision's? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
+| CQ 4.5 | Which drawings have no recorded checker, or no recorded approver? *(Added in [v0.8](#9-version-history).)* | — |
+| CQ 4.6 | For each drawing with no recorded author, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.10](#9-version-history), amended in [v0.13](#9-version-history), [v0.18](#9-version-history), [v0.28](#9-version-history) and [v0.29](#9-version-history).)* | — |
 
 CQ 3.4 and CQ 4.4 as queries (CQ 4.5 is the same pattern with `isCheckedBy` or `isApprovedBy` alone, without the path through the revisions, which is for the author only):
 
@@ -452,33 +452,33 @@ The query reads the assertions about the drawing and about each of its revisions
 
 ### CQ Group 5 — Discipline (validates FR 5)
 
-| ID     | Competency Question                                                                 |
-| ------ | ----------------------------------------------------------------------------------- |
-| CQ 5.1 | What drawings contain at least one Layout classified under the `Structural` discipline? |
-| CQ 5.2 | What disciplines are represented across the Layouts of project "X"?                 |
+| ID     | Competency Question                                                                 | Suite ORSD CQ |
+| ------ | ----------------------------------------------------------------------------------- | --- |
+| CQ 5.1 | What drawings contain at least one Layout classified under the `Structural` discipline? | — |
+| CQ 5.2 | What disciplines are represented across the Layouts of project "X"?                 | — |
 
 ### CQ Group 6 — Layout Content Type (validates FR 6)
 
-| ID     | Competency Question                                                          |
-| ------ | ---------------------------------------------------------------------------- |
-| CQ 6.1 | What drawings contain a Layout of content type `Section`?                       |
-| CQ 6.2 | What content types are used across the Layouts of project "X"?               |
+| ID     | Competency Question                                                          | Suite ORSD CQ |
+| ------ | ---------------------------------------------------------------------------- | --- |
+| CQ 6.1 | What drawings contain a Layout of content type `Section`?                       | — |
+| CQ 6.2 | What content types are used across the Layouts of project "X"?               | — |
 
 ### CQ Group 7 — Issue Status (validates FR 7)
 
-| ID     | Competency Question                                                                                     |
-| ------ | ------------------------------------------------------------------------------------------------------- |
-| CQ 7.1 | What drawings currently carry the status "Issued for Construction"?                                       |
-| CQ 7.2 | Which drawings changed from status "Issued for Review" to "Approved for Construction" across revisions?   |
+| ID     | Competency Question                                                                                     | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------------------------------------------------- | --- |
+| CQ 7.1 | What drawings currently carry the status "Issued for Construction"?                                       | CQ 1.1 (in part) |
+| CQ 7.2 | Which drawings changed from status "Issued for Review" to "Approved for Construction" across revisions?   | CQ 1.1 (in part) |
 
 ### CQ Group 8 — Package Grouping (validates FR 8)
 
-| ID     | Competency Question                                                              |
-| ------ | -------------------------------------------------------------------------------- |
-| CQ 8.1 | What drawings belong to package "Volume 3"?                                        |
-| CQ 8.2 | Which drawings in package "Volume 3" still have status "Issued for Comment"?       |
-| CQ 8.3 | Which package does the title block of drawing "ST-101" name, if it names one? *(Added in [v0.8](#9-version-history).)* |
-| CQ 8.4 | Which drawings are filed in a package other than the one their title block names? *(Added in [v0.8](#9-version-history).)* |
+| ID     | Competency Question                                                              | Suite ORSD CQ |
+| ------ | -------------------------------------------------------------------------------- | --- |
+| CQ 8.1 | What drawings belong to package "Volume 3"?                                        | — |
+| CQ 8.2 | Which drawings in package "Volume 3" still have status "Issued for Comment"?       | CQ 1.1 (in part) |
+| CQ 8.3 | Which package does the title block of drawing "ST-101" name, if it names one? *(Added in [v0.8](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 8.4 | Which drawings are filed in a package other than the one their title block names? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
 
 CQ 8.4 as a query (a title block that names no package is not compared):
 
@@ -497,13 +497,13 @@ SELECT ?drawing ?named ?filed WHERE {
 
 ### CQ Group 9 — Source File and Page (validates FR 9)
 
-| ID     | Competency Question                                                                  |
-| ------ | ------------------------------------------------------------------------------------ |
-| CQ 9.1 | In which file, and on which page, is drawing "ST-101" stored? *(Added in [v0.9](#9-version-history).)* |
-| CQ 9.2 | Which drawings are in file "A101-ground-floor.pdf"? *(Added in [v0.9](#9-version-history).)* |
-| CQ 9.3 | Which files hold more than one drawing? *(Added in [v0.9](#9-version-history).)* |
-| CQ 9.4 | Which drawings are in files last modified after 1 January 2026? *(Added in [v0.9](#9-version-history).)* |
-| CQ 9.5 | Where was the file that drawing "ST-101" is stored in obtained from, including when that file was made from another file? *(Added in [v0.15](#9-version-history).)* |
+| ID     | Competency Question                                                                  | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------------------------------ | --- |
+| CQ 9.1 | In which file, and on which page, is drawing "ST-101" stored? *(Added in [v0.9](#9-version-history).)* | — |
+| CQ 9.2 | Which drawings are in file "A101-ground-floor.pdf"? *(Added in [v0.9](#9-version-history).)* | — |
+| CQ 9.3 | Which files hold more than one drawing? *(Added in [v0.9](#9-version-history).)* | — |
+| CQ 9.4 | Which drawings are in files last modified after 1 January 2026? *(Added in [v0.9](#9-version-history).)* | — |
+| CQ 9.5 | Where was the file that drawing "ST-101" is stored in obtained from, including when that file was made from another file? *(Added in [v0.15](#9-version-history).)* | — |
 
 CQ 9.1, CQ 9.3 and CQ 9.5 as queries:
 
@@ -551,14 +551,14 @@ SELECT ?file ?origin ?sourceLocation ?sourcePage WHERE {
 
 ### CQ Group 10 — How a Value Was Produced (validates FR 10)
 
-| ID      | Competency Question |
-| ------- | ------------------- |
-| CQ 10.1 | For the title of drawing "ST-101": which run produced each value recorded for it, when the run started, which step, which model or person, and with which configuration? *(Added in [v0.17](#9-version-history).)* |
-| CQ 10.2 | Which versions of the ADIRO ontologies did each extraction run use, and when did it start? *(Added in [v0.17](#9-version-history).)* |
-| CQ 10.3 | For the title of drawing "ST-101": which assertions were made, by which model or person, when, and how was each reviewed (pending, accepted, rejected, superseded by a correction)? *(Added in [v0.18](#9-version-history).)* |
-| CQ 10.4 | For the title of drawing "ST-101": what image did the step that read each value see: at which resolution, which region of the page, and where is the image kept, if it is? *(Added in [v0.19](#9-version-history).)* |
-| CQ 10.5 | Which runs were interrupted or are still running (no end recorded), when was their last recorded work, and which run continued them? *(Added in [v0.25](#9-version-history).)* |
-| CQ 10.6 | Which runs make up each extraction job, with each run's start, its end or last recorded work, whether it completed, and which run it continues? *(Added in [v0.25](#9-version-history).)* |
+| ID      | Competency Question | Suite ORSD CQ |
+| ------- | ------------------- | --- |
+| CQ 10.1 | For the title of drawing "ST-101": which run produced each value recorded for it, when the run started, which step, which model or person, and with which configuration? *(Added in [v0.17](#9-version-history).)* | CQ 4.4 (in part) |
+| CQ 10.2 | Which versions of the ADIRO ontologies did each extraction run use, and when did it start? *(Added in [v0.17](#9-version-history).)* | — |
+| CQ 10.3 | For the title of drawing "ST-101": which assertions were made, by which model or person, when, and how was each reviewed (pending, accepted, rejected, superseded by a correction)? *(Added in [v0.18](#9-version-history).)* | CQ 4.4 (in part) |
+| CQ 10.4 | For the title of drawing "ST-101": what image did the step that read each value see: at which resolution, which region of the page, and where is the image kept, if it is? *(Added in [v0.19](#9-version-history).)* | CQ 3.1 (in part) |
+| CQ 10.5 | Which runs were interrupted or are still running (no end recorded), when was their last recorded work, and which run continued them? *(Added in [v0.25](#9-version-history).)* | — |
+| CQ 10.6 | Which runs make up each extraction job, with each run's start, its end or last recorded work, whether it completed, and which run it continues? *(Added in [v0.25](#9-version-history).)* | — |
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -717,12 +717,12 @@ The queries read the data as written, with no inference. A run is recognised by 
 
 ### CQ Group 11 — Text Read from a Drawing (validates FR 11)
 
-| ID      | Competency Question |
-| ------- | ------------------- |
-| CQ 11.1 | Which drawings mention "ground floor" anywhere in their title block, whether or not it was read as a field? *(Added in [v0.18](#9-version-history).)* |
-| CQ 11.2 | For page 1 of file "A101-ground-floor.pdf": what text did the latest run read from its title block and from the whole page, in which language, and if it read none, why (empty, illegible, failed, with the error)? *(Added in [v0.18](#9-version-history).)* |
-| CQ 11.3 | Which pages of file "A101-ground-floor.pdf" did each run process, and with what outcome? *(Added in [v0.18](#9-version-history).)* |
-| CQ 11.4 | Which pages were searched for a title block by a detection that did not fail, and the store holds no title block on them? *(Added in [v0.18](#9-version-history).)* |
+| ID      | Competency Question | Suite ORSD CQ |
+| ------- | ------------------- | --- |
+| CQ 11.1 | Which drawings mention "ground floor" anywhere in their title block, whether or not it was read as a field? *(Added in [v0.18](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 11.2 | For page 1 of file "A101-ground-floor.pdf": what text did the latest run read from its title block and from the whole page, in which language, and if it read none, why (empty, illegible, failed, with the error)? *(Added in [v0.18](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 11.3 | Which pages of file "A101-ground-floor.pdf" did each run process, and with what outcome? *(Added in [v0.18](#9-version-history).)* | — |
+| CQ 11.4 | Which pages were searched for a title block by a detection that did not fail, and the store holds no title block on them? *(Added in [v0.18](#9-version-history).)* | — |
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -824,11 +824,11 @@ The queries read the data as written, with no inference. A step records a page i
 
 ### CQ Group I — Integration / Multi-field Queries
 
-| ID     | Competency Question                                                                                  | FRs exercised               |
-| ------ | ---------------------------------------------------------------------------------------------------- | --------------------------- |
-| CQ-I 1 | What drawings in project "X" contain a `MEP` Layout and were approved by "R. Jones" after March 2024?  | FR 2, FR 4, FR 5, FR 7      |
-| CQ-I 2 | What drawings at scale 1:50 contain a `Structural` Layout and belong to project "Y"? (Only drawings with a drawing-level scale are returned; see CQ 1.3.) | FR 1, FR 2, FR 5            |
-| CQ-I 3 | What drawings in project "X" contain a `Structural` Layout of content type `Detail`?                   | FR 2, FR 5, FR 6            |
+| ID     | Competency Question                                                                                  | FRs exercised               | Suite ORSD CQ |
+| ------ | ---------------------------------------------------------------------------------------------------- | --------------------------- | --- |
+| CQ-I 1 | What drawings in project "X" contain a `MEP` Layout and were approved by "R. Jones" after March 2024?  | FR 2, FR 4, FR 5, FR 7      | CQ 1.1 (in part) |
+| CQ-I 2 | What drawings at scale 1:50 contain a `Structural` Layout and belong to project "Y"? (Only drawings with a drawing-level scale are returned; see CQ 1.3.) | FR 1, FR 2, FR 5            | CQ 1.1 (in part) |
+| CQ-I 3 | What drawings in project "X" contain a `Structural` Layout of content type `Detail`?                   | FR 2, FR 5, FR 6            | — |
 
 ---
 
@@ -1091,7 +1091,14 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.33 (current — draft)
+### v0.34 (current — draft)
+
+Changes from v0.33, made when every competency question was given the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: a column and a sentence; no entity, attribute, relation or competency question changes what it means.
+
+- **A Suite ORSD CQ column on every CQ group of §4**, Group I included, as UC-03 has: each question names the CQ of the Suite ORSD it answers, "(in part)" when it answers only part of it, or "—". The questions that read a title-block value answer CQ 1.1 in part (CQ 7.2, the status codes of the revisions, and CQ 11.2, the text read from the title block, among them); those that read only how a drawing is filed (CQ 2.1, 2.2, 8.1 and CQ-I 3) answer none. CQ 2.4 and 8.4 (a title block against the filing) and the closed-world checks CQ 1.5, 1.6 (the scale) and CQ 4.4 (the author) answer CQ 2.3 in part; CQ 3.5 and 4.5, plain queries and not checks, answer none. CQ 10.1 and 10.3 answer CQ 4.4 in part and CQ 10.4 CQ 3.1 in part, each for one field of one drawing. The others answer none.
+- **The introduction of §4** says what the column is, and that UC-01 answers none of CQG 5.
+
+### v0.33 (draft)
 
 Changes from v0.32, made when CQ 3.5 and CQ 3.6 were restricted to the drawing's own issue date ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)). MAJOR: two competency questions are re-scoped.
 

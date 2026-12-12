@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.19 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.20 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -33,7 +33,9 @@
 | `DrawingIdentifierMention` / `LayoutIdentifierMention` | `adiro_drawing_symbology` | NEW | Distinct, evidenced occurrences of source number text, separate from target identities. |
 | `InlineLayoutDrawingReference` | `adiro_drawing_symbology` | NEW | One complete inline expression, possibly with several layout-number components and accepted target Layouts. |
 | `StandaloneDrawingReference` | `adiro_drawing_symbology` | NEW | One occurrence typed as both `DrawingIdentifierMention` and `ReferenceExpression`. |
-
+| `ReferencedDrawingField`, `ReferencedLayoutField`, `ReferenceIdentifiersField` | `adiro_drawing_symbology` | NEW | The assertion kinds of a reference: the drawing and the layout a printed number was linked to (FR 9), and, when its numbers could not be read, the reference as a whole (FR 11). *(Added in [v0.20](#10-version-history).)* |
+| `DetectedType` | `adiro_provenance` | NEW | The assertion kind of a detection's type: a detected reference symbol or drawing number is typed by promotion once this assertion is accepted (design note below). *(Added in [v0.20](#10-version-history).)* |
+| `LayoutFieldScheme` | `adiro_drawing_metadata` | NEW | The field kinds of a layout's caption, by which its number, title and scale are read (FR 10). *(Added in [v0.20](#10-version-history).)* |
 | `Assertion`, `InferenceMeta`, `TextReading`, `InferredEntity` | `adiro_provenance` | REUSE | The record layer that FR 9–11 ask about: what a step read, matched or detected, in which run, and how it was reviewed. UC-01 owns these (UC-01/FR 9–11); the [provenance profile](design-notes/uc03-provenance-profile.md) says how UC-03 uses them. *(Added in [v0.18](#10-version-history).)* |
 | `BoundingBox`, `CoordinateFrame` | `adiro_geometry` | REUSE | Where a detected reference or printed number is on its page. *(Added in [v0.18](#10-version-history).)* |
 
@@ -249,45 +251,45 @@ The [provenance profile](design-notes/uc03-provenance-profile.md) says how each 
 
 ## 4. Competency Questions
 
-CQs are grouped by query shape. The original three symbol-focused groups remain; Group 4 covers the new source-occurrence forms. *(Amended in [v0.6](#10-version-history).)* Groups 1–4 ask about accepted targets, on the query layer. Group 5 validates UC-01/FR 9–11 for a reference, and Groups 6 and 7 ask about the record layer: how a target was linked and reviewed, and what is left for review. *(Amended in [v0.18](#10-version-history).)*
+CQs are grouped by query shape. The original three symbol-focused groups remain; Group 4 covers the new source-occurrence forms. *(Amended in [v0.6](#10-version-history).)* Groups 1–4 ask about accepted targets, on the query layer. Group 5 validates UC-01/FR 9–11 for a reference, and Groups 6 and 7 ask about the record layer: how a target was linked and reviewed, and what is left for review. *(Amended in [v0.18](#10-version-history).)* Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-03 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)); Groups 1–4 and I answer CQG 4 (drawings connected through reference symbols) and Groups 5–7 CQG 2–4 (provenance). *(Amended in [v0.20](#10-version-history).)*
 
 ### CQ Group 1 — Discovery (validates FR 1, FR 2)
 
 What reference symbols exist on a given source, and what (broadly) do they point to?
 
-| ID     | Competency Question                                                              |
-| ------ | -------------------------------------------------------------------------------- |
-| CQ 1.1 | What reference symbols appear on drawing "GA-001"?                                 |
-| CQ 1.2 | How many reference symbols appear on drawing "GA-001"?                             |
-| CQ 1.3 | What Detail Markers (i.e. symbols whose target Layout is a `Detail`) appear on drawing "GA-001"? |
-| CQ 1.4 | What types of reference symbols are used across project "X"? (i.e. what `LayoutContentType`s do its symbols target?) |
+| ID     | Competency Question                                                              | Suite ORSD CQ |
+| ------ | -------------------------------------------------------------------------------- | --- |
+| CQ 1.1 | What reference symbols appear on drawing "GA-001"?                                 | — |
+| CQ 1.2 | How many reference symbols appear on drawing "GA-001"?                             | — |
+| CQ 1.3 | What Detail Markers (i.e. symbols whose target Layout is a `Detail`) appear on drawing "GA-001"? | — |
+| CQ 1.4 | What types of reference symbols are used across project "X"? (i.e. what `LayoutContentType`s do its symbols target?) | — |
 
 ### CQ Group 2 — Navigation (validates FR 3, FR 5)
 
 Given a marker (or its composite label), where does it lead?
 
-| ID     | Competency Question                                                                                |
-| ------ | -------------------------------------------------------------------------------------------------- |
-| CQ 2.1 | Which Layout is referenced by the symbol whose composite label is "2/ST-201"?                      |
-| CQ 2.2 | Which drawings reference the Detail at "2/ST-201"? *(rephrased per @AhmedElnagar1: "Which drawings reference this detail drawing?")* |
+| ID     | Competency Question                                                                                | Suite ORSD CQ |
+| ------ | -------------------------------------------------------------------------------------------------- | --- |
+| CQ 2.1 | Which Layout is referenced by the symbol whose composite label is "2/ST-201"?                      | — |
+| CQ 2.2 | Which drawings reference the Detail at "2/ST-201"? *(rephrased per @AhmedElnagar1: "Which drawings reference this detail drawing?")* | CQ 4.1 (incoming, to one layout) |
 
 ### CQ Group 3 — Network (validates FR 4)
 
 Bidirectional reachability around a given Drawing or Layout.
 
-| ID     | Competency Question                                                                                                |
-| ------ | ------------------------------------------------------------------------------------------------------------------ |
-| CQ 3.1 | What Layouts are referenced by drawing "GA-001" through its reference symbols? (outgoing)                            |
-| CQ 3.2 | Which Layouts contain a reference symbol pointing to a Layout on drawing "ST-201"? (incoming)                        |
-| CQ 3.3 | What is the complete set of Sheets connected to drawing "GA-001" through reference symbols in either direction?      |
+| ID     | Competency Question                                                                                                | Suite ORSD CQ |
+| ------ | ------------------------------------------------------------------------------------------------------------------ | --- |
+| CQ 3.1 | What Layouts are referenced by drawing "GA-001" through its reference symbols? (outgoing)                            | CQ 4.1 (outgoing) |
+| CQ 3.2 | Which Layouts contain a reference symbol pointing to a Layout on drawing "ST-201"? (incoming)                        | CQ 4.1 (incoming) |
+| CQ 3.3 | What is the complete set of drawings connected to drawing "GA-001" through reference symbols in either direction? *(Amended in [v0.20](#10-version-history).)* | CQ 4.1; CQ 4.3 (in part, one link) |
 
 ### CQ Group 4 — Source reference occurrences (validates FR 7, FR 8)
 
-| ID | Competency Question |
-|---|---|
-| CQ 4.1 | Which distinct drawing-number occurrences are embedded in a symbol or inline reference, and which are standalone references? |
-| CQ 4.2 | For a reference with several layout numbers on one drawing, such as `1, 3, 5 & 7/S601` or a four-way elevation marker, which accepted target Layouts does it have on that drawing? *(Amended in [v0.18](#10-version-history).)* |
-| CQ 4.3 | Which accepted DrawingSheet does a given evidenced drawing-number occurrence denote, if any? |
+| ID | Competency Question | Suite ORSD CQ |
+|---|---|---|
+| CQ 4.1 | Which distinct drawing-number occurrences are embedded in a symbol or inline reference, and which are standalone references? | CQ 4.2 (in part) |
+| CQ 4.2 | For a reference with several layout numbers on one drawing, such as `1, 3, 5 & 7/S601` or a four-way elevation marker, which accepted target Layouts does it have on that drawing? *(Amended in [v0.18](#10-version-history).)* | CQ 4.1 (in part) |
+| CQ 4.3 | Which accepted DrawingSheet does a given evidenced drawing-number occurrence denote, if any? | CQ 4.2 (in part) |
 
 ### CQ Group 5 — How a reference was found and read (validates UC-01/FR 9, FR 10, FR 11)
 
@@ -296,7 +298,7 @@ Bidirectional reachability around a given Drawing or Layout.
 | ID | Competency Question | Validates | Suite ORSD CQ |
 |---|---|---|---|
 | CQ 5.1 | In which file and on which page was the reference "1, 3/S601" on drawing "GA-001" read? | UC-01/FR 9 (as UC-01 CQ 9.1) | — |
-| CQ 5.2 | Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration? | UC-01/FR 10 (as UC-01 CQ 10.1) | CQ 4.4 |
+| CQ 5.2 | Which run and step found each reference symbol on drawing "GA-001", with which model or person and which configuration? | UC-01/FR 10 (as UC-01 CQ 10.1) | CQ 4.4 (in part) *(Amended in [v0.20](#10-version-history).)* |
 | CQ 5.3 | For a given reference symbol: with what confidence was it detected, and in which box of which frame? | UC-01/FR 10 | CQ 3.1 |
 | CQ 5.4 | For the reference "1, 3/S601": what text was read for each printed number in it, and by which step? | UC-01/FR 11 (as UC-01 CQ 11.2) | — |
 | CQ 5.5 | Which pages of file "A101.pdf" were searched for reference symbols, or for printed drawing numbers, by a step that did not fail, and have none in the store? | UC-01/FR 11 (as UC-01 CQ 11.4) | — |
@@ -326,7 +328,7 @@ Bidirectional reachability around a given Drawing or Layout.
 
 Notes on Groups 5–7:
 
-- **The Suite ORSD CQ column** names the CQ of the [Suite ORSD](../../ORSD_v1.7.md) that each question answers for UC-03, as [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86) asks. UC-03 does not claim suite CQ 3.2 (predictions against ground truth), which belongs to an evaluation, nor CQ 3.3 (refining uncertain classifications by context). CQ 6.1 answers suite CQ 3.4 only in part: it names the rule (`acceptedUnder`), but the rule's label and description are not in the graph.
+- **The Suite ORSD CQ column** names the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-03, as [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86) asks. UC-03 does not claim suite CQ 3.2 (predictions against ground truth), which belongs to an evaluation, nor CQ 3.3 (refining uncertain classifications by context). CQ 6.1 answers suite CQ 3.4 only in part: it names the rule (`acceptedUnder`), but the rule's label and description are not in the graph.
 - **CQ 7.1 follows UC-01 CQ 4.6**: one row per assertion read from the number, the reason taken from its outcome and its acceptance. Several `Pending` rows for one number are several candidates (profile, convention 4). For a number that was not looked up (`NotAttempted`), the row also gives the assertion about the reference's drawing number that the linking step depended on (`prov:used`, convention 7) and that assertion's reason, so one row reads "not looked up, because the drawing number has two candidates".
 - **CQ 7.1 asks only about numbers inside a reference symbol or an inline reference**, so that a bare drawing number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)) is not reported. A number inside a detection whose type is not yet accepted is not listed either; CQ 7.5 lists that detection.
 - **CQ 7.3 counts a target as a person's** when `acceptedBy` is an `adprov:Person`, and as a rule's otherwise: a software agent accepting under the versioned rule it names with `acceptedUnder` (profile, convention 3). A drawing set is a `DrawingPackage`, named by `packageName`.
@@ -335,14 +337,165 @@ Notes on Groups 5–7:
 
 ### CQ Group I — Integration / Multi-field Queries
 
-| ID     | Competency Question                                                                          | FRs exercised                       |
-| ------ | -------------------------------------------------------------------------------------------- | ----------------------------------- |
-| CQ-I 1 | What Section views in project "X" are referenced from drawing "GA-001"?                        | FR 3, UC-01/FR 2, UC-01/FR 6        |
-| CQ-I 2 | Which drawings in project "X" contain markers pointing at any Detail on drawing "ST-201"?         | FR 2, FR 3, UC-01/FR 2              |
+| ID     | Competency Question                                                                          | FRs exercised                       | Suite ORSD CQ |
+| ------ | -------------------------------------------------------------------------------------------- | ----------------------------------- | --- |
+| CQ-I 1 | What Section views in project "X" are referenced from drawing "GA-001"?                        | FR 3, UC-01/FR 2, UC-01/FR 6        | CQ 4.1 (in part) |
+| CQ-I 2 | Which drawings in project "X" contain markers pointing at any Detail on drawing "ST-201"?         | FR 2, FR 3, UC-01/FR 2              | CQ 4.1 (in part) |
 
 ---
 
 ## 5. SPARQL Validation
+
+**Queries of CQ Groups 1–4 and I.** *(Added in [v0.20](#10-version-history).)* They read the query layer: accepted types and accepted target edges only. A reference on a drawing is reached from the drawing with one path in both directions, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as in the queries of Groups 5–7: through its layouts, whether attached with `admeta:hasLayout` or with its super-property `admeta:contains`, and through anything else the drawing contains, such as a note, so that no sub-property entailment is needed. A query that starts from the target asks for the node that holds the reference by that path and has an `admeta:drawingIdentifier` or an `admeta:hasLayout`, whose domain is `DrawingSheet`, `?drawing admeta:drawingIdentifier|admeta:hasLayout [] ; (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference`, so that a layout, a note or a drawing set is never returned as a drawing (in CQ-I 2, `admeta:belongsToProject`, whose domain is `DrawingSheet` too, does it); CQ 3.3 run from either of two drawings then finds the other. A target layout is the one its drawing states with `admeta:hasLayout`, as in CQ 4.2 and the queries of Groups 5–7. *(Amended in [v0.20](#10-version-history).)* The kind of view a target is comes from `admeta:hasLayoutContentType` or its super-property `admeta:hasProperty`, which UC-01 names for it (UC-01/FR 6) and on which the cardinality of `Layout` is stated; its value is an individual of `Plan`, `Section`, `Elevation`, `Detail`, `Table` or `Perspective`, and the type pattern on it keeps out the other values of `hasProperty`, such as a status code; and a project "X" is the one whose `admeta:projectName` or `admeta:projectNumber` is "X", since a title block may print only one of them. A question about reference symbols keeps the type pattern `adsym:ReferenceSymbol`, since `referencesLayout` also states the targets of an inline reference; a question about any reference (CQ 2.2, CQ 4.2, CQ-I 1) has none. Each has a test on small data in `tests/test_uc03_competency_queries.py`.
+
+**CQ 1.1:** *What reference symbols appear on drawing "GA-001"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 1.1: the reference symbols on drawing GA-001
+SELECT DISTINCT ?symbol WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol .
+}
+```
+
+**CQ 1.2:** *How many reference symbols appear on drawing "GA-001"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 1.2: the number of reference symbols on drawing GA-001
+SELECT (COUNT(DISTINCT ?symbol) AS ?symbols) WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol .
+}
+```
+
+CQ 1.1 and CQ 1.2 count only the symbols whose type is accepted: a detection whose `DetectedType` assertion is pending or rejected is not yet typed `adsym:ReferenceSymbol` (§2.1, design note on a detection and its type). CQ 7.5 lists those detections, so CQ 1.2 can be lower than the number of symbols printed on the drawing.
+
+**CQ 1.3:** *What detail markers appear on drawing "GA-001"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 1.3: the detail markers on drawing GA-001: its reference symbols whose accepted target layout is a detail
+SELECT DISTINCT ?symbol ?targetLayout WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
+  ?contentType a admeta:Detail .
+}
+```
+
+A symbol is a detail marker by its accepted target, not by its own type (§9, decision 3): a symbol with no accepted target is not listed, and CQ 7.1 says why it has none.
+
+**CQ 1.4:** *What types of reference symbols are used across project "X"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 1.4: the content types of the layouts that the reference symbols on the drawings of project X target, and how many
+# symbols target each
+SELECT ?type (COUNT(DISTINCT ?symbol) AS ?symbols) WHERE {
+  VALUES ?type { admeta:Plan admeta:Section admeta:Elevation admeta:Detail admeta:Table admeta:Perspective }
+  ?project admeta:projectName|admeta:projectNumber "X" .
+  ?drawing admeta:belongsToProject ?project ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
+  ?contentType a ?type .
+}
+GROUP BY ?type
+```
+
+A symbol with several targets of different kinds, such as an elevation marker that also points to a section, is counted under each kind.
+
+**CQ 2.1:** *Which layout is referenced by the symbol whose composite label is "2/ST-201"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 2.1: given the composite label "2/ST-201", the reference symbols whose accepted target is layout 2 of drawing ST-201
+SELECT DISTINCT ?symbol ?targetLayout WHERE {
+  ?targetDrawing admeta:drawingIdentifier "ST-201" ;
+                 admeta:hasLayout ?targetLayout .
+  ?targetLayout admeta:layoutIdentifier "2" .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+}
+```
+
+This demonstrates FR 5: parse the composite label into drawing and layout identifiers, then retrieve symbols
+with an **accepted** edge to the resolved Layout. The type pattern keeps the answer to graphical markers, since
+`referencesLayout` also states the targets of an inline reference. *(Amended in [v0.14](#10-version-history).)* The query does not prove what text was printed inside any
+particular symbol; inspect that symbol's source evidence for a text comparison. The query is recorded and tested. *(Amended in [v0.20](#10-version-history).)*
+
+**CQ 2.2:** *Which drawings reference the detail at "2/ST-201"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 2.2: the drawings that hold a reference, a symbol or an inline reference, whose accepted target is layout 2 of
+# drawing ST-201
+SELECT DISTINCT ?drawing ?drawingIdentifier WHERE {
+  ?targetDrawing admeta:drawingIdentifier "ST-201" ;
+                 admeta:hasLayout ?targetLayout .
+  ?targetLayout admeta:layoutIdentifier "2" .
+  ?reference adsym:referencesLayout ?targetLayout .
+  ?drawing admeta:drawingIdentifier|admeta:hasLayout [] ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  OPTIONAL { ?drawing admeta:drawingIdentifier ?drawingIdentifier }
+}
+```
+
+The composite label names the layout; whether it is a detail is its content type, which CQ 1.3 and CQ-I 2 read.
+
+**CQ 3.1:** *What layouts are referenced by drawing "GA-001" through its reference symbols? (outgoing)*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 3.1: the layouts that the reference symbols on drawing GA-001 target (outgoing)
+SELECT DISTINCT ?targetLayout WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+}
+```
+
+**CQ 3.2:** *Which layouts contain a reference symbol pointing to a layout on drawing "ST-201"? (incoming)*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 3.2: the layouts that hold a reference symbol whose accepted target is a layout of drawing ST-201 (incoming)
+SELECT DISTINCT ?sourceLayout WHERE {
+  ?targetDrawing admeta:drawingIdentifier "ST-201" ;
+                 admeta:hasLayout ?targetLayout .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+  ?sourceLayout (admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  # a layout: stated with hasLayout, or attached with contains and typed Layout
+  { [] admeta:hasLayout ?sourceLayout } UNION { ?sourceLayout a admeta:Layout }
+}
+```
+
+A symbol that a drawing holds outside any layout, through a note for example, is on no layout, so CQ 3.2 does not list it; CQ 2.2 and CQ 3.3 still find its drawing. *(Added in [v0.20](#10-version-history).)*
 
 **CQ 3.3:** *What is the complete set of drawings connected to drawing "GA-001" through reference symbols in either direction?*
 
@@ -350,25 +503,26 @@ Notes on Groups 5–7:
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 
-SELECT DISTINCT ?connectedSheet WHERE {
-  ?GA001 admeta:drawingIdentifier "GA-001" ;
-         admeta:hasLayout     ?sourceLayout .
-
+# CQ 3.3: the drawings connected to drawing GA-001 through reference symbols, in either direction
+SELECT DISTINCT ?connectedDrawing WHERE {
+  ?ga001 admeta:drawingIdentifier "GA-001" .
   {
-    # Outgoing: layouts on GA-001 that reference something
-    ?sourceLayout adsym:hasReferenceSymbol ?sym .
-    ?sym          adsym:referencesLayout  ?targetLayout .
-    ?connectedSheet admeta:hasLayout       ?targetLayout .
+    # outgoing: a symbol on GA-001 targets a layout of the connected drawing
+    ?ga001 (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+    ?symbol a adsym:ReferenceSymbol ;
+            adsym:referencesLayout ?targetLayout .
+    ?connectedDrawing admeta:hasLayout ?targetLayout .
   }
   UNION
   {
-    # Incoming: someone else's layout has a symbol pointing into GA-001
-    ?sym          adsym:referencesLayout   ?sourceLayout .
-    ?otherLayout  adsym:hasReferenceSymbol ?sym .
-    ?connectedSheet admeta:hasLayout       ?otherLayout .
+    # incoming: a symbol on the connected drawing targets a layout of GA-001
+    ?ga001 admeta:hasLayout ?targetLayout .
+    ?symbol a adsym:ReferenceSymbol ;
+            adsym:referencesLayout ?targetLayout .
+    ?connectedDrawing admeta:drawingIdentifier|admeta:hasLayout [] ;
+                      (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
   }
-
-  FILTER(?connectedSheet != ?GA001)
+  FILTER(?connectedDrawing != ?ga001)
 }
 ```
 
@@ -376,27 +530,36 @@ Notes:
 - The query uses the current `w3id.org` module namespaces and the existing `admeta:hasLayout` relationship.
 - Both directions are expressible using the defined forward properties; no named inverse property is required.
 - The query traverses Drawing → Layout → ReferenceSymbol → Layout → Drawing at both ends, demonstrating that Layout-level mounting (decision §2) does not obstruct drawing-level user queries — drawing-level results emerge from a single extra hop.
+- It reaches a symbol through the path of the other queries, the same in both directions, so that run from either of two drawings it finds the other, and was an untested example until now. *(Amended in [v0.20](#10-version-history).)*
+- It gives the drawings one link away. Suite ORSD CQ 4.3 asks for every drawing reachable through any number of links, so CQ 3.3 answers it in part, and suite CQ 4.1 in full. *(Added in [v0.20](#10-version-history).)*
 
-**CQ 2.1 (composite-label resolution) example:**
+**CQ 4.1:** *Which distinct drawing-number occurrences are embedded in a symbol or inline reference, and which are standalone references?*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 
-# Given composite label "2/ST-201":
-SELECT ?sym ?targetLayout WHERE {
-  ?targetSheet  admeta:drawingIdentifier "ST-201" ;
-                admeta:hasLayout     ?targetLayout .
-  ?targetLayout admeta:layoutIdentifier  "2" .
-  ?sym a adsym:ReferenceSymbol ;
-       adsym:referencesLayout ?targetLayout .
+# CQ 4.1: each printed drawing number on drawing GA-001, whether it is embedded in a reference symbol or an inline
+# reference, or is a standalone reference
+SELECT DISTINCT ?occurrence ?form ?reference WHERE {
+  ?drawing admeta:drawingIdentifier "GA-001" ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?occurrence .
+  {
+    VALUES ?referenceClass { adsym:ReferenceSymbol adsym:InlineLayoutDrawingReference }
+    ?reference a ?referenceClass ;
+               admeta:contains ?occurrence .
+    ?occurrence a adsym:DrawingIdentifierMention .
+    BIND("embedded" AS ?form)
+  }
+  UNION
+  {
+    ?occurrence a adsym:StandaloneDrawingReference .
+    BIND("standalone" AS ?form)
+  }
 }
 ```
 
-This demonstrates FR 5: parse the composite label into drawing and layout identifiers, then retrieve symbols
-with an **accepted** edge to the resolved Layout. The type pattern keeps the answer to graphical markers, since
-`referencesLayout` also states the targets of an inline reference. *(Amended in [v0.14](#10-version-history).)* The query does not prove what text was printed inside any
-particular symbol; inspect that symbol's source evidence for a text comparison.
+A drawing number that is neither, such as the drawing's own number in its title block, is not listed. The question names no drawing; the query is shown for drawing GA-001, as the others are, and without its first pattern it classifies every drawing number in the store.
 
 **CQ 4.2 (accepted targets of a reference with several layout numbers) example:**
 
@@ -417,6 +580,75 @@ SELECT DISTINCT ?targetLayout WHERE {
 
 The query names the same `referencesLayout` as the queries for graphical markers, so one property answers for both kinds of reference. *(Amended in [v0.14](#10-version-history).)* It has no type pattern, so it answers for a reference symbol with several layout numbers, such as a four-way elevation marker, as for an inline reference. *(Amended in [v0.18](#10-version-history).)* The query returns only accepted target edges. It does not invent an edge for every number in the source
 string. Which printed layout number gave which target, and why a number has none, are on the record layer: CQ 6.1 and CQ 7.1. *(Amended in [v0.18](#10-version-history).)*
+
+**CQ 4.3:** *Which accepted drawing does a given evidenced drawing-number occurrence denote, if any?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ 4.3: for each printed drawing number on drawing GA-001 in a reference symbol or an inline reference, or standing
+# alone as a reference, the drawing it denotes, if one is accepted
+SELECT DISTINCT ?occurrence ?drawing ?drawingIdentifier WHERE {
+  ?source admeta:drawingIdentifier "GA-001" ;
+          (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?occurrence .
+  {
+    VALUES ?referenceClass { adsym:ReferenceSymbol adsym:InlineLayoutDrawingReference }
+    ?reference a ?referenceClass ;
+               admeta:contains ?occurrence .
+    ?occurrence a adsym:DrawingIdentifierMention .
+  }
+  UNION
+  {
+    ?occurrence a adsym:StandaloneDrawingReference .
+  }
+  OPTIONAL {
+    ?occurrence adsym:denotesDrawingSheet ?drawing .
+    OPTIONAL { ?drawing admeta:drawingIdentifier ?drawingIdentifier }
+  }
+}
+```
+
+A number with no accepted drawing is listed with none, and CQ 7.1 says why. A drawing number that is in no reference, such as the drawing's own number in its title block or a bare number left unresolved by design ([#223](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/223)), is not listed, as in CQ 7.1: so a row with none is always a link that is missing.
+
+**CQ-I 1:** *What section views in project "X" are referenced from drawing "GA-001"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ-I 1: the sections of project X that a reference on drawing GA-001, a symbol or an inline reference, targets
+SELECT DISTINCT ?targetLayout WHERE {
+  ?source admeta:drawingIdentifier "GA-001" ;
+          (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?reference .
+  ?reference adsym:referencesLayout ?targetLayout .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
+  ?contentType a admeta:Section .
+  ?targetDrawing admeta:hasLayout ?targetLayout ;
+                 admeta:belongsToProject ?project .
+  ?project admeta:projectName|admeta:projectNumber "X" .
+}
+```
+
+**CQ-I 2:** *Which drawings in project "X" contain markers pointing at any detail on drawing "ST-201"?*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
+
+# CQ-I 2: the drawings of project X that hold a reference symbol whose accepted target is a detail on drawing ST-201
+SELECT DISTINCT ?drawing WHERE {
+  ?targetDrawing admeta:drawingIdentifier "ST-201" ;
+                 admeta:hasLayout ?targetLayout .
+  ?targetLayout admeta:hasLayoutContentType|admeta:hasProperty ?contentType .
+  ?contentType a admeta:Detail .
+  ?symbol a adsym:ReferenceSymbol ;
+          adsym:referencesLayout ?targetLayout .
+  ?drawing admeta:belongsToProject ?project ;
+           (admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+ ?symbol .
+  ?project admeta:projectName|admeta:projectNumber "X" .
+}
+```
 
 **Queries of CQ Groups 5–7.** *(Added in [v0.18](#10-version-history).)* They read the record layer as the UC-01 queries of FR 9–11 do, and use the same convention: an assertion is in force unless an accepted assertion `supersedes` it, and an assertion with no `hasAcceptance` is `Pending`. Each has a test on small data in `tests/test_uc03_competency_queries.py`. CQ 7.4 is answered by a data check (Section 4). *(Amended in [v0.19](#10-version-history).)* A reference on a drawing is reached through its layouts, `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, so that the queries need no sub-property entailment.
 
@@ -819,14 +1051,14 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | ------------------------------ | ---------------------- | ------ | ------------------------------------ | ---------------- |
 | `admeta:DrawingSheet`        | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 3.x, CQ-I 1, CQ-I 2       | (structural)     |
 | `admeta:Layout`              | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2 | FR 2, FR 3, FR 5 |
-| `admeta:LayoutContentType`   | `adiro_drawing_metadata` | REUSE  | CQ 1.3, CQ 1.4, CQ-I 1               | (derives type)   |
+| `admeta:LayoutContentType`   | `adiro_drawing_metadata` | REUSE  | CQ 1.3, CQ 1.4, CQ-I 1, CQ-I 2 *(Amended in [v0.20](#10-version-history).)* | (derives type)   |
 | `adsym:ReferenceSymbol`      | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 2.x, CQ 3.x, CQ-I 1, CQ-I 2 | FR 1             |
-| `admeta:hasLayout`           | `adiro_drawing_metadata` | REUSE  | CQ 1.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | (structural)     |
+| `admeta:hasLayout`           | `adiro_drawing_metadata` | REUSE  | CQ 1.x–4.x, CQ-I 1, CQ-I 2 *(Amended in [v0.20](#10-version-history).)* | (structural)     |
 | `adsym:hasReferenceSymbol`   | `adiro_drawing_symbology`   | NEW    | CQ 1.x, CQ 3.x                       | FR 2             |
 | `adsym:referencesLayout`    | `adiro_drawing_symbology`   | NEW    | CQ 2.x, CQ 3.x, CQ 4.2, CQ-I 1, CQ-I 2 | FR 3, FR 8       |
-| `admeta:drawingIdentifier`       | `adiro_drawing_metadata` | REUSE  | CQ 2.x                               | FR 5 (UC-01 v0.3) |
+| `admeta:drawingIdentifier`       | `adiro_drawing_metadata` | REUSE  | CQ 1.x–4.x, CQ-I 1, CQ-I 2 *(Amended in [v0.20](#10-version-history).)* | FR 5 (UC-01 v0.3) |
 | `admeta:layoutIdentifier`        | `adiro_drawing_metadata` | REUSE | CQ 2.x | FR 5 |
-| `adsym:ReferenceExpression` | `adiro_drawing_symbology` | NEW | CQ 4.1 | FR 7 |
+| `adsym:ReferenceExpression` | `adiro_drawing_symbology` | NEW | CQ 2.2, CQ 4.1, CQ 4.2, CQ-I 1 *(Amended in [v0.20](#10-version-history).)* | FR 7 |
 | `adsym:DrawingIdentifierMention` / `LayoutIdentifierMention` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7, FR 8 |
 | `adsym:InlineLayoutDrawingReference` / `StandaloneDrawingReference` | `adiro_drawing_symbology` | NEW | CQ 4.1–4.3 | FR 7 |
 | `adsym:denotesDrawingSheet` | `adiro_drawing_symbology` | NEW | CQ 4.2, CQ 4.3 | FR 8 |
@@ -845,6 +1077,9 @@ A rejected detection is never typed, so it is not a `ReferenceSymbol` in any oth
 | `adgeom:BoundingBox`, `hasBoundingBox`, `inCoordinateFrame`, `describesPage`, `bboxXYXY` | `adiro_geometry` | REUSE | CQ 5.1–5.3, CQ 5.5, CQ 6.1 | UC-01/FR 9, UC-01/FR 10 *(Added in [v0.18](#10-version-history).)* |
 | `admeta:LayoutFieldScheme` and its field kinds (`LayoutNumberField`, `LayoutTitleField`, `LayoutScaleField`, [#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)) | `adiro_drawing_metadata` | NEW | CQ 6.4 | FR 10 *(Added in [v0.18](#10-version-history).)* *(Amended in [v0.19](#10-version-history).)* |
 | `admeta:DrawingPackage`, `packageName`, `belongsToPackage` | `adiro_drawing_metadata` | REUSE | CQ 7.3 | FR 11 *(Added in [v0.18](#10-version-history).)* |
+| `admeta:hasLayoutContentType`, `hasProperty` | `adiro_drawing_metadata` | REUSE | CQ 1.3, CQ 1.4, CQ-I 1, CQ-I 2 | (derives type) *(Added in [v0.20](#10-version-history).)* |
+| `admeta:Project`, `projectName`, `projectNumber`, `belongsToProject` | `adiro_drawing_metadata` | REUSE | CQ 1.4, CQ-I 1, CQ-I 2 | UC-01/FR 2 *(Added in [v0.20](#10-version-history).)* |
+| `admeta:contains` | `adiro_drawing_metadata` | REUSE | CQ 1.x, CQ 2.2, CQ 3.x, CQ 4.1, CQ 4.3, CQ-I 1, CQ-I 2, CQ 5.x–7.x | (structural) *(Added in [v0.20](#10-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
@@ -898,7 +1133,7 @@ containment; the deprecated `inlineReferencesLayout` sits under `referencesLayou
 
 ## 8. Open Issues — Pending Team Discussion
 
-These items were raised during UC-03 drafting. **UC03-1 and UC03-2 are resolved** in `src/`. **UC03-3, UC03-4 and the graphical whole-sheet case in UC03-5 remain tracked separately.** The inverse-property convention is decided. The textual occurrence model in FR 7–8 does not settle those deferred cases. *(Amended in [v0.6](#10-version-history).)*
+These items were raised during UC-03 drafting. **UC03-1 and UC03-2 are resolved** in `src/`. **UC03-3, UC03-4 and the graphical whole-sheet case in UC03-5 remain tracked separately, as do UC03-6 to UC03-8.** *(Amended in [v0.20](#10-version-history).)* The inverse-property convention is decided. The textual occurrence model in FR 7–8 does not settle those deferred cases. *(Amended in [v0.6](#10-version-history).)*
 
 | ID    | Issue                                                                                                                                                                                                                                       |
 | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -907,6 +1142,9 @@ These items were raised during UC-03 drafting. **UC03-1 and UC03-2 are resolved*
 | UC03-3 | **→ Tracked as [#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36) (deferred).** A GeoSPARQL WKT/CRS profile and source-Layout spatial containment queries remain optional. The shared `BoundingBox` / `CoordinateFrame` already exist in [PR #76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76); UC-03 localisation and navigation geometry are separately tracked in [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93). A title/number strip is not a full Layout polygon, and spatial overlap alone does not establish accepted source membership. |
 | UC03-4 | **→ Tracked as [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37) (backlog; out of UC-03 core scope).** Match Lines and other reference symbol types. Industry usage extends beyond Detail/Section/Elevation markers (Match Lines for split-sheet continuation, Schedule references, Key Plan references, etc.). UC-03's current scope covers the three primary types; broader coverage may need additional modelling if a CQ requires it. |
 | UC03-5 | **→ Tracked as [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) (backlog).** A graphical marker targeting an entire DrawingSheet remains an open case; the existing `adsym:referencesLayout` is Layout-level and no general `referencesSheet` property is introduced here. For textual sources, `admeta:TextualNote.refersToDrawingId` remains available for a note's identifier string. `StandaloneDrawingReference` instead represents one evidenced drawing-number occurrence whose accepted drawing identity may be expressed by `denotesDrawingSheet`; it does not change the graphical-marker question. |
+| UC03-6 | **→ Tracked as [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20) (open).** Whether `ReferenceSymbol` should carry datatype properties of its own (§9, decisions 4 and 5): the text of a number is a `TextReading` of its mention today. *(Added in [v0.20](#10-version-history).)* |
+| UC03-7 | **→ Tracked as [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93) (open).** Geometry UC-03 may need beyond `BoundingBox` and `CoordinateFrame`: transforms between frames, crop geometry, and the clickable area and anchor of a link. *(Added in [v0.20](#10-version-history).)* |
+| UC03-8 | **→ Tracked as [#342](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/342) (open).** Naming the target properties of a reference by level, and why a per-number target property (`denotesLayout`) and a reference to a whole drawing (`referencesDrawingSheet`, see UC03-5) are deferred; `inlineReferencesLayout` is already deprecated into `referencesLayout` ([#343](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/343)). *(Added in [v0.20](#10-version-history).)* |
 | —     | **✅ RESOLVED — [#21](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/21).** Inverse-property convention (project-wide, not UC-03-specific). Decided: ADIRO declares **no** named inverse properties and no `owl:inverseOf` axioms; reverse navigation uses SPARQL inverse paths. `appearsOn` and `isReferencedBy` removed from the symbols module (then `aec_common_symbols`); `isRevisionOf` removed from `adiro_drawing_metadata`. *(Applied in [v0.3](#10-version-history).)* |
 
 ---
@@ -927,7 +1165,24 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.19 (current)
+### v0.20 (current)
+
+Changes from v0.19, made when every competency question of Groups 1–4 and I got a recorded query, and every group a column naming the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: queries, a column and corrections; no entity, attribute, relation or competency question changes what it means.
+
+- **A query for every CQ of Groups 1–4 and I** (§5): CQ 1.1–1.4, 2.1, 2.2, 3.1–3.3, 4.1, 4.3, CQ-I 1 and CQ-I 2, each tested on small data in `tests/test_uc03_competency_queries.py`. Before, only CQ 4.2 had one; CQ 2.1 and CQ 3.3 had untested examples, which the recorded queries replace (CQ 3.3 now reaches a symbol through `admeta:contains` too, and returns only drawings). A paragraph at the head of §5 states what they share: the query layer only, the path from a drawing to a reference that the queries of Groups 5–7 use, the content type through `hasLayoutContentType` or `hasProperty` (UC-01 attaches it with the latter), a project by its name or its number (a title block may print only one), and the type pattern `ReferenceSymbol` only where the question asks about symbols. CQ 4.1 names no drawing; its query is shown for GA-001, as the others are. CQ 4.3 lists only drawing numbers in a reference, as CQ 7.1 does, so a row with no drawing is always a missing link. A note under CQ 1.2 says that it counts only symbols whose type is accepted, and that CQ 7.5 lists the detections still waiting.
+- **The incoming and the outgoing side read the same path** (§5): from the target, CQ 2.2, CQ 3.3 and CQ-I 2 find the drawing that holds the reference through `(admeta:hasLayout|admeta:contains|adsym:hasReferenceSymbol)+`, as the outgoing side does, instead of through a layout attached with `hasLayout` only; a pattern only a drawing has (`drawingIdentifier` or `hasLayout`, or `belongsToProject` in CQ-I 2) keeps a layout, a note or a drawing set out. So a symbol a drawing holds through a note, or a layout attached with `contains`, is found from both drawings, and CQ 3.3 run from either of two drawings finds the other. CQ 3.2 lists a layout attached with `contains` when it is typed `Layout`. The tests gained distractors, so that each query fails them when it loses its target, its source or its type pattern.
+- **A Suite ORSD CQ column for Groups 1–4 and I** (§4), as Groups 5–7 already have: they answer CQG 4 (drawings connected through reference symbols). CQ 3.3 answers suite CQ 4.1, and CQ 4.3 only in part: it gives the drawings one link away, and CQ 4.3 asks for every drawing reachable. The introduction of §4 says so and links the Suite ORSD v1.8, whose note on the gap no longer says that no use-case ORSD claims CQG 2, 3 or 4.
+- **CQ 3.3 says "drawings"**, not "Sheets", as §5 already did.
+- **§2.1** lists the assertion kinds of a reference (`ReferencedDrawingField`, `ReferencedLayoutField`, `ReferenceIdentifiersField`), `DetectedType` and `LayoutFieldScheme`, which only §6 and §7 named; a blank line that split the table in two is removed.
+- **§6** names `hasLayoutContentType`, `hasProperty`, `Project`, `projectName`, `projectNumber`, `belongsToProject` and `contains` against the queries that read them, and the CQs of `ReferenceExpression` and `LayoutContentType` follow.
+- **§8** lists the open issues that concern UC-03 today: [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20), [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93) and [#342](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/342). [#378](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/378) is not listed: its UC-03 part, how a detection's type is recorded, is in §2.1 since v0.18, and it stays open for UC-01.
+- **The page in plain words** and the use-case README say that every UC-03 question has a recorded query, except the one a data check answers.
+
+Changes from v0.19, made when the suite ORSD named the use-case questions that answer each of its CQs ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: a correction to a column; no competency question changes what it means.
+
+- **CQ 5.2 answers suite CQ 4.4 in part**, not in full: it asks which run and step found the reference symbols of one drawing, and suite CQ 4.4 asks for every result aggregated into a drawing's representation, of any kind. UC-01 CQ 10.1, its counterpart for the title, is mapped the same way.
+
+### v0.19 (previous)
 
 Changes from v0.18, made when the layout field kinds entered `adiro_drawing_metadata` ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). MINOR: CQ 6.4 gets its query; no entity, attribute, relation or competency question changes what it means.
 
@@ -936,7 +1191,7 @@ Changes from v0.18, made when the layout field kinds entered `adiro_drawing_meta
 - **The provenance profile** names the scheme in its list of terms in the suite and in step 3.
 - **The term placement of §7** says that `adiro_drawing_metadata` holds the scheme and its kinds.
 
-### v0.18 (previous)
+### v0.18
 
 Changes from v0.17, made when the requirements and competency questions of how a reference was found, linked and reviewed were settled ([#360](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/360), decided in [Discussion #349](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/349)), together with the recording of a detection's type decided in [#348](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/348) ([#378](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/378), its UC-03 part). MAJOR in substance (requirements and competency questions added, one competency question re-scoped); the number stays in the 0.x series because the document is still a draft. No term changes: every term the new questions need is in the suite, except the layout field kinds of CQ 6.4 ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)).
 
