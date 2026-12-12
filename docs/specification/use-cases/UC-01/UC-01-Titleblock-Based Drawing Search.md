@@ -343,21 +343,32 @@ SELECT ?drawing ?named ?filed WHERE {
 | CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
 | CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
 
-CQ 3.2 reads the drawing's own issue date, as CQ 3.5 does. A date printed as a month and year with no day is recorded as an `xsd:gYearMonth` (see the design note on issue dates under §2.2) and is read as an interval: it counts when the whole month lies after the day asked about, and a month that contains that day is returned apart, with `?possibly` true, since the drawing may have been issued on either side of it. No day is guessed. The query is given the first day it counts (2 January 2024 for "after 1 January 2024"), so a month that begins on that day counts in full, and it compares the dates as text (`YYYY-MM-DD`, `YYYY-MM`, without a time zone), which reads the two datatypes alike in every SPARQL engine; a comparison of typed values would drop every month, since a month and a date cannot be compared. CQ 3.3 lists each revision's issue date as recorded, a month included; ordered by `STR(?date)`, a month comes before the dates within it. *(Added in [Unreleased](#9-version-history).)*
+CQ 3.2 reads the drawing's own issue date, as CQ 3.5 does. A date printed as a month and year with no day is recorded as an `xsd:gYearMonth` (see the design note on issue dates under §2.2) and is read as an interval: it counts when the whole month lies after the day asked about, and a month that contains that day is returned apart, with `?possibly` true, since the drawing may have been issued on either side of it. No day is guessed. The query is given the first day it counts (2 January 2024 for "after 1 January 2024"), so a month that begins on that day counts in full, and it compares the dates as text (`YYYY-MM-DD`, `YYYY-MM`, without a time zone), which reads the two datatypes alike in every SPARQL engine; a comparison of typed values would drop every month, since a month and a date cannot be compared. Nothing limits a drawing to one issue date, so the query returns one row per drawing: a drawing with any own date or month definitely after the day is counted, with `?possibly` false, even when another of its dates is a month that contains the day; `?possibly` is true only when its sole dates after the day are months that contain it. `?issueDate` is the date that decided the row: the earliest, by its text, of the dates definitely after the day, or else the month that contains it. CQ 3.3 lists each revision's issue date as recorded, a month included; ordered by `STR(?date)`, a month comes before the dates within it. *(Added in [Unreleased](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
 
-# CQ 3.2: the drawings issued after 1 January 2024; ?possibly marks a drawing issued in a month that contains that day
+# CQ 3.2: the drawings issued after 1 January 2024, one row each; ?possibly marks a drawing whose only own issue dates
+# after that day are months that contain it; ?issueDate is the own issue date that decided the row
 SELECT ?drawing ?issueDate ?possibly WHERE {
-  ?drawing a admeta:DrawingSheet ; admeta:issueDate ?issueDate .
-  BIND ("2024-01-02" AS ?from)                       # the first day counted: the day after 1 January 2024, as YYYY-MM-DD
-  BIND (DATATYPE(?issueDate) AS ?type)
-  BIND (SUBSTR(STR(?issueDate), 1, 10) AS ?day)      # a date's YYYY-MM-DD, without its time zone
-  BIND (SUBSTR(STR(?issueDate), 1, 7) AS ?month)     # a month's (or a date's) YYYY-MM
-  FILTER ((?type = xsd:date && ?day >= ?from) || (?type = xsd:gYearMonth && ?month >= SUBSTR(?from, 1, 7)))
-  BIND (?type = xsd:gYearMonth && CONCAT(?month, "-01") < ?from AS ?possibly)
+  {
+    SELECT ?drawing (MIN(?key) AS ?decided) WHERE {
+      ?drawing a admeta:DrawingSheet ; admeta:issueDate ?date .
+      BIND ("2024-01-02" AS ?from)                     # the first day counted: the day after 1 January 2024, as YYYY-MM-DD
+      BIND (DATATYPE(?date) AS ?type)
+      BIND (SUBSTR(STR(?date), 1, 10) AS ?day)         # a date's YYYY-MM-DD, without its time zone
+      BIND (SUBSTR(STR(?date), 1, 7) AS ?month)        # a month's (or a date's) YYYY-MM
+      FILTER ((?type = xsd:date && ?day >= ?from) || (?type = xsd:gYearMonth && ?month >= SUBSTR(?from, 1, 7)))
+      # "0" for a date or a month after the day, "1" for a month that contains it; the least key is the earliest date
+      # definitely after the day, or, when there is none, the month that contains it
+      BIND (IF(?type = xsd:gYearMonth && CONCAT(?month, "-01") < ?from, "1", "0") AS ?flag)
+      BIND (CONCAT(?flag, " ", STR(?date), " ", STR(?type)) AS ?key)
+    } GROUP BY ?drawing
+  }
+  ?drawing admeta:issueDate ?issueDate .
+  FILTER (CONCAT(STR(?issueDate), " ", STR(DATATYPE(?issueDate))) = SUBSTR(?decided, 3))
+  BIND (STRSTARTS(?decided, "1") AS ?possibly)
 }
 ```
 

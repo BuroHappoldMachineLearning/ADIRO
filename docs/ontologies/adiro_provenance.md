@@ -710,10 +710,10 @@ Where a copy of the file is stored: an address in a document-management or cloud
 
 ### expectedRange {#expectedRange}
 
-On an [AssertionKind](#AssertionKind): the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
+On an [AssertionKind](#AssertionKind): a type its value may have, a datatype or a class. It says whether an assertion of this kind records its value with [hasLiteralValue](#hasLiteralValue) or with [hasValueEntity](#hasValueEntity).
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#expectedRange`
-- **Comment:** For example, the datatype xsd:string or xsd:date, or the class [Person](#Person) or [Organisation](#Organisation).
+- **Comment:** For example, the datatype xsd:string or xsd:date, or the class [Person](#Person) or [Organisation](#Organisation). A kind may state several expected ranges, such as [IssueDateField](adiro_drawing_metadata.md#IssueDateField) (xsd:date and xsd:gYearMonth): each one is a type its value may have, not a type it must have as well (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424).
 
 ### mapsToFieldProperty {#mapsToFieldProperty}
 

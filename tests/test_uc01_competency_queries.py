@@ -505,6 +505,24 @@ def test_cq_3_2_counts_the_whole_month_when_the_first_day_counted_is_its_first()
     assert cq_3_2(data, query) == {("monthOfTheDay", False), ("theDay", False)}
 
 
+def test_cq_3_2_returns_a_drawing_with_several_issue_dates_once():
+    # a full date and a month on the same drawing: a date or month definitely after the day decides, else the month that
+    # contains it; the row's ?issueDate is the date that decided it (the earliest by its text among the definite ones)
+    data = f""":dateAfterMonthContaining a admeta:DrawingSheet ; admeta:issueDate "2024-01-20"^^{XSD_DATE} , "2024-01"^^{XSD_MONTH} .
+:dateBeforeMonthContaining a admeta:DrawingSheet ; admeta:issueDate "2023-12-31"^^{XSD_DATE} , "2024-01"^^{XSD_MONTH} .
+:dateAfterMonthAfter a admeta:DrawingSheet ; admeta:issueDate "2024-03-05"^^{XSD_DATE} , "2024-02"^^{XSD_MONTH} .
+"""
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    rows = sorted((str(r.drawing).rsplit("#", 1)[-1], r.issueDate.n3(), r.possibly.toPython())
+                  for r in graph.query(recorded_query("# CQ 3.2")))
+    xsd = "http://www.w3.org/2001/XMLSchema#"
+    assert rows == [
+        ("dateAfterMonthAfter", f'"2024-02"^^<{xsd}gYearMonth>', False),
+        ("dateAfterMonthContaining", f'"2024-01-20"^^<{xsd}date>', False),
+        ("dateBeforeMonthContaining", f'"2024-01"^^<{xsd}gYearMonth>', True),
+    ]
+
+
 def test_a_month_and_year_is_a_recorded_issue_date_for_cq_3_5_and_cq_3_6():
     data = f""":month a admeta:DrawingSheet ; admeta:issueDate "2014-10"^^{XSD_MONTH} .
 :none a admeta:DrawingSheet .
