@@ -14,7 +14,8 @@ ADIRO's modules are versioned **independently** (per-module SemVer — see
 | `adiro_facade_discipline` | 5.0.2 | [changelogs/adiro_facade_discipline.md](changelogs/adiro_facade_discipline.md) |
 
 The versions above are the latest released versions. Changes not yet released accumulate in each module's
-`[Unreleased]` changelog section until the next release cut.
+`[Unreleased]` changelog section and, one file per entry, in `changelogs/unreleased/<module>/` until the next release cut
+([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), which collects both.
 
 Three modules were renamed again ([#281](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/281)); their former modules are deprecated, stay published, and their history continues under the new names.
 

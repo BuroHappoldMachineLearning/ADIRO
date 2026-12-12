@@ -96,14 +96,38 @@ Never delete or re-use a term IRI. To remove a term: mark it `owl:deprecated tru
 
 Every change is recorded in **Keep-a-Changelog** style:
 
-- **Per-module changelog** — `changelogs/<module>.md` is the **source of truth** for that module (so a leaf ontology stays independently extractable with its own history). Day-to-day edits accumulate under an **`[Unreleased]`** heading.
+- **Per-module changelog** — `changelogs/<module>.md` is the **source of truth** for that module (so a leaf ontology stays independently extractable with its own history). Its released sections are written by the release cut.
+- **One file per unreleased entry** ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)) — a pull request writes its entry as a file of its own, `changelogs/unreleased/<module>/<issue>-<slug>.md` (`changelogs/unreleased/checks/…` for the [checks](../data-validation.md)), and never edits `changelogs/<module>.md`, so two pull requests on one module never conflict there. See [Writing a changelog entry](#writing-a-changelog-entry).
 - **Top-level rollup** — `CHANGELOG.md` links the modules and their latest entries.
 
-`owl:versionInfo` / `owl:versionIRI` are **only** bumped at a release cut (below) — *not* on every edit. In-flight edits live under `[Unreleased]`.
+`owl:versionInfo` / `owl:versionIRI` are **only** bumped at a release cut (below) — *not* on every edit. In-flight edits live in the entry files (and, for entries written before [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431), under `[Unreleased]`).
+
+### Writing a changelog entry
+
+Name the file after the issue the change closes and a few words of it, in lower case with hyphens:
+`changelogs/unreleased/adiro_provenance/431-entry-files.md`. The file holds the entry under the heading of its section,
+exactly as it will read in the changelog; the section is one of `Added`, `Changed`, `Deprecated`, `Removed`, `Fixed` and
+`Security`, and nothing comes before the first heading:
+
+```markdown
+### Added
+- **The new thing** ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)). What it is, and what a consumer must do.
+```
+
+A change that is also a deprecation, say, puts both sections in the one file (`### Changed`, then `### Deprecated`). The entry
+becomes the release notes, so write it for a reader of the release. `scripts/validate_ontology.py` rejects a file the cut could not
+read (a wrong name, an unknown section, a folder that names no module) and counts an entry file as the changelog change a
+`.ttl` change needs ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)).
+
+**How the cut collects them.** `scripts/prepare_release.py` folds a module's entry files into its `[Unreleased]` section, next to
+any entry written there directly, moves the section under the new version's heading and deletes the files. The sections come in
+the order above; within a section the entries written under `[Unreleased]` come first, then the files by issue number and name.
+The result is what the same entries written by hand under `[Unreleased]` would give, so the rollup and the release notes are
+built as before.
 
 ## Releases
 
-A release affects **only the changed module(s)**: determine the bump (compat-diff spec), bump `owl:versionInfo`/`owl:versionIRI`, move that module's `[Unreleased]` changelog entries under the new version heading, then tag `<module>-v<semver>` (e.g. `aec_common_symbols-v1.2.0`) and publish a **GitHub Release** from that tag. Snapshotting to `versions/<module>/<semver>/` and publishing to Pages then happen automatically — see **[Release process](release-process.md)** for the step-by-step and which GitHub Action does what.
+A release affects **only the changed module(s)**: determine the bump (compat-diff spec), bump `owl:versionInfo`/`owl:versionIRI`, move that module's unreleased changelog entries (its entry files and its `[Unreleased]` section) under the new version heading, then tag `<module>-v<semver>` (e.g. `aec_common_symbols-v1.2.0`) and publish a **GitHub Release** from that tag. Snapshotting to `versions/<module>/<semver>/` and publishing to Pages then happen automatically — see **[Release process](release-process.md)** for the step-by-step and which GitHub Action does what.
 
 If several modules changed together, cut **one tag per changed module** — each is an independent release.
 

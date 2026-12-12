@@ -42,7 +42,7 @@ Reviewers here include automated ones (Copilot). Treat their comments as input t
 
 - Work on the PR's branch, never directly on `main`. Workflow/CI and release changes always go through the PR.
 - Follow the sync rules in `AGENTS.md`: update the ontology/spec docs, `AGENTS.md` when CI or versioning
-  changes, and add the worklog entry (`docs/ai/worklog.md`, newest first). Keep amendment history out of the
+  changes, and add the worklog entry (a file of its own in `docs/ai/worklog/`, `YYYY-MM-DD-<issue>-<slug>.md`, #430). Keep amendment history out of the
   body of specification pages; link every issue you mention.
 - Verify what you can (tests, `validate_ontology.py`, a scratch-branch run for workflow changes) and say plainly
   what you could **not** verify.

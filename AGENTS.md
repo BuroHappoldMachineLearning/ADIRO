@@ -151,9 +151,9 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   check, **`tests.yml`** ("Tests", [#316](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/316)); they used to run only on a push to `main`, after a failing test could already have merged, and then as a step of
   this workflow, where a failing test read as an ontology failure. The validator's check for internal tool names, which reads files outside
   the paths above, is also a test of the real repository (`tests/test_internal_names.py`), so it runs on every PR. On a PR (`BASE_REF` set) it also
-  warns when `src/<module>.ttl` changed but `changelogs/<module>.md` did not
-  ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)); advisory, and `ENFORCE_CHANGELOG=1`
-  makes it blocking. The warning appears in the QC comment (`ontology-reasoning.yml`). It also requires every module's
+  warns when `src/<module>.ttl` changed but the module has no changelog change: no entry file in `changelogs/unreleased/<module>/`
+  and no change to `changelogs/<module>.md` ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105), [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)); advisory, and `ENFORCE_CHANGELOG=1`
+  makes it blocking. It rejects (blocking) an entry file the release cut could not collect: a wrong name, an unknown section, a folder that names no module. The warning appears in the QC comment (`ontology-reasoning.yml`). It also requires every module's
   `owl:priorVersion` list to name all earlier archived releases ([#122](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/122)),
   and after each deploy `scripts/check_prior_versions.py` (`post-deploy-checks.yml`) confirms those IRIs resolve and that every archived release's
   display config is served ([#140](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/140); see `docs/contribute/versioning/`), and that every example image an archived release names is served, a taken-down one as its placeholder ([#154](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/154)); a failure
@@ -189,11 +189,16 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   issue says `Related #N`, never a closing keyword**: the watcher closes the issue when a later run passes, and a keyword closes it on merge, while the deploy that
   follows may still fail, which hides the failure and opens a duplicate ([#202](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/202)). Each issue carries the `ci-alert`
   label, which the README's "Build status" column counts (`docs/contribute/build-status.md` explains each badge).
-- **`.github/workflows/worklog-conflicts.yml`** ([#206](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/206)) — every
-  pull request adds a worklog entry at the top of `docs/ai/worklog.md`, so two open pull requests conflict there once one merges. After
+- **`.github/workflows/worklog-conflicts.yml`** ([#206](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/206)) — **transitional**:
+  a pull request opened before [#430](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/430) and [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431) adds its worklog entry at the top of `docs/ai/worklog.md` and its
+  changelog entry under `[Unreleased]` in `changelogs/<module>.md`, so two open pull requests conflict there once one merges; an entry
+  written as a file (below) cannot conflict. **Remove the workflow, `scripts/worklog_conflicts.py` and its tests once no open pull request
+  writes the old way** (no open pull request changes `docs/ai/worklog.md` or adds under `[Unreleased]`). Since the worklog is frozen, the bot moves a
+  pull request's worklog entry into a file of its own in `docs/ai/worklog/`, named from its heading (`<date>-<issue>-<slug>.md`, the issue from the
+  heading or else the branch name), and keeps `main`'s `docs/ai/worklog.md`; an entry with no issue number is left to the author. After
   every push to `main` (once a day too, in case GitHub drops an event, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296); and when a pull request is opened or pushed to, through `pull_request_target`, which runs even on a conflicting pull
   request and always runs `main`'s copy of the workflow), the **ADIRO Bot** merges `main` into each open same-repository
-  pull request whose **only** conflicting files are the worklog and the module changelogs (`changelogs/*.md`, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)) and whose two sides only *add* lines to them, keeping both entries (the pull
+  pull request whose **only** conflicting files are the worklog and the module changelogs (`changelogs/*.md`, [#296](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/296)) and whose two sides only *add* lines to them, keeping both changelog entries (the pull
   request's first; not in a changelog where either side adds a version heading, a release cut, or both add the same heading), and pushes the merge commit, which starts the checks again. It pushes only after the validation and the tests pass on
   the merged tree; if one fails, it pushes nothing and says so in a comment on the pull request. So **Tests**, **Validate Ontology** and the
   guidance comment skip its merge commits (`github.actor` is the bot, except on `release/next`), and its verification runs the validator
@@ -223,7 +228,7 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   address an ADIRO term records (a file's source, page and storage, an assertion's policy) must be on one of them ([#229](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/229)). The shapes and the
   UC-01 competency queries are released together as **the checks**, with their own SemVer, changelog (`changelogs/checks.md`) and tag
   (`checks-v<semver>`), so a consumer can pin them ([#240](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/240)): a release is
-  cut by hand (date the changelog, publish the Release), `backup-version.yml` exports it with `scripts/export_checks.py` into
+  cut by hand (`scripts/prepare_release.py checks --version <semver>` collects the entries under a dated heading, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431); then publish the Release), `backup-version.yml` exports it with `scripts/export_checks.py` into
   `versions/checks/<semver>/`, and the deploy serves it at `w3id.org/adiro/checks/<semver>/`. Full guide: `docs/contribute/data-validation.md`.
 
 **After any `.ttl` edit, validate immediately:**
@@ -289,10 +294,11 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
 - **Release PR (`.github/workflows/release-pr.yml`, [#99](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/99)):**
   after every push to `main` it rebuilds one PR, `release/next` ("Release cut: …"), holding the release cut for
   everything unreleased — bumps from `scripts/compat_diff.py`, `owl:versionInfo`/`owl:versionIRI`, changelog
-  moves, the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
+  moves (each module's entry files in `changelogs/unreleased/<module>/` and its `[Unreleased]` entries, collected under the new
+  version's heading, the files deleted, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
   open Release PR means a release is pending**; merging it releases (the workflow then tags each module and
-  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module's
-  `[Unreleased]` is empty. It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
+  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module has no
+  changelog entry (no entry file, and an empty `[Unreleased]`). It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or
   leave it out of the next release, set `"minor"`/`"major"`/`"patch"` or `"hold"` for it in
@@ -318,11 +324,16 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   repository (`CITATION.cff` holds its metadata and names no module or version, so renames and releases leave it correct).
   A release that exists only to archive the repository is tagged `suite-<date>` (not `<module>-v<semver>`) and is skipped by
   `backup-version.yml`, which snapshots modules; a module release is archived by the same integration as a version of the same DOI.
-- **Changelogs:** per-module `changelogs/<module>.md` (source of truth, `[Unreleased]` section) + a top-level
-  `CHANGELOG.md` rollup. Bump `owl:versionInfo` / `owl:versionIRI` **only at a release cut**, not per edit.
+- **Changelogs:** per-module `changelogs/<module>.md` (source of truth; its released sections are written by the release cut) + a top-level
+  `CHANGELOG.md` rollup. **An unreleased entry is a file of its own** ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)): `changelogs/unreleased/<module>/<issue>-<slug>.md`
+  (`changelogs/unreleased/checks/…` for the checks), holding the entry under its section heading (`### Added`, `### Changed`, `### Deprecated`,
+  `### Removed`, `### Fixed` or `### Security`; one file may hold several), exactly as it will read in the changelog. A pull request never edits
+  `changelogs/<module>.md`, so two never conflict there. The cut (`scripts/changelog_entries.py`, through `prepare_release.py`) folds the files
+  into `[Unreleased]`, next to entries written there before #431 (still read), grouped by section in that order, the `[Unreleased]` ones first and
+  then the files by issue number; `docs/contribute/versioning/` ("Writing a changelog entry") has the form. Bump `owl:versionInfo` / `owl:versionIRI` **only at a release cut**, not per edit.
 - **CI enforces per-module version consistency** (`scripts/validate_ontology.py`, [RES-66](https://bhmlrnd.youtrack.cloud/issue/RES-66)).
 - **TBox `.ttl` edits:** the scheme is agreed ([RES-27](https://bhmlrnd.youtrack.cloud/issue/RES-27)) and the repo now has the Phase-0 docs + version-consistency
-  CI, so **additive TBox edits may resume** — record them under the module's `[Unreleased]` changelog; the next
+  CI, so **additive TBox edits may resume** — record them in a changelog entry file of the module; the next
   release cut performs the bump. *(Supersedes the earlier "hold pending ratification".)*
 
 ## Ontology authoring conventions
@@ -376,8 +387,9 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
 For anyone changing an ontology, agent or person. The sections below give the detail; this is the order of work.
 
 1. **Edit `src/<module>.ttl`** and validate it straight away (`uv run python scripts/validate_ontology.py`).
-2. **Record the change** under `[Unreleased]` in `changelogs/<module>.md`, in the same PR. That entry becomes the
-   release notes, so write it for a reader of the release.
+2. **Record the change** as a changelog entry file, `changelogs/unreleased/<module>/<issue>-<slug>.md`, in the same PR
+   (see "Changelogs" under Versioning; never edit `changelogs/<module>.md`). That entry becomes the release notes, so write it
+   for a reader of the release.
 3. **Give every new or edited term a `skos:definition`**, in your own words, and keep `rdfs:comment` for commentary (see "Every ADIRO term needs a `skos:definition`"). A definition keeps an inline example only when it names kinds of the term or the form of a value; other examples go in `rdfs:comment` ([#339](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/339)).
 4. **Regenerate the docs and bring the hand-written specification into line**, as the "Keep in sync" rules say.
 5. **Open the PR** following "Pull-request description", then **read the ADIRO Bot's comments and act on them**. "Required
@@ -396,11 +408,14 @@ For anyone changing an ontology, agent or person. The sections below give the de
    it. The repository settings allow only merge commits, so a squash or a rebase is not offered.
 
 ## Keep in sync (mandatory)
-- **Worklog.** Record any non-trivial change you make in **`docs/ai/worklog.md`** (newest entry first) — what
-  changed, how it was verified (including gates you could *not* run), decisions deferred or rejected, and the
-  next step. It is the handover record between sessions; `git log` does not carry intent or open threads. Excluded
-  from the built site (`exclude_docs`). Add the entry at the top and do not edit older ones: then a conflict with another pull
-  request's entry is a pure addition on both sides, which the ADIRO Bot resolves for you (`worklog-conflicts.yml`, above).
+- **Worklog.** Record any non-trivial change you make as **a file of its own in `docs/ai/worklog/`**, named
+  `YYYY-MM-DD-<issue>-<slug>.md` (lower case, e.g. `2026-12-12-430-entry-files.md`, so the names sort by date;
+  [#430](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/430)) — what changed, how it was verified (including gates you could *not* run), decisions deferred or
+  rejected, and the next step. It is the handover record between sessions; `git log` does not carry intent or open threads.
+  Excluded from the built site (`exclude_docs`). A pull request adds its own file and never edits another's, so two pull
+  requests never conflict on the worklog. **`docs/ai/worklog.md` is the frozen archive** of the entries written until then:
+  never add to it. `tests/test_worklog.py` fails when it changes (and says which file to move an added entry to) or when a
+  file in `docs/ai/worklog/` is misnamed.
 - **Ontology ↔ docs (generated pages).** Docs under `docs/` come in two kinds, maintained differently:
   **generated** pages, which you regenerate and never hand-edit (this rule), and **hand-written**
   specification pages, which you edit deliberately (next rule). Confusing the two is how a `.ttl` change
@@ -545,8 +560,8 @@ For anyone changing an ontology, agent or person. The sections below give the de
   [#298](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/298)). It is
   advisory while the backlog in [#87](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87) is
   cleared; `ENFORCE_DESCRIPTIONS=1` makes it blocking, `LIST_UNDESCRIBED=1` lists every term.
-- **Versioning.** Record any change to a module's semantics under that module's `changelogs/<module>.md`
-  `[Unreleased]` section; bump its `owl:versionIRI` / `owl:versionInfo` **only at a release cut** (tag
+- **Versioning.** Record any change to a module's semantics in a changelog entry file,
+  `changelogs/unreleased/<module>/<issue>-<slug>.md`; bump its `owl:versionIRI` / `owl:versionInfo` **only at a release cut** (tag
   `<module>-v<semver>`), per `docs/contribute/versioning/`.
 - **Downstream label consumers (annotation tooling).** The metadata module defines the `isComputerVisionLabel` and
   `isComputerVisionOptionalLabel` annotations (they replace `labellableRoot` and an earlier tool-named property,
@@ -744,7 +759,7 @@ restraint applies to anything the site publishes — the TTL (`rdfs:comment`, `s
 point at the public Discussion/issue, not the YouTrack mirror. In particular, **record which sub-tasks a PR
 advances, and what it leaves for later, on the relevant YouTrack issue/epic — not in the PR body** (prefer
 editing the issue body with a follow-up note over a comment). The PR body says what the *code* change is and
-what it asks of the reviewer; the *programme* it belongs to is tracked YouTrack-side. (The `docs/ai/worklog.md`
+what it asks of the reviewer; the *programme* it belongs to is tracked YouTrack-side. (The worklog, `docs/ai/worklog/`,
 handover log is exempt — it is excluded from the built site, so it may reference YouTrack freely.)
 
 Issue-first: propose additions/changes as an issue before coding, then open the PR that closes it (`Closes #N`). **ADIRO is open-source, so file issues on

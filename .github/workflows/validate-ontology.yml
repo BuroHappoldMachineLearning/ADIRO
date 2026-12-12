@@ -15,6 +15,7 @@ on:
       - 'changelogs/**'
       - 'config/**'
       - 'scripts/validate_ontology.py'
+      - 'scripts/changelog_entries.py'
       - 'scripts/example_images.py'
       - 'scripts/module_renames.py'
       - 'scripts/compat_diff.py'

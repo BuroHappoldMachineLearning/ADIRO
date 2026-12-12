@@ -21,6 +21,7 @@ from rdflib.namespace import RDF, RDFS, OWL, SKOS, DCTERMS
 from rdflib.term import BNode
 from collections import defaultdict, deque
 
+import changelog_entries
 import example_images
 import module_renames
 
@@ -269,10 +270,10 @@ def find_undescribed_terms(graph) -> list[str]:
 def missing_changelog_modules(changed_paths, repo_root: Path | None = None) -> list[str]:
     """
     Modules whose `src/<module>.ttl` changed (added, edited or deleted) while
-    `changelogs/<module>.md` did not (#105).
+    neither `changelogs/<module>.md` nor an entry file in `changelogs/unreleased/<module>/` did (#105, #431).
 
-    Each module's `[Unreleased]` section is its release notes, written by whoever
-    changes the module; nothing else checks that it was written, and the omission
+    Each module's entries (its entry files, and its `[Unreleased]` section) are its release notes, written by whoever
+    changes the module; nothing else checks that they were written, and the omission
     otherwise surfaces at release time. The release cut passes, because it moves the
     changelog in the same commit as it bumps the TTL.
 
@@ -283,7 +284,8 @@ def missing_changelog_modules(changed_paths, repo_root: Path | None = None) -> l
     changed = set(changed_paths)
     modules = sorted(Path(p).stem for p in changed if re.fullmatch(r"src/[^/]+\.ttl", p))
     gone = module_renames.retired(module_renames.load(root), [p.stem for p in (root / "src").glob("*.ttl")])
-    return [m for m in modules if f"changelogs/{m}.md" not in changed and m not in gone]
+    entries = {Path(p).parts[2] for p in changed if p.startswith("changelogs/unreleased/") and len(Path(p).parts) > 3}
+    return [m for m in modules if f"changelogs/{m}.md" not in changed and m not in entries and m not in gone]
 
 
 def changed_paths_vs_base(base_ref: str, repo_root: Path) -> list[str] | None:
@@ -807,8 +809,8 @@ def main():
             all_valid = all_valid and not enforce
         else:
             for module in missing_changelog_modules(changed, repo_root):
-                msg = (f"changelogs/{module}.md was not changed, but src/{module}.ttl was: add an entry under "
-                       "[Unreleased] (it becomes the release notes)")
+                msg = (f"src/{module}.ttl changed, but it has no changelog entry: add one as a file, "
+                       f"changelogs/unreleased/{module}/<issue>-<slug>.md (it becomes the release notes)")
                 row = next((r for r in results if r[0] == module), None)
                 if row is None:
                     row = (module, [], [])
@@ -816,6 +818,14 @@ def main():
                 (row[1] if enforce else row[2]).append(msg)
                 print(f"  [{'ERROR' if enforce else 'WARN'}] {module}: {msg}")
                 all_valid = all_valid and not enforce
+
+    # Changelog entry files (#431): each must be one the release cut can collect.
+    entry_problems = changelog_entries.problems(repo_root, {p.stem for p in (repo_root / "src").glob("*.ttl")})
+    if entry_problems:
+        results.append(("changelog entries", entry_problems, []))
+        for msg in entry_problems:
+            print(f"  [ERROR] {msg}")
+        all_valid = False
 
     # Public-repository guard (#89): hand-written files must not name an internal tool.
     leaks = find_internal_names(repo_root)

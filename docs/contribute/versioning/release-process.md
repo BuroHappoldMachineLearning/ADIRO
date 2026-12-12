@@ -7,9 +7,9 @@ How a [Versioning](index.md) bump becomes a published, resolvable ontology relea
 An open pull request titled **Release cut: …** (branch `release/next`) means a release is pending. `release-pr.yml` maintains it:
 
 - After every push to `main` it rebuilds the branch from `main` and updates the PR, so it always covers everything unreleased. When nothing is pending it closes the PR.
-- Each module's next version is its last released version plus the bump `scripts/compat_diff.py` requires (a module never released keeps its declared version). The PR bumps `owl:versionInfo` and `owl:versionIRI`, moves `[Unreleased]` under a dated version heading in `changelogs/<module>.md`, and updates the `CHANGELOG.md` rollup, the README release-badge links and the versions line in `AGENTS.md`.
+- Each module's next version is its last released version plus the bump `scripts/compat_diff.py` requires (a module never released keeps its declared version). The PR bumps `owl:versionInfo` and `owl:versionIRI`, collects the module's changelog entry files (`changelogs/unreleased/<module>/`) and its `[Unreleased]` section under a dated version heading in `changelogs/<module>.md` and deletes the files ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), and updates the `CHANGELOG.md` rollup, the README release-badge links and the versions line in `AGENTS.md`.
 - The description has a **Pull requests in this release** section: for each module, the merged PRs that changed its ontology file since its last tagged release (a commit pushed straight to `main` is listed by its hash). It is the same list the GitHub Release notes will carry once the release is made, and it is rebuilt with the rest of the description, so a PR merged while the Release PR is open appears on the next rebuild. A first release, or a module whose previous release was never tagged, says there is no list to count from.
-- The PR is a **draft** while any pending module has an empty `[Unreleased]` section: its release notes would be empty. Add the changelog entry on `main`; the PR updates itself.
+- The PR is a **draft** while any pending module has no changelog entry (no entry file and an empty `[Unreleased]` section): its release notes would be empty. Add the entry file on `main`; the PR updates itself.
 - The PR is opened by the **ADIRO Bot** GitHub App, so it gets the normal PR checks (validation, reasoning, version-impact comment). The workflow also runs `validate_ontology.py` and `compat_diff.py --enforce` before pushing the branch, as a fail-fast check on its own output.
 - The bump is the classifier's minimum unless an [override](#overriding-a-bump-or-holding-a-module) raises it. The branch is rebuilt on every merge, so a hand edit to it is overwritten.
 
@@ -45,7 +45,7 @@ The same cut can still be made by hand, for example when the bot is unavailable:
 
 1. **Determine the bump** — classify the change per the [compatibility-diff spec](compatibility-diff-algorithm-spec.md) → MAJOR / MINOR / PATCH.
 2. **Bump** `owl:versionInfo` **and** `owl:versionIRI` in that module's `src/<module>.ttl` on `main` (CI enforces tag == `versionInfo` == `versionIRI` tail).
-3. **Move** that module's `[Unreleased]` changelog entries in `changelogs/<module>.md` under the new version heading.
+3. **Move** that module's changelog entries under the new version heading of `changelogs/<module>.md`: its entry files in `changelogs/unreleased/<module>/` (deleted once moved) and its `[Unreleased]` entries, grouped by section as [the cut does](index.md#writing-a-changelog-entry).
 4. **Name the earlier versions**: run `uv run python scripts/prepare_release.py priors`, which rewrites the `owl:priorVersion` lines of each module's header for its declared version (see [Naming earlier versions](index.md#naming-earlier-versions-with-owlpriorversion)). The bot does this for every module it releases.
 5. **Tag** `<module>-v<semver>` (e.g. `aec_common_symbols-v1.2.0`) and publish a **GitHub Release** from that tag.
 
@@ -108,7 +108,7 @@ An override is **not** the tool for:
 
 - **Lowering a bump.** A value below what the changes require has no effect; the row says **override: patch (no effect: the changes already require MAJOR)**. A breaking change cannot be released as a PATCH.
 - **A module's first release.** It keeps its declared version; the row says **no effect: first release keeps its declared version**.
-- **A missing or poor release note.** Write the entry under `[Unreleased]` in `changelogs/<module>.md` on `main` instead. A pending module with an empty entry keeps the Release PR a draft until it is filled in.
+- **A missing or poor release note.** Write the entry file (`changelogs/unreleased/<module>/<issue>-<slug>.md`) on `main` instead, or fix it there. A pending module with an empty entry keeps the Release PR a draft until it is filled in.
 
 ### Applying an override, step by step
 
@@ -126,8 +126,10 @@ The data-validation shapes and the UC-01 competency queries are released as **th
 [Data validation](../data-validation.md#versioning-and-publication). They are not a module, so the Release PR does not cut them.
 A release is made by hand:
 
-1. **Date the release.** In a pull request, move the `[Unreleased]` entries of `changelogs/checks.md` under a new heading
-   `## [<version>] — <date>`, choosing the version by the rules above, and merge it.
+1. **Date the release.** In a pull request, run `uv run python scripts/prepare_release.py checks --version <version>`, choosing
+   the version by the rules above, and merge it. It collects the entry files of `changelogs/unreleased/checks/` and the
+   `[Unreleased]` entries of `changelogs/checks.md` under a new heading `## [<version>] — <date>` (today; `--date` sets another),
+   as the Release PR does for a module, and deletes the files ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)).
 2. **Publish a GitHub Release** with the tag `checks-v<version>` on that merge commit
    (`gh release create checks-v1.0.0 --target main --title "checks 1.0.0" --notes "See changelogs/checks.md"`).
 3. **The rest is automatic.** `backup-version.yml` checks that `changelogs/checks.md` at the tag has the dated section, exports
@@ -146,6 +148,6 @@ module release.
 - **The Release PR is reasoned over like any ontology PR.** It changes `src/*.ttl` (version strings), so `ontology-reasoning.yml` runs on it. It cannot change entailments, so this adds no new coverage. The one real gap, that a PR's reasoner check is not repeated if another PR merges after its last push, is independent of releases and is closed by `reasoning-main.yml`: it reasons over `main` itself after every push that touches the ontology ([#104](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/104)).
 - **A change to the ontology header counts as a PATCH.** The compatibility diff compares named terms only, so a header-only change, such as adding `owl:priorVersion` to every module, was invisible to it and produced no release. Header annotations other than the version and the imports are now compared as one pseudo-symbol (`ONTOLOGY_HEADER_CHANGED`, non-breaking, PATCH). A version bump is the release cut's own change, so it does not count. An added or removed `owl:imports` is its own non-breaking delta (`IMPORTS_CHANGED`, PATCH), so an imports-only change is released too.
 - **PATCH-only (annotation) changes also open a Release PR.** Opening a PR forces nothing; merging does. The purpose is that a pending release is always visible, and hiding PATCH changes would leave them unreleased and unseen until something larger arrived.
-- **An empty `[Unreleased]` section makes the PR a draft** rather than failing the job or only warning. A draft cannot be merged by accident with empty release notes, it still shows that a release is pending, and it becomes ready on its own once the changelog entry is added. This is the fallback: the earlier check belongs at PR time, where the author can write the entry while the change is fresh ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)).
+- **A module with no changelog entry makes the PR a draft** rather than failing the job or only warning. A draft cannot be merged by accident with empty release notes, it still shows that a release is pending, and it becomes ready on its own once the changelog entry is added. This is the fallback: the earlier check belongs at PR time, where the author can write the entry while the change is fresh ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)).
 - **Overrides live in a file on `main`, not on the PR branch**, because the branch is regenerated from `main` on every merge. One value per module (a bump level or `hold`) keeps it to a single thing to remember, and a bump can only be raised so that a breaking change cannot be released as a PATCH.
 

@@ -1,3 +1,5 @@
+> **Frozen archive** ([#430](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/430)): the worklog entries written until 2026-12-12. Each new entry is a file of its own in [`docs/ai/worklog/`](worklog/), named `YYYY-MM-DD-<issue>-<slug>.md`; nothing is added to this file.
+
 ## 2026-12-11 - The suite ORSD and the use-case ORSDs name each other: a Suite ORSD CQ column in UC-01, UC-06 and UC-07, and an "Answered by" line under every suite CQ ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86))
 
 Option C of #86, finished for the use cases other than UC-03 (which PR [#422](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/422) did), and the reverse direction added. Branched from [#422](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/422)'s branch, which renamed the suite ORSD to v1.8; it is not merged, so this keeps v1.8 and extends its history entry (if it merges first, the suite ORSD needs v1.9 and a rename).
