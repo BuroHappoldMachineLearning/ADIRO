@@ -265,9 +265,9 @@ def test_the_comment_names_each_blocking_file_and_what_to_do_with_it():
     assert "only merges when every conflicting file is the worklog or a changelog" in text
     assert "/actions/runs/" not in text, "a run link in the text would repost the comment on every push to main"
     assert "- `docs/index.md`: a generated page" in text and "- `docs/adiro_geometry.display.json`: a generated page" in text
-    assert f"- `{wc.WORKLOG}`: both sides add an entry: keep both, yours first" in text
+    assert f"- `{wc.WORKLOG}`: the worklog is frozen" in text and f"`{wc.WORKLOG_DIR}/<date>-<issue>-<slug>.md`" in text
     assert "- `docs/adiro_provenance.html`: a generated page" in text and "- `docs/ontologies/adiro_geometry.md`: a generated page" in text
-    assert "- `changelogs/adiro_geometry.md`: keep `main`'s released sections as they are" in text
+    assert "- `changelogs/adiro_geometry.md`: take `main`'s copy and write your entries as files" in text
     assert "- `docs/specification/.pages`\n" in text and "- `docs/specification/UC-01 x.md`\n" in text, "no advice where the bot has no rule"
     assert "docs/specification/UC-01 x.md: a generated" not in text
 
@@ -325,7 +325,7 @@ def test_a_changelog_after_a_release_cut_is_left_to_the_author_with_a_comment(tm
     assert status["status"] == wc.EDITED and sorted(status["files"]) == [LOG, wc.WORKLOG]
     assert git(repo, "status", "--porcelain") == "", "the aborted merge leaves nothing behind"
     text = wc.comment({**status, "branch": "feat/x"})
-    assert "a release cut moves `[Unreleased]`" in text and f"- `{LOG}`: keep `main`'s released sections" in text
+    assert "a release cut moves `[Unreleased]`" in text and f"- `{LOG}`: take `main`'s copy" in text
 
 
 def test_the_same_heading_added_on_both_sides_is_left_to_the_author(tmp_path):
@@ -339,3 +339,45 @@ def test_the_same_heading_added_on_both_sides_is_left_to_the_author(tmp_path):
 def test_the_root_changelog_and_other_files_are_not_resolved():
     assert wc.resolvable(wc.WORKLOG) and wc.resolvable("changelogs/adiro_geometry.md")
     assert not wc.resolvable("CHANGELOG.md") and not wc.resolvable("changelogs/sub/x.md") and not wc.resolvable("AGENTS.md")
+
+
+# --- the frozen worklog (#430) --------------------------------------------------------------------------------------
+
+FROZEN = wc.FROZEN_POINTER + "** (#430): new entries go in docs/ai/worklog/.\n\n"
+PR_ENTRY = "## 2026-12-01 - PR work on `x` ([#12](https://example.com/12))\n\nText.\n- A point.\n\n"
+
+
+def test_after_the_freeze_an_old_style_entry_is_moved_into_a_file_of_its_own(tmp_path):
+    repo = make_repo(tmp_path, {wc.WORKLOG: PR_ENTRY + OLD}, {wc.WORKLOG: FROZEN + OLD})
+    status = wc.merge(repo, "pr", "main", "feat/12-x")
+    target = f"{wc.WORKLOG_DIR}/2026-12-01-12-pr-work-on-x.md"
+    assert status["status"] == wc.READY and status["moved"] == [target]
+    assert git(repo, "show", f"HEAD:{wc.WORKLOG}") + "\n" == FROZEN + OLD, "the archive is main's"
+    assert git(repo, "show", f"HEAD:{target}") + "\n" == PR_ENTRY.rstrip("\n") + "\n"
+    assert "frozen (#430)" in git(repo, "log", "-1", "--format=%B")
+    assert wc.merge(repo, "pr", "main", "feat/12-x")["tree"] == status["tree"], "the push job redoes the same merge"
+
+
+def test_after_the_freeze_an_entry_with_no_issue_is_left_to_the_author(tmp_path):
+    entry_no_issue = "## 2026-12-01 - Tidy\n\nText.\n\n"
+    repo = make_repo(tmp_path, {wc.WORKLOG: entry_no_issue + OLD}, {wc.WORKLOG: FROZEN + OLD})
+    status = wc.merge(repo, "pr", "main", "docs/tidy")
+    assert status["status"] == wc.EDITED and status["files"] == [wc.WORKLOG]
+    assert git(repo, "status", "--porcelain") == ""
+
+
+def test_after_the_freeze_the_number_of_the_branch_names_the_file(tmp_path):
+    entry_no_issue = "## 2026-12-01 - Tidy\n\nText.\n\n"
+    repo = make_repo(tmp_path, {wc.WORKLOG: entry_no_issue + OLD}, {wc.WORKLOG: FROZEN + OLD})
+    assert wc.merge(repo, "pr", "main", "docs/77-tidy")["moved"] == [f"{wc.WORKLOG_DIR}/2026-12-01-77-tidy.md"]
+
+
+def test_after_the_freeze_an_old_style_changelog_entry_is_still_merged(tmp_path):
+    pr = UNRELEASED.replace("- Earlier.\n", "- Earlier.\n- From the PR.\n")
+    main = UNRELEASED.replace("- Earlier.\n", "- Earlier.\n- From main.\n")
+    repo = log_repo(tmp_path, pr, main)
+    git(repo, "checkout", "--quiet", "main")
+    commit(repo, {wc.WORKLOG: FROZEN + entry("Main") + OLD}, "freeze")
+    status = wc.merge(repo, "pr", "main", "feat/5-x")
+    assert status["status"] == wc.READY and status["moved"] == [f"{wc.WORKLOG_DIR}/2026-10-21-5-pr.md"]
+    assert git(repo, "show", f"HEAD:{LOG}") + "\n" == UNRELEASED.replace("- Earlier.\n", "- Earlier.\n- From the PR.\n- From main.\n")

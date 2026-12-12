@@ -39,9 +39,10 @@ resolves an import of the module offline, as it does for the others.
 
 ## 4. Start `changelogs/<module>.md`
 
-Copy the header of another module's changelog, and put a first entry under `## [Unreleased]` that says what the module is.
-The validator warns on a pull request that changes `src/<module>.ttl` without its changelog, and the Release PR turns the
-`[Unreleased]` section into the release notes.
+Copy the header of another module's changelog, with its empty `## [Unreleased]` heading, and write a first entry that says what
+the module is as an entry file, `changelogs/unreleased/<module>/<issue>-<slug>.md` (starting with `### Added`; see
+[Writing a changelog entry](versioning/index.md#writing-a-changelog-entry)). The validator warns on a pull request that changes
+`src/<module>.ttl` without a changelog entry, and the Release PR collects the entries into the release notes.
 
 ## 5. Add a release badge to `README.md`
 

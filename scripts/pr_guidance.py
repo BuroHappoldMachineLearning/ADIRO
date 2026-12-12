@@ -166,7 +166,8 @@ def kinds(repo):
         Kind("removed", "{n} ontology {things} removed or renamed",
              "That is a breaking change: say so in the changelog and check the dependent modules.", ("file", "files")),
         Kind("changelog", "The ontology changed but {n} {things} did not",
-             f"Add an entry under `[Unreleased]`; it becomes the release notes ([#105]({issue}/105)).",
+             f"Add an entry as a file of its own, `changelogs/unreleased/<module>/<issue>-<slug>.md`, starting with its "
+             f"section (`### Added`, `### Changed`, ...); it becomes the release notes ([#105]({issue}/105), [#431]({issue}/431)).",
              ("changelog", "changelogs")),
         Kind("unused-prefix", "{n} unused `@prefix` {things}", "Delete the declaration.", ("declaration", "declarations")),
         Kind("unused-import", "{n} `owl:imports` of a module that no axiom of this file uses",

@@ -30,8 +30,8 @@ the import, and the dependency documented in the ORSD was lost ([#195](https://g
    - Not needed: remove it **and** update every place that names it (the pin, the ORSD, the design pages, the changelog, the display
      config, the tests) in the same pull request.
    - Unsure: ask the person who asked for the work; do not guess.
-4. **Say it.** Name what you removed and why in the pull request description and in the changelog (a removed term, property or
-   import is a breaking change for a consumer). Never let a removal ride along unannounced inside a larger change.
+4. **Say it.** Name what you removed and why in the pull request description and in a changelog entry file
+   (`changelogs/unreleased/<module>/<issue>-<slug>.md`, #431; a removed term, property or import is a breaking change for a consumer). Never let a removal ride along unannounced inside a larger change.
 
 ## Rules
 

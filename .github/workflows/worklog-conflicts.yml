@@ -1,10 +1,12 @@
 name: Worklog conflicts
 
-# #206. Every pull request adds an entry at the top of docs/ai/worklog.md, so two open pull requests conflict there as
-# soon as one merges, and the resolution is always "keep both". This workflow does that merge for the author: for each
-# open same-repository pull request into main whose ONLY conflict is the worklog, it merges main into the branch with
-# both entries kept, checks the result, and pushes the merge commit as the ADIRO Bot. Anything else is left to the author.
-# All logic is scripts/worklog_conflicts.py.
+# #206. A pull request opened before #430 and #431 adds an entry at the top of docs/ai/worklog.md and under [Unreleased]
+# in a changelog, so two open pull requests conflict there as soon as one merges. This workflow does that merge for the
+# author: for each open same-repository pull request into main whose ONLY conflicts are the worklog and the changelogs,
+# it merges main into the branch (a changelog keeps both entries; since the worklog is frozen, #430, the pull request's
+# worklog entry is moved into a file of its own in docs/ai/worklog/), checks the result, and pushes the merge commit as the
+# ADIRO Bot. Anything else is left to the author. Entries written as files (#430, #431) cannot conflict, so this workflow
+# can be removed once no open pull request writes the old way. All logic is scripts/worklog_conflicts.py.
 #
 # A pull request starts to conflict when ANOTHER one merges, so the main trigger is a push to main;
 # `pull_request_target` covers one that already conflicts when it is opened or pushed to. It is `pull_request_target`,
@@ -205,7 +207,7 @@ jobs:
                --force-with-lease="refs/heads/${BRANCH}:${HEAD_SHA}" \
                "https://x-access-token:${TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:refs/heads/${BRANCH}" \
                2> "$RUNNER_TEMP/push.err"; then
-            echo "Pushed: merged main into $BRANCH with both worklog entries kept." >> "$GITHUB_STEP_SUMMARY"
+            echo "Pushed: merged main into $BRANCH (both sides' entries kept; a worklog entry moved into its own file)." >> "$GITHUB_STEP_SUMMARY"
           else
             error="$(sed 's#x-access-token:[^@]*@#***@#g' "$RUNNER_TEMP/push.err")"
             echo "$error" >&2

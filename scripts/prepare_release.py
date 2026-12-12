@@ -7,14 +7,19 @@ does the mechanical part so a reviewer only has to approve it:
 
     plan   [--json]   which modules have a release pending, and to which version
     apply  [--date D] write the release cut into the working tree: bump owl:versionInfo /
-                      owl:versionIRI, move each [Unreleased] changelog section under a dated
-                      heading, update the root CHANGELOG.md rollup, the README release-badge links and the AGENTS.md versions line
+                      owl:versionIRI, fold each module's entry files (changelogs/unreleased/<module>/,
+                      #431) into its [Unreleased] changelog section, move that section under a dated
+                      heading and delete the files, update the root CHANGELOG.md rollup, the README release-badge links and the AGENTS.md versions line
     priors            rewrite the owl:priorVersion lines of every module's header for its declared
                       version (idempotent; `apply` does this for each module it releases)
     body              the Release PR description (Markdown) for the current plan, including, per module, the
                       merged PRs that changed its ontology file since its last tagged release; it is rebuilt
                       on every push to main, so a PR merged while the Release PR is open appears on the next
                       rebuild
+    checks --version V [--date D]
+                      the same collection for the checks, which are cut by hand (#240, #431): fold
+                      changelogs/unreleased/checks/ into [Unreleased] of changelogs/checks.md, move it
+                      under `## [V] — D` and delete the files
     tags              releases still to be completed: modules whose declared version has a
                       dated changelog heading (a merged release cut) but no snapshot under
                       versions/ yet. Idempotent: a release stays listed until its snapshot
@@ -42,6 +47,7 @@ from datetime import date as _date
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import changelog_entries as ce  # noqa: E402
 import compat_diff as cd  # noqa: E402
 import module_renames as mr  # noqa: E402
 import release_notes as rn  # noqa: E402
@@ -104,6 +110,33 @@ def unreleased_body(changelog_text):
     return (rest[: nxt.start()] if nxt else rest).strip()
 
 
+def pending_body(root, name):
+    """Everything unreleased for module `name` (or the checks): its [Unreleased] section with its entry files folded in (#431)."""
+    text = _read(Path(root) / "changelogs" / f"{name}.md")
+    return unreleased_body(ce.fold(text, UNRELEASED_RE, NEXT_HEADING_RE, ce.read(root, name)))
+
+
+def collect(root, name, version, day):
+    """Fold the entry files of `name` into its [Unreleased] section, move that under `## [version] — day`, delete the files."""
+    cl = Path(root) / "changelogs" / f"{name}.md"
+    text = ce.fold(_read(cl), UNRELEASED_RE, NEXT_HEADING_RE, ce.read(root, name))
+    _write(cl, _move_unreleased(text, version, day))
+    ce.delete(root, name)
+
+
+def cut_checks(root, version, day):
+    """The release cut of the checks (#240): the collection a module gets, for `changelogs/checks.md`."""
+    root = Path(root)
+    if not cd.SEMVER_RE.match(version):
+        raise ValueError(f"{version!r} is not a version x.y.z")
+    text = _read(root / "changelogs" / f"{ce.CHECKS}.md")
+    if re.search(rf"^## \[{re.escape(version)}\]", text, re.M):
+        raise ValueError(f"changelogs/{ce.CHECKS}.md already has a section for {version}")
+    if not pending_body(root, ce.CHECKS):
+        raise ValueError(f"nothing unreleased for the checks: no entry under [Unreleased] nor in {ce.UNRELEASED_DIR.as_posix()}/{ce.CHECKS}/")
+    collect(root, ce.CHECKS, version, day)
+
+
 def has_dated_heading(changelog_text, version):
     return bool(re.search(rf"^## \[{re.escape(version)}\] [—-] \d{{4}}-\d{{2}}-\d{{2}}", changelog_text, re.M))
 
@@ -147,7 +180,7 @@ def _pending(root):
                 "declared": current,
                 "next": nxt,
                 "bump": bump,
-                "changelog_empty": not unreleased_body(changelog),
+                "changelog_empty": not pending_body(root, module),
                 "deltas": [{"type": t, "name": str(n), "severity": cd.DELTA_SEVERITY[t]} for t, n in deltas],
                 "override": None,
             }
@@ -279,8 +312,7 @@ def apply_plan(root, entries, day):
         text = _set_modified(text, day)
         if text != old:
             _write(ttl, text)
-        cl = root / "changelogs" / f"{module}.md"
-        _write(cl, _move_unreleased(_read(cl), e["next"], day))
+        collect(root, module, e["next"], day)
 
     overrides_path = root / OVERRIDES_FILE
     if overrides_path.is_file():  # a bump override applies to one release only
@@ -418,8 +450,8 @@ def body(entries, root=ROOT, held_entries=(), changes=None, repo=None):
             "",
             "> [!WARNING]",
             "> No `[Unreleased]` changelog entry for: " + ", ".join(f"`{m}`" for m in empty) + ". The release notes "
-            "for these would be empty, so this PR is a draft. Add the entry to `changelogs/<module>.md` on `main`; "
-            "this PR updates itself.",
+            "for these would be empty, so this PR is a draft. Add an entry file, `changelogs/unreleased/<module>/<issue>-<slug>.md`, "
+            "on `main`; this PR updates itself.",
         ]
     if changes is not None:
         out += _changes_section(entries, changes, repo)
@@ -433,7 +465,7 @@ def body(entries, root=ROOT, held_entries=(), changes=None, repo=None):
     out += ["", "### What merging does", "- Tags each module `<module>-v<semver>` and publishes a GitHub Release.",
             "- `backup-version.yml` snapshots `versions/<module>/<semver>/` and dispatches the Pages deploy.", ""]
     for e in entries:
-        text = unreleased_body(_read(root / "changelogs" / f"{e['module']}.md")) or "_(empty)_"
+        text = pending_body(root, e["module"]) or "_(empty)_"
         out += [f"<details><summary><code>{e['module']}</code> {e['next']} — changelog</summary>", "", text, "", "</details>", ""]
     return "\n".join(out).rstrip() + "\n"
 
@@ -446,6 +478,9 @@ def main(argv=None):
     p_apply = sub.add_parser("apply")
     p_apply.add_argument("--date", default=_date.today().isoformat())
     sub.add_parser("body")
+    p_checks = sub.add_parser("checks", help="cut a release of the checks: collect their entries under a dated heading")
+    p_checks.add_argument("--version", required=True)
+    p_checks.add_argument("--date", default=_date.today().isoformat())
     sub.add_parser("tags")
     sub.add_parser("priors")
     args = ap.parse_args(argv)
@@ -453,6 +488,13 @@ def main(argv=None):
     if args.cmd == "tags":
         for t in releases_to_complete():
             print(t)
+        return
+    if args.cmd == "checks":
+        try:
+            cut_checks(ROOT, args.version, args.date)
+        except ValueError as err:
+            sys.exit(f"error: {err}")
+        print(f"changelogs/{ce.CHECKS}.md: [Unreleased] and the entry files moved under [{args.version}] — {args.date}.")
         return
     if args.cmd == "priors":
         changed = sync_priors(ROOT)

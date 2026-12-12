@@ -242,7 +242,10 @@ the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected 
 - **MINOR**: nothing that passed fails: a rule loosened, a new query, a new rule at `sh:Warning`, a new public-release rule.
 - **PATCH**: a message, a comment or the wording of a file, with the same results.
 
-Record each change under `[Unreleased]` in `changelogs/checks.md`, in the pull request that makes it. Releasing is a separate step,
+Record each change as an entry file, `changelogs/unreleased/checks/<issue>-<slug>.md`, in the pull request that makes it; the
+file holds the entry under its section heading (`### Added`, `### Changed`, …), as for a module
+([Writing a changelog entry](versioning/index.md#writing-a-changelog-entry), [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), and the release
+collects it into `changelogs/checks.md`. Releasing is a separate step,
 described in [Releasing the checks](versioning/release-process.md#releasing-the-checks). Between releases the files in the repository
 are the current state, and a pinned release does not change, including what it leaves out of the data
 ([Which releases leave out what](#what-the-data-may-not-state)).

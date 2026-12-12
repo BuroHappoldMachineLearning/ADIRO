@@ -1,9 +1,14 @@
 """Merge `main` into a pull request whose only conflicts are the worklog and the changelogs (#206, #296).
 
-Every pull request adds an entry at the top of `docs/ai/worklog.md`, so two open pull requests conflict there as soon as one
-merges. The conflict carries no information: both sides add a new, independent entry and the resolution is always "keep both".
-The same holds for a module's changelog, where two pull requests on one module each add an entry under `[Unreleased]`
-(#296), except when both add the same heading (`### Changed` under an empty `[Unreleased]`), which would be repeated.
+Pull requests opened before #430 and #431 add an entry at the top of `docs/ai/worklog.md` and under `[Unreleased]` in a
+module's changelog, so two open pull requests conflict there as soon as one merges. Since #430 and #431 an entry is a file of
+its own (`docs/ai/worklog/<date>-<issue>-<slug>.md`, `changelogs/unreleased/<module>/<issue>-<slug>.md`), which cannot
+conflict; this script serves the pull requests that still write the old way, and can go once none is left open.
+
+The worklog is frozen since #430 (its first line starts with `FROZEN_POINTER`): when `main` has the frozen file, the pull
+request's entry is moved into a file of its own, named from its heading (`entry_name`), and the worklog is `main`'s. Before the
+freeze, and for a module's changelog, both sides' additions are kept, except when both add the same heading (`### Changed`
+under an empty `[Unreleased]`), which would be repeated.
 `.github/workflows/worklog-conflicts.yml` runs this script in three steps:
 
 - ``find``   lists the open same-repository pull requests into the default branch that GitHub reports as conflicting.
@@ -34,6 +39,9 @@ import time
 from pathlib import Path
 
 WORKLOG = "docs/ai/worklog.md"
+WORKLOG_DIR = "docs/ai/worklog"  # one file per entry since #430
+FROZEN_POINTER = "> **Frozen archive"  # the start of the frozen worklog's first line (#430)
+ENTRY_NAME_RE = re.compile(r"(\d{4})-(\d{2})-(\d{2})-\d+-[a-z0-9]+(?:-[a-z0-9]+)*\.md")
 BOT_NAME = "adiro-bot[bot]"
 BOT_EMAIL = "340218862+adiro-bot[bot]@users.noreply.github.com"
 
@@ -132,6 +140,32 @@ def insertions(repo: Path, base: str, side: str, path: str = WORKLOG) -> dict[in
     return added
 
 
+ENTRY_HEADING = re.compile(r"^## (\d{4}-\d{2}-\d{2})\s*[-\u2013\u2014]\s*(.+)$", re.M)
+
+
+def entry_name(text: str, branch: str = "") -> str | None:
+    """The file name of a worklog entry written the old way (#430): `<date>-<issue>-<slug>.md`, from its first heading
+    (`## 2026-12-12 - Title ([#430](...))`). The issue is the first `#N` of the heading, else the first number of `branch`;
+    None when there is no heading or no issue."""
+    m = ENTRY_HEADING.search(text)
+    if not m:
+        return None
+    day, title = m.group(1), m.group(2)
+    issue = re.search(r"#(\d+)", title) or re.search(r"(\d+)", branch)
+    if not issue:
+        return None
+    words = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", title)  # a link's text, without its address
+    words = re.sub(r"#\d+|[`*_]", " ", words).lower()
+    slug = "-".join(re.findall(r"[a-z0-9]+", words)[:6]) or "entry"
+    return f"{day}-{issue.group(1)}-{slug}.md"
+
+
+def frozen(repo: Path, rev: str) -> bool:
+    """Whether the worklog at `rev` is the frozen archive (#430)."""
+    lines = git(repo, "show", f"{rev}:{WORKLOG}", check=False).stdout.splitlines()
+    return bool(lines) and lines[0].startswith(FROZEN_POINTER)
+
+
 RELEASE_HEADING = re.compile(r"## \[\d")  # `## [1.1.0]`: only a release cut adds one
 
 
@@ -186,7 +220,7 @@ def merge(repo: Path, head: str, base: str, branch: str, verify=None, runner=sub
         git(repo, "merge", "--abort", check=False)
         return {**result, "status": OTHER, "files": conflicts}
     fork_point = git(repo, "merge-base", head_sha, base_sha).stdout.strip()
-    resolved = {}
+    resolved, moved = {}, []
     for path in conflicts:
         in_base = git(repo, "cat-file", "-e", f"{fork_point}:{path}", check=False).returncode == 0
         ours = insertions(repo, fork_point, head_sha, path) if in_base else None
@@ -194,14 +228,30 @@ def merge(repo: Path, head: str, base: str, branch: str, verify=None, runner=sub
         if ours is None or theirs is None or (path != WORKLOG and unsafe_changelog_merge(ours, theirs)):
             git(repo, "merge", "--abort", check=False)
             return {**result, "status": EDITED, "files": conflicts}
+        if path == WORKLOG and frozen(repo, base_sha):  # move the entry into a file of its own (#430)
+            text = "".join(line for _, lines in sorted(ours.items()) for line in lines).replace("\r\n", "\n").strip()
+            name = entry_name(text, branch)
+            target = f"{WORKLOG_DIR}/{name}" if name else None
+            if not target or (repo / target).exists():
+                git(repo, "merge", "--abort", check=False)
+                return {**result, "status": EDITED, "files": conflicts}
+            resolved[path] = "".join(show(repo, base_sha, path))
+            resolved[target] = text + "\n"
+            moved.append(target)
+            continue
         resolved[path] = keep_both(show(repo, fork_point, path), ours, theirs, gap=path == WORKLOG)
 
     for path, text in resolved.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
         (repo / path).write_text(text, encoding="utf-8", newline="")
         git(repo, "add", path)
     names = ", ".join(conflicts)
     message = (f"Merge main into {branch}: keep both sides' additions\n\n"
                f"The only conflicts were in {names}, where both sides only add lines, so both are kept (#206, #296).")
+    if moved:
+        message += (f"\n\nThe worklog is frozen (#430): this pull request's entry is moved to {', '.join(moved)}, "
+                    f"and {WORKLOG} is main's.")
+        result["moved"] = moved
     git(repo, "-c", f"user.name={BOT_NAME}", "-c", f"user.email={BOT_EMAIL}", "commit", "--quiet", "-m", message)
     result["merge_sha"] = git(repo, "rev-parse", "HEAD").stdout.strip()
     result["tree"] = git(repo, "rev-parse", "HEAD^{tree}").stdout.strip()
@@ -223,12 +273,14 @@ RELEASE_BRANCH = "release/next"  # rebuilt by the Release PR workflow: nobody me
 def file_hint(path: str) -> str:
     """What to do with one conflicting file, for the comment: the bot's rule where it has one, else nothing."""
     if path == WORKLOG:
-        return "both sides add an entry: keep both, yours first"
+        return (f"the worklog is frozen ([#430](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/430)): take "
+                f"`main`'s copy and move your entry into a file of its own, `{WORKLOG_DIR}/<date>-<issue>-<slug>.md`")
     if re.fullmatch(r"docs/[^/]+\.(html|ttl|display\.json)|docs/index\.md|docs/ontologies/.+", path):
         return "a generated page: take `main`'s copy, then run `uv run python scripts/generate_docs.py`"
     if re.fullmatch(r"changelogs/.+\.md", path):
-        return ("keep `main`'s released sections as they are and put only your new entries under `[Unreleased]`, "
-                "with any of `main`'s that are still there")
+        return ("take `main`'s copy and write your entries as files of their own, "
+                "`changelogs/unreleased/<module>/<issue>-<slug>.md` "
+                "([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431))")
     return ""
 
 
