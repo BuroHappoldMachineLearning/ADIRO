@@ -193,62 +193,64 @@
 
 ## 4. Competency Questions
 
+Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-07 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. The questions on the facing direction of walls answer CQ 1.3 (orientation attributes of walls), CQ 2.3 answers CQ 1.2 (the origin drawing of a wall), and the scale ratio, read from the title block's scale, answers CQ 1.1 in part. The questions on wall lengths alone answer no Suite ORSD CQ. *(Amended in [Unreleased](#8-version-history).)*
+
 ### CQ Group 1 — Drawing Datums (validates FR 1, FR 2)
 
-|ID|Competency Question|
-|---|---|
-|CQ 1.1|What is the North Arrow angle of drawing "PL-001"?|
-|CQ 1.2|What is the scale ratio of drawing "PL-001"?|
-|CQ 1.3|Which Plan drawings in project "X" have a non-zero North Arrow angle (i.e. north is not straight up)?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 1.1|What is the North Arrow angle of drawing "PL-001"?|—|
+|CQ 1.2|What is the scale ratio of drawing "PL-001"?|CQ 1.1 (in part)|
+|CQ 1.3|Which Plan drawings in project "X" have a non-zero North Arrow angle (i.e. north is not straight up)?|—|
 
 ---
 
 ### CQ Group 2 — Wall Discovery (validates FR 3, FR 4)
 
-|ID|Competency Question|
-|---|---|
-|CQ 2.1|What walls are depicted on drawing "PL-001"?|
-|CQ 2.2|How many walls are depicted on drawing "PL-001"?|
-|CQ 2.3|On which drawings does wall "W-03" appear?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 2.1|What walls are depicted on drawing "PL-001"?|—|
+|CQ 2.2|How many walls are depicted on drawing "PL-001"?|—|
+|CQ 2.3|On which drawings does wall "W-03" appear?|CQ 1.2|
 
 ---
 
 ### CQ Group 3 — Orientation Filtering (validates FR 6, FR 7, FR 8)
 
-|ID|Competency Question|
-|---|---|
-|CQ 3.1|What north-facing walls are on drawing "PL-001"?|
-|CQ 3.2|What walls on drawing "PL-001" face north or east?|
-|CQ 3.3|What is the real-world facing direction of wall "W-03"? What is its on-drawing angle?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 3.1|What north-facing walls are on drawing "PL-001"?|CQ 1.3 (in part)|
+|CQ 3.2|What walls on drawing "PL-001" face north or east?|CQ 1.3 (in part)|
+|CQ 3.3|What is the real-world facing direction of wall "W-03"? What is its on-drawing angle?|CQ 1.3|
 
 ---
 
 ### CQ Group 4 — Dual-Layer Dimensional Query (validates FR 5)
 
-|ID|Competency Question|
-|---|---|
-|CQ 4.1|What are the on-drawing length and real-world length of wall "W-03" on drawing "PL-001"?|
-|CQ 4.2|Which walls on drawing "PL-001" have a real-world length exceeding 3000 mm?|
-|CQ 4.3|Does the real-world length of wall "W-03" equal its on-drawing length multiplied by the drawing's scale ratio?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 4.1|What are the on-drawing length and real-world length of wall "W-03" on drawing "PL-001"?|—|
+|CQ 4.2|Which walls on drawing "PL-001" have a real-world length exceeding 3000 mm?|—|
+|CQ 4.3|Does the real-world length of wall "W-03" equal its on-drawing length multiplied by the drawing's scale ratio?|—|
 
 ---
 
 ### CQ Group 5 — Dimensional Aggregation (validates FR 10)
 
-|ID|Competency Question|
-|---|---|
-|CQ 5.1|What is the total real-world length of all north-facing walls on drawing "PL-001"?|
-|CQ 5.2|What is the total real-world wall length per facing direction for north- and east-facing walls on drawing "PL-001"?|
+|ID|Competency Question|Suite ORSD CQ|
+|---|---|---|
+|CQ 5.1|What is the total real-world length of all north-facing walls on drawing "PL-001"?|CQ 1.3 (in part)|
+|CQ 5.2|What is the total real-world wall length per facing direction for north- and east-facing walls on drawing "PL-001"?|CQ 1.3 (in part)|
 
 ---
 
 ### CQ Group I — Integration / Multi-field Queries
 
-|ID|Competency Question|FRs exercised|
-|---|---|---|
-|CQ-I 1|What are all north- or east-facing walls and their real-world dimensions on Structural Plan drawings in project "X"?|FR 3, FR 4, FR 5, FR 6, FR 8, FR 9, UC-01/FR 2, UC-01/FR 5, UC-01/FR 6|
-|CQ-I 2|In project "X", what is the total real-world wall length grouped by facing direction?|FR 5, FR 6, FR 10, UC-01/FR 2|
-|CQ-I 3|Verification query: does the on-drawing angle of wall "W-03" on drawing "PL-001" plus the North Arrow angle fall within the angular range of its labelled facing direction?|FR 1, FR 6, FR 7|
+|ID|Competency Question|FRs exercised|Suite ORSD CQ|
+|---|---|---|---|
+|CQ-I 1|What are all north- or east-facing walls and their real-world dimensions on Structural Plan drawings in project "X"?|FR 3, FR 4, FR 5, FR 6, FR 8, FR 9, UC-01/FR 2, UC-01/FR 5, UC-01/FR 6|CQ 1.3 (in part)|
+|CQ-I 2|In project "X", what is the total real-world wall length grouped by facing direction?|FR 5, FR 6, FR 10, UC-01/FR 2|CQ 1.3 (in part)|
+|CQ-I 3|Verification query: does the on-drawing angle of wall "W-03" on drawing "PL-001" plus the North Arrow angle fall within the angular range of its labelled facing direction?|FR 1, FR 6, FR 7|CQ 1.3 (in part)|
 
 ---
 

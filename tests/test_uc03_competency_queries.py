@@ -449,3 +449,215 @@ def test_every_query_of_groups_5_to_7_is_recorded_except_cq_7_4():
     for cq in ("5.1", "5.2", "5.3", "5.4", "5.5", "6.1", "6.2", "6.3", "6.4", "7.1", "7.2", "7.3", "7.5"):
         assert recorded_query(f"# CQ {cq}:")
     assert "# CQ 7.4" not in text
+
+
+# CQ Groups 1-4 and I read the query layer. Four drawings of project X (GA-001, ST-201, A-100, C-300) and two of
+# project Y (ST-202, B-200); ST-201 has a section (1), two details (2, 3) and another section (4).
+NETWORK = """:px admeta:projectName "X" . :py admeta:projectName "Y" .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :px ; admeta:hasLayout :ga1 , :ga2 ; admeta:contains :tb .
+:st201 admeta:drawingIdentifier "ST-201" ; admeta:belongsToProject :px ; admeta:hasLayout :st1 , :st2 , :st3 , :st4 .
+:st202 admeta:drawingIdentifier "ST-202" ; admeta:belongsToProject :py ; admeta:hasLayout :sy1 .
+:a100 admeta:drawingIdentifier "A-100" ; admeta:belongsToProject :px ; admeta:hasLayout :a1 .
+:b200 admeta:drawingIdentifier "B-200" ; admeta:belongsToProject :py ; admeta:hasLayout :b1 .
+:c300 admeta:drawingIdentifier "C-300" ; admeta:belongsToProject :px ; admeta:hasLayout :c1 .
+:st1 admeta:layoutIdentifier "1" ; admeta:hasLayoutContentType :t1 . :t1 a admeta:Section .
+:st2 admeta:layoutIdentifier "2" ; admeta:hasLayoutContentType :t2 . :t2 a admeta:Detail .
+:st3 admeta:layoutIdentifier "3" ; admeta:hasLayoutContentType :t3 . :t3 a admeta:Detail .
+:st4 admeta:layoutIdentifier "4" ; admeta:hasLayoutContentType :t4 . :t4 a admeta:Section .
+:sy1 admeta:layoutIdentifier "2" ; admeta:hasLayoutContentType :t5 . :t5 a admeta:Section .
+:ga2 admeta:layoutIdentifier "2" ; admeta:hasLayoutContentType :t6 . :t6 a admeta:Plan .
+# on GA-001: five symbols (g4 has no accepted target, g6 targets GA-001 itself), two inline references, a standalone
+# reference, another element, and the drawing's own number in its title block
+:ga1 adsym:hasReferenceSymbol :g1 , :g2 ; admeta:contains :g3 , :g4 , :g6 , :inl , :inl2 , :std , :dim .
+:g1 a adsym:ReferenceSymbol ; admeta:contains :g1dn , :g1ln ; adsym:referencesLayout :st2 .
+:g1dn a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :st201 .
+:g1ln a adsym:LayoutIdentifierMention .
+:g2 a adsym:ReferenceSymbol ; adsym:referencesLayout :st1 .
+:g3 a adsym:ReferenceSymbol ; adsym:referencesLayout :sy1 .
+:g4 a adsym:ReferenceSymbol ; admeta:contains :g4dn .
+:g4dn a adsym:DrawingIdentifierMention .
+:g6 a adsym:ReferenceSymbol ; adsym:referencesLayout :ga2 .
+:inl a adsym:InlineLayoutDrawingReference ; admeta:contains :inldn ; adsym:referencesLayout :st3 .
+:inldn a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :st201 .
+:inl2 a adsym:InlineLayoutDrawingReference ; adsym:referencesLayout :st4 .
+:std a adsym:StandaloneDrawingReference , adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :st202 .
+:dim a admeta:DrawingElement .
+:tb admeta:contains :tbdn . :tbdn a adsym:DrawingIdentifierMention .
+# on the other drawings
+:a1 adsym:hasReferenceSymbol :x1 , :x2 .
+:x1 a adsym:ReferenceSymbol ; adsym:referencesLayout :ga2 .
+:x2 a adsym:ReferenceSymbol ; adsym:referencesLayout :st2 .
+:b1 adsym:hasReferenceSymbol :y1 . :y1 a adsym:ReferenceSymbol ; adsym:referencesLayout :st2 .
+:c1 admeta:contains :z1 , :z2 .
+:z1 a adsym:InlineLayoutDrawingReference ; admeta:contains :z1dn ; adsym:referencesLayout :st2 .
+:z1dn a adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :st201 .
+:z2 a adsym:ReferenceSymbol ; adsym:referencesLayout :st1 .
+# distractors (review of #422): each query would answer differently if it dropped its target, its type pattern or its
+# source. D-400 (project X) has a section (1) and a detail (2); its symbol w1 targets layout 1 of ST-201 only, its
+# layout d2 refers into ST-201 and into GA-001 by inline references only. F-600 (project Y) targets layout 2 of ST-202
+# and the section of D-400. C-300's symbol z3 targets the detail of D-400. GA-001 has an inline reference into D-400 and
+# a standalone reference to a drawing whose number is not read.
+:d400 admeta:drawingIdentifier "D-400" ; admeta:belongsToProject :px ; admeta:hasLayout :d1 , :d2 .
+:f600 admeta:drawingIdentifier "F-600" ; admeta:belongsToProject :py ; admeta:hasLayout :f1 .
+:d1 admeta:layoutIdentifier "1" ; admeta:hasLayoutContentType :t7 ; adsym:hasReferenceSymbol :w1 . :t7 a admeta:Section .
+:d2 admeta:layoutIdentifier "2" ; admeta:hasLayoutContentType :t8 ; admeta:contains :w2 , :w3 . :t8 a admeta:Detail .
+:w1 a adsym:ReferenceSymbol ; adsym:referencesLayout :st1 .
+:w2 a adsym:InlineLayoutDrawingReference ; adsym:referencesLayout :st3 .
+:w3 a adsym:InlineLayoutDrawingReference ; adsym:referencesLayout :ga2 .
+:f1 adsym:hasReferenceSymbol :v1 , :v2 .
+:v1 a adsym:ReferenceSymbol ; adsym:referencesLayout :sy1 .
+:v2 a adsym:ReferenceSymbol ; adsym:referencesLayout :d1 .
+:c1 admeta:contains :z3 . :z3 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+:ga1 admeta:contains :inl3 , :std2 .
+:inl3 a adsym:InlineLayoutDrawingReference ; adsym:referencesLayout :d2 .
+:std2 a adsym:StandaloneDrawingReference , adsym:DrawingIdentifierMention ; adsym:denotesDrawingSheet :unnumbered .
+:unnumbered admeta:belongsToProject :px .
+"""
+
+
+def test_cq_1_1_and_1_2_list_and_count_the_reference_symbols_on_a_drawing():
+    # reached through hasReferenceSymbol and through contains; the inline and standalone references and the other
+    # element on the same layout are not symbols, and the symbols on other drawings are not on GA-001
+    assert rows("# CQ 1.1", NETWORK, "symbol") == {("g1",), ("g2",), ("g3",), ("g4",), ("g6",)}
+    assert rows("# CQ 1.2", NETWORK, "symbols") == {("5",)}
+
+
+def test_cq_1_3_lists_the_symbols_whose_accepted_target_is_a_detail():
+    # g2 and g3 target sections, g6 a plan, g4 nothing yet; the inline reference to the detail 3 is not a symbol
+    assert rows("# CQ 1.3", NETWORK, "symbol", "targetLayout") == {("g1", "st2")}
+
+
+def test_cq_1_4_counts_the_symbols_of_a_project_by_the_kind_of_their_target():
+    # project X: g1, x2 and z3 to a detail, g2, g3, z2 and w1 to a section, g6 and x1 to a plan; y1, v1 and v2 are on
+    # drawings of project Y, and the inline references are not symbols
+    assert rows("# CQ 1.4", NETWORK, "type", "symbols") == {("Detail", "3"), ("Section", "4"), ("Plan", "2")}
+
+
+def test_cq_2_1_resolves_a_composite_label_to_the_symbols_that_target_its_layout():
+    # layout 2 of ST-202 and layout 2 of GA-001 have the same number on other drawings; the inline reference z1 to
+    # 2/ST-201 is not a symbol
+    assert rows("# CQ 2.1", NETWORK, "symbol", "targetLayout") == {("g1", "st2"), ("x2", "st2"), ("y1", "st2")}
+
+
+def test_cq_2_2_lists_the_drawings_that_reference_a_layout_by_a_symbol_or_an_inline_reference():
+    # D-400 references layouts 1 and 3 of ST-201 and layout 2 of GA-001, F-600 layout 2 of ST-202: other layouts of the
+    # same drawing, and layouts with the same number on other drawings
+    assert rows("# CQ 2.2", NETWORK, "drawing", "drawingIdentifier") == {
+        ("ga001", "GA-001"), ("a100", "A-100"), ("b200", "B-200"), ("c300", "C-300")}
+
+
+def test_cq_3_1_and_3_2_follow_the_symbols_out_of_and_into_a_drawing():
+    # outgoing from GA-001: its symbols' targets, its own layout 2 included; the inline references do not count
+    assert rows("# CQ 3.1", NETWORK, "targetLayout") == {("st1",), ("st2",), ("sy1",), ("ga2",)}
+    # incoming to ST-201: the layouts holding a symbol that targets one of its layouts; c1 holds z2, and its inline
+    # reference z1 alone would not count; d2 refers into ST-201 by an inline reference only, and f1 targets ST-202
+    # and D-400
+    assert rows("# CQ 3.2", NETWORK, "sourceLayout") == {("ga1",), ("a1",), ("b1",), ("c1",), ("d1",)}
+
+
+def test_cq_3_3_finds_the_drawings_connected_in_either_direction_and_never_a_layout():
+    # ST-201 and ST-202 are targets of GA-001's symbols, A-100 points into GA-001; GA-001's symbol to its own layout
+    # does not list GA-001, and B-200 and C-300 are connected to ST-201 only; D-400 is connected to GA-001 by inline
+    # references only, inl3 out of it and w3 into it
+    assert rows("# CQ 3.3", NETWORK, "connectedDrawing") == {("st201",), ("st202",), ("a100",)}
+
+
+def test_cq_4_1_tells_embedded_drawing_numbers_from_standalone_references():
+    # the layout number g1ln and the drawing's own number in its title block are neither; z1dn is on C-300
+    assert rows("# CQ 4.1", NETWORK, "occurrence", "form", "reference") == {
+        ("g1dn", "embedded", "g1"), ("g4dn", "embedded", "g4"), ("inldn", "embedded", "inl"),
+        ("std", "standalone", None), ("std2", "standalone", None)}
+
+
+def test_cq_4_3_gives_the_accepted_drawing_of_each_drawing_number_in_a_reference_or_none():
+    # g4dn has no accepted drawing yet, a missing link; the title block's own number tbdn is in no reference, so it is
+    # not listed at all; z1dn is on C-300; std2 denotes a drawing whose number is not read, which is still its drawing
+    assert rows("# CQ 4.3", NETWORK, "occurrence", "drawing", "drawingIdentifier") == {
+        ("g1dn", "st201", "ST-201"), ("inldn", "st201", "ST-201"), ("std", "st202", "ST-202"),
+        ("g4dn", None, None), ("std2", "unnumbered", None)}
+
+
+def test_cq_i_1_lists_the_sections_of_a_project_referenced_from_a_drawing():
+    # g2 targets section 1 and the inline reference inl2 section 4, both on ST-201 of project X; g3's section is on
+    # ST-202 of project Y, and the details and the plan are not sections; the section of D-400 is referenced from
+    # D-400 and F-600 only
+    assert rows("# CQ-I 1", NETWORK, "targetLayout") == {("st1",), ("st4",)}
+
+
+def test_cq_i_2_lists_the_drawings_of_a_project_with_a_symbol_to_a_detail_of_a_drawing():
+    # B-200 is in project Y; C-300's symbol z2 targets a section, its z1 is an inline reference and its z3 targets a
+    # detail of D-400, not of ST-201
+    assert rows("# CQ-I 2", NETWORK, "drawing") == {("ga001",), ("a100",)}
+
+
+def rows_for(marker, data, replace, *names):
+    """The rows of the recorded query with each quoted identifier of `replace` swapped for another."""
+    query = recorded_query(marker)
+    for old, new in replace.items():
+        assert f'"{old}"' in query
+        query = query.replace(f'"{old}"', f'"{new}"')
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    return {tuple(short(row[name]) for name in names) for row in graph.query(query)}
+
+
+def test_incoming_and_outgoing_read_the_same_path_from_a_drawing():
+    # E-500 holds its symbol s1 through a note, outside any layout; F-600 attaches its layout fl with contains, not
+    # hasLayout. Both point into layout 2 of GA-001, so each direction finds the other drawing. A drawing set that
+    # contains E-500 is not a drawing, and the note is not a layout.
+    data = """:px admeta:projectName "X" .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :px ; admeta:hasLayout :ga2 .
+:ga2 admeta:layoutIdentifier "2" ; admeta:hasLayoutContentType :t . :t a admeta:Detail .
+:e500 admeta:drawingIdentifier "E-500" ; admeta:belongsToProject :px ; admeta:contains :note .
+:note admeta:contains :s1 . :s1 a adsym:ReferenceSymbol ; adsym:referencesLayout :ga2 .
+:f600 admeta:drawingIdentifier "F-600" ; admeta:belongsToProject :px ; admeta:contains :fl .
+:fl a admeta:Layout ; admeta:layoutIdentifier "1" ; adsym:hasReferenceSymbol :s2 .
+:s2 a adsym:ReferenceSymbol ; adsym:referencesLayout :ga2 .
+:set admeta:packageName "S" ; admeta:contains :e500 .
+"""
+    for source in ("E-500", "F-600"):
+        assert rows_for("# CQ 3.3", data, {"GA-001": source}, "connectedDrawing") == {("ga001",)}
+        assert rows_for("# CQ 3.1", data, {"GA-001": source}, "targetLayout") == {("ga2",)}
+    assert rows_for("# CQ 3.3", data, {}, "connectedDrawing") == {("e500",), ("f600",)}
+    assert rows_for("# CQ 2.2", data, {"ST-201": "GA-001"}, "drawing") == {("e500",), ("f600",)}
+    assert rows_for("# CQ-I 2", data, {"ST-201": "GA-001"}, "drawing") == {("e500",), ("f600",)}
+    assert rows_for("# CQ 3.2", data, {"ST-201": "GA-001"}, "sourceLayout") == {("fl",)}
+
+
+def test_every_query_of_groups_1_to_4_and_i_is_recorded():
+    for cq in ("1.1", "1.2", "1.3", "1.4", "2.1", "2.2", "3.1", "3.2", "3.3", "4.1", "4.2", "4.3", "-I 1", "-I 2"):
+        assert recorded_query(f"# CQ{'' if cq.startswith('-') else ' '}{cq}:")
+
+
+def test_a_project_is_found_by_its_name_or_by_its_number():
+    # a title block may print only the project number: project N has no name, and its number is the one asked for
+    data = """:pn admeta:projectNumber "X" .
+:pm admeta:projectName "M" ; admeta:projectNumber "M-1" .
+:st201 admeta:drawingIdentifier "ST-201" ; admeta:belongsToProject :pn ; admeta:hasLayout :d2 , :s1 .
+:d2 admeta:hasLayoutContentType :t2 . :t2 a admeta:Detail .
+:s1 admeta:hasLayoutContentType :t1 . :t1 a admeta:Section .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :pn ; admeta:hasLayout :g .
+:g adsym:hasReferenceSymbol :m1 , :m2 . :m1 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+:m2 a adsym:ReferenceSymbol ; adsym:referencesLayout :s1 .
+:other admeta:drawingIdentifier "B-1" ; admeta:belongsToProject :pm ; admeta:hasLayout :o .
+:o adsym:hasReferenceSymbol :m3 . :m3 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+"""
+    assert rows("# CQ 1.4", data, "type", "symbols") == {("Detail", "1"), ("Section", "1")}
+    assert rows("# CQ-I 1", data, "targetLayout") == {("s1",)}
+    assert rows("# CQ-I 2", data, "drawing") == {("ga001",)}
+
+
+def test_the_content_type_is_read_through_has_property_too():
+    # UC-01 attaches the content type with hasProperty (UC-01/FR 6), the super-property of hasLayoutContentType; the
+    # layout's other hasProperty value, a status code here, is not a content type and is not counted
+    data = """:px admeta:projectName "X" .
+:st201 admeta:drawingIdentifier "ST-201" ; admeta:belongsToProject :px ; admeta:hasLayout :d2 , :s1 .
+:d2 admeta:hasProperty :t2 , :status . :t2 a admeta:Detail . :status a admeta:StatusCode .
+:s1 admeta:hasProperty :t1 . :t1 a admeta:Section .
+:ga001 admeta:drawingIdentifier "GA-001" ; admeta:belongsToProject :px ; admeta:hasLayout :g .
+:g adsym:hasReferenceSymbol :m1 , :m2 . :m1 a adsym:ReferenceSymbol ; adsym:referencesLayout :d2 .
+:m2 a adsym:ReferenceSymbol ; adsym:referencesLayout :s1 .
+"""
+    assert rows("# CQ 1.3", data, "symbol", "targetLayout") == {("m1", "d2")}
+    assert rows("# CQ 1.4", data, "type", "symbols") == {("Detail", "1"), ("Section", "1")}
+    assert rows("# CQ-I 1", data, "targetLayout") == {("s1",)}
+    assert rows("# CQ-I 2", data, "drawing") == {("ga001",)}
