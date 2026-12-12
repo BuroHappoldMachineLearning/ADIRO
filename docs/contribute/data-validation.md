@@ -69,16 +69,23 @@ what the shapes report:
 A term of the suite as the object of a triple (`:d1 a admeta:DrawingSheet`) or as its predicate is data, and is kept. The whole
 namespace belongs to the suite: an IRI the data mints under `https://w3id.org/adiro/` (a drawing named
 `<https://w3id.org/adiro/my-project#d1>`, say) is left out like a term, so the drawing it names is not checked. Mint the IRIs of
-the data in a namespace of its own.
+the data in a namespace of its own. Only `https://` is the suite's namespace: an IRI under `http://w3id.org/adiro/` is the data's,
+and is kept.
 
 What is left out is reported as **one warning per subject**: its message starts with "Left out of the data before the checks
 ran" and gives the number of statements left out and their predicates, for example "…: 2 statements, with
 dcterms:isReplacedBy, owl:deprecated." (a predicate of a common vocabulary or of the suite by its prefixed name, any other by its
 full IRI), its `path` is empty, and, since no shape produced it, so is its `shape`. One warning per subject, not per triple, so
 data copied from a store that holds the ontology does not bury the other results under thousands of warnings. The command line
-prints these with the other results and says how many triples, about how many terms, it left out. A warning never
-fails a run, but a check the data relied on, through a statement it may not make, now runs without it: remove such statements
-from the data. The same holds with `--checks <version>`.
+prints these with the other results and says how many triples, about how many subjects under the suite's namespace, it left out.
+A warning never fails a run, but a check the data relied on, through a statement it may not make, now runs without it: remove
+such statements from the data.
+
+**Which releases leave out what.** A pinned release keeps giving the results it was released with, so it keeps its own filter.
+The current shapes and every release of the checks **after 2.0.0** leave out every statement about an IRI under the namespace,
+as above. **1.0.0 and 2.0.0** leave out only the `owl:Class` declarations the data makes of an IRI under the namespace, and report
+nothing as left out: `--checks 1.0.0` and `--checks 2.0.0` run with that filter. The script decides by comparing the version with
+2.0.0, so a later release needs no change to it.
 
 The run uses no inference (`inference="none"`): a subclass already counts as its superclass through SHACL itself, since
 `sh:targetClass` and `sh:class` follow `rdfs:subClassOf` in the data graph, which holds the modules; and the shapes name both
@@ -169,7 +176,8 @@ the RDFS and OWL axioms, and loses a field kind's `mapsToProperty` and a depreca
 the type-assertion rules read. Without the modules a shape loses its subclass matches, and the rule on the value of a type
 assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data every triple
 whose subject is an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does
-([What the data may not state](#what-the-data-may-not-state)), so that the data cannot change what the suite's terms are.
+([What the data may not state](#what-the-data-may-not-state)), so that the data cannot change what the suite's terms are; with
+release 1.0.0 or 2.0.0, leave out only the `owl:Class` declarations of such IRIs, as those releases do.
 
 **What a version number means.** The checks follow SemVer, read from the point of view of the data being checked:
 
@@ -180,4 +188,5 @@ whose subject is an IRI under `https://w3id.org/adiro/`, as `scripts/validate_da
 
 Record each change under `[Unreleased]` in `changelogs/checks.md`, in the pull request that makes it. Releasing is a separate step,
 described in [Releasing the checks](versioning/release-process.md#releasing-the-checks). Between releases the files in the repository
-are the current state, and a pinned release does not change.
+are the current state, and a pinned release does not change, including what it leaves out of the data
+([Which releases leave out what](#what-the-data-may-not-state)).

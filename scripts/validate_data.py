@@ -28,13 +28,16 @@ https://w3id.org/adiro/ is left out before the merge (#420), so the data cannot 
 kind to another property, add a superclass or deprecate a term, and so change what the shapes report. What was left out
 is reported as one Warning per subject (its message starts with LEFT_OUT and gives the number of statements and their
 predicates), so the author of the data sees it; a Warning never fails the run.
+A release of the checks keeps the filter it was released with: --checks 1.0.0 and --checks 2.0.0 leave out only the
+owl:Class declarations the data makes of an ADIRO IRI, with no warning; the current shapes and every release after 2.0.0
+leave out every statement about an ADIRO IRI (FILTER_ALL_AFTER).
 """
 import json
 import sys
 from pathlib import Path
 
 from rdflib import BNode, Graph, Literal, Namespace, URIRef
-from rdflib.namespace import RDF
+from rdflib.namespace import OWL, RDF
 
 ROOT = Path(__file__).resolve().parent.parent
 SH = Namespace("http://www.w3.org/ns/shacl#")
@@ -60,6 +63,10 @@ COMPACT_PREFIXES = {
 }
 LEFT_OUT = "Left out of the data before the checks ran, because the data may not state anything about a term of the suite"
 CHECKS_DIR = "versions/checks"
+# The last release of the checks that leaves out only the owl:Class declarations the data makes of an ADIRO IRI (#377); every
+# later release, and the current shapes, leave out every triple whose subject is an ADIRO IRI (#420). A pinned release keeps
+# giving the results it was released with.
+FILTER_ALL_AFTER = "2.0.0"
 
 
 def checks_release(version, root=ROOT):
@@ -127,6 +134,29 @@ def with_public_hosts(data, hosts):
     return graph
 
 
+def version_key(version):
+    """A version of the checks, "2.0.0", as a tuple of numbers to compare, (2, 0, 0)."""
+    return tuple(int(part) for part in version.split("."))
+
+
+def leaves_out_every_suite_statement(checks):
+    """Whether a run of the checks `checks` (None: the current shapes) leaves out every statement about an ADIRO IRI
+    (#420), or only the owl:Class declarations, as the releases up to FILTER_ALL_AFTER do (#377). Decided by comparing
+    versions, so a later release needs no change here."""
+    return checks is None or version_key(checks) > version_key(FILTER_ALL_AFTER)
+
+
+def without_adiro_class_declarations(data):
+    """Split the data graph as the releases up to FILTER_ALL_AFTER do: (a copy without the triples that declare an ADIRO
+    IRI an owl:Class, []). Nothing is reported as left out, as in those releases (#377)."""
+    graph = Graph()
+    for triple in data:
+        s, p, o = triple
+        if not (p == RDF.type and o == OWL.Class and str(s).startswith(ADIRO)):
+            graph.add(triple)
+    return graph, []
+
+
 def without_suite_statements(data):
     """Split the data graph: (a copy without the triples whose subject is an ADIRO IRI, those triples, sorted).
 
@@ -175,6 +205,8 @@ def left_out_results(triples):
             "path": "",
             "message": f"{LEFT_OUT}: {count} statement{'' if count == 1 else 's'}, with {names}.",
             "shape": "",
+            "value": "",
+            "component": "",
         })
     return results
 
@@ -203,11 +235,15 @@ def validate(data, root=ROOT, public_hosts=None, checks=None):
     A triple of the data whose subject is an ADIRO IRI is left out before the shapes run (without_suite_statements) and is
     reported among the results, one Warning per subject (left_out_results): its focus is the subject, its path is empty,
     its message starts with LEFT_OUT and gives the number of statements and their predicates, and its shape is empty,
-    since no shape produced it."""
+    since no shape produced it. A release of the checks up to FILTER_ALL_AFTER keeps its own filter instead
+    (without_adiro_class_declarations): only the owl:Class declarations of ADIRO IRIs are left out, and nothing is reported."""
     from pyshacl import validate as shacl_validate  # a dependency of this script only
 
     release = public_hosts is not None
-    data, left_out = without_suite_statements(data)
+    if leaves_out_every_suite_statement(checks):
+        data, left_out = without_suite_statements(data)
+    else:
+        data, left_out = without_adiro_class_declarations(data)
     if release:
         data = with_public_hosts(data, public_hosts)
     # The modules are merged into the data graph, not passed as pyshacl's ont_graph: ont_graph carries only the RDFS and
@@ -267,11 +303,11 @@ def main(argv=None):
     for r in results:
         print(f"[{r['severity']}] {r['focus']}: {r['message']}")
     violations = sum(1 for r in results if r["severity"] == "Violation")
-    terms = sum(1 for r in results if r["message"].startswith(LEFT_OUT))
-    if terms:
+    subjects = sum(1 for r in results if r["message"].startswith(LEFT_OUT))
+    if subjects:
         left_out = sum(1 for s, _, _ in data if is_suite_iri(s))
-        print(f"{left_out} triple(s) of the data about {terms} term(s) of the suite were left out before the checks ran "
-              "(warnings above).")
+        print(f"{left_out} triple(s) of the data about {subjects} subject(s) under the suite's namespace ({ADIRO}) were "
+              "left out before the checks ran (warnings above).")
     print(f"{len(results)} result(s), {violations} violation(s) ({len(shape_files(release=public_hosts is not None, checks=checks))} shape file(s)).")
     return 1 if violations else 0
 

@@ -628,14 +628,51 @@ def test_a_field_kind_the_data_maps_to_another_property_is_not_read(monkeypatch)
     assert left_out == [("Warning", f"{vd.LEFT_OUT}: 1 statement, with adprov:mapsToProperty.")]
 
 
-@pytest.mark.parametrize("checks", [None, "2.0.0"])
-def test_a_superclass_the_data_gives_a_class_of_the_suite_is_not_read(monkeypatch, checks):
+SUPERCLASS = "admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference .\n:tb a admeta:Titleblock .\n"
+ONE_MENTION = "An inline layout and drawing reference contains exactly one drawing identifier mention."
+
+
+def test_a_superclass_the_data_gives_a_class_of_the_suite_is_not_read(monkeypatch):
     # a title block made an inline reference by the data would be checked for drawing and layout identifiers
-    data = "admeta:Titleblock rdfs:subClassOf adsym:InlineLayoutDrawingReference .\n:tb a admeta:Titleblock .\n"
-    before, after, left_out = before_and_after(data, monkeypatch, checks)
-    assert ("Violation", "An inline layout and drawing reference contains exactly one drawing identifier mention.") in before
+    before, after, left_out = before_and_after(SUPERCLASS, monkeypatch)
+    assert ("Violation", ONE_MENTION) in before
     assert after == []
     assert [m for _, m in left_out] == [f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."]
+
+
+@pytest.mark.parametrize("checks", ["1.0.0", "2.0.0"])
+def test_a_pinned_release_up_to_2_0_0_keeps_the_filter_it_was_released_with(monkeypatch, checks):
+    # a pinned release keeps giving its released results: 1.0.0 and 2.0.0 leave out only the owl:Class declarations of
+    # ADIRO IRIs, so the superclass the data gives is read, as it was, and nothing is reported as left out
+    before, after, left_out = before_and_after(SUPERCLASS, monkeypatch, checks)
+    assert after == before and left_out == []
+    if checks == "2.0.0":  # 1.0.0 has no shape on inline references
+        assert ("Violation", ONE_MENTION) in after
+    declared = Graph().parse(data=PREFIXES + "@prefix owl: <http://www.w3.org/2002/07/owl#> .\n"
+                             "adsym:Misspelt a owl:Class .\n", format="turtle")
+    assert len(vd.without_adiro_class_declarations(declared)[0]) == 0
+
+
+def test_which_filter_a_release_uses_is_decided_by_comparing_versions():
+    # every release after 2.0.0 leaves out every statement about an ADIRO IRI, with no list of versions to keep up to date
+    assert vd.leaves_out_every_suite_statement(None)
+    for version in ("2.0.1", "2.1.0", "2.10.0", "3.0.0", "10.0.0"):
+        assert vd.leaves_out_every_suite_statement(version), version
+    for version in ("1.0.0", "1.9.9", "2.0.0"):
+        assert not vd.leaves_out_every_suite_statement(version), version
+
+
+def test_a_release_after_2_0_0_uses_the_new_filter(tmp_path, monkeypatch):
+    # a release of the checks after 2.0.0, simulated as a copy of 2.0.0 under a later version number
+    import shutil
+    root = tmp_path / "repo"
+    shutil.copytree(ROOT / vd.CHECKS_DIR / "2.0.0", root / vd.CHECKS_DIR / "3.0.0")
+    shutil.copytree(ROOT / "versions", root / "versions", ignore=shutil.ignore_patterns("checks"), dirs_exist_ok=True)
+    data = Graph().parse(data=PREFIXES + "@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .\n" + SUPERCLASS,
+                         format="turtle")
+    results = vd.validate(data, root, checks="3.0.0")
+    assert [(r["severity"], r["message"]) for r in results] == [
+        ("Warning", f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf.")]
 
 
 def test_the_data_cannot_deprecate_a_term_of_the_suite(monkeypatch):
@@ -680,8 +717,16 @@ def test_an_iri_the_data_mints_under_the_suite_namespace_is_left_out_too(monkeyp
 
 def test_an_iri_outside_the_suite_namespace_is_kept():
     # only IRIs under https://w3id.org/adiro/ (with its slash) belong to the suite; a term of the suite as an object is data
-    for subject in ("<https://w3id.org/adiro-data/d1>", "<https://w3id.org/adirox/d1>", ":d1", "[]"):
+    # only https:// is the suite's namespace: an http://w3id.org/adiro/ IRI is the data's and is kept
+    for subject in ("<https://w3id.org/adiro-data/d1>", "<https://w3id.org/adirox/d1>", ":d1", "[]",
+                    "<http://w3id.org/adiro/my-project#d1>"):
         assert [(r["severity"], r["message"]) for r in check(f"{subject} a admeta:DrawingSheet .\n")] == [("Warning", AUTHOR)]
+
+
+def test_the_repository_data_fixtures_mint_no_iri_under_the_suite_namespace():
+    # the data the repository ships follows its own rule: nothing of it would be left out of the data checks
+    for fixture in sorted((ROOT / "tests" / "fixtures" / "reasoning").glob("*.ttl")):
+        assert vd.without_suite_statements(Graph().parse(str(fixture), format="turtle"))[1] == [], fixture.name
 
 
 def test_a_triple_left_out_is_reported_on_its_subject_with_its_predicate_and_never_fails_a_run(tmp_path, capsys):
@@ -691,11 +736,12 @@ def test_a_triple_left_out_is_reported_on_its_subject_with_its_predicate_and_nev
     graph = Graph().parse(str(data), format="turtle")
     [result] = vd.validate(graph, ROOT)
     assert result == {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock",
-                      "path": "", "shape": "", "message": f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."}
+                      "path": "", "shape": "", "value": "", "component": "",
+                      "message": f"{vd.LEFT_OUT}: 1 statement, with rdfs:subClassOf."}
     assert vd.main([str(data)]) == 0
     out = capsys.readouterr().out
     assert f"[Warning] https://w3id.org/adiro/adiro_drawing_metadata#Titleblock: {vd.LEFT_OUT}" in out
-    assert "1 triple(s) of the data about 1 term(s) of the suite were left out" in out
+    assert "1 triple(s) of the data about 1 subject(s) under the suite's namespace (https://w3id.org/adiro/) were left out" in out
 
 
 def test_what_is_left_out_is_one_warning_per_subject_listing_every_predicate(tmp_path, capsys):
@@ -708,13 +754,14 @@ adsym:ReferenceSymbol owl:deprecated true .
     results = vd.validate(Graph().parse(str(data), format="turtle"), ROOT)
     assert results == [
         {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_metadata#Titleblock", "path": "", "shape": "",
-         "message": f"{vd.LEFT_OUT}: 5 statements, with <https://ex.org/vocab#note>, rdfs:comment, rdfs:label, rdfs:subClassOf."},
+         "value": "", "component": "", "message": f"{vd.LEFT_OUT}: 5 statements, with <https://ex.org/vocab#note>, rdfs:comment, rdfs:label, rdfs:subClassOf."},
         {"severity": "Warning", "focus": "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceSymbol", "path": "", "shape": "",
-         "message": f"{vd.LEFT_OUT}: 1 statement, with owl:deprecated."},
+         "value": "", "component": "", "message": f"{vd.LEFT_OUT}: 1 statement, with owl:deprecated."},
     ]
     assert vd.main([str(data)]) == 0
     out = capsys.readouterr().out
-    assert "6 triple(s) of the data about 2 term(s) of the suite were left out before the checks ran (warnings above)." in out
+    assert ("6 triple(s) of the data about 2 subject(s) under the suite's namespace (https://w3id.org/adiro/) were left out"
+            " before the checks ran (warnings above).") in out
     assert "2 result(s), 0 violation(s)" in out
 
 
