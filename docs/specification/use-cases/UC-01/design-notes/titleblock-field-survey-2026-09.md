@@ -1,5 +1,7 @@
 # `aec_titleblock` — what to mint next, evidence from Ahmed Zaalouk's field survey
 
+*(Superseded in part by the [second edition](titleblock-field-survey-2026-12.md); this page is kept as written.)*
+
 **Status:** `assertsCrossReferenceNumber` **decided and implemented** (2026-09-01); the four organisation-role
 candidates in §3.1 are **parked for future discussion**
 **Author:** drafted 2026-09-01, following PR [#66](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/66) review round 1
