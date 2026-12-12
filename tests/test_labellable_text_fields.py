@@ -3,6 +3,7 @@
 The class names the properties it can carry: each labelled datatype property is named by a min-0 owl:onProperty
 restriction on its owner class ("can carry", like "can contain").
 """
+import re
 from pathlib import Path
 
 import pytest
@@ -141,12 +142,36 @@ def test_the_layout_field_kinds_are_assertion_kinds_in_their_own_scheme(metadata
 
 @pytest.mark.parametrize("scheme", [M.TitleblockFieldScheme, M.LayoutFieldScheme], ids=lambda s: str(s).rsplit("#", 1)[-1])
 def test_within_a_scheme_a_name_in_a_language_names_at_most_one_field_kind(metadata, scheme):
-    """The scheme's note: a printed name (skos:prefLabel or skos:altLabel) in one language, ignoring case, names one kind, so
-    a match is never ambiguous. A name may recur in another scheme ("drawing title" names a drawing's and a layout's title)."""
+    """The scheme's note: a printed name (skos:prefLabel or skos:altLabel) in one language, ignoring case, punctuation and
+    spacing, names one kind, so a match is never ambiguous ("Approved By." and "APPROVED BY" are one name, #438). A name may
+    recur in another scheme ("drawing title" names a drawing's and a layout's title)."""
     owners = {}
     for kind in metadata.subjects(SKOS.inScheme, scheme):
         for prop in (SKOS.prefLabel, SKOS.altLabel):
             for name in metadata.objects(kind, prop):
-                owners.setdefault((str(name).casefold(), name.language), set()).add(kind)
+                owners.setdefault((_matching_key(name), name.language), set()).add(kind)
     clashes = {name: sorted(map(str, kinds)) for name, kinds in owners.items() if len(kinds) > 1}
     assert clashes == {}
+
+
+def _matching_key(name):
+    """A name as it is compared: case, punctuation and spacing are matching details, not part of the name (casefold also
+    reads "MASSSTAB" as "Maßstab")."""
+    return re.sub(r"[\W_]+", "", str(name).casefold())
+
+
+def test_the_matching_key_ignores_case_punctuation_and_spacing():
+    assert _matching_key("APPROVED BY:") == _matching_key("Approved By.") == _matching_key("approved by")
+    assert _matching_key("MASSSTAB") == _matching_key("Maßstab")
+    assert _matching_key("Chk'd") != _matching_key("Ch'd")
+
+
+@pytest.mark.parametrize("scheme", [M.TitleblockFieldScheme, M.LayoutFieldScheme], ids=lambda s: str(s).rsplit("#", 1)[-1])
+def test_every_name_of_a_field_kind_has_a_language(metadata, scheme):
+    """A name is matched within its language (#438), so a name with no language tag would match in none."""
+    untagged = sorted((str(kind).rsplit("#", 1)[-1], str(name))
+                      for kind in metadata.subjects(SKOS.inScheme, scheme)
+                      for prop in (SKOS.prefLabel, SKOS.altLabel)
+                      for name in metadata.objects(kind, prop)
+                      if not isinstance(name, Literal) or not name.language)
+    assert untagged == []
