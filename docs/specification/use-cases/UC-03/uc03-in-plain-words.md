@@ -63,14 +63,14 @@ accepted it, and a link that was wrong can be corrected without losing what was 
 
 ## What can then be asked
 
-The specification lists the questions UC-03 must answer. Many of them have a recorded query, run by a test on small data;
-the others are stated in the specification without one yet. Among them:
+The specification lists the questions UC-03 must answer. Each has a recorded query, run by a test on small data, except
+one that a data check answers (two layouts of a drawing with the same number). Among them:
 
 | A question, in plain words | In the specification | Recorded query |
 |---|---|:---:|
-| Which reference symbols appear on drawing GA-001? | CQ 1.1 | not yet |
-| Which drawings point to the detail at 3/S601? | CQ 2.2 | not yet |
-| Which layouts does GA-001 point to, and which layouts point into S601? | CQ 3.1, CQ 3.2 | not yet |
+| Which reference symbols appear on drawing GA-001? | CQ 1.1 | yes |
+| Which drawings point to the detail at 3/S601? | CQ 2.2 | yes |
+| Which layouts does GA-001 point to, and which layouts point into S601? | CQ 3.1, CQ 3.2 | yes |
 | For a reference that names several details of one drawing, which details does it point to? | CQ 4.2 | yes |
 | For the reference "3/S601": which step found its numbers, which step matched them, and who accepted the match? | CQ 6.1 | yes |
 | From which reading did the index learn that S601 has a layout 3, and who accepted it? | CQ 6.4 | yes |

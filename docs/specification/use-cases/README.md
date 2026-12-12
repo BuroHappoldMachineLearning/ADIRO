@@ -15,10 +15,10 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 **Current status.**
 
 - **7 use cases** are defined, covering search, linking, comparison, aggregation and measurement.
-- **UC-01 and UC-03** have reviewed ORSDs, implemented in the suite. Their competency questions on where a value came from
-  and how it was reviewed, and some of the others, have recorded SPARQL queries, each run by a test on small data written
-  for it (a closed-world rule is a data check instead); the other questions are stated in each ORSD without a recorded query
-  yet. The UC-01 queries are released with the data-validation shapes as [the checks](../../contribute/data-validation.md). UC-03's three open issues are
+- **UC-01 and UC-03** have reviewed ORSDs, implemented in the suite. Every UC-03 competency question has a recorded SPARQL
+  query, and so do the UC-01 questions on where a value came from and how it was reviewed and some of its others, each run by
+  a test on small data written for it (a closed-world rule is a data check instead); the other UC-01 questions are stated in
+  its ORSD without a recorded query yet. The UC-01 queries are released with the data-validation shapes as [the checks](../../contribute/data-validation.md). UC-03's three open issues are
   deferred ([#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36), [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37), [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38)).
 - **UC-06 and UC-07** have draft ORSDs, not yet aligned with the current ontology.
 - **UC-02, UC-04 and UC-05** have no ORSD yet.
@@ -139,7 +139,7 @@ Following the LOT pipeline (`Use Case → Information Needs → Functional Requi
 
 The T-Box (schema-level ontology) of UC-01 and UC-03 is in place, and the competency questions that have a recorded query are
 answered by it on small data written for that question (`tests/test_uc01_competency_queries.py`,
-`tests/test_uc03_competency_queries.py`). The others have no recorded query yet.
+`tests/test_uc03_competency_queries.py`). The other UC-01 questions have no recorded query yet.
 The next phase is **validation on representative data**, a curated A-Box ([#22](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/22)):
 
 **Step 1 — A-Box Test Data Creation**
