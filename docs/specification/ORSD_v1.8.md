@@ -1,7 +1,7 @@
-# ADIRO Ontology Requirements Specification — v1.7
+# ADIRO Ontology Requirements Specification — v1.8
 
 **Author:** ADIRO project team
-**Version:** 1.7 (December 2026) — see [Version history](#version-history)
+**Version:** 1.8 (December 2026) — see [Version history](#version-history)
 
 ---
 
@@ -75,58 +75,85 @@ The ontology is implemented using RDF and OWL to establish a standardized and in
 
 ### b. Functional Requirements: Competency Question Groups (CQGs)
 
-!!! note "Which module answers these, and a known traceability gap"
+!!! note "Which module answers these, and how the use cases meet them"
     **CQG 2, 3 and 4 depend on extraction provenance** and are served by the `adiro_provenance` module
     (`Assertion`, `InferenceMeta`, `hasConfidence`, `capturedCaption`, `hasSource`): **CQ 3.1** needs a
     confidence score, **CQ 3.2** needs predicted and ground-truth claims to be distinct individuals, **CQ 2.4**
     needs a per-claim validation status, and **CQ 4.4** needs each result attributed to the service that
     produced it. This is the requirement that justifies the module. *(Amended in [v1.7](#version-history).)*
 
-    **The gap:** the CQGs on this page and the competency questions in the per-use-case ORSDs are two separate
-    systems that do not reference each other, and their numbering collides (this page's CQ 5.2 is about
-    external ontology links; UC-01's is about disciplines; UC-07's is about wall lengths). **No written
-    use-case ORSD currently claims CQG 2, 3 or 4.** Tracked in [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86), with the underlying
-    question - write an extraction ORSD, or cut to use-case demand - in the title-block vocabulary review's
-    Decision 2. Cite a CQ from this page as *ORSD CQ n.n* to avoid the collision.
+    **How the two levels meet:** the CQGs on this page and the competency questions in the per-use-case ORSDs
+    began as two separate systems. Every written use-case ORSD (UC-01, UC-03, UC-06 and UC-07) now names, for
+    each of its competency questions, the CQ of this page it answers, in a column of its §4; and each CQ below
+    names, under *Answered by*, the use-case questions that answer it, so the two lists can be read against each
+    other. *(Amended in [v1.8](#version-history).)* What is left open: the numbering still collides (this page's
+    CQ 5.2 is about external ontology links; UC-01's is about disciplines; UC-07's is about wall lengths), so
+    cite a CQ from this page as *ORSD CQ n.n* and a use-case question as, for example, *UC-01 CQ n.n*; CQ 2.1,
+    2.2, 3.2, 3.3, 5.1 and 5.2 have no use case that answers them yet; and the underlying question - write an
+    extraction ORSD, or cut to use-case demand - is in the title-block vocabulary review's Decision 2. Tracked
+    in [#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86).
+
+Under each CQ, *Answered by* names the competency questions of the use-case ORSDs that answer it, "(in part)" where a question answers only part of it ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). *(Added in [v1.8](#version-history).)*
 
 #### CQG 1. Data Extraction and Organisation
 
 - **CQ 1.1:** Which types of descriptive elements (e.g., project name, sheet number) have been extracted from the title block?
+    - *Answered by:* UC-01 CQ 1.1–1.3, 2.3, 3.1–3.3, 4.1–4.3, 7.1, 7.2, 8.2, 8.3, 11.1, 11.2, CQ-I 1 and CQ-I 2; UC-07 CQ 1.2 (each in part).
 - **CQ 1.2:** What is the origin drawing of a given extracted building element or wall?
+    - *Answered by:* UC-07 CQ 2.3; UC-06 CQ 1.2 and 2.2 (in part).
 - **CQ 1.3:** Does the extracted geometry for the walls include orientation attributes (e.g., North/East) for measurement?
+    - *Answered by:* UC-07 CQ 3.3; UC-07 CQ 3.1, 3.2, 5.1, 5.2 and CQ-I 1–3 (in part).
 
 #### CQG 2. Design and Data Validation
 
 - **CQ 2.1:** Does the extracted knowledge graph for a facade system lack any mandatory functional sub-components required to form a semantically complete assembly?
+    - *Answered by:* no use case yet.
 - **CQ 2.2:** Which elements share the same taxonomy class or properties to be identified as "similar" for design checks?
+    - *Answered by:* no use case yet.
 - **CQ 2.3:** Can containment, cardinality, co-occurrence, or material inconsistencies be detected from the ontology model?
+    - *Answered by:* UC-01 CQ 1.5, 1.6, 2.4, 4.4 and 8.4 (in part).
 - **CQ 2.4:** For a given set of detected errors, which are classified as auto-resolvable (e.g., duplicate deletion) and which are classified as requiring human intervention?
+    - *Answered by:* UC-03 CQ 7.3.
 
 #### CQG 3. Learning-Based Reasoning
 
 - **CQ 3.1:** What label, confidence score, and geometry are recorded for a given model-prediction individual?
+    - *Answered by:* UC-03 CQ 5.3; UC-01 CQ 10.4 (in part).
 - **CQ 3.2:** 
 For a given set of evaluation drawings, which predicted individuals match their corresponding ground-truth individuals in the ground-truth knowledge graphs, and which diverge?
+    - *Answered by:* no use case yet.
 - **CQ 3.3:** Which uncertain classifications are refined into confirmed classifications using their spatial and semantic context?
+    - *Answered by:* no use case yet.
 - **CQ 3.4:** What are the labels and descriptions of the semantic or spatial rules triggered to produce a given validation outcome?
+    - *Answered by:* UC-03 CQ 6.1 (in part).
 
 #### CQG 4. Intra- and Inter-Drawing Information Interrelation
 
 - **CQ 4.1:** What drawings are connected to a given drawing through reference symbols?
+    - *Answered by:* UC-03 CQ 2.2, 3.1, 3.2, 3.3; UC-03 CQ 4.2, CQ-I 1 and CQ-I 2 (in part).
 - **CQ 4.2:** What relationships exist among elements inside a drawing or across drawings?
+    - *Answered by:* UC-03 CQ 4.1 and 4.3 (in part).
 - **CQ 4.3:** 
 What is the complete set of drawings reachable from a given drawing through reference-symbol links, in both outgoing and incoming directions?
+    - *Answered by:* UC-03 CQ 3.3 (in part: the drawings one link away).
 - **CQ 4.4:** 
  Which extraction-service results have been aggregated into a drawing's unified representation, and from which service did each originate?
+    - *Answered by:* UC-01 CQ 10.1 and 10.3, UC-03 CQ 5.2 (each in part: one field, or one kind of result, of one drawing).
 
 #### CQG 5. Discipline and Data Interoperability
 
 - **CQ 5.1:** Which DrawingElement types are consistently identified across different engineering drawing sets?
+    - *Answered by:* no use case yet.
 - **CQ 5.2:** Which external ontology classes are linked to a given admeta:DrawingElement for cross-domain interoperability?  *(the linking property itself — working name `depicts` — is not yet defined in the ontology, so let's treat it as a proposed pending Open Issue **OI-1**. Note that UC-06 and UC-07 each specify their own (`depictsMaterial`, `depictsElement`), both with domain `Drawing` rather than `DrawingElement`; reconciling that is part of OI-1. See [#80](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/80).)*
+    - *Answered by:* no use case yet (UC-06 and UC-07 link a drawing to classes of their own, not to external ones).
 
 ---
 
 ## Version history
+
+### v1.8 (December 2026)
+
+MINOR: the two levels of requirements name each other ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). Every written use-case ORSD (UC-01, UC-03, UC-06 and UC-07) names, for each of its competency questions, the CQ of this page it answers, and each CQ of §b names, under *Answered by*, the use-case questions that answer it. The note under §b, which said that the two lists never reference each other and that no use-case ORSD claims CQG 2, 3 or 4, now says how they meet and what is left open: the numbering collision, and the CQs no use case answers yet (2.1, 2.2, 3.2, 3.3, 5.1 and 5.2). CQ 4.3 and CQ 4.4 are answered in part only: UC-03 CQ 3.3 gives the drawings one link away, and UC-01 CQ 10.1 and 10.3 and UC-03 CQ 5.2 attribute one field, or one kind of result, of one drawing. A use-case question that reads a title-block value answers CQ 1.1 in part, one that reads only how a drawing is filed does not, and a closed-world check for a missing value answers CQ 2.3 in part. No competency question changes.
 
 ### v1.7 (December 2026)
 
