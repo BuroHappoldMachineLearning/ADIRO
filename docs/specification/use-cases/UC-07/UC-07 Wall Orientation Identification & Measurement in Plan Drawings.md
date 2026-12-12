@@ -2,7 +2,7 @@
 
 > **⚠️ Draft v0.2 — not yet aligned with the current ontology. This use case will be revised in a follow-up PR.**
 >
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-07 · **Version:** 0.3 (draft) — see [§8 Version History](#8-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-07 · **Version:** 0.4 (draft) — see [§8 Version History](#8-version-history)
 
 ---
 
@@ -193,7 +193,7 @@
 
 ## 4. Competency Questions
 
-Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-07 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. The questions on the facing direction of walls answer CQ 1.3 (orientation attributes of walls), CQ 2.3 answers CQ 1.2 (the origin drawing of a wall), and the scale ratio, read from the title block's scale, answers CQ 1.1 in part. The questions on wall lengths alone answer no Suite ORSD CQ. *(Amended in [Unreleased](#8-version-history).)*
+Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-07 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. The questions on the facing direction of walls answer CQ 1.3 (orientation attributes of walls), CQ 2.3 answers CQ 1.2 (the origin drawing of a wall), and the scale ratio, read from the title block's scale, answers CQ 1.1 in part. The questions on wall lengths alone answer no Suite ORSD CQ. *(Amended in [v0.4](#8-version-history).)*
 
 ### CQ Group 1 — Drawing Datums (validates FR 1, FR 2)
 
@@ -397,7 +397,14 @@ This generalises beyond dimensions: **ADIRO individuals are detections, not idea
 
 ## 8. Version History
 
-### v0.3 (current — draft)
+### v0.4 (current — draft)
+
+Changes from v0.3, made when every competency question was given the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: a column and a sentence; no entity, attribute, relation or competency question changes what it means.
+
+- **A Suite ORSD CQ column on every CQ group of §4**, Group I included, as UC-01 and UC-03 have: each question names the CQ of the Suite ORSD it answers, "(in part)" when it answers only part of it, or "—". CQ 3.3 (a wall's facing direction and its angle on the drawing) answers CQ 1.3, and CQ 3.1, 3.2, 5.1, 5.2 and CQ-I 1–3, which filter or total walls by facing direction, answer it in part; CQ 2.3 (on which drawings a wall appears) answers CQ 1.2; CQ 1.2 (the scale ratio) answers CQ 1.1 in part. The North Arrow and the wall lengths alone answer none.
+- **A sentence at the head of §4** says what the column is.
+
+### v0.3 (draft)
 
 Changes from v0.2, made in [PR #76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76):
 

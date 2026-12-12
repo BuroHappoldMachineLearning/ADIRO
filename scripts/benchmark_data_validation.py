@@ -147,7 +147,7 @@ def generate(n):
 def time_engine(data, engine):
     """(seconds to build the merged graph, seconds the engine took, the results) of one run on the release shapes."""
     start = time.perf_counter()
-    data_graph, shapes_graph = vd.prepare(data, public_hosts=PUBLIC_HOSTS)
+    data_graph, shapes_graph, _ = vd.prepare(data, public_hosts=PUBLIC_HOSTS)
     built = time.perf_counter()
     report = vd.run_pyshacl(data_graph, shapes_graph) if engine == "pyshacl" else vd.run_jena(data_graph, shapes_graph)
     done = time.perf_counter()

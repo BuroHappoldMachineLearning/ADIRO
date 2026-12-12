@@ -9,8 +9,11 @@
 # the imports they parse as annotation properties and the OWL 2 DL check fails for that reason alone ("Cannot pun
 # between properties"), whatever the pattern (#348, condition 5). tests/test_reasoning_fixtures.py checks the imports,
 # and scripts/run_reasoning.sh reasons over every fixture in this folder (consistency and the OWL 2 DL profile).
+#
+# Its own IRIs are minted outside https://w3id.org/adiro/, which belongs to the suite: the data checks leave out every
+# statement about an IRI under it (#420, docs/contribute/data-validation.md).
 
-@prefix :       <https://w3id.org/adiro/tests/type-assertion#> .
+@prefix :       <https://example.org/adiro/type-assertion#> .
 @prefix owl:    <http://www.w3.org/2002/07/owl#> .
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
@@ -18,7 +21,7 @@
 @prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
 @prefix adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#> .
 
-<https://w3id.org/adiro/tests/type-assertion> a owl:Ontology ;
+<https://example.org/adiro/type-assertion> a owl:Ontology ;
     owl:imports <https://w3id.org/adiro/adiro_provenance> ,
                 <https://w3id.org/adiro/adiro_geometry> ,
                 <https://w3id.org/adiro/adiro_drawing_metadata> ,

@@ -220,7 +220,8 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   and nothing in `src/`. `uv run python scripts/validate_data.py DATA.ttl` runs them, in **Apache Jena**'s SHACL validator by default
   (5.6.0, pinned with its SHA-512, downloaded like ROBOT into the git-ignored `.tools/jena/`; needs Java 17+; Apache-2.0, never shipped
   in the checks), or in pyshacl with `--engine pyshacl` ([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)): Jena
-  checks 1,000 drawings in seconds, pyshacl takes hours. Without Java the run stops; it never switches engine. `tests/test_data_validation.py`
+  checks 1,000 drawings in seconds, pyshacl takes hours. Without a usable engine (no Java, Java older than 17, an incomplete Jena), or
+  when Jena reports an error evaluating a shape, the run stops with exit code 3 (1 means violations); it never switches engine. `tests/test_data_validation.py`
   proves each rule accepts a conforming graph and rejects a violating one; the tests run the shapes in pyshacl (`tests/conftest.py`),
   record every graph, and `tests/test_data_validation_engines.py`, run last, requires Jena to give identical results on all of them, so
   every workflow that runs the tests sets up Java 17 (and `tests.yml` caches `.tools/jena`). `scripts/benchmark_data_validation.py`
@@ -250,7 +251,7 @@ Prerequisite — a **Java 11+ runtime (JRE or JDK)** on `PATH` (OWL DL reasoners
 no pure-Python equivalent for DL consistency/unsat). The data checks need **Java 17+** (Jena 5), and the comparison of their engines in
 the tests a JDK, so install the JDK below. Install once, then open a new terminal:
 - **Windows (org standard):** `winget install EclipseAdoptium.Temurin.17.JDK`
-- **Linux (Debian/Ubuntu):** `sudo apt-get install -y openjdk-17-jre` — distro-agnostic alternative:
+- **Linux (Debian/Ubuntu):** `sudo apt-get install -y openjdk-17-jdk-headless` — distro-agnostic alternative:
   SDKMAN (`curl -s https://get.sdkman.io | bash` → `sdk install java 17.0.20-tem`)
 - **macOS:** `brew install temurin@17`
 

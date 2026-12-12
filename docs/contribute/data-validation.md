@@ -50,9 +50,44 @@ uv run python scripts/validate_data.py path/to/data.ttl
 
 The shapes run in [Apache Jena](https://jena.apache.org/)'s SHACL validator (below). The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
 a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion). Only the
-modules declare classes of the suite: the script leaves out every `owl:Class` declaration the data makes of an IRI under
-`https://w3id.org/adiro/`, so a misspelt class, or one an older copy of the ontology in the same store still holds, does not pass.
-It exits with 1 when a result is a violation, and with 0 otherwise.
+modules say what the suite's terms are, so the script leaves part of the data out before the merge (below).
+It exits with **0** when no result is a violation (a warning or an info never fails a run), **1** when a result is a
+violation, **2** when the command line is wrong (an unknown `--engine`, a `--checks` release that does not exist), and **3**
+when the checks did not run, so nothing is known about the data: the engine is not available or it failed (below).
+
+### What the data may not state
+
+The data describes drawings; it may not state anything about the vocabulary it is written in. Before the merge, the script
+leaves out **every triple of the data whose subject is an IRI under `https://w3id.org/adiro/`**
+([#420](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/420)). Merged with the modules, such a statement would change
+what the shapes report:
+
+- an `owl:Class` declaration would make a misspelt class, or one an older copy of the ontology in the same store still holds,
+  pass as a class of the suite;
+- an `adprov:mapsToProperty` on a field kind would change which assertions the type-assertion rule reads as type assertions;
+- an `rdfs:subClassOf` on a class of the suite would change which nodes a shape targets;
+- an `owl:deprecated` or a `dcterms:isReplacedBy` on a term would add, remove or change a deprecation warning.
+
+A term of the suite as the object of a triple (`:d1 a admeta:DrawingSheet`) or as its predicate is data, and is kept. The whole
+namespace belongs to the suite: an IRI the data mints under `https://w3id.org/adiro/` (a drawing named
+`<https://w3id.org/adiro/my-project#d1>`, say) is left out like a term, so the drawing it names is not checked. Mint the IRIs of
+the data in a namespace of its own. Only `https://` is the suite's namespace: an IRI under `http://w3id.org/adiro/` is the data's,
+and is kept.
+
+What is left out is reported as **one warning per subject**: its message starts with "Left out of the data before the checks
+ran" and gives the number of statements left out and their predicates, for example "…: 2 statements, with
+dcterms:isReplacedBy, owl:deprecated." (a predicate of a common vocabulary or of the suite by its prefixed name, any other by its
+full IRI), its `path` is empty, and, since no shape produced it, so is its `shape`. One warning per subject, not per triple, so
+data copied from a store that holds the ontology does not bury the other results under thousands of warnings. The command line
+prints these with the other results and says how many triples, about how many subjects under the suite's namespace, it left out.
+A warning never fails a run, but a check the data relied on, through a statement it may not make, now runs without it: remove
+such statements from the data.
+
+**Which releases leave out what.** A pinned release keeps giving the results it was released with, so it keeps its own filter.
+The current shapes and every release of the checks **after 2.0.0** leave out every statement about an IRI under the namespace,
+as above. **1.0.0 and 2.0.0** leave out only the `owl:Class` declarations the data makes of an IRI under the namespace, and report
+nothing as left out: `--checks 1.0.0` and `--checks 2.0.0` run with that filter. The script decides by comparing the version with
+2.0.0, so a later release needs no change to it.
 
 The run uses no inference (`inference="none"`): a subclass already counts as its superclass through SHACL itself, since
 `sh:targetClass` and `sh:class` follow `rdfs:subClassOf` in the data graph, which holds the modules; and the shapes name both
@@ -77,10 +112,13 @@ checks were tested with. A release or a module version that is not in `versions/
 `scripts/validate_data.py` runs the shapes in one of two SHACL engines, chosen with `--engine`
 ([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)):
 
-- **`jena`** (the default): Apache Jena's SHACL validator, version 5.6.0. It needs **Java 17 or later** on `PATH` (or under
-  `JAVA_HOME`), as the reasoner check does; how to install one is in `AGENTS.md` ("Local ontology reasoning"). Jena itself is
+- **`jena`** (the default): Apache Jena's SHACL validator, version 5.6.0. Jena 5.6.0 needs **Java 17 or later** on `PATH` (or under
+  `JAVA_HOME`; the reasoner check needs only Java 11), and the comparison of the engines in the tests needs a **JDK**, whose
+  compiler runs its batch runner; how to install one is in `AGENTS.md` ("Local ontology reasoning"). Jena itself is
   downloaded on the first run into `.tools/jena/`, which git ignores, from Maven Central (or Apache's archive), and is unpacked
-  only if its SHA-512 is the one Apache publishes for that version. `JENA_HOME` points the script at a Jena already installed.
+  only if its SHA-512 is the one Apache publishes for that version, into a temporary folder that becomes `.tools/jena/apache-jena-5.6.0`
+  only once the unpack has finished and holds every file Jena needs, so an interrupted unpack is never used (an incomplete
+  folder is fetched again). `JENA_HOME` points the script at a Jena already installed; an incomplete one is refused.
   Jena is licensed Apache-2.0; it is fetched when the checks run and is never part of this repository or of a release of the
   checks, which stays CC BY 4.0.
 - **`pyshacl`**: the Python engine, for comparison and where Java cannot be installed. It needs the `pyshacl` package:
@@ -91,8 +129,12 @@ checks were tested with. A release or a module version that is not in `versions/
 
 The two engines report the same results: `tests/test_data_validation_engines.py` runs both on every graph the other tests
 check and on a synthetic drawing set, and fails on any difference in a result's severity, focus node, path, value, message,
-shape or constraint component, counting duplicates. Without Java the run stops with an error that says so; it never switches to
-the other engine on its own. A release of the checks published before the shapes were made portable (1.0.0 and 2.0.0) runs in
+shape or constraint component, counting duplicates. What the script leaves out of the data (above) is left out before either
+engine runs and reported alike, and the comparison includes data that states things about the suite's terms. When the engine
+cannot run (no Java, a Java older than 17, an incomplete Jena) or fails, the run stops with an error that says so and exit code
+3; it never switches to the other engine on its own. Jena reports an error it meets while evaluating a shape (a regular
+expression it cannot compile, say) in its log and carries on, so a run whose log holds one stops in the same way, rather
+than report results that may be wrong; Jena's ordinary log lines, and its parser's warnings about the data, are ignored. A release of the checks published before the shapes were made portable (1.0.0 and 2.0.0) runs in
 pyshacl unless `--engine` says otherwise: in Jena, its address rule reports every address and its messages write an IRI in angle
 brackets.
 
@@ -185,9 +227,10 @@ has no such list, `https://w3id.org/adiro/<module>/<version>/<module>.ttl` for e
 repository, `scripts/validate_data.py --checks <version>`. pyshacl's `ont_graph` is not enough: it carries only
 the RDFS and OWL axioms, and loses a field kind's `mapsToProperty` and a deprecated class's `dcterms:isReplacedBy`, which
 the type-assertion rules read. Without the modules a shape loses its subclass matches, and the rule on the value of a type
-assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data any `owl:Class`
-declaration of an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does, so that the data cannot declare a
-class of the suite.
+assertion (`assertions.shacl.ttl`) reports every type assertion, because no class is declared. Leave out of the data every triple
+whose subject is an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does
+([What the data may not state](#what-the-data-may-not-state)), so that the data cannot change what the suite's terms are; with
+release 1.0.0 or 2.0.0, leave out only the `owl:Class` declarations of such IRIs, as those releases do.
 
 **Any SHACL-SPARQL engine.** A release holds the shapes and names no engine. From the first release after 2.0.0, its shapes give
 the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected results in pyshacl only.
@@ -201,4 +244,5 @@ the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected 
 
 Record each change under `[Unreleased]` in `changelogs/checks.md`, in the pull request that makes it. Releasing is a separate step,
 described in [Releasing the checks](versioning/release-process.md#releasing-the-checks). Between releases the files in the repository
-are the current state, and a pinned release does not change.
+are the current state, and a pinned release does not change, including what it leaves out of the data
+([Which releases leave out what](#what-the-data-may-not-state)).

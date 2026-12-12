@@ -1,6 +1,6 @@
 # UC-01: Titleblock-Based Drawing Search
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.33 (draft) — see [§9 Version History](#9-version-history)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-01 · **Version:** 0.34 (draft) — see [§9 Version History](#9-version-history)
 
 ---
 
@@ -289,7 +289,7 @@ Each FR describes one representational capability the ontology must have, in imp
 
 ## 4. Competency Questions
 
-CQs are grouped by the FR they validate. Each must be translatable directly into a SPARQL query against the term inventory above. Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-01 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. A question that reads a value printed in the title block answers CQ 1.1 (which descriptive elements were extracted from it) in part; one that reads only how a drawing is filed (`belongsToProject`, `belongsToPackage`) or how its layouts are classified does not. The questions on how a value was produced answer CQ 3.1 and CQ 4.4 in part, since each asks about one field of one drawing. CQ 2.3 (inconsistencies) is answered in part by the questions that compare a title block with how its drawing is filed, and by the closed-world checks, which report a value a drawing should have and lacks: CQ 1.5 and CQ 1.6 (the scale) and CQ 4.4 (the author). CQ 3.5 and CQ 4.5 are plain queries, not checks, and answer none. UC-01 answers none of CQG 5. *(Amended in [Unreleased](#9-version-history).)*
+CQs are grouped by the FR they validate. Each must be translatable directly into a SPARQL query against the term inventory above. Every group names, in its last column, the CQ of the [Suite ORSD](../../ORSD_v1.8.md) that each question answers for UC-01 ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)): "(in part)" when the question answers only part of it, and "—" when it answers none. A question that reads a value printed in the title block answers CQ 1.1 (which descriptive elements were extracted from it) in part; one that reads only how a drawing is filed (`belongsToProject`, `belongsToPackage`) or how its layouts are classified does not. The questions on how a value was produced answer CQ 3.1 and CQ 4.4 in part, since each asks about one field of one drawing. CQ 2.3 (inconsistencies) is answered in part by the questions that compare a title block with how its drawing is filed, and by the closed-world checks, which report a value a drawing should have and lacks: CQ 1.5 and CQ 1.6 (the scale) and CQ 4.4 (the author). CQ 3.5 and CQ 4.5 are plain queries, not checks, and answer none. UC-01 answers none of CQG 5. *(Amended in [v0.34](#9-version-history).)*
 
 ### CQ Group 1 — Drawing Identity (validates FR 1)
 
@@ -1091,7 +1091,14 @@ These items affect UC-01 but cannot be unilaterally decided in the ORSD; recordi
 
 ## 9. Version History
 
-### v0.33 (current — draft)
+### v0.34 (current — draft)
+
+Changes from v0.33, made when every competency question was given the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: a column and a sentence; no entity, attribute, relation or competency question changes what it means.
+
+- **A Suite ORSD CQ column on every CQ group of §4**, Group I included, as UC-03 has: each question names the CQ of the Suite ORSD it answers, "(in part)" when it answers only part of it, or "—". The questions that read a title-block value answer CQ 1.1 in part (CQ 7.2, the status codes of the revisions, and CQ 11.2, the text read from the title block, among them); those that read only how a drawing is filed (CQ 2.1, 2.2, 8.1 and CQ-I 3) answer none. CQ 2.4 and 8.4 (a title block against the filing) and the closed-world checks CQ 1.5, 1.6 (the scale) and CQ 4.4 (the author) answer CQ 2.3 in part; CQ 3.5 and 4.5, plain queries and not checks, answer none. CQ 10.1 and 10.3 answer CQ 4.4 in part and CQ 10.4 CQ 3.1 in part, each for one field of one drawing. The others answer none.
+- **The introduction of §4** says what the column is, and that UC-01 answers none of CQG 5.
+
+### v0.33 (draft)
 
 Changes from v0.32, made when CQ 3.5 and CQ 3.6 were restricted to the drawing's own issue date ([#401](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/401)). MAJOR: two competency questions are re-scoped.
 
