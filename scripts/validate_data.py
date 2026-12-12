@@ -46,6 +46,7 @@ portable (#421) runs in pyshacl unless --engine says otherwise: its shapes give 
 
     uv run --with pyshacl python scripts/validate_data.py --engine pyshacl DATA.ttl
 """
+import contextlib
 import hashlib
 import json
 import os
@@ -202,6 +203,22 @@ def leaves_out_every_suite_statement(checks):
     (#420), or only the owl:Class declarations, as the releases up to FILTER_ALL_AFTER do (#377). Decided by comparing
     versions, so a later release needs no change here."""
     return checks is None or version_key(checks) > version_key(FILTER_ALL_AFTER)
+
+
+@contextlib.contextmanager
+def literals_as_written():
+    """Within it, rdflib keeps a typed literal's lexical form as written. By default it rewrites the form from the value it
+    reads, so "2024-01-15T00:00:00"^^xsd:date becomes "2024-01-15" and "2024-01-15+15:00" loses its time zone, and a shape
+    that checks the lexical form (uc01-dates.shacl.ttl, #424) would pass a value the data does not hold. main() reads the
+    data files within it; a caller that builds its own Graph parses within it too."""
+    import rdflib
+
+    saved = rdflib.NORMALIZE_LITERALS
+    rdflib.NORMALIZE_LITERALS = False
+    try:
+        yield
+    finally:
+        rdflib.NORMALIZE_LITERALS = saved
 
 
 def without_adiro_class_declarations(data):
@@ -560,7 +577,8 @@ def report_from_jena_output(text):
     start = next((i for i, line in enumerate(lines) if line.startswith(REPORT_START)), None)
     if start is None:
         raise EngineFailed("Jena wrote no SHACL report:\n" + text[-2000:])
-    return Graph().parse(data="\n".join(lines[start:]), format="turtle")
+    with literals_as_written():  # a value is reported as the data holds it, as pyshacl reports it
+        return Graph().parse(data="\n".join(lines[start:]), format="turtle")
 
 
 def write_inputs(folder, data_graph, shapes_graph, name="data"):
@@ -604,7 +622,8 @@ def run_jena_many(pairs):
             raise EngineFailed(f"Jena batch failed (exit {done.returncode}):\n"
                                + done.stderr.decode("utf-8", "replace")[-4000:])
         check_jena_stderr(done.stderr)
-        return [Graph().parse(str(out), format="turtle") for out in outputs]
+        with literals_as_written():
+            return [Graph().parse(str(out), format="turtle") for out in outputs]
 
 
 def main(argv=None):
@@ -644,8 +663,9 @@ def main(argv=None):
         print("usage: validate_data.py [--engine jena|pyshacl] [--checks VERSION] [--public-hosts HOSTS.txt] DATA.ttl [DATA2.ttl ...]")
         return 2
     data = Graph()
-    for name in files:
-        data.parse(name)
+    with literals_as_written():
+        for name in files:
+            data.parse(name)
     engine = engine or default_engine(checks)
     try:
         results = validate(data, public_hosts=public_hosts, checks=checks, engine=engine)

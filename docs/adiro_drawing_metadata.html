@@ -2565,12 +2565,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#Section">Section</a>
+                  <a href="#Detail">Detail</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#Detail">Detail</a>
+                  <a href="#Section">Section</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2861,12 +2861,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -2959,12 +2959,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3971,13 +3971,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The date a drawing or a revision of it was issued.</p></td>
+              <td><p>The date a drawing or a revision of it was issued, as printed: a full date is an xsd:date, and a month and year printed with no day is an xsd:gYearMonth, never completed with a day.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the date the title block prints for the drawing (the date of its current issue); on a <a href="#DrawingRevision">DrawingRevision</a> it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released.</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the date the title block prints for the drawing (the date of its current issue); on a <a href="#DrawingRevision">DrawingRevision</a> it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released; such a date is recorded as an xsd:gYearMonth, such as '2014-10'. A month is an interval: compared with a full date, it is after that date only when the whole month is, and a month that contains the date may or may not be after it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424). Neither xsd:date nor xsd:gYearMonth is in the OWL 2 datatype map: a reasoner accepts their values, and an OWL 2 DL profile check reports every such data value.</p></td>
             </tr>
             <tr>
               <th>
@@ -4000,7 +4000,15 @@ td {
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#range" title="A range of the subject property. Defined in The RDF Schema vocabulary (RDFS)">Range</a>
               </th>
               <td>
-                <a href="http://www.w3.org/2001/XMLSchema#date">xsd:date</a>
+                <span>
+                  <a href="http://www.w3.org/2001/XMLSchema#gYearMonth">xsd:gYearMonth</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+                <span class="cardinality">or</span>
+                <span>
+                  <a href="http://www.w3.org/2001/XMLSchema#date">xsd:date</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
               </td>
             </tr>
           </table>

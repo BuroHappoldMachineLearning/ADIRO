@@ -648,12 +648,12 @@ Scale notation, e.g. '1:50'.
 
 ### issueDate {#issueDate}
 
-The date a drawing or a revision of it was issued.
+The date a drawing or a revision of it was issued, as printed: a full date is an xsd:date, and a month and year printed with no day is an xsd:gYearMonth, never completed with a day.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#issueDate`
-- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released.
+- **Comment:** On a [DrawingSheet](#DrawingSheet) it is the date the title block prints for the drawing (the date of its current issue); on a [DrawingRevision](#DrawingRevision) it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released; such a date is recorded as an xsd:gYearMonth, such as '2014-10'. A month is an interval: compared with a full date, it is after that date only when the whole month is, and a month that contains the date may or may not be after it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424). Neither xsd:date nor xsd:gYearMonth is in the OWL 2 datatype map: a reasoner accepts their values, and an OWL 2 DL profile check reports every such data value.
 - **Domain:** ([Drawing Sheet](#DrawingSheet) or [DrawingRevision](#DrawingRevision))
-- **Range:** `xsd:date`
+- **Range:** (`xsd:date` or `xsd:gYearMonth`)
 
 ### layoutIdentifier {#layoutIdentifier}
 
@@ -1010,11 +1010,14 @@ The individual who drew/authored the drawing, as distinct from the originating o
 The date the drawing (or its current revision) was issued.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#IssueDateField`
+- **Comment:** Its value is an xsd:date when the drawing prints a full date, and an xsd:gYearMonth when it prints a month and year with no day, as [issueDate](#issueDate) records it; the promotion writes it unchanged, and no day is filled in (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Issue Date" (en), "Datum" (de)
 - **Alternative labels:** "Date" (en), "date" (en), "issued" (en)
-- **expectedRange:** `xsd:date`
+- **expectedRange:**
+    - `xsd:date`
+    - `xsd:gYearMonth`
 - **mapsToProperty:** [issueDate](#issueDate)
 
 #### Originator Field {#OriginatorField}

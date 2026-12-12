@@ -1,0 +1,2 @@
+### Changed
+- **`expectedRange` may have several values** ([#424](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)). Its comment says that a kind may state several expected ranges, as `IssueDateField` does (`xsd:date` and `xsd:gYearMonth`), each one a type its value may have, not a type it must have as well; its definition reads "a type its value may have" (it read "the type of its value"). Wording only, so a PATCH. A consumer that reads a single `expectedRange` of a kind should read them all.

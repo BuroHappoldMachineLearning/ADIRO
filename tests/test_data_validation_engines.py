@@ -124,6 +124,28 @@ def test_jena_reports_what_pyshacl_reports_on_a_synthetic_drawing_set(tmp_path):
 
 
 @pytest.mark.compares_engines
+def test_both_engines_report_every_issue_date_alike(tmp_path):
+    # The values of tests/test_data_validation.py, read as written, in one JVM: before the patterns of uc01-dates.shacl.ttl
+    # stated XSD's lexical forms, the engines disagreed on "2024-01+15:00", "02024-01" and "12024-01-15" among others (#424).
+    import test_data_validation as tdv
+
+    need_jena(jdk=True)
+    values = tdv.ISSUE_DATES_CONFORMING + tdv.ISSUE_DATES_VIOLATING
+    pairs, expected = [], []
+    for number, value in enumerate(values):
+        with vd.literals_as_written():
+            graph = Graph().parse(data=PREFIXES + tdv.dated(value), format="turtle")
+        data_graph, shapes_graph, _ = vd.prepare(graph)
+        pairs.append(vd.write_inputs(tmp_path, data_graph, shapes_graph, name=f"date-{number}"))
+        expected.append(recording.report_key(vd.run_pyshacl(data_graph, shapes_graph)))
+    reports = vd.run_jena_many(pairs)
+    found = {value: differences(want, recording.report_key(report))
+             for value, want, report in zip(values, expected, reports) if want != recording.report_key(report)}
+    assert found == {}
+    assert [bool(want) for want in expected] == [False] * len(tdv.ISSUE_DATES_CONFORMING) + [True] * len(tdv.ISSUE_DATES_VIOLATING)
+
+
+@pytest.mark.compares_engines
 def test_a_rule_whose_rows_differ_in_a_variable_the_result_does_not_carry_gives_a_result_per_row_in_both_engines(tmp_path):
     # Three accepted drawing targets in force for one mention: each assertion conflicts with two others, and the rule selects
     # ?other, which its result does not carry. Both engines report one result per distinct row (pyshacl keeps rows that
