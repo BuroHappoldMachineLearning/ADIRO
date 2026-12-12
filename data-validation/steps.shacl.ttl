@@ -39,15 +39,16 @@ dv:LooksForAClassOfTheSuite a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "What a step looks for (adprov:looksFor) is a class declared in an ADIRO module: {?value} is not." ;
+        sh:message "What a step looks for (adprov:looksFor) is a class declared in an ADIRO module: {?valueText} is not." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?value WHERE {
+            SELECT DISTINCT $this ?value ?valueText WHERE {
                 $this adprov:looksFor ?value .
                 FILTER NOT EXISTS {
                     ?value a owl:Class .
                     FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
                 }
+                BIND (STR(?value) AS ?valueText)
             }
         """
     ] .

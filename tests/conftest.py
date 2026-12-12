@@ -58,3 +58,58 @@ def uc01_queries_also_run_over_named_graphs(monkeypatch):
         return original(self, query_object, *args, **kwargs)
 
     monkeypatch.setattr(Graph, "query", query)
+
+
+# --- the data checks: pyshacl in the tests, every run recorded for the comparison with Jena (#421) ---------------------
+# scripts/validate_data.py runs the shapes in Jena by default. The tests of the shapes check hundreds of small graphs, and a
+# JVM start per graph would cost Jena 1-2 s each, so they run in pyshacl; each run is recorded (data_checks_recording.py)
+# and tests/test_data_validation_engines.py, which runs last, requires Jena to give the same results on all of them.
+COMPARES_ENGINES = "compares_engines"
+
+
+def pytest_configure(config):
+    config.addinivalue_line("markers", f"{COMPARES_ENGINES}: runs after every other test, on the graphs they checked (#421)")
+
+
+def pytest_collection_modifyitems(config, items):
+    items.sort(key=lambda item: item.get_closest_marker(COMPARES_ENGINES) is not None)  # stable: the rest keep their order
+
+
+def pytest_sessionfinish(session, exitstatus):
+    import data_checks_recording
+
+    data_checks_recording.write_index()
+
+
+@pytest.fixture(autouse=True)
+def data_checks_run_in_pyshacl_and_are_recorded(monkeypatch, request):
+    try:
+        import validate_data as vd
+    except ImportError:  # a test that does not put scripts/ on the path, or no rdflib: nothing to record
+        import sys
+
+        scripts = str(Path(__file__).resolve().parent.parent / "scripts")
+        if scripts not in sys.path:
+            sys.path.insert(0, scripts)
+        try:
+            import validate_data as vd
+        except ImportError:
+            return
+    import data_checks_recording
+
+    monkeypatch.setattr(vd, "DEFAULT_ENGINE", "pyshacl")
+    if request.node.get_closest_marker(COMPARES_ENGINES):
+        return
+    prepare, run_pyshacl, last = vd.prepare, vd.run_pyshacl, {}
+
+    def recorded_prepare(data, root=vd.ROOT, public_hosts=None, checks=None):
+        last["checks"] = checks
+        return prepare(data, root, public_hosts, checks)
+
+    def recorded_run(data_graph, shapes_graph):
+        report = run_pyshacl(data_graph, shapes_graph)
+        data_checks_recording.record(data_graph, shapes_graph, report, last.pop("checks", None), request.node.nodeid)
+        return report
+
+    monkeypatch.setattr(vd, "prepare", recorded_prepare)
+    monkeypatch.setattr(vd, "run_pyshacl", recorded_run)
