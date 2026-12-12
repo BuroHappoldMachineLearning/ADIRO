@@ -13,8 +13,9 @@
 # Background: the type-assertion rules (#377) read the classes, the field kinds' mappings and the replacements the ontology
 # modules declare, so the modules must be merged into the data graph, at the versions a release of the checks names in its
 # manifest.json (pyshacl's ont_graph is not enough: it carries only the RDFS and OWL axioms). Without them no class is
-# declared, and every type assertion is reported. scripts/validate_data.py merges the modules of src/ and leaves out the
-# owl:Class declarations the data makes of ADIRO IRIs (see docs/contribute/data-validation.md).
+# declared, and every type assertion is reported. scripts/validate_data.py merges the modules of src/ and leaves out every
+# triple of the data whose subject is an ADIRO IRI, so the data cannot change what the suite's terms are (#420; see
+# docs/contribute/data-validation.md).
 
 @prefix sh: <http://www.w3.org/ns/shacl#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
