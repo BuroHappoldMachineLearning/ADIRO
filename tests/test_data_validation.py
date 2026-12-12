@@ -331,6 +331,35 @@ def test_the_checker_and_the_approver_are_optional():
     assert check(":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith .\n") == []  # no checker, no approver: no result
 
 
+# --- UC-01: an issue date is an xsd:date, or an xsd:gYearMonth for a month and year printed with no day (#424) ----------
+ISSUE_DATE_MESSAGE = "An issue date is an xsd:date, or an xsd:gYearMonth for a month and year printed with no day."
+XSD = "http://www.w3.org/2001/XMLSchema#"
+
+
+def dated(value):
+    return f":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:issueDate {value} .\n"
+
+
+@pytest.mark.parametrize("value", [f'"2024-01-15"^^<{XSD}date>', f'"2014-10"^^<{XSD}gYearMonth>'])
+def test_an_issue_date_that_is_a_date_or_a_month_and_year_conforms(value):
+    assert check(dated(value)) == []
+    # a revision's date too, and a drawing whose title block and revisions use both
+    revision = f":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasRevision :r .\n:r a admeta:DrawingRevision ; admeta:issueDate {value} .\n"
+    assert check(revision) == []
+
+
+@pytest.mark.parametrize("value", [
+    '"2024-01-15"',  # a plain string, which a comparison of dates does not read
+    f'"2024-01-15T10:00:00"^^<{XSD}dateTime>',
+    f'"2014"^^<{XSD}gYear>',
+    f'"2024-13"^^<{XSD}gYearMonth>',  # not a month
+    f'"2024-02-30"^^<{XSD}date>',  # not a day
+])
+def test_an_issue_date_of_another_datatype_or_ill_formed_is_a_violation(value):
+    results = check(dated(value))
+    assert [(r["severity"], r["message"]) for r in results] == [("Violation", ISSUE_DATE_MESSAGE)]
+
+
 # --- field assertions: a value or an outcome, an agent when accepted, the same thing when superseding (#187) ----------
 APROV = "@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .\n"
 

@@ -344,11 +344,11 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :issueDate rdf:type owl:DatatypeProperty ;
     rdfs:label "issueDate" ;
-    skos:definition "The date a drawing or a revision of it was issued."@en ;
-    rdfs:comment "On a DrawingSheet it is the date the title block prints for the drawing (the date of its current issue); on a DrawingRevision it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released." ;
+    skos:definition "The date a drawing or a revision of it was issued, as printed: a full date is an xsd:date, and a month and year printed with no day is an xsd:gYearMonth, never completed with a day."@en ;
+    rdfs:comment "On a DrawingSheet it is the date the title block prints for the drawing (the date of its current issue); on a DrawingRevision it is the date that revision was issued. It is also the date authored: ADIRO has no separate authoring-date property. Corresponds to ISO 7200:2004 §5.1.5 (date of issue). A/E/C Graphics Standard 2.2:2023 differs: the issue date of its management block (§2.1.9) is the month and year the project goes to advertisement, and the date of its revision block (§7.3) is the month and year a change was released; such a date is recorded as an xsd:gYearMonth, such as '2014-10'. A month is an interval: compared with a full date, it is after that date only when the whole month is, and a month that contains the date may or may not be after it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424). Neither xsd:date nor xsd:gYearMonth is in the OWL 2 datatype map: a reasoner accepts their values, and an OWL 2 DL profile check reports every such data value." ;
     skos:altLabel "date authored"@en ;
     rdfs:domain [ rdf:type owl:Class ; owl:unionOf ( :DrawingSheet :DrawingRevision ) ] ;
-    rdfs:range xsd:date .
+    rdfs:range [ rdf:type rdfs:Datatype ; owl:unionOf ( xsd:date xsd:gYearMonth ) ] .
 
 :personName rdf:type owl:DatatypeProperty ;
     rdfs:label "personName" ;
@@ -763,8 +763,9 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The date the drawing (or its current revision) was issued."@en ;
     skos:prefLabel "Issue Date"@en , "Datum"@de ;
     skos:altLabel "Date"@en , "date"@en , "issued"@en ;
+    rdfs:comment "Its value is an xsd:date when the drawing prints a full date, and an xsd:gYearMonth when it prints a month and year with no day, as issueDate records it; the promotion writes it unchanged, and no day is filled in (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)." ;
     skos:inScheme :TitleblockFieldScheme ;
-    adprov:expectedRange xsd:date ;
+    adprov:expectedRange xsd:date , xsd:gYearMonth ;
     adprov:mapsToProperty :issueDate .
 
 :DisciplineField rdf:type skos:Concept , adprov:AssertionKind ;

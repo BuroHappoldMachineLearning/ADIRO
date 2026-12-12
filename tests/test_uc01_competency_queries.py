@@ -434,3 +434,80 @@ def test_cq_3_6_covers_each_reason_the_old_names_and_the_supersession_chain():
         ("rejectedFix", "f2", "Rejected", "Rejected"),
         ("revisionDated", "o2", "Pending", "Illegible"),
     ]
+
+
+# --- an issue date printed as a month and year, with no day, is an xsd:gYearMonth (#424) ------------------------------
+XSD_DATE = "<http://www.w3.org/2001/XMLSchema#date>"
+XSD_MONTH = "<http://www.w3.org/2001/XMLSchema#gYearMonth>"
+
+
+def test_the_promotion_writes_a_month_and_year_unchanged():
+    from rdflib import Literal
+    from rdflib.namespace import XSD
+
+    data = f"""admeta:IssueDateField adprov:mapsToProperty admeta:issueDate .
+:month a adprov:Assertion ; adprov:assertedAbout :d1 ; adprov:hasAssertionKind admeta:IssueDateField ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "2014-10"^^{XSD_MONTH} .
+:day a adprov:Assertion ; adprov:assertedAbout :d2 ; adprov:hasAssertionKind admeta:IssueDateField ;
+    adprov:hasAcceptance adprov:Accepted ; adprov:hasLiteralValue "2014-10-05"^^{XSD_DATE} .
+"""
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    promoted = {(str(s).rsplit("#", 1)[-1], o) for s, _, o in graph.query(recorded_query("# Promotion"))}
+    # the month keeps its datatype and its text: no day is filled in
+    assert promoted == {("d1", Literal("2014-10", datatype=XSD.gYearMonth)), ("d2", Literal("2014-10-05", datatype=XSD.date))}
+    [month] = [value for subject, value in promoted if subject == "d1"]
+    assert month.datatype == XSD.gYearMonth and str(month) == "2014-10"
+
+
+def test_the_issue_date_field_expects_a_date_or_a_month_and_year():
+    from rdflib import Namespace
+    from rdflib.namespace import XSD
+
+    metadata = Graph().parse(str(ROOT / "src" / "adiro_drawing_metadata.ttl"), format="turtle")
+    adprov = Namespace("https://w3id.org/adiro/adiro_provenance#")
+    kind = Namespace("https://w3id.org/adiro/adiro_drawing_metadata#").IssueDateField
+    assert set(metadata.objects(kind, adprov.expectedRange)) == {XSD.date, XSD.gYearMonth}
+
+
+def cq_3_2(data, query=None):
+    graph = Graph().parse(data=PREFIXES + data, format="turtle")
+    rows = graph.query(query or recorded_query("# CQ 3.2"))
+    return {(str(r.drawing).rsplit("#", 1)[-1], r.possibly.toPython()) for r in rows}
+
+
+def test_cq_3_2_counts_a_month_after_the_day_and_returns_the_month_that_contains_it_apart():
+    data = f""":dayBefore a admeta:DrawingSheet ; admeta:issueDate "2023-12-31"^^{XSD_DATE} .
+:theDay a admeta:DrawingSheet ; admeta:issueDate "2024-01-01"^^{XSD_DATE} .
+:dayAfter a admeta:DrawingSheet ; admeta:issueDate "2024-01-02"^^{XSD_DATE} .
+:dayWithZone a admeta:DrawingSheet ; admeta:issueDate "2024-03-05Z"^^{XSD_DATE} .
+:monthBefore a admeta:DrawingSheet ; admeta:issueDate "2023-12"^^{XSD_MONTH} .
+:monthOfTheDay a admeta:DrawingSheet ; admeta:issueDate "2024-01"^^{XSD_MONTH} .
+:monthAfter a admeta:DrawingSheet ; admeta:issueDate "2024-02"^^{XSD_MONTH} .
+:undated a admeta:DrawingSheet .
+:text a admeta:DrawingSheet ; admeta:issueDate "2024-06-01" .
+:viaRevision a admeta:DrawingSheet ; admeta:hasRevision :r .
+:r a admeta:DrawingRevision ; admeta:issueDate "2024-06"^^{XSD_MONTH} .
+"""
+    # a full date counts when it is after the day; a month counts when the whole month is; January 2024 contains 1 January,
+    # so the drawing may have been issued on either side of it and is returned apart, never guessed; December 2023 and
+    # 31 December lie before it. A value of neither datatype is not read (the data check reports it), and a revision's date
+    # is not the drawing's own.
+    assert cq_3_2(data) == {("dayAfter", False), ("dayWithZone", False), ("monthAfter", False), ("monthOfTheDay", True)}
+
+
+def test_cq_3_2_counts_the_whole_month_when_the_first_day_counted_is_its_first():
+    # "after 31 December 2023": the first day counted is 1 January 2024, so January 2024 lies wholly after it
+    query = recorded_query("# CQ 3.2").replace('"2024-01-02"', '"2024-01-01"')
+    data = f""":monthOfTheDay a admeta:DrawingSheet ; admeta:issueDate "2024-01"^^{XSD_MONTH} .
+:theDay a admeta:DrawingSheet ; admeta:issueDate "2024-01-01"^^{XSD_DATE} .
+:monthBefore a admeta:DrawingSheet ; admeta:issueDate "2023-12"^^{XSD_MONTH} .
+"""
+    assert cq_3_2(data, query) == {("monthOfTheDay", False), ("theDay", False)}
+
+
+def test_a_month_and_year_is_a_recorded_issue_date_for_cq_3_5_and_cq_3_6():
+    data = f""":month a admeta:DrawingSheet ; admeta:issueDate "2014-10"^^{XSD_MONTH} .
+:none a admeta:DrawingSheet .
+"""
+    assert run(recorded_query("# CQ 3.5"), data) == {"none"}
+    assert run(recorded_query("# CQ 3.6"), data) == {"none"}

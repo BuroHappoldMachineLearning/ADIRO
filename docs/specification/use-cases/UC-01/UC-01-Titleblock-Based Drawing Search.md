@@ -103,7 +103,7 @@ Characteristics of a single entity. **Datatype properties on `DrawingSheet` are 
 | `layoutScale`    | `Layout`          | `adiro_drawing_metadata` | NEW    | `xsd:string`  | The scale printed in a layout's own caption (or 'NTS' / 'As shown', verbatim); more specific than `drawingScale`; left empty when the layout prints none. Sub-property of `hasScale`. *(Added in [v0.7](#9-version-history).)* |
 | `sheetSize`      | `DrawingSheet`    | `adiro_drawing_metadata` | NEW    | `xsd:string`  | Named for the drawing of paper, which has a size; also known as "drawing size". *(Noted in [v0.7](#9-version-history).)* |
 | `revisionCode`   | `DrawingRevision` | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
-| `issueDate`      | `DrawingSheet` or `DrawingRevision` | `adiro_drawing_metadata` | NEW    | `xsd:date`    | The date a drawing, or a revision of it, was issued; the title block's date is the drawing's, and "date authored" is the same property. *(Amended in [v0.8](#9-version-history).)* |
+| `issueDate`      | `DrawingSheet` or `DrawingRevision` | `adiro_drawing_metadata` | NEW    | `xsd:date` or `xsd:gYearMonth` | The date a drawing, or a revision of it, was issued; the title block's date is the drawing's, and "date authored" is the same property. *(Amended in [v0.8](#9-version-history).)* A month and year printed with no day is an `xsd:gYearMonth` (design note below). *(Amended in [Unreleased](#9-version-history).)* |
 | `personName`     | `Person`          | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
 | `projectName`    | `Project`         | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
 | `projectNumber`  | `Project`         | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
@@ -111,6 +111,8 @@ Characteristics of a single entity. **Datatype properties on `DrawingSheet` are 
 | `statusLabel`    | `StatusCode`      | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
+
+> **Design note — issue dates printed as a month and year:** A drawing records its issue date as printed. A full date is an `xsd:date` (`"2024-01-15"`); a month and year printed with no day, as the A/E/C Graphics Standard 2.2 prints the issue date of its management block and the dates of its revision block (§2.1.9, §7.3), is an `xsd:gYearMonth` (`"2014-10"`), and is never completed with a day: a stored `2014-10-01` could not be told from a printed "1 October 2014" afterwards ([#424](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)). An `IssueDateField` assertion records the value with the same datatype, and the [promotion](#21-entities) writes it unchanged. A month is a recorded date, so a drawing dated with one is not listed by CQ 3.5; compared with a day, it is an interval, which CQ 3.2 reads (§4). A data check reports an `issueDate` of any other datatype (`uc01-dates.shacl.ttl`). Neither datatype is in the OWL 2 datatype map: a reasoner accepts the values, and an OWL 2 DL profile check reports every such data value, a full date as much as a month. *(Added in [Unreleased](#9-version-history).)*
 
 #### Where a scale is printed, and which property records it
 
@@ -332,11 +334,29 @@ SELECT ?drawing ?named ?filed WHERE {
 | ID     | Competency Question                                                                         | Suite ORSD CQ |
 | ------ | ------------------------------------------------------------------------------------------- | --- |
 | CQ 3.1 | What is the latest revision code of the drawing with drawing number "ST-101"?                 | CQ 1.1 (in part) |
-| CQ 3.2 | What drawings were issued after 1 January 2024?                                               | CQ 1.1 (in part) |
+| CQ 3.2 | What drawings were issued after 1 January 2024, and which were issued in a month that contains that day, so may have been? *(Amended in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 3.3 | How many revisions has drawing "ST-101" gone through, and what were their issue dates?        | CQ 1.1 (in part) |
 | CQ 3.4 | From which revision table was revision "B" of drawing "ST-101" read? *(Added in [v0.8](#9-version-history).)* | — |
 | CQ 3.5 | Which drawings have no recorded issue date of their own? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
 | CQ 3.6 | For each drawing with no recorded issue date of its own, why: not printed, empty, illegible, not found, failed, inconclusive, not attempted, awaiting acceptance, rejected, accepted and not yet promoted, or recorded with no value? *(Added in [v0.32](#9-version-history), amended in [v0.33](#9-version-history).)* | — |
+
+CQ 3.2 reads the drawing's own issue date, as CQ 3.5 does. A date printed as a month and year with no day is recorded as an `xsd:gYearMonth` (see the design note on issue dates under §2.2) and is read as an interval: it counts when the whole month lies after the day asked about, and a month that contains that day is returned apart, with `?possibly` true, since the drawing may have been issued on either side of it. No day is guessed. The query is given the first day it counts (2 January 2024 for "after 1 January 2024"), so a month that begins on that day counts in full, and it compares the dates as text (`YYYY-MM-DD`, `YYYY-MM`, without a time zone), which reads the two datatypes alike in every SPARQL engine; a comparison of typed values would drop every month, since a month and a date cannot be compared. CQ 3.3 lists each revision's issue date as recorded, a month included; ordered by `STR(?date)`, a month comes before the dates within it. *(Added in [Unreleased](#9-version-history).)*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+# CQ 3.2: the drawings issued after 1 January 2024; ?possibly marks a drawing issued in a month that contains that day
+SELECT ?drawing ?issueDate ?possibly WHERE {
+  ?drawing a admeta:DrawingSheet ; admeta:issueDate ?issueDate .
+  BIND ("2024-01-02" AS ?from)                       # the first day counted: the day after 1 January 2024, as YYYY-MM-DD
+  BIND (DATATYPE(?issueDate) AS ?type)
+  BIND (SUBSTR(STR(?issueDate), 1, 10) AS ?day)      # a date's YYYY-MM-DD, without its time zone
+  BIND (SUBSTR(STR(?issueDate), 1, 7) AS ?month)     # a month's (or a date's) YYYY-MM
+  FILTER ((?type = xsd:date && ?day >= ?from) || (?type = xsd:gYearMonth && ?month >= SUBSTR(?from, 1, 7)))
+  BIND (?type = xsd:gYearMonth && CONCAT(?month, "-01") < ?from AS ?possibly)
+}
+```
 
 CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and ADIRO records no order of the revisions from which the current one could be picked. A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
 
@@ -848,7 +868,6 @@ The following example demonstrates that the term inventory is sufficient to answ
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX adcore:  <https://w3id.org/adiro/adiro_discipline_core#>
-PREFIX xsd:      <http://www.w3.org/2001/XMLSchema#>
 
 SELECT ?sheet ?drawingIdentifier WHERE {
   ?sheet  a                          admeta:DrawingSheet ;
@@ -865,7 +884,7 @@ SELECT ?sheet ?drawingIdentifier WHERE {
           admeta:issueDate         ?date .
   ?person admeta:personName        "R. Jones" .
 
-  FILTER (?date > "2024-03-01"^^xsd:date)
+  FILTER (SUBSTR(STR(?date), 1, 7) >= "2024-04")   # after March 2024: a date, or a month, from April on
 }
 ```
 
@@ -875,7 +894,7 @@ Every filter condition maps to a defined property:
 - `admeta:Layout`, `adcore:hasDiscipline`, `adcore:MEP` — reused; note the `rdf:type` check against the class hierarchy automatically matches `Mechanical`, `Electrical`, `Plumbing`, `Lighting` via `rdfs:subClassOf` reasoning.
 - `admeta:isApprovedBy`, `admeta:issueDate`, `admeta:personName` — new in `adiro_drawing_metadata`.
 
-The query is fully expressible, confirming that CQ-I 1 is covered by the current term inventory. It reads the discipline through the class hierarchy, so it needs subclass reasoning: it illustrates the term inventory and is not one of the recorded queries, which run without inference (see above). For a store without a reasoner, the discipline pattern is `?disc a/rdfs:subClassOf* adcore:MEP`, with the ontology loaded as data. *(Amended in [v0.20](#9-version-history).)* The previous v0.2 placeholder prefix (`https://example.org/aec-ontology#`) is retired in favour of the real module namespaces.
+The query is fully expressible, confirming that CQ-I 1 is covered by the current term inventory. It reads the discipline through the class hierarchy, so it needs subclass reasoning: it illustrates the term inventory and is not one of the recorded queries, which run without inference (see above). For a store without a reasoner, the discipline pattern is `?disc a/rdfs:subClassOf* adcore:MEP`, with the ontology loaded as data. *(Amended in [v0.20](#9-version-history).)* It compares the issue date as text, as CQ 3.2 does, so a date and a month printed with no day are read alike: after March 2024 is any date or month from April 2024 on. *(Amended in [Unreleased](#9-version-history).)* The previous v0.2 placeholder prefix (`https://example.org/aec-ontology#`) is retired in favour of the real module namespaces.
 
 ### Scale competency questions
 
