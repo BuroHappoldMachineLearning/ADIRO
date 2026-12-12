@@ -90,7 +90,7 @@ dv:SupersedesTheSameThing a sh:NodeShape ;
         sh:message "An assertion supersedes another about the same subject and the same kind." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?other WHERE {
+            SELECT DISTINCT $this ?other WHERE {
                 $this adprov:supersedes ?other .
                 { $this adprov:assertedAbout ?a . ?other adprov:assertedAbout ?b . FILTER (?a != ?b) }
                 UNION
@@ -108,7 +108,7 @@ dv:NoSupersessionCycle a sh:NodeShape ;
         sh:message "An assertion does not supersede itself, directly or through other assertions." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this WHERE { $this adprov:supersedes+ $this }
+            SELECT DISTINCT $this WHERE { $this adprov:supersedes+ $this }
         """
     ] .
 
@@ -124,7 +124,7 @@ dv:NotAttemptedNamesWhatItDependedOn a sh:NodeShape ;
         sh:message "A NotAttempted assertion's step records the assertion it depended on (prov:used)." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this WHERE {
+            SELECT DISTINCT $this WHERE {
                 $this adprov:hasOutcome adprov:NotAttempted .
                 FILTER NOT EXISTS {
                     $this adprov:hasInferenceMeta ?step .
@@ -152,10 +152,10 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
     sh:severity sh:Violation ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "The value of a type assertion is a class declared in the current ADIRO modules: {?value} is not." ;
+        sh:message "The value of a type assertion is a class declared in the current ADIRO modules: {?valueText} is not." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?value WHERE {
+            SELECT DISTINCT $this ?value ?valueText WHERE {
                 $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
                 ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
@@ -163,6 +163,7 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
                     ?value a owl:Class .
                     FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
                 }
+                BIND (STR(?value) AS ?valueText)
             }
         """
     ] , [
@@ -170,7 +171,7 @@ dv:TypeValueIsAClassOfTheSuite a sh:NodeShape ;
         sh:message "The value of a type assertion is a class, recorded with hasValueEntity, not a literal: {?value} is a literal." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?value WHERE {
+            SELECT DISTINCT $this ?value WHERE {
                 $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasLiteralValue ?value .
                 ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
@@ -186,15 +187,16 @@ dv:TypeValueIsNotDeprecated a sh:NodeShape ;
     sh:severity sh:Warning ;
     sh:sparql [
         a sh:SPARQLConstraint ;
-        sh:message "The value of a type assertion, {?value}, is a deprecated class: use {?replacement}." ;
+        sh:message "The value of a type assertion, {?valueText}, is a deprecated class: use {?replacement}." ;
         sh:prefixes dv: ;
         sh:select """
-            SELECT $this ?value ?replacement WHERE {
+            SELECT DISTINCT $this ?value ?valueText ?replacement WHERE {
                 $this (adprov:hasAssertionKind|adprov:assertsFieldKind) ?kind ; adprov:hasValueEntity ?value .
                 ?kind (adprov:mapsToProperty|adprov:mapsToFieldProperty) rdf:type .
                 FILTER NOT EXISTS { $this adprov:hasAcceptance adprov:Rejected }
                 ?value a owl:Class ; owl:deprecated true .
                 FILTER (STRSTARTS(STR(?value), "https://w3id.org/adiro/"))
+                BIND (STR(?value) AS ?valueText)
                 {
                     ?value dcterms:isReplacedBy ?by .
                     BIND (STR(?by) AS ?replacement)

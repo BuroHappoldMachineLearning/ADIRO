@@ -16,9 +16,9 @@ import worklog_conflicts as wc  # noqa: E402
 
 ARCHIVE = ROOT / wc.WORKLOG
 FOLDER = ROOT / wc.WORKLOG_DIR
-FROZEN_SHA256 = "a6599063d745c447b162fc640dab36d2d00e65db28852274873b12aa6a11498b"
+FROZEN_SHA256 = "cd3ef4202d800f99e1d0767a98ec330be58adffa3585d21a6100d6e474cc623a"
 # The newest entry of the archive: anything above it, apart from the pointer, was added after the freeze.
-NEWEST_ARCHIVED = "## 2026-12-11 - Data checks: the data may not state anything about the suite's own terms"
+NEWEST_ARCHIVED = "## 2026-12-11 - The title-block and reference terms cite the A/E/C Graphics Standard"
 
 
 def added_entries(text: str) -> str:

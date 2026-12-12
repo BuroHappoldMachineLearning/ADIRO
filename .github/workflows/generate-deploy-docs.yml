@@ -78,6 +78,21 @@ jobs:
       - name: Install dependencies
         run: uv sync --python 3.12 --no-install-project
 
+      - name: Set up Java (Temurin 17)
+        # The data checks run in Apache Jena by default, and tests/test_data_validation_engines.py compares it with pyshacl
+        # on every graph the tests check (#421). A JDK: the comparison runs Jena through Java's source launcher.
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Apache Jena
+        # scripts/validate_data.py downloads the pinned Jena into .tools/jena/ when it is missing (#421).
+        uses: actions/cache@v4
+        with:
+          path: .tools/jena
+          key: jena-5.6.0
+
       - name: Run tests (diagram colours + compat-diff classifier)
         run: uv run --python 3.12 --no-project --with pytest --with pillow --with rdflib --with pyshacl --with pylode==3.2.3 python -m pytest tests -q
 

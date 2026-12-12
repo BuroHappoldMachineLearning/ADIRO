@@ -586,7 +586,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>This superclass groups those forms for queries; it does not require a second individual around any of them. ISO 7519:2025 §4.3.1 asks that a set of drawings reference the views and details that give further information, and allows hyperlinks to other drawings, files or digital objects, and ISO 128-3:2022 §5.1 allows the designation on a construction drawing to be complemented by a reference to other drawings; neither records whether a reference has been resolved to its target, which ADIRO records as a separate accepted edge.</p></td>
+              <td><p>This superclass groups those forms for queries; it does not require a second individual around any of them. ISO 7519:2025 §4.3.1 asks that a set of drawings reference the views and details that give further information, and allows hyperlinks to other drawings, files or digital objects, and ISO 128-3:2022 §5.1 allows the designation on a construction drawing to be complemented by a reference to other drawings; neither records whether a reference has been resolved to its target, which ADIRO records as a separate accepted edge. A/E/C Graphics Standard 2.2:2023 gives both a graphical form (§4.2.4.1, indicator symbol) and a textual form (§5.8, match line).</p></td>
             </tr>
             <tr>
               <th>
@@ -657,7 +657,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Source-text evidence and an immutable source identity are admission requirements for exported UC-03 mentions. Precise localisation is required for navigation, not for an independently accepted resolution to a <a href="adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>: an unlocalisable text block may retain its accepted <a href="#denotesDrawingSheet">denotesDrawingSheet</a> edge without a fabricated bounding box or clickable link. Unresolved candidates remain in extraction evidence; no geometry cardinality axiom is imposed. The text it records is a drawing's identification number (ISO 7200:2004 §5.1.3). Where a project uses its file information container ID as the drawing number, a drawing identifier mention may reproduce that ID; the UK National Annex to BS EN ISO 19650-2:2018 (2021 revision), NA.2.2 and Figure NA.1, describes the composition of that ID.</p></td>
+              <td><p>Source-text evidence and an immutable source identity are admission requirements for exported UC-03 mentions. Precise localisation is required for navigation, not for an independently accepted resolution to a <a href="adiro_drawing_metadata.html#DrawingSheet">DrawingSheet</a>: an unlocalisable text block may retain its accepted <a href="#denotesDrawingSheet">denotesDrawingSheet</a> edge without a fabricated bounding box or clickable link. Unresolved candidates remain in extraction evidence; no geometry cardinality axiom is imposed. The text it records is a drawing's identification number (ISO 7200:2004 §5.1.3). Where a project uses its file information container ID as the drawing number, a drawing identifier mention may reproduce that ID; the UK National Annex to BS EN ISO 19650-2:2018 (2021 revision), NA.2.2 and Figure NA.1, describes the composition of that ID. The sheet number in the lower part of an indicator symbol (A/E/C Graphics Standard 2.2:2023 §§4.2.4.2–4.2.4.4) is one such occurrence.</p></td>
             </tr>
             <tr>
               <th>
@@ -712,7 +712,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A complete inline reference may contain several such occurrences, attached with contains; no target is inferred from matching text alone. The text it records is the designation of a view in ISO 128-3:2022 §4.1.</p></td>
+              <td><p>A complete inline reference may contain several such occurrences, attached with contains; no target is inferred from matching text alone. The text it records is the designation of a view in ISO 128-3:2022 §4.1. The grid-based identification in the upper part of an indicator symbol (A/E/C Graphics Standard 2.2:2023 §§4.2.3.1 and 4.2.4.1) is one such occurrence.</p></td>
             </tr>
             <tr>
               <th>
@@ -745,7 +745,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>The component mentions retain their own identities; accepted <a href="adiro_drawing_metadata.html#Layout">Layout</a> targets are connected separately by <a href="#referencesLayout">referencesLayout</a>. Expected composition: one <a href="#Drawingidentifiermention">DrawingIdentifierMention</a> and at least one <a href="#Layoutidentifiermention">LayoutIdentifierMention</a>, attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing.</p></td>
+              <td><p>The component mentions retain their own identities; accepted <a href="adiro_drawing_metadata.html#Layout">Layout</a> targets are connected separately by <a href="#referencesLayout">referencesLayout</a>. Expected composition: one <a href="#Drawingidentifiermention">DrawingIdentifierMention</a> and at least one <a href="#Layoutidentifiermention">LayoutIdentifierMention</a>, attached with contains; this is checked as an application-profile condition, not asserted as an OWL restriction. Corresponds to the designation of a view or section supplemented by a slash and the drawing number, which ISO 128-3:2022 Annex F, F.4, allows. ISO shows one designation per reference; ADIRO also allows several layouts on one drawing. Corresponds to the match-line text of A/E/C Graphics Standard 2.2:2023 §5.8 (match line): a grid location, a slash and the sheet identifier, used where the target drawing has several views.</p></td>
             </tr>
             <tr>
               <th>
@@ -805,7 +805,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>An entry naming a drawing in a drawing index is one. One individual is both the <a href="#Drawingidentifiermention">DrawingIdentifierMention</a> and the <a href="#Referenceexpression">ReferenceExpression</a>: no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard.</p></td>
+              <td><p>An entry naming a drawing in a drawing index is one. One individual is both the <a href="#Drawingidentifiermention">DrawingIdentifierMention</a> and the <a href="#Referenceexpression">ReferenceExpression</a>: no duplicate wrapper, self-directed contains edge or second geometry is needed. An ungrouped mention is not automatically standalone merely because its parent has not been identified. Corresponds to a reference to another drawing in ISO 9431:1990 §5.2.4, and more generally to the references between the drawings of a set in ISO 7519:2025 §4.3.1. That an identifier standing alone is a complete reference is ADIRO's rule, not a requirement of either standard. Corresponds to the match-line text of A/E/C Graphics Standard 2.2:2023 §5.8 (match line) that gives the sheet identifier alone when the target drawing has a single view.</p></td>
             </tr>
             <tr>
               <th>
@@ -879,7 +879,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Replaces the earlier Callout class. Typical instances include Detail Markers, Section Markers, and Elevation Markers. The marker type is not modelled — it is derivable from the target <a href="adiro_drawing_metadata.html#Layout">Layout</a>'s <a href="adiro_drawing_metadata.html#Layoutcontenttype">LayoutContentType</a>. Corresponds to a view designation with its reference arrow or cutting-plane line in ISO 128-3:2022 (§4.1, §4.12, §6.2.1 to §6.2.4) and to a callout in ISO 7519:2025 §4.3.1.</p></td>
+              <td><p>Replaces the earlier Callout class. Typical instances include Detail Markers, Section Markers, and Elevation Markers. The marker type is not modelled — it is derivable from the target <a href="adiro_drawing_metadata.html#Layout">Layout</a>'s <a href="adiro_drawing_metadata.html#Layoutcontenttype">LayoutContentType</a>. Corresponds to a view designation with its reference arrow or cutting-plane line in ISO 128-3:2022 (§4.1, §4.12, §6.2.1 to §6.2.4) and to a callout in ISO 7519:2025 §4.3.1. Close to the elevation, section and detail indicator symbols of A/E/C Graphics Standard 2.2:2023 §§4.2.4.1–4.2.4.4, which print the target view identification above the target sheet number.</p></td>
             </tr>
             <tr>
               <th>
@@ -1105,7 +1105,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with <a href="#denotesDrawingSheet">denotesDrawingSheet</a>. The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a <a href="adiro_drawing_metadata.html#Layout">Layout</a>, use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge.</p></td>
+              <td><p>A reference may have several accepted targets: an inline reference that names several layouts has one for each layout identifier that was resolved, and an unresolved identifier gives no edge. The property starts from the whole reference; the drawing named by a drawing number is stated on that number with <a href="#denotesDrawingSheet">denotesDrawingSheet</a>. The target is Layout-level, not DrawingSheet-level. To find the references pointing AT a <a href="adiro_drawing_metadata.html#Layout">Layout</a>, use the SPARQL inverse path ^adsym:referencesLayout - ADIRO declares no named inverse properties and no owl:inverseOf axioms (see GitHub issue #21). In ISO 128-3:2022 §4.1 a reference and the view it points to are linked only by carrying the same designation; ADIRO records the accepted target as an edge. In A/E/C Graphics Standard 2.2:2023 §§4.2.3.1 and 4.2.4.1 the printed indicator symbol names its target view by repeating the grid identification of the target drawing block, together with the target sheet number.</p></td>
             </tr>
             <tr>
               <th>

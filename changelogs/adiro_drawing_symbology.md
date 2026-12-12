@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 ## [Unreleased]
 
 ### Changed
+- **The reference terms also cite the A/E/C Graphics Standard** ([#426](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/426), part of [#262](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/262)): a sentence appended to the `rdfs:comment` of `ReferenceExpression`, `ReferenceSymbol`, `InlineLayoutDrawingReference`, `StandaloneDrawingReference`, `DrawingIdentifierMention`, `LayoutIdentifierMention` and `referencesLayout` names the clause of A/E/C Graphics Standard 2.2:2023 (indicator symbols, §§4.2.3.1 and 4.2.4.1–4.2.4.4; match lines, §5.8) that the term corresponds to. Only `rdfs:comment` text changes: no IRI, axiom, label or definition.
 - **The header states the creation date, a citation, the DOI and the status** ([#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)), the metadata the FAIR checks of FOOPS! read: `dcterms:created` (the date of the first release under the module's name, as `dcterms:issued`), `dcterms:bibliographicCitation` (the authors, the year of the DOI, the suite and the module, with the DOI), `bibo:doi` (the repository's Zenodo concept DOI, `10.5281/zenodo.24319134`, of which every release is a version) and `bibo:status` (published). Header only; no term changes.
 
 ## [7.0.0] — 2026-12-10

@@ -39,13 +39,15 @@ dvr:PublicLocations a sh:NodeShape ;
         sh:message "Released data names only addresses on a public host: {?value} is not on the allowlist." ;
         sh:prefixes dvr: ;
         sh:select """
-            SELECT $this ?path ?value WHERE {
+            SELECT DISTINCT $this ?path ?value WHERE {
                 $this ?path ?value .
                 FILTER (?path IN (adprov:sourceLocation, adprov:sourcePage, adprov:storageLocation, adprov:acceptedUnder))
                 # The whole value must be scheme://[user@]host[tail]; the host is group 2, lower-cased. Only the characters
                 # a URL may contain are allowed, so a backslash, a space or a line break gives no match and the host "",
-                # which no allowed host matches (fail closed).
-                BIND ("^[A-Za-z][A-Za-z0-9+.-]*://([A-Za-z0-9._~!$&'()*+,;=%:-]*@)?([A-Za-z0-9.-]+)([:/?#][]A-Za-z0-9._~:/?#[@!$&'()*+,;=%-]*)?$" AS ?url)
+                # which no allowed host matches (fail closed). The "[" and "]" a URL may contain are escaped inside the
+                # character class: the SPARQL regular-expression grammar (XPath's) rejects them bare, and an engine that
+                # follows it would match no address at all (#421).
+                BIND ("^[A-Za-z][A-Za-z0-9+.-]*://([A-Za-z0-9._~!$&'()*+,;=%:-]*@)?([A-Za-z0-9.-]+)([:/?#][\\\\]A-Za-z0-9._~:/?#\\\\[@!$&'()*+,;=%-]*)?$" AS ?url)
                 BIND (IF(REGEX(STR(?value), ?url), LCASE(REPLACE(STR(?value), ?url, "$2")), "") AS ?host)
                 FILTER NOT EXISTS {
                     ?allowed a dvr:PublicHost ; dvr:host ?h .

@@ -45,13 +45,15 @@ Each shape states `sh:severity`:
 ## Run the checks
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py path/to/data.ttl
+uv run python scripts/validate_data.py path/to/data.ttl
 ```
 
-The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
+The shapes run in [Apache Jena](https://jena.apache.org/)'s SHACL validator (below). The script merges the ontology modules of `src/` into the data graph as background, so a subclass counts as its superclass (a standalone drawing reference is
 a drawing identifier mention), and a shape can ask which classes the suite declares (the value of a type assertion). Only the
 modules say what the suite's terms are, so the script leaves part of the data out before the merge (below).
-It exits with 1 when a result is a violation, and with 0 otherwise.
+It exits with **0** when no result is a violation (a warning or an info never fails a run), **1** when a result is a
+violation, **2** when the command line is wrong (an unknown `--engine`, a `--checks` release that does not exist), and **3**
+when the checks did not run, so nothing is known about the data: the engine is not available or it failed (below).
 
 ### What the data may not state
 
@@ -98,16 +100,54 @@ shapes of `versions/checks/<version>/shapes/`, with each module at the version t
 ([#395](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/395)):
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py --checks 2.0.0 path/to/data.ttl
+uv run --with pyshacl python scripts/validate_data.py --checks 2.0.0 path/to/data.ttl   # 2.0.0 runs in pyshacl (below)
 ```
 
 A version recorded in a manifest is the module's `owl:versionInfo` in `src/` when the checks were released; `src/` may then have
 held unreleased changes on top of that release, so the archived file is the released module, not necessarily the exact file the
 checks were tested with. A release or a module version that is not in `versions/` is refused.
 
-**Run time.** pyshacl runs each SPARQL constraint once per focus node over the whole graph, so the run time of the SPARQL
-rules grows with the square of the data. Check the data of one drawing, or of one drawing set, at a time rather than a whole
-store.
+### The engine
+
+`scripts/validate_data.py` runs the shapes in one of two SHACL engines, chosen with `--engine`
+([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)):
+
+- **`jena`** (the default): Apache Jena's SHACL validator, version 5.6.0. Jena 5.6.0 needs **Java 17 or later** on `PATH` (or under
+  `JAVA_HOME`; the reasoner check needs only Java 11), and the comparison of the engines in the tests needs a **JDK**, whose
+  compiler runs its batch runner; how to install one is in `AGENTS.md` ("Local ontology reasoning"). Jena itself is
+  downloaded on the first run into `.tools/jena/`, which git ignores, from Maven Central (or Apache's archive), and is unpacked
+  only if its SHA-512 is the one Apache publishes for that version, into a temporary folder that becomes `.tools/jena/apache-jena-5.6.0`
+  only once the unpack has finished and holds every file Jena needs, so an interrupted unpack is never used (an incomplete
+  folder is fetched again). `JENA_HOME` points the script at a Jena already installed; an incomplete one is refused.
+  Jena is licensed Apache-2.0; it is fetched when the checks run and is never part of this repository or of a release of the
+  checks, which stays CC BY 4.0.
+- **`pyshacl`**: the Python engine, for comparison and where Java cannot be installed. It needs the `pyshacl` package:
+
+  ```bash
+  uv run --with pyshacl python scripts/validate_data.py --engine pyshacl path/to/data.ttl
+  ```
+
+The two engines report the same results: `tests/test_data_validation_engines.py` runs both on every graph the other tests
+check and on a synthetic drawing set, and fails on any difference in a result's severity, focus node, path, value, message,
+shape or constraint component, counting duplicates. What the script leaves out of the data (above) is left out before either
+engine runs and reported alike, and the comparison includes data that states things about the suite's terms. When the engine
+cannot run (no Java, a Java older than 17, an incomplete Jena) or fails, the run stops with an error that says so and exit code
+3; it never switches to the other engine on its own. Jena reports an error it meets while evaluating a shape (a regular
+expression it cannot compile, say) in its log and carries on, so a run whose log holds one stops in the same way, rather
+than report results that may be wrong; Jena's ordinary log lines, and its parser's warnings about the data, are ignored. A release of the checks published before the shapes were made portable (1.0.0 and 2.0.0) runs in
+pyshacl unless `--engine` says otherwise: in Jena, its address rule reports every address and its messages write an IRI in angle
+brackets.
+
+**Run time.** Measured on one laptop, with the release shapes and every rule finding something, on synthetic drawing sets
+(`scripts/benchmark_data_validation.py`, about 70 triples a drawing), Jena checks 160 drawings in about 4.5 s, 640 in about
+11 s and 1,000 in about 16 s, start of the JVM included; building the merged graph in Python adds about 0.5 s, 3 s and 5 s.
+pyshacl runs each SPARQL rule once per focus node and parses its query each time, so it takes about a minute for 40 drawings
+and hours for a few hundred. The whole store can be checked at once with Jena; checking one drawing set at a time remains possible, and is
+how to use pyshacl on more than a few drawings. To time the engines on your machine:
+
+```bash
+uv run python scripts/benchmark_data_validation.py 160 640 1000
+```
 
 ## Check data before a public release
 
@@ -116,7 +156,7 @@ file copied there has that copy as a `storageLocation`. Data that is published n
 `data-validation/release/` check that, and run only when an allowlist of public hosts is given:
 
 ```bash
-uv run --with pyshacl python scripts/validate_data.py --public-hosts public-hosts.txt path/to/data.ttl
+uv run python scripts/validate_data.py --public-hosts public-hosts.txt path/to/data.ttl
 ```
 
 `public-hosts.txt` lists one host per line (`#` starts a comment); a host also allows its subdomains, so `loc.gov` allows
@@ -143,6 +183,19 @@ is published by whoever produces it, and its publication step owns the rest:
 3. Say in the shape file's header, or in the use case's ORSD, which competency question or requirement the rule serves. A rule
    that no use case needs is not added.
 4. Update this page if the file is new.
+
+Write a SPARQL rule so that every SHACL-SPARQL engine gives the same results, not only the one the script runs
+([#421](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/421)):
+
+- `SELECT DISTINCT`: an engine may report one result per solution row, so two identical rows (both branches of a `UNION`
+  matching, say) would be two results in one engine and one in another.
+- A message that names an IRI names `STR(?value)`, bound to a variable of its own (`BIND (STR(?value) AS ?valueText)`, then
+  `{?valueText}`): engines write a bare IRI in a message differently. `?value` itself stays the IRI, the result's `sh:value`.
+- A regular expression follows the SPARQL grammar (XPath's), not Python's: inside a character class, `[` and `]` are escaped.
+- Start each pattern from `$this`: put a pattern about a node bound to `$this` inside the branch that binds it, so an engine that
+  evaluates a `UNION` branch on its own does not pair every node of the graph.
+
+`tests/test_data_validation_engines.py` runs the new tests in both engines and fails when they differ.
 
 The tests also check that every ADIRO term a shape names is declared by the ontology, so a renamed term cannot leave a shape
 that silently matches nothing.
@@ -178,6 +231,9 @@ assertion (`assertions.shacl.ttl`) reports every type assertion, because no clas
 whose subject is an IRI under `https://w3id.org/adiro/`, as `scripts/validate_data.py` does
 ([What the data may not state](#what-the-data-may-not-state)), so that the data cannot change what the suite's terms are; with
 release 1.0.0 or 2.0.0, leave out only the `owl:Class` declarations of such IRIs, as those releases do.
+
+**Any SHACL-SPARQL engine.** A release holds the shapes and names no engine. From the first release after 2.0.0, its shapes give
+the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected results in pyshacl only.
 
 **What a version number means.** The checks follow SemVer, read from the point of view of the data being checked:
 
