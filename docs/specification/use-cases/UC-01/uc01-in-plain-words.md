@@ -43,7 +43,7 @@ The drawing below is synthetic: the studio, the project, the people and the valu
 
 1. **The title block is found and read.** A step finds the [title block](../../../ontologies/adiro_drawing_metadata.md#Titleblock)
    on the page and reads its text, remembering the [file and the page](../../../ontologies/adiro_provenance.md#FilePage) the
-   drawing came from.
+   drawing came from. That what it found is a title block is itself a proposal, accepted or rejected like a value (step 3).
 2. **Each field is recognised.** A value is matched to the kind of field it fills, by the names it is printed under
    ("Dwg No.", "Zeichnungsnummer", …). The kinds are listed in the
    [title-block field scheme](../../../ontologies/adiro_drawing_metadata.md#TitleblockFieldScheme).
