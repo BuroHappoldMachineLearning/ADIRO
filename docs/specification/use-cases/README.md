@@ -36,7 +36,7 @@ This pipeline enforces **forward traceability** (every OWL term traces back to a
 | **Actor**       | Engineer                                                                                                  |
 | **Goal**        | Search drawings based on titleblock information                                                          |
 | **Description** | As an engineer, I want to search easily a number of drawings based on the information in the titleblock. |
-| **ORSD Status** | ✅ [Completed (v0.34)](<UC-01/UC-01-Titleblock-Based Drawing Search.md>) |
+| **ORSD Status** | ✅ [Completed (v0.35)](<UC-01/UC-01-Titleblock-Based Drawing Search.md>) |
 | **In plain words** | [UC-01 in plain words](UC-01/uc01-in-plain-words.md): the use case for a reader new to ontologies, with an annotated example |
 
 ### UC-02: Facade Performance Lines
@@ -130,7 +130,7 @@ Following the LOT pipeline (`Use Case → Information Needs → Functional Requi
 
 | Milestone | UC-01 | UC-03 |
 |---|:---:|:---:|
-| ORSD (Use Case → CQs) | ✅ v0.34 | ✅ v0.20 |
+| ORSD (Use Case → CQs) | ✅ v0.35 | ✅ v0.20 |
 | OWL Terms Specification | ✅ | ✅ |
 | ORSD Review & Alignment | ✅ | ✅ (3 open issues) |
 | T-Box Implementation (.owl/.ttl) | ✅ | ✅ |
