@@ -511,3 +511,49 @@ def test_a_month_and_year_is_a_recorded_issue_date_for_cq_3_5_and_cq_3_6():
 """
     assert run(recorded_query("# CQ 3.5"), data) == {"none"}
     assert run(recorded_query("# CQ 3.6"), data) == {"none"}
+
+
+# --- CQ 11.4 counts a detection whose type assertion is pending as found, as UC-03's CQ 5.5 does (#378) ------------
+CQ_11_4_PAGES = """@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix adgeom: <https://w3id.org/adiro/adiro_geometry#> .
+@prefix adsym: <https://w3id.org/adiro/adiro_drawing_symbology#> .
+:file a adprov:DrawingFile .
+:step a adprov:InferenceMeta ; adprov:hasStepKind adprov:RegionDetection ; adprov:looksFor admeta:Titleblock ;
+    prov:used :pPending , :pAccepted , :pRejected , :pNone , :pOther , :pOldName .
+"""
+
+
+def page(name):
+    return f':{name} a adprov:FilePage ; adprov:belongsToFile :file ; adprov:pageNumber "{name}" .\n'
+
+
+def detected_on(on, entity, value, acceptance, kind="adprov:hasAssertionKind"):
+    """A detected entity whose box is on page `on`, with a DetectedType assertion of `value` (no acceptance: pending)."""
+    accepted = f" ; adprov:hasAcceptance adprov:{acceptance}" if acceptance else ""
+    return (f":{entity} a adprov:InferredEntity ; adgeom:hasBoundingBox :{entity}Box .\n"
+            f":{entity}Box adgeom:inCoordinateFrame :{on}Frame .\n:{on}Frame adgeom:describesPage :{on} .\n"
+            f":{entity}Type a adprov:Assertion ; adprov:assertedAbout :{entity} ; {kind} adprov:DetectedType ;"
+            f" adprov:hasValueEntity {value}{accepted} .\n")
+
+
+def cq_11_4_pages(data):
+    graph = Graph().parse(data=PREFIXES + CQ_11_4_PAGES + data, format="turtle")
+    return {str(row.number) for row in graph.query(recorded_query("# CQ 11.4"))}
+
+
+def test_cq_11_4_lists_a_page_only_when_its_title_block_detections_are_all_rejected_or_none():
+    data = "".join(page(p) for p in ("pPending", "pAccepted", "pRejected", "pNone", "pOther", "pOldName")) + (
+        detected_on("pPending", "det1", "admeta:Titleblock", None)  # no acceptance recorded: pending
+        + detected_on("pAccepted", "det2", "admeta:Titleblock", "Accepted")
+        + detected_on("pRejected", "det3", "admeta:Titleblock", "Rejected")
+        + detected_on("pRejected", "det4", "admeta:Titleblock", "Rejected")
+        + detected_on("pOther", "det5", "adsym:ReferenceSymbol", "Pending")  # pending, but not a title block
+        + detected_on("pOldName", "det6", "admeta:Titleblock", "Pending", kind="adprov:assertsFieldKind"))
+    assert cq_11_4_pages(data) == {"pRejected", "pNone", "pOther"}
+
+
+def test_cq_11_4_counts_a_typed_title_block_of_a_drawing_on_the_page_as_found():
+    data = (page("pPending") + page("pAccepted")
+            + detected_on("pPending", "det1", "admeta:Titleblock", "Pending")
+            + ":d1 admeta:isOnPage :pAccepted ; admeta:contains :tb1 .\n:tb1 a admeta:Titleblock .\n")
+    assert cq_11_4_pages(data) == set()
