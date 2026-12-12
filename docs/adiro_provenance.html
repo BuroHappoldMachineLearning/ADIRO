@@ -4159,13 +4159,13 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>On an <a href="#AssertionKind">AssertionKind</a>: the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with <a href="#hasLiteralValue">hasLiteralValue</a> or with <a href="#hasValueEntity">hasValueEntity</a>.</p></td>
+              <td><p>On an <a href="#AssertionKind">AssertionKind</a>: a type its value may have, a datatype or a class. It says whether an assertion of this kind records its value with <a href="#hasLiteralValue">hasLiteralValue</a> or with <a href="#hasValueEntity">hasValueEntity</a>.</p></td>
             </tr>
             <tr>
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, the datatype xsd:string or xsd:date, or the class <a href="#Person">Person</a> or <a href="#Organisation">Organisation</a>.</p></td>
+              <td><p>For example, the datatype xsd:string or xsd:date, or the class <a href="#Person">Person</a> or <a href="#Organisation">Organisation</a>. A kind may state several expected ranges, such as <a href="ontologies/adiro_drawing_metadata/#IssueDateField">IssueDateField</a> (xsd:date and xsd:gYearMonth): each one is a type its value may have, not a type it must have as well (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424).</p></td>
             </tr>
           </table>
         </div>

@@ -331,6 +331,73 @@ def test_the_checker_and_the_approver_are_optional():
     assert check(":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith .\n") == []  # no checker, no approver: no result
 
 
+# --- UC-01: an issue date is an xsd:date, or an xsd:gYearMonth for a month and year printed with no day (#424) ----------
+ISSUE_DATE_MESSAGE = "An issue date is an xsd:date, or an xsd:gYearMonth for a month and year printed with no day."
+XSD = "http://www.w3.org/2001/XMLSchema#"
+
+
+def dated(value):
+    return f":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:issueDate {value} .\n"
+
+
+def check_as_written(body):
+    """check(), with the data's literals kept as written (vd.literals_as_written), as validate_data.py reads a file:
+    otherwise rdflib rewrites "2024-01-15T00:00:00"^^xsd:date as "2024-01-15" before any shape sees it."""
+    with vd.literals_as_written():
+        graph = Graph().parse(data=PREFIXES + body, format="turtle")
+    return vd.validate(graph, ROOT)
+
+
+# Each value is checked here in pyshacl and recorded, and tests/test_data_validation_engines.py requires Jena to report the
+# same on each (the values on which the engines disagreed before the patterns stated XSD's lexical forms, #424, included).
+ISSUE_DATES_CONFORMING = [
+    f'"2024-01-15"^^<{XSD}date>', f'"2014-10"^^<{XSD}gYearMonth>',
+    f'"2024-01-15Z"^^<{XSD}date>', f'"2024-01-15-14:00"^^<{XSD}date>', f'"2024-01+14:00"^^<{XSD}gYearMonth>',
+    f'"2024-02-29"^^<{XSD}date>', f'"0001-01-01"^^<{XSD}date>', f'"9999-12"^^<{XSD}gYearMonth>',
+]
+ISSUE_DATES_VIOLATING = [
+    '"2024-01-15"',  # a plain string, which a comparison of dates does not read
+    f'"2024-01-15T10:00:00"^^<{XSD}dateTime>',
+    f'"2014"^^<{XSD}gYear>',
+    f'"2024-13"^^<{XSD}gYearMonth>',  # not a month
+    f'"2024-02-30"^^<{XSD}date>',  # not a day: matches the pattern, and sh:datatype reports it in both engines
+    f'"2023-02-29"^^<{XSD}date>',
+    f'"2024-01+15:00"^^<{XSD}gYearMonth>',  # a time zone beyond 14:00
+    f'"2024-01+01:60"^^<{XSD}gYearMonth>',
+    f'"02024-01"^^<{XSD}gYearMonth>',  # not a year of XSD
+    f'"2024-01-15T00:00:00"^^<{XSD}date>',  # a date and time typed as a date
+    f'"2024-01-15+15:00"^^<{XSD}date>',
+    f'"2024-01-15+14:01"^^<{XSD}date>',
+    # a year XSD allows, outside 0001 to 9999: pyshacl (rdflib) cannot read such an xsd:date and Jena can, and CQ 3.2
+    # orders dates as text, so the shape reports it for both datatypes alike
+    f'"12024-01-15"^^<{XSD}date>', f'"10000-01-01"^^<{XSD}date>', f'"-0044-03-15"^^<{XSD}date>',
+    f'"0000-01-01"^^<{XSD}date>', f'"-0044-03"^^<{XSD}gYearMonth>', f'"10000-01"^^<{XSD}gYearMonth>',
+    f'"0000-01"^^<{XSD}gYearMonth>',
+]
+
+
+@pytest.mark.parametrize("value", ISSUE_DATES_CONFORMING)
+def test_an_issue_date_that_is_a_date_or_a_month_and_year_conforms(value):
+    assert check_as_written(dated(value)) == []
+    # a revision's date too, and a drawing whose title block and revisions use both
+    revision = f":d a admeta:DrawingSheet ; admeta:isAuthoredBy :jsmith ; admeta:hasRevision :r .\n:r a admeta:DrawingRevision ; admeta:issueDate {value} .\n"
+    assert check_as_written(revision) == []
+
+
+@pytest.mark.parametrize("value", ISSUE_DATES_VIOLATING)
+def test_an_issue_date_of_another_datatype_or_ill_formed_is_a_violation(value):
+    results = check_as_written(dated(value))
+    assert [(r["severity"], r["message"]) for r in results] == [("Violation", ISSUE_DATE_MESSAGE)]
+    assert results[0]["value"] == value.split('"')[1]  # reported as written
+
+
+def test_the_command_line_reads_an_issue_date_as_written(tmp_path):
+    # rdflib would rewrite this value as "2024-01-15", which conforms; validate_data.py reads the file as written
+    data = tmp_path / "data.ttl"
+    data.write_text(PREFIXES + dated(f'"2024-01-15T00:00:00"^^<{XSD}date>'), encoding="utf-8")
+    assert vd.main(["--engine", "pyshacl", str(data)]) == 1
+
+
 # --- field assertions: a value or an outcome, an agent when accepted, the same thing when superseding (#187) ----------
 APROV = "@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .\n"
 

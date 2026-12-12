@@ -145,8 +145,8 @@ skos:Concept rdf:type owl:Class ;
 
 :expectedRange rdf:type owl:AnnotationProperty ;
     rdfs:label "expectedRange" ;
-    skos:definition "On an AssertionKind: the type of its value, a datatype or a class. It says whether an assertion of this kind records its value with hasLiteralValue or with hasValueEntity."@en ;
-    rdfs:comment "For example, the datatype xsd:string or xsd:date, or the class Person or Organisation." .
+    skos:definition "On an AssertionKind: a type its value may have, a datatype or a class. It says whether an assertion of this kind records its value with hasLiteralValue or with hasValueEntity."@en ;
+    rdfs:comment "For example, the datatype xsd:string or xsd:date, or the class Person or Organisation. A kind may state several expected ranges, such as IssueDateField (xsd:date and xsd:gYearMonth): each one is a type its value may have, not a type it must have as well (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)." .
 
 :mapsToProperty rdf:type owl:AnnotationProperty ;
     rdfs:label "mapsToProperty" ;
