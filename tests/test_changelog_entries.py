@@ -28,10 +28,11 @@ def make_repo(path, *args, **kwargs):
 OLD = "\n### Added\n- Old addition.\n\n### Fixed\n- Old fix.\n"
 FILES = {
     "12-b-thing.md": "### Added\n- File addition B,\n  over two lines.\n",
-    "3-a-thing.md": "### Changed\n- File change A.\n\n### Deprecated\n- File deprecation A.\n",
+    # issue 3 sorts before issue 12 by number but after it by name: the Added section both files share shows the order
+    "3-a-thing.md": "### Added\n- File addition A.\n\n### Changed\n- File change A.\n\n### Deprecated\n- File deprecation A.\n",
 }
 # The same entries written the old way: sections in Keep a Changelog order, the old entries first, then the files by issue.
-ALL_OLD = ("\n### Added\n- Old addition.\n- File addition B,\n  over two lines.\n\n### Changed\n- File change A.\n\n"
+ALL_OLD = ("\n### Added\n- Old addition.\n- File addition A.\n- File addition B,\n  over two lines.\n\n### Changed\n- File change A.\n\n"
            "### Deprecated\n- File deprecation A.\n\n### Fixed\n- Old fix.\n")
 
 
@@ -62,7 +63,8 @@ def test_dry_run_entry_files_and_old_entries_cut_as_if_all_were_written_the_old_
     pr.apply_plan(mixed, [pm], "2026-12-12")
     pr.apply_plan(old, [po], "2026-12-12")
     assert outputs(mixed) == outputs(old)
-    assert "- Old addition.\n- File addition B," in outputs(mixed)[0].replace("\r\n", "\n")
+    # the old entry first, then the files by issue number: 3 before 12, although "12-…" sorts before "3-…" by name
+    assert "- Old addition.\n- File addition A.\n- File addition B," in outputs(mixed)[0].replace("\r\n", "\n")
     assert not ce.folder(mixed, "aec_x").exists()  # collected files are deleted
     assert pr.plan(mixed) == []
 
