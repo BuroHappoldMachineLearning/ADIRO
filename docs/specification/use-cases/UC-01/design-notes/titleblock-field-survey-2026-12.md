@@ -172,7 +172,7 @@ decision was pending there on the survey date; this section records the evidence
 
 *Since the survey, the stage and the purpose of issue have field kinds (`StageField`, `PurposeOfIssueField`) and
 properties (`hasStage`, `hasPurposeOfIssue`) of their own, beside the status (option E′ of
-[#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)).* *(Added in [UC-01 Unreleased](../UC-01-Titleblock-Based%20Drawing%20Search.md#9-version-history).)*
+[#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)).* *(Added in [UC-01 v0.38](../UC-01-Titleblock-Based%20Drawing%20Search.md#9-version-history).)*
 
 The question is whether a drawing's issue carries one value (stage and purpose being one ordered sequence, with review
 states apart: option E on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)) or more, and whether the caption tells which kind a value is.
