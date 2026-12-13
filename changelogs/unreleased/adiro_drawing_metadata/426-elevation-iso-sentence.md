@@ -1,2 +1,0 @@
-### Changed
-- **`Elevation` cites ISO 10209:2022 §3.2.15 without restating its definition** ([#426](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/426)). The `rdfs:comment` sentence on the ISO term now gives the clause number and the term name, then says in ADIRO's own words how `Elevation` differs (it is narrower: one layout showing a building facade or an interior face), as `DrawingRevision`'s ISO sentence does since [#427](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/427). The A/E/C sentence, the definition and all axioms are unchanged.
