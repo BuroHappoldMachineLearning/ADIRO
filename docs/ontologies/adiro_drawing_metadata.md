@@ -853,7 +853,7 @@ The number or letter that identifies a layout within its drawing, as printed in 
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Layout Field Scheme](#LayoutFieldScheme)
 - **Preferred labels:** "Layout Number" (en)
-- **Alternative labels:** "Detail No." (en), "Ref." (en), "detail number" (en), "layout number" (en), "view number" (en)
+- **Alternative labels:** "Detail No." (en), "Ref." (en), "detail number" (en), "view number" (en)
 - **Examples:** "3", "A"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [layoutIdentifier](#layoutIdentifier)
@@ -927,7 +927,7 @@ The party commissioning the works - the organisation the drawing is produced for
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Client" (en), "Auftraggeber" (de)
-- **Alternative labels:** "Customer" (en), "Prepared For" (en), "client" (en), "employer" (en), "for" (en), "Bauherr" (de), "Bauherr/Maßnahmenträger" (de), "Bauherrin/Maßnahmenträgerin" (de)
+- **Alternative labels:** "Customer" (en), "Prepared For" (en), "employer" (en), "for" (en), "Bauherr" (de), "Bauherr/Maßnahmenträger" (de), "Bauherrin/Maßnahmenträgerin" (de)
 - **expectedRange:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **mapsToProperty:** [asserts client](#assertsClient)
 
@@ -952,7 +952,7 @@ The engineering/design discipline the drawing belongs to.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Discipline" (en), "Fachbereich" (de)
-- **Alternative labels:** "discipline" (en), "Gewerk" (de)
+- **Alternative labels:** "Gewerk" (de)
 - **Examples:** "A", "M", "S"
 - **expectedRange:** `xsd:string`
 
@@ -964,7 +964,7 @@ The identifier assigned to the drawing within its numbering system.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawing Number" (en), "Zeichnungsnummer" (de)
-- **Alternative labels:** "Document Number" (en), "Drawing No." (en), "Drawing Sheet Number" (en), "Drg No." (en), "Drw. No." (en), "Dwg No." (en), "Dwg Ref." (en), "drawing number" (en), "Plan-Nr." (de), "Plan-Nummer" (de)
+- **Alternative labels:** "Document Number" (en), "Drawing No." (en), "Drawing Sheet Number" (en), "Drg No." (en), "Drw. No." (en), "Dwg No." (en), "Dwg Ref." (en), "Plan-Nr." (de), "Plan-Nummer" (de)
 - **Examples:** "ST-201"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingIdentifier](#drawingIdentifier)
@@ -989,7 +989,7 @@ The descriptive title of the drawing.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawing Title" (en), "Zeichnungstitel" (de)
-- **Alternative labels:** "Drawing Name" (en), "Drawing Sheet Title" (en), "Drg Title" (en), "Sheet Title" (en), "drawing title" (en), "title" (en), "view title" (en), "Betrifft" (de), "Planinhalt" (de)
+- **Alternative labels:** "Drawing Name" (en), "Drawing Sheet Title" (en), "Drg Title" (en), "Sheet Title" (en), "title" (en), "view title" (en), "Betrifft" (de), "Planinhalt" (de)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingTitle](#drawingTitle)
 
@@ -1014,7 +1014,7 @@ The date the drawing (or its current revision) was issued.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Issue Date" (en), "Datum" (de)
-- **Alternative labels:** "Date" (en), "Date of Issue" (en), "Drawing Date" (en), "First Date of Issue" (en), "Rev. Date" (en), "date" (en), "issued" (en)
+- **Alternative labels:** "Date" (en), "Date of Issue" (en), "Drawing Date" (en), "First Date of Issue" (en), "Rev. Date" (en), "issued" (en)
 - **expectedRange:**
     - `xsd:date`
     - `xsd:gYearMonth`
@@ -1028,7 +1028,7 @@ The organisation that authored/produced the drawing (the consultant or design pr
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Originator" (en), "Planverfasser" (de)
-- **Alternative labels:** "Drawing Originator" (en), "Lead Design Consultant" (en), "consultant" (en), "drawn by (company)" (en), "originator" (en)
+- **Alternative labels:** "Drawing Originator" (en), "Lead Design Consultant" (en), "consultant" (en), "drawn by (company)" (en)
 - **expectedRange:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **mapsToProperty:** [asserts originator](#assertsOriginator)
 
@@ -1065,7 +1065,7 @@ The revision identifier of the drawing (or its current revision).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Revision Code" (en), "Revisionsstand" (de)
-- **Alternative labels:** "Issue" (en), "Rev" (en), "Rev." (en), "Revision" (en), "Revision No." (en), "Index" (de)
+- **Alternative labels:** "Issue" (en), "Rev." (en), "Revision" (en), "Revision No." (en), "Index" (de)
 - **Examples:** "00", "A", "P01"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [revisionCode](#revisionCode)
@@ -1079,7 +1079,7 @@ The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale')
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Scale" (en), "Maßstab" (de)
-- **Alternative labels:** "NTS" (en), "Scale (A0 Size)" (en), "Scale @ A0" (en), "Scale @ A1" (en), "Scale @ A3" (en), "Scale A0 (841x1189)" (en), "Scales" (en), "Scales @ A1" (en), "as shown" (en), "scale" (en), "Maszstab" (de)
+- **Alternative labels:** "NTS" (en), "Scale (A0 Size)" (en), "Scale @ A0" (en), "Scale @ A1" (en), "Scale @ A3" (en), "Scale A0 (841x1189)" (en), "Scales" (en), "Scales @ A1" (en), "as shown" (en), "Maszstab" (de)
 - **Examples:** "1:100", "1:50", "NTS"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingScale](#drawingScale)

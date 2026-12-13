@@ -668,7 +668,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Client Field" ;
     skos:definition "The party commissioning the works - the organisation the drawing is produced for."@en ;
     skos:prefLabel "Client"@en , "Auftraggeber"@de ;
-    skos:altLabel "client"@en , "employer"@en , "for"@en , "Customer"@en , "Prepared For"@en , "Bauherr"@de , "Bauherr/Maßnahmenträger"@de , "Bauherrin/Maßnahmenträgerin"@de ;
+    skos:altLabel "employer"@en , "for"@en , "Customer"@en , "Prepared For"@en , "Bauherr"@de , "Bauherr/Maßnahmenträger"@de , "Bauherrin/Maßnahmenträgerin"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Organisation ;
     adprov:mapsToProperty :assertsClient .
@@ -677,7 +677,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Originator Field" ;
     skos:definition "The organisation that authored/produced the drawing (the consultant or design practice), as distinct from the individual who drew it (see Drawn By Field)."@en ;
     skos:prefLabel "Originator"@en , "Planverfasser"@de ;
-    skos:altLabel "originator"@en , "consultant"@en , "drawn by (company)"@en , "Drawing Originator"@en , "Lead Design Consultant"@en ;
+    skos:altLabel "consultant"@en , "drawn by (company)"@en , "Drawing Originator"@en , "Lead Design Consultant"@en ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Organisation ;
     adprov:mapsToProperty :assertsOriginator .
@@ -686,7 +686,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawing Title Field" ;
     skos:definition "The descriptive title of the drawing."@en ;
     skos:prefLabel "Drawing Title"@en , "Zeichnungstitel"@de ;
-    skos:altLabel "Sheet Title"@en , "title"@en , "drawing title"@en , "view title"@en , "Drg Title"@en , "Drawing Name"@en , "Drawing Sheet Title"@en , "Planinhalt"@de , "Betrifft"@de ;
+    skos:altLabel "Sheet Title"@en , "title"@en , "view title"@en , "Drg Title"@en , "Drawing Name"@en , "Drawing Sheet Title"@en , "Planinhalt"@de , "Betrifft"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :drawingTitle .
@@ -695,7 +695,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawing Number Field" ;
     skos:definition "The identifier assigned to the drawing within its numbering system."@en ;
     skos:prefLabel "Drawing Number"@en , "Zeichnungsnummer"@de ;
-    skos:altLabel "Drawing No."@en , "drawing number"@en , "Dwg No."@en , "Drg No."@en , "Drw. No."@en , "Dwg Ref."@en , "Document Number"@en , "Drawing Sheet Number"@en , "Plan-Nr."@de , "Plan-Nummer"@de ;
+    skos:altLabel "Drawing No."@en , "Dwg No."@en , "Drg No."@en , "Drw. No."@en , "Dwg Ref."@en , "Document Number"@en , "Drawing Sheet Number"@en , "Plan-Nr."@de , "Plan-Nummer"@de ;
     skos:example "ST-201" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -714,7 +714,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Scale Field" ;
     skos:definition "The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale') or 'as shown'."@en ;
     skos:prefLabel "Scale"@en , "Maßstab"@de ;
-    skos:altLabel "scale"@en , "NTS"@en , "as shown"@en , "Scales"@en , "Scale @ A0"@en , "Scale @ A1"@en , "Scale @ A3"@en , "Scales @ A1"@en , "Scale (A0 Size)"@en , "Scale A0 (841x1189)"@en , "Maszstab"@de ;
+    skos:altLabel "NTS"@en , "as shown"@en , "Scales"@en , "Scale @ A0"@en , "Scale @ A1"@en , "Scale @ A3"@en , "Scales @ A1"@en , "Scale (A0 Size)"@en , "Scale A0 (841x1189)"@en , "Maszstab"@de ;
     rdfs:comment "A caption such as 'Scale @ A1' names this field: a drawing prints one scale, and the paper size in the caption says the scale holds when the drawing is printed on that size. A drawing printed smaller, such as an A1 drawing on A3, keeps the caption of its full size (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:example "1:50" , "1:100" , "NTS" ;
     skos:inScheme :TitleblockFieldScheme ;
@@ -753,7 +753,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The revision identifier of the drawing (or its current revision)."@en ;
     rdfs:comment "For example, 'A', 'P01' or '00'." ;
     skos:prefLabel "Revision Code"@en , "Revisionsstand"@de ;
-    skos:altLabel "Rev."@en , "Revision"@en , "Rev"@en , "Revision No."@en , "Issue"@en , "Index"@de ;
+    skos:altLabel "Rev."@en , "Revision"@en , "Revision No."@en , "Issue"@en , "Index"@de ;
     skos:example "A" , "P01" , "00" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -763,7 +763,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Issue Date Field" ;
     skos:definition "The date the drawing (or its current revision) was issued."@en ;
     skos:prefLabel "Issue Date"@en , "Datum"@de ;
-    skos:altLabel "Date"@en , "date"@en , "issued"@en , "Date of Issue"@en , "First Date of Issue"@en , "Drawing Date"@en , "Rev. Date"@en ;
+    skos:altLabel "Date"@en , "issued"@en , "Date of Issue"@en , "First Date of Issue"@en , "Drawing Date"@en , "Rev. Date"@en ;
     rdfs:comment "Its value is an xsd:date when the drawing prints a full date, and an xsd:gYearMonth when it prints a month and year with no day, as issueDate records it; the promotion writes it unchanged, and no day is filled in (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)." ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:date , xsd:gYearMonth ;
@@ -773,7 +773,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Discipline Field" ;
     skos:definition "The engineering/design discipline the drawing belongs to."@en ;
     skos:prefLabel "Discipline"@en , "Fachbereich"@de ;
-    skos:altLabel "discipline"@en , "Gewerk"@de ;
+    skos:altLabel "Gewerk"@de ;
     skos:example "A" , "S" , "M" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -861,7 +861,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The number or letter that identifies a layout within its drawing, as printed in the layout's caption."@en ;
     rdfs:comment "Printed at the start of the caption line or in a circle beside it ('3  MULLION HEAD  1:5'); a reference to the layout prints the same number ('3/S601')." ;
     skos:prefLabel "Layout Number"@en ;
-    skos:altLabel "layout number"@en , "detail number"@en , "view number"@en , "Detail No."@en , "Ref."@en ;
+    skos:altLabel "detail number"@en , "view number"@en , "Detail No."@en , "Ref."@en ;
     skos:example "3" , "A" ;
     skos:inScheme :LayoutFieldScheme ;
     adprov:expectedRange xsd:string ;
