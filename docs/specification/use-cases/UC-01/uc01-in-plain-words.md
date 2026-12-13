@@ -60,6 +60,28 @@ The drawing below is synthetic: the studio, the project, the people and the valu
 The evidence stays: every value can be traced back to the page it was read from, the step that read it and who accepted it,
 and a value that was wrong can be corrected without losing what was first read.
 
+## When a value is misread, or missing
+
+A second drawing of the same set, ST-102, shows what happens when reading goes wrong. Each of its fields takes one of
+three paths.
+
+![Drawing ST-102 read field by field, in three columns. Left, an excerpt of its title block: the drawing number ST-102 (call-out G), the drawing title "Second floor framing plan" with a smudge on the G of "framing" (call-out H), and an empty "Drawn" box beside "Checked: A. Chen" (call-out J). Middle, one assertion per field: the number read as "ST-102" with confidence 0.97, accepted by a rule; the title read as "SECOND FLOOR FRAMINC PLAN" with confidence 0.71, rejected by a reviewer, and below it the reviewer's correction "SECOND FLOOR FRAMING PLAN", accepted; the author with no value and the reason Empty, so nothing to accept. Right, the facts about drawing ST-102 that search reads: its number and its corrected title, and no fact for who drew it, which the question "which drawings have no author, and why?" answers with ST-102, Empty.](images/uc01-review.png)
+
+*Drawing ST-102, from what is printed to what search reads.*
+
+- **G is read well and accepted by a rule.** The number was read with high [confidence](../../../ontologies/adiro_provenance.md#hasConfidence), above the
+  threshold the project set, so a rule accepts it, and it becomes the drawing's number.
+- **H is misread and corrected.** A smudge turned the G of "framing" into a C, and the confidence is low, so the value waits
+  for a person. The reviewer [rejects](../../../ontologies/adiro_provenance.md#Rejected) it and enters the right title. The correction is an assertion of its
+  own, which [replaces](../../../ontologies/adiro_provenance.md#supersedes) the misread one once accepted; the misread value stays on record, so the history of
+  the title can still be asked for (CQ 10.3).
+- **J is missing, and the reason is kept.** The box for who drew the drawing is printed but blank. Nothing is invented: the
+  assertion records no value and the reason, [Empty](../../../ontologies/adiro_provenance.md#Empty): printed but blank, which
+  is not the same as not printed, illegible or not found. No
+  fact about the author is made, and a search for drawings with no author lists ST-102 with that reason (CQ 4.4, CQ 4.6).
+
+Search reads only column 3, so it never returns "FRAMINC"; columns 1 and 2 remain the evidence behind every answer.
+
 ## What can then be asked
 
 The specification lists the questions UC-01 must answer. Many of them have a recorded query, run by a test on small data;
@@ -74,6 +96,7 @@ the others are stated in the specification without one yet. Among them:
 | Which drawings did J. Smith draw? | CQ 4.1 | not yet |
 | Which drawings are issued for construction? | CQ 7.1 | not yet |
 | Which drawings have no recorded issue date, and why? | CQ 3.5, CQ 3.6 | yes |
+| Which drawings have no recorded author, and why? | CQ 4.4, CQ 4.6 | yes |
 | For the title of ST-101: which step read it, with which model, and who accepted it? | CQ 10.1, CQ 10.3 | yes |
 
 ## Words used on the other UC-01 pages

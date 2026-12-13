@@ -161,8 +161,95 @@ def uc01_drawing():
     return syn.finish(fig)
 
 
+ACCEPTED = "#2e7d32"
+QUIET = "#777777"
+
+
+def badge(ax, x, y, label, colour):
+    """A status label: white text on a filled box of `colour`, its left edge at `x`."""
+    width = 18 + 10 * len(label)
+    ax.add_patch(Rectangle((x, y - 12), width, 24, facecolor=colour, edgecolor=colour, zorder=6))
+    ax.text(x + width / 2, y, label, fontsize=10, fontweight="bold", ha="center", va="center", color="white", zorder=7)
+
+
+def card(ax, x, y, w, h, lines, dashed=False):
+    """An assertion as a card: a frame and its lines of (label, value) from the top."""
+    ax.add_patch(Rectangle((x, y), w, h, fill=False, edgecolor=syn.INK, lw=1.2, ls="--" if dashed else "-"))
+    for i, (label, value) in enumerate(lines):
+        syn.text(ax, x + 12, y + h - 20 - i * 22, label, 9, "normal")
+        syn.text(ax, x + 112, y + h - 20 - i * 22, value, 10, "bold", family=syn.MONO)
+
+
+def arrow(ax, start, end, colour=syn.INK):
+    ax.add_patch(FancyArrowPatch(start, end, arrowstyle="-|>", mutation_scale=14, color=colour, lw=1.4, zorder=5))
+
+
+def uc01_review():
+    """Drawing ST-102 read field by field: a value accepted by a rule, a misread value rejected and corrected, and an empty
+    field recorded with its reason; only accepted values become facts that search reads."""
+    fig, ax = syn.canvas(1300, 560)
+    for x, heading in ((30, "1  Printed on drawing ST-102"), (440, "2  Recorded as assertions, with their review"),
+                       (1000, "3  Facts that search reads")):
+        syn.text(ax, x, 535, heading, 13, "bold")
+
+    # 1: an excerpt of the title block, three fields
+    tb, tw = 30, 330
+    syn.box(ax, tb, 60, tw, 440, lw=1.6)
+    for top in (500, 390, 230):
+        syn.line(ax, [tb, tb + tw], [top, top], lw=0.9)
+    syn.text(ax, tb + 10, 487, "DRAWING NUMBER", 8)
+    syn.text(ax, tb + 10, 445, "ST-102", 16, "bold")
+    syn.text(ax, tb + 10, 377, "DRAWING TITLE", 8)
+    syn.text(ax, tb + 10, 340, "SECOND FLOOR", 13, "bold")
+    framin = ax.text(tb + 10, 315, "FRAMIN", fontsize=13, fontweight="bold", va="center", color=syn.INK, family="DejaVu Sans")
+    right = framin.get_window_extent(fig.canvas.get_renderer()).transformed(ax.transData.inverted()).x1
+    syn.text(ax, right, 315, "G PLAN", 13, "bold")
+    ax.add_patch(Circle((right + 7, 313), 9, facecolor="#9a9a9a", edgecolor="none", alpha=0.8, zorder=4))  # a smudge on the G
+    syn.text(ax, tb + 10, 217, "DRAWN", 8)
+    syn.text(ax, tb + 140, 217, "CHECKED", 8)
+    syn.text(ax, tb + 140, 192, "A. Chen", 11, "bold")
+    ring(ax, tb + 4, 394, tw - 8, 102)
+    ring(ax, tb + 4, 234, tw - 8, 152)
+    ring(ax, tb + 4, 172, 120, 54)
+
+    # 2: one assertion per field, with its review; a call-out between each field and its assertion
+    cx, cw = 440, 520
+    card(ax, cx, 420, cw, 80, [("field kind", "drawing number"), ("read", '"ST-102"'), ("confidence", "0.97")])
+    badge(ax, cx + 330, 478, "ACCEPTED", ACCEPTED)
+    syn.text(ax, cx + 330, 450, "by a rule: confidence ≥ 0.90", 9)
+    card(ax, cx, 300, cw, 80, [("field kind", "drawing title"), ("read", '"SECOND FLOOR FRAMINC PLAN"'), ("confidence", "0.71")])
+    badge(ax, cx + 300, 318, "REJECTED", ACCENT)
+    syn.text(ax, cx + 408, 318, "by a reviewer", 9)
+    card(ax, cx, 210, cw, 60, [("correction", '"SECOND FLOOR FRAMING PLAN"'), ("entered by", "the reviewer")], dashed=True)
+    badge(ax, cx + 400, 240, "ACCEPTED", ACCEPTED)
+    arrow(ax, (cx + 60, 300), (cx + 60, 272))
+    card(ax, cx, 70, cw, 80, [("field kind", "drawn by"), ("read", "no value"), ("reason", "Empty")])
+    badge(ax, cx + 300, 128, "NOTHING TO ACCEPT", QUIET)
+    for letter, y_field, y_card in (("G", 445, 460), ("H", 310, 340), ("J", 199, 110)):
+        callout(ax, letter, 400, y_field)
+        pointer(ax, (400, y_field - 17) if letter == "J" else (417, y_field + 4), (cx - 4, y_card) if letter != "J" else (cx - 4, y_card + 20))
+
+    # 3: the facts on the drawing, made from accepted values only
+    fx = 1000
+    syn.box(ax, fx, 60, 270, 440, lw=1.2)
+    syn.text(ax, fx + 14, 475, "drawing ST-102", 11, "bold")
+    syn.text(ax, fx + 14, 440, "number", 9)
+    syn.text(ax, fx + 14, 420, '"ST-102"', 11, "bold", family=syn.MONO)
+    syn.text(ax, fx + 14, 280, "title", 9)
+    syn.text(ax, fx + 14, 260, '"SECOND FLOOR', 11, "bold", family=syn.MONO)
+    syn.text(ax, fx + 14, 240, ' FRAMING PLAN"', 11, "bold", family=syn.MONO)
+    syn.text(ax, fx + 14, 150, "drawn by", 9)
+    syn.text(ax, fx + 14, 130, "no fact", 11, "normal")
+    syn.text(ax, fx + 14, 97, "Which drawings have no author,", 9)
+    syn.text(ax, fx + 14, 79, "and why?  ST-102: Empty", 9, "bold")
+    arrow(ax, (cx + cw + 4, 460), (fx - 4, 430), ACCEPTED)
+    arrow(ax, (cx + cw + 4, 240), (fx - 4, 252), ACCEPTED)
+    arrow(ax, (cx + cw + 4, 110), (fx - 4, 105), QUIET)
+    return syn.finish(fig)
+
+
 ILLUSTRATIONS = {
-    "UC-01": {"uc01-drawing.png": uc01_drawing},
+    "UC-01": {"uc01-drawing.png": uc01_drawing, "uc01-review.png": uc01_review},
     "UC-03": {"uc03-source-drawing.png": uc03_source_drawing, "uc03-target-drawing.png": uc03_target_drawing},
 }
 
