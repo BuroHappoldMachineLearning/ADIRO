@@ -62,10 +62,10 @@ and a value that was wrong can be corrected without losing what was first read.
 
 ## When a value is misread, or missing
 
-A second drawing of the same set, ST-102, shows what happens when reading goes wrong. Each of its fields takes one of
-three paths.
+A second drawing of the same set, ST-102, shows what happens when reading goes wrong. Each of the three fields marked takes one of
+three paths; the checker, A. Chen, is read as in the first example.
 
-![Drawing ST-102 read field by field, in three columns. Left, an excerpt of its title block: the drawing number ST-102 (call-out G), the drawing title "Second floor framing plan" with a smudge on the G of "framing" (call-out H), and an empty "Drawn" box beside "Checked: A. Chen" (call-out J). Middle, one assertion per field: the number read as "ST-102" with confidence 0.97, accepted by a rule; the title read as "SECOND FLOOR FRAMINC PLAN" with confidence 0.71, rejected by a reviewer, and below it the reviewer's correction "SECOND FLOOR FRAMING PLAN", accepted; the author with no value and the reason Empty, so nothing to accept. Right, the facts about drawing ST-102 that search reads: its number and its corrected title, and no fact for who drew it, which the question "which drawings have no author, and why?" answers with ST-102, Empty.](images/uc01-review.png)
+![Drawing ST-102 read field by field, in three columns. Left, an excerpt of its title block: the drawing number ST-102 (call-out G), the drawing title "Second floor framing plan" with a smudge on the G of "framing" (call-out H), and an empty "Drawn" box beside "Checked: A. Chen" (call-out J). Middle, one assertion per field: the number read as "ST-102" with confidence 0.97, accepted by a rule; the title read as "SECOND FLOOR FRAMINC PLAN" with confidence 0.71, rejected by a reviewer, and below it the reviewer's correction "SECOND FLOOR FRAMING PLAN", accepted; the author with no value and the reason Empty, accepted by a reviewer who confirms the box is blank; below it, the question "which drawings have no author, and why?", answered from this assertion with ST-102, Empty. Right, the facts about drawing ST-102 that search reads: its number and its corrected title, and no fact for who drew it.](images/uc01-review.png)
 
 *Drawing ST-102, from what is printed to what search reads.*
 
@@ -77,10 +77,14 @@ three paths.
   the title can still be asked for (CQ 10.3).
 - **J is missing, and the reason is kept.** The box for who drew the drawing is printed but blank. Nothing is invented: the
   assertion records no value and the reason, [Empty](../../../ontologies/adiro_provenance.md#Empty): printed but blank, which
-  is not the same as not printed, illegible or not found. No
-  fact about the author is made, and a search for drawings with no author lists ST-102 with that reason (CQ 4.4, CQ 4.6).
+  is not the same as not printed, illegible or not found. That
+  finding is reviewed like a value: a person confirms the box is blank and accepts it, or rejects it if the box turns out
+  to be filled in or illegible. No fact about the author is made, and a search for drawings with no author lists ST-102
+  with that reason (CQ 4.4, CQ 4.6).
 
-Search reads only column 3, so it never returns "FRAMINC"; columns 1 and 2 remain the evidence behind every answer.
+A search for a drawing's number or title reads only column 3, so it never returns "FRAMINC". The questions about why a
+value is missing, or how it was reviewed (CQ 4.6, CQ 10.3), read column 2; columns 1 and 2 remain the evidence behind
+every answer.
 
 ## What can then be asked
 

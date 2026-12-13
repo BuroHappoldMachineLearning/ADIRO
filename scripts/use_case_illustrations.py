@@ -186,7 +186,8 @@ def arrow(ax, start, end, colour=syn.INK):
 
 def uc01_review():
     """Drawing ST-102 read field by field: a value accepted by a rule, a misread value rejected and corrected, and an empty
-    field recorded with its reason; only accepted values become facts that search reads."""
+    field recorded with its reason and accepted by a reviewer; only accepted values become facts that search reads, and
+    the question why a drawing has no author is answered from the assertion."""
     fig, ax = syn.canvas(1300, 560)
     for x, heading in ((30, "1  Printed on drawing ST-102"), (440, "2  Recorded as assertions, with their review"),
                        (1000, "3  Facts that search reads")):
@@ -224,7 +225,9 @@ def uc01_review():
     badge(ax, cx + 400, 240, "ACCEPTED", ACCEPTED)
     arrow(ax, (cx + 60, 300), (cx + 60, 272))
     card(ax, cx, 70, cw, 80, [("field kind", "drawn by"), ("read", "no value"), ("reason", "Empty")])
-    badge(ax, cx + 300, 128, "NOTHING TO ACCEPT", QUIET)
+    badge(ax, cx + 300, 128, "ACCEPTED", ACCEPTED)
+    syn.text(ax, cx + 300, 100, "by a reviewer: the box is blank", 9)
+    syn.text(ax, cx, 45, "Which drawings have no author, and why?  ST-102: Empty", 9, "bold")
     for letter, y_field, y_card in (("G", 445, 460), ("H", 310, 340), ("J", 199, 110)):
         callout(ax, letter, 400, y_field)
         pointer(ax, (400, y_field - 17) if letter == "J" else (417, y_field + 4), (cx - 4, y_card) if letter != "J" else (cx - 4, y_card + 20))
@@ -240,8 +243,6 @@ def uc01_review():
     syn.text(ax, fx + 14, 240, ' FRAMING PLAN"', 11, "bold", family=syn.MONO)
     syn.text(ax, fx + 14, 150, "drawn by", 9)
     syn.text(ax, fx + 14, 130, "no fact", 11, "normal")
-    syn.text(ax, fx + 14, 97, "Which drawings have no author,", 9)
-    syn.text(ax, fx + 14, 79, "and why?  ST-102: Empty", 9, "bold")
     arrow(ax, (cx + cw + 4, 460), (fx - 4, 430), ACCEPTED)
     arrow(ax, (cx + cw + 4, 240), (fx - 4, 252), ACCEPTED)
     arrow(ax, (cx + cw + 4, 110), (fx - 4, 105), QUIET)
