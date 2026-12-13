@@ -154,7 +154,6 @@ def test_within_a_scheme_a_name_in_a_language_names_at_most_one_field_kind(metad
     assert clashes == {}
 
 
-
 @pytest.mark.parametrize("scheme", [M.TitleblockFieldScheme, M.LayoutFieldScheme], ids=lambda s: str(s).rsplit("#", 1)[-1])
 def test_a_field_kind_has_each_name_once(metadata, scheme):
     """Names that differ only in case, punctuation or spacing are one name (#438): nothing matches a name case-sensitively,
@@ -169,6 +168,7 @@ def test_a_field_kind_has_each_name_once(metadata, scheme):
                     repeated.append((str(kind).rsplit("#", 1)[-1], seen[key], str(name)))
                 seen.setdefault(key, str(name))
     assert sorted(repeated) == []
+
 
 def _matching_key(name):
     """A name as it is compared: case, punctuation and spacing are matching details, not part of the name (casefold also
