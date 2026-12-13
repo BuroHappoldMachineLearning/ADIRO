@@ -1,6 +1,6 @@
 # Title-block field survey, second edition (2026-12)
 
-*(Added in [UC-01 Unreleased](../UC-01-Titleblock-Based%20Drawing%20Search.md#9-version-history).)*
+*(Added in [UC-01 v0.37](../UC-01-Titleblock-Based%20Drawing%20Search.md#9-version-history).)*
 
 - **Date:** 2026-12-12
 - **Tracked in:** [#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)
