@@ -1,6 +1,6 @@
 # UC-03: Reference Symbol Cross-Drawing Linking
 
-> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.20 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
+> **Methodology:** LOT (Linked Open Terms) · **Use Case ID:** UC-03 · **Version:** 0.21 (semantic extension in the ontology; geometry and navigation cases deferred — see [§8](#8-open-issues-pending-team-discussion) for deferred items, [§10](#10-version-history) for changelog)
 
 ---
 
@@ -324,7 +324,7 @@ Bidirectional reachability around a given Drawing or Layout.
 | CQ 7.2 | Which references on drawing "GA-001" have numbers that could not be read? | FR 11 | — |
 | CQ 7.3 | Of the targets of the references in drawing set "X", which were accepted by a rule, which by a person, and which wait for a person? | FR 11 | CQ 2.4 |
 | CQ 7.4 | Which drawings have two accepted layouts with the same number? | FR 11 | — |
-| CQ 7.5 | Which detections of a reference symbol or a printed drawing number have a type assertion that is pending or rejected? *(Amended in [Unreleased](#10-version-history).)* | FR 11 | — |
+| CQ 7.5 | Which detections of a reference symbol or a printed drawing number have a type assertion that is pending or rejected? *(Amended in [v0.21](#10-version-history).)* | FR 11 | — |
 
 Notes on Groups 5–7:
 
@@ -1021,7 +1021,7 @@ SELECT DISTINCT ?reference ?assertion ?target ?review WHERE {
 }
 ```
 
-**CQ 7.5:** *Which detections of a reference symbol or a printed drawing number have a type assertion that is pending or rejected?* *(Amended in [Unreleased](#10-version-history).)*
+**CQ 7.5:** *Which detections of a reference symbol or a printed drawing number have a type assertion that is pending or rejected?* *(Amended in [v0.21](#10-version-history).)*
 
 ```sparql
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
@@ -1042,7 +1042,7 @@ SELECT ?detection ?assertion ?acceptance ?confidence ?step WHERE {
 }
 ```
 
-A rejected detection is never typed, so it is not a `ReferenceSymbol` or a `DrawingIdentifierMention` in any other query (Section 2.1); this query is how it is found. The two classes are the ones a step detects and types by assertion (the design note on a detection and its type; profile, steps 5 and 7 and convention 11). An inline reference is not detected: step 8 parses it around a printed drawing number, so a drawing number in it whose type is not yet accepted is listed here as a mention, as is one in no reference, and the page that CQ 5.5 counts as having something to review has a row here. *(Amended in [Unreleased](#10-version-history).)*
+A rejected detection is never typed, so it is not a `ReferenceSymbol` or a `DrawingIdentifierMention` in any other query (Section 2.1); this query is how it is found. The two classes are the ones a step detects and types by assertion (the design note on a detection and its type; profile, steps 5 and 7 and convention 11). An inline reference is not detected: step 8 parses it around a printed drawing number, so a drawing number in it whose type is not yet accepted is listed here as a mention, as is one in no reference, and the page that CQ 5.5 counts as having something to review has a row here. *(Amended in [v0.21](#10-version-history).)*
 
 ---
 
@@ -1141,7 +1141,7 @@ These items were raised during UC-03 drafting. **UC03-1 and UC03-2 are resolved*
 | UC03-1 | **✅ RESOLVED (implemented).** Adopted `ReferenceSymbol` and removed the earlier `Callout` class (option b) — see `src/adiro_drawing_symbology.ttl`. *(Original question: name/relationship of the cross-drawing linking class vs `Callout`; scope was agreed, name was open.)* |
 | UC03-2 | **✅ RESOLVED (implemented).** `admeta:layoutIdentifier` is now declared in `adiro_drawing_metadata` (`src/`). *(Original: UC-03 introduced it provisionally, pending UC-01 formally adopting it as an identity field.)* |
 | UC03-3 | **→ Tracked as [#36](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/36) (deferred).** A GeoSPARQL WKT/CRS profile and source-Layout spatial containment queries remain optional. The shared `BoundingBox` / `CoordinateFrame` already exist in [PR #76](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/76); UC-03 localisation and navigation geometry are separately tracked in [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93). A title/number strip is not a full Layout polygon, and spatial overlap alone does not establish accepted source membership. |
-| UC03-4 | **→ Tracked as [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37) (backlog; out of UC-03 core scope).** Other reference symbol types. Industry usage extends beyond Detail/Section/Elevation markers (a graphical match-line marker for split-sheet continuation, a graphical tag that points to a row of a schedule, Key Plan references, etc.). **Text** that prints a drawing number is not part of this item and is covered: the text along a match line (a grid location or a layout number, a slash and a drawing number) is an inline reference (`adsym:InlineLayoutDrawingReference`), and a drawing number printed alone, along a match line or in a column of a schedule such as SEE, is a standalone reference (`adsym:StandaloneDrawingReference`); a schedule entry such as `3/S601` is an inline reference. UC-03's current scope covers the three primary types; broader coverage may need additional modelling if a CQ requires it. *(Amended in [Unreleased](#10-version-history).)* |
+| UC03-4 | **→ Tracked as [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37) (backlog; out of UC-03 core scope).** Other reference symbol types. Industry usage extends beyond Detail/Section/Elevation markers (a graphical match-line marker for split-sheet continuation, a graphical tag that points to a row of a schedule, Key Plan references, etc.). **Text** that prints a drawing number is not part of this item and is covered: the text along a match line (a grid location or a layout number, a slash and a drawing number) is an inline reference (`adsym:InlineLayoutDrawingReference`), and a drawing number printed alone, along a match line or in a column of a schedule such as SEE, is a standalone reference (`adsym:StandaloneDrawingReference`); a schedule entry such as `3/S601` is an inline reference. UC-03's current scope covers the three primary types; broader coverage may need additional modelling if a CQ requires it. *(Amended in [v0.21](#10-version-history).)* |
 | UC03-5 | **→ Tracked as [#38](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/38) (backlog).** A graphical marker targeting an entire DrawingSheet remains an open case; the existing `adsym:referencesLayout` is Layout-level and no general `referencesSheet` property is introduced here. For textual sources, `admeta:TextualNote.refersToDrawingId` remains available for a note's identifier string. `StandaloneDrawingReference` instead represents one evidenced drawing-number occurrence whose accepted drawing identity may be expressed by `denotesDrawingSheet`; it does not change the graphical-marker question. |
 | UC03-6 | **→ Tracked as [#20](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/20) (open).** Whether `ReferenceSymbol` should carry datatype properties of its own (§9, decisions 4 and 5): the text of a number is a `TextReading` of its mention today. *(Added in [v0.20](#10-version-history).)* |
 | UC03-7 | **→ Tracked as [#93](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/93) (open).** Geometry UC-03 may need beyond `BoundingBox` and `CoordinateFrame`: transforms between frames, crop geometry, and the clickable area and anchor of a link. *(Added in [v0.20](#10-version-history).)* |
@@ -1166,7 +1166,19 @@ For the full design-debate reasoning behind the v0.2 modelling choices, see the 
 
 ## 10. Version History
 
-### v0.20 (current)
+### v0.21 (current)
+
+Changes from v0.20, made when CQ 7.5 was extended to printed drawing numbers ([#444](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/444)). MAJOR: a competency question is re-scoped.
+
+- **CQ 7.5** (§4, §5): which detections of a reference symbol **or a printed drawing number** have a type assertion that is pending or rejected. Before, the query matched `adsym:ReferenceSymbol` only, so a `DrawingIdentifierMention` whose type was not yet accepted was listed by no query: CQ 5.5 counts it as found and says that CQ 7.5 lists it, and CQ 7.1 leaves out a number inside a reference while its type is not accepted. The recorded query now takes the value of the type assertion from both classes, the two that a step detects and types by assertion (§2.1, the design note on a detection and its type; provenance profile, steps 5 and 7 and convention 11).
+- **An inline reference is not listed**: it is not detected. Step 8 parses it around a printed drawing number, so a drawing number in it whose type is not yet accepted is listed as a mention. #444 had proposed listing the inline reference itself, on the assumption that it is typed by assertion as a symbol is; the specification does not say so.
+- **No term changes**: `adprov:DetectedType` already takes any class as its value.
+
+Changes from v0.20, made to clarify open issue UC03-4 ([#446](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/446)). MINOR: a clarification of an open issue.
+
+- **UC03-4** (§8): the open issue named "Match Lines" and "Schedule references" as not covered. Text that prints a drawing number is covered in both places. The text along a match line (a grid location or a layout number, a slash and a drawing number) is an `adsym:InlineLayoutDrawingReference`, as its comment says. A drawing number printed alone, along a match line or in a column of a schedule such as SEE, is an `adsym:StandaloneDrawingReference`, as its comment and example images say; a schedule entry such as `3/S601` is an inline reference. What stays open is a graphical match-line marker, a graphical tag that points to a row of a schedule, and the key-plan references. [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37) keeps tracking them.
+
+### v0.20 (previous)
 
 Changes from v0.19, made when every competency question of Groups 1–4 and I got a recorded query, and every group a column naming the Suite ORSD CQ it answers ([#86](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/86)). MINOR: queries, a column and corrections; no entity, attribute, relation or competency question changes what it means.
 
@@ -1183,7 +1195,7 @@ Changes from v0.19, made when the suite ORSD named the use-case questions that a
 
 - **CQ 5.2 answers suite CQ 4.4 in part**, not in full: it asks which run and step found the reference symbols of one drawing, and suite CQ 4.4 asks for every result aggregated into a drawing's representation, of any kind. UC-01 CQ 10.1, its counterpart for the title, is mapped the same way.
 
-### v0.19 (previous)
+### v0.19
 
 Changes from v0.18, made when the layout field kinds entered `adiro_drawing_metadata` ([#357](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/357)). MINOR: CQ 6.4 gets its query; no entity, attribute, relation or competency question changes what it means.
 
