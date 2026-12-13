@@ -59,6 +59,8 @@ def test_the_scheme_says_the_three_kinds_are_matched_by_value():
     notes = " ".join(str(n) for n in Graph().parse(str(ROOT / "src" / "adiro_drawing_metadata.ttl"), format="turtle")
                      .objects(M.TitleblockFieldScheme, SKOS.note))
     assert "matched by value, not by caption" in notes
+    # a value in no code list: kind from the caption, text in the reading, Pending, not promoted (review of #443)
+    assert "the kind is the one the caption names" in notes and "stays Pending, so it is not promoted" in notes
 
 
 def test_adiro_defines_only_the_code_lists_uc01_uses(metadata):

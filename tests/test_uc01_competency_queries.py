@@ -693,3 +693,30 @@ def test_one_printed_value_gives_a_stage_and_a_purpose_that_the_promotion_puts_o
         graph.add(triple)
     graph.parse(data=PREFIXES + ":d1 a admeta:DrawingSheet ; admeta:hasRevision :r1 .\n", format="turtle")
     assert first_column(graph, "# CQ 7.3") == set()  # Stage 3 is before Stage 4
+
+
+def test_a_status_in_no_code_list_is_not_promoted_until_it_is_placed_in_one():
+    """A value no code list holds ('Issued for Coordination') is a StatusField assertion by its caption, with its text in
+    the reading and no value, and stays Pending: it is not promoted. Once the value is placed in a code list, an
+    assertion with that concept supersedes it and, accepted, is promoted (review of #443)."""
+    from rdflib import URIRef
+
+    unknown = """:tb a admeta:Titleblock .
+:reading a adprov:TextReading ; adprov:isReadingOf :tb ; adprov:readText "Status: Issued for Coordination" .
+:unknown a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasAcceptance adprov:Pending .
+"""
+    promotion = recorded_query("# Promotion")
+    r1 = URIRef("https://ex.org/d#r1")
+    assert not [row for row in with_metadata(unknown).query(promotion) if row[0] == r1]
+
+    placed = unknown + """:projectStatuses a <http://www.w3.org/2004/02/skos/core#ConceptScheme> .
+:IssuedForCoordination a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:StatusCode ;
+    <http://www.w3.org/2004/02/skos/core#inScheme> :projectStatuses ; admeta:statusLabel "Issued for Coordination" .
+:placed a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasValueEntity :IssuedForCoordination ;
+    adprov:supersedes :unknown ; adprov:hasAcceptance adprov:Accepted .
+"""
+    promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1])
+                for s, p, o in with_metadata(placed).query(promotion) if s == r1}
+    assert promoted == {("hasStatusCode", "IssuedForCoordination")}
