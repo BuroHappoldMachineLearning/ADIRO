@@ -80,8 +80,11 @@ def test_every_value_in_the_ontology_has_a_drawing_and_a_committed_file(module):
 def test_an_image_no_term_links_any_more_is_still_drawn_committed_and_unchanged():
     # A released version never changes (docs/contribute/example-images.md): Layout_01.png is named by earlier releases,
     # so the address keeps answering with the same picture even though `Layout` no longer links it (#177).
+    # A module retired after a rename (#323) is read from its final release, which names its images by definition, so
+    # "linked again" is checked only for a module still in src/.
     for module, drawings in syn.ARCHIVED.items():
-        linked = {ei.file_of(value, module)[1] for _, value in ei.values(graph_of(module))}
+        in_src = (ROOT / "src" / f"{module}.ttl").is_file()
+        linked = {ei.file_of(value, module)[1] for _, value in ei.values(graph_of(module))} if in_src else set()
         for name, draw in drawings.items():
             assert name not in linked, f"{name} is linked again: move it to DRAWINGS"
             committed = ei.module_folder(ROOT, module) / name
