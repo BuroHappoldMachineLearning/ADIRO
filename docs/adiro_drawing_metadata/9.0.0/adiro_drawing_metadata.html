@@ -1840,7 +1840,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Contained by <a href="#Layout">Layout</a>. Can be a <a href="../../adiro_discipline_core.html#Facade">Facade</a> system or Facade component, or other domain-specific symbols, or generic symbols like dimensions, grids, etc. It may carry a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="../../adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>).</p></td>
+              <td><p>Contained by <a href="#Layout">Layout</a>. Can be a <a href="../../adiro_discipline_core.html#Facade">Facade</a> system or <a href="../../adiro_discipline_core.html#Facade">Facade</a> component, or other domain-specific symbols, or generic symbols like dimensions, grids, etc. It may carry a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="../../adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>).</p></td>
             </tr>
             <tr>
               <th>
@@ -3415,7 +3415,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Deprecated: use <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343).</p></td>
+              <td><p>Deprecated: use <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> (see GitHub issue #343).</p></td>
             </tr>
             <tr>
               <th>
@@ -3591,7 +3591,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Applies to a <a href="#DrawingSheet">DrawingSheet</a> where one scale governs the whole drawing, and to a <a href="#Layout">Layout</a> where the drawing carries several layouts at different scales — a detail at 1:5 beside a plan at 1:100 is ordinary. Where a Layout carries its own value it is the more specific one and describes that layout; the drawing-level value, where both are present, is the drawing's nominal or predominant scale rather than a claim about every layout on it.</p></td>
+              <td><p>Applies to a <a href="#DrawingSheet">DrawingSheet</a> where one scale governs the whole drawing, and to a <a href="#Layout">Layout</a> where the drawing carries several layouts at different scales — a detail at 1:5 beside a plan at 1:100 is ordinary. Where a <a href="#Layout">Layout</a> carries its own value it is the more specific one and describes that layout; the drawing-level value, where both are present, is the drawing's nominal or predominant scale rather than a claim about every layout on it.</p></td>
             </tr>
             <tr>
               <th>
@@ -3661,7 +3661,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>It is most often printed in the title block, and can also appear in a general note or another area outside any layout. It is the drawing's nominal or predominant scale, not a claim about every layout on it: where a <a href="#Layout">Layout</a> prints its own scale, that <a href="#layoutScale">layoutScale</a> is the more specific value for that drawing. A layout's scale is not copied into drawingScale, because a drawing can gain layouts and the scale of one of them would then no longer describe the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every drawingScale value is also a hasScale value of the drawing.</p></td>
+              <td><p>It is most often printed in the title block, and can also appear in a general note or another area outside any layout. It is the drawing's nominal or predominant scale, not a claim about every layout on it: where a <a href="#Layout">Layout</a> prints its own scale, that <a href="#layoutScale">layoutScale</a> is the more specific value for that drawing. A layout's scale is not copied into drawingScale, because a drawing can gain layouts and the scale of one of them would then no longer describe the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every drawingScale value is also a <a href="#hasScale">hasScale</a> value of the drawing.</p></td>
             </tr>
             <tr>
               <th>
@@ -3848,7 +3848,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout.</p></td>
+              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a <a href="#Layout">Layout</a> prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a <a href="#hasScale">hasScale</a> value of the layout.</p></td>
             </tr>
             <tr>
               <th>
@@ -4378,7 +4378,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
+              <td><p>For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like <a href="#isComputerVisionLabel">isComputerVisionLabel</a>: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
             </tr>
             <tr>
               <th>
