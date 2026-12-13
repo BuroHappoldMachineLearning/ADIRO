@@ -699,15 +699,15 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 :TitleblockFieldScheme rdf:type skos:ConceptScheme ;
     rdfs:label "Titleblock Field Scheme" ;
     skos:definition "The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an adprov:AssertionKind."@en ;
-    rdfs:comment "An extracted value is an Assertion that names its kind (adprov:hasAssertionKind) and the region it was read from (adprov:hasSource, usually a Titleblock). Once accepted, the value is promoted to the property its kind maps to (adprov:mapsToProperty), whose domain is the class of the subject the value is about, such as Titleblock for assertsClient or Project for projectNumber. The scheme names no class itself: a region and a field kind meet only through assertions." ;
+    rdfs:comment "An extracted value is an Assertion that names its kind (adprov:hasAssertionKind) and the region it was read from (adprov:hasSource, usually a Titleblock). Once accepted, the value is promoted to the property its kind maps to (adprov:mapsToProperty), whose domain is the class of the subject the value is about, such as Titleblock for assertsClient or Project for projectNumber. The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:scopeNote "Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI." ;
-    skos:note "Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. The sentinel UnidentifiedField is not a member, so it is never looked for." .
+    skos:note "Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so a caption that differs from a name only in case, punctuation or spacing adds no name, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision, a status or a purpose of issue), is kept as a name of at most one. The sentinel UnidentifiedField is not a member, so it is never looked for." .
 
 :ClientField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Client Field" ;
     skos:definition "The party commissioning the works - the organisation the drawing is produced for."@en ;
     skos:prefLabel "Client"@en , "Auftraggeber"@de ;
-    skos:altLabel "client"@en , "employer"@en , "for"@en , "Bauherr"@de ;
+    skos:altLabel "employer"@en , "for"@en , "Customer"@en , "Prepared For"@en , "Bauherr"@de , "Bauherr/Maßnahmenträger"@de , "Bauherrin/Maßnahmenträgerin"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Organisation ;
     adprov:mapsToProperty :assertsClient .
@@ -716,7 +716,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Originator Field" ;
     skos:definition "The organisation that authored/produced the drawing (the consultant or design practice), as distinct from the individual who drew it (see Drawn By Field)."@en ;
     skos:prefLabel "Originator"@en , "Planverfasser"@de ;
-    skos:altLabel "originator"@en , "consultant"@en , "drawn by (company)"@en ;
+    skos:altLabel "consultant"@en , "drawn by (company)"@en , "Drawing Originator"@en , "Lead Design Consultant"@en ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Organisation ;
     adprov:mapsToProperty :assertsOriginator .
@@ -725,7 +725,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawing Title Field" ;
     skos:definition "The descriptive title of the drawing."@en ;
     skos:prefLabel "Drawing Title"@en , "Zeichnungstitel"@de ;
-    skos:altLabel "Sheet Title"@en , "title"@en , "drawing title"@en , "view title"@en ;
+    skos:altLabel "Sheet Title"@en , "title"@en , "view title"@en , "Drg Title"@en , "Drawing Name"@en , "Drawing Sheet Title"@en , "Planinhalt"@de , "Betrifft"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :drawingTitle .
@@ -734,7 +734,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawing Number Field" ;
     skos:definition "The identifier assigned to the drawing within its numbering system."@en ;
     skos:prefLabel "Drawing Number"@en , "Zeichnungsnummer"@de ;
-    skos:altLabel "Drawing No."@en , "drawing number"@en , "Dwg No."@en ;
+    skos:altLabel "Drawing No."@en , "Dwg No."@en , "Drg No."@en , "Drw. No."@en , "Dwg Ref."@en , "Document Number"@en , "Drawing Sheet Number"@en , "Plan-Nr."@de , "Plan-Nummer"@de ;
     skos:example "ST-201" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -744,7 +744,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Cross Reference Number Field" ;
     skos:definition "An alternative or external identifier for the drawing - e.g. a client, design-team or document-management-system (EDMS) reference number, distinct from the drawing's own number."@en ;
     skos:prefLabel "Cross-Reference Number"@en ;
-    skos:altLabel "Alternative Ref. No."@en , "Design Team Drawing Number"@en , "EDMS document number"@en , "client reference number"@en , "SA/SK No."@en ;
+    skos:altLabel "Alternative Ref. No."@en , "Design Team Drawing Number"@en , "EDMS document number"@en , "client reference number"@en , "SA/SK No."@en , "ISO File Number"@en ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :assertsCrossReferenceNumber .
@@ -753,7 +753,8 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Scale Field" ;
     skos:definition "The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale') or 'as shown'."@en ;
     skos:prefLabel "Scale"@en , "Maßstab"@de ;
-    skos:altLabel "scale"@en , "NTS"@en , "as shown"@en ;
+    skos:altLabel "NTS"@en , "as shown"@en , "Scales"@en , "Scale @ A0"@en , "Scale @ A1"@en , "Scale @ A3"@en , "Scales @ A1"@en , "Scale (A0 Size)"@en , "Scale A0 (841x1189)"@en , "Maszstab"@de ;
+    rdfs:comment "A caption such as 'Scale @ A1' names this field: a drawing prints one scale, and the paper size in the caption says the scale holds when the drawing is printed on that size. A drawing printed smaller, such as an A1 drawing on A3, keeps the caption of its full size (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:example "1:50" , "1:100" , "NTS" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -763,7 +764,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawn By Field" ;
     skos:definition "The individual who drew/authored the drawing, as distinct from the originating organisation (see Originator Field)."@en ;
     skos:prefLabel "Drawn By"@en , "Gezeichnet"@de ;
-    skos:altLabel "Author"@en , "drawn"@en , "Verfasser"@de , "Bearb."@de ;
+    skos:altLabel "Author"@en , "drawn"@en , "Authored By"@en , "Prepared By"@en , "Drn"@en , "Drw"@en , "Dr By"@en , "Verfasser"@de , "Bearb."@de , "Gez."@de , "Bearb./Gez."@de , "Zeichner"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Person ;
     adprov:mapsToProperty :isAuthoredBy .
@@ -772,7 +773,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Checked By Field" ;
     skos:definition "The individual who checked the drawing."@en ;
     skos:prefLabel "Checked By"@en , "Geprüft"@de ;
-    skos:altLabel "checked"@en , "Gepr."@de ;
+    skos:altLabel "checked"@en , "Chk"@en , "Chk'd"@en , "Ch'd"@en , "Rev'd"@en , "Gepr."@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Person ;
     adprov:mapsToProperty :isCheckedBy .
@@ -781,7 +782,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Approved By Field" ;
     skos:definition "The individual who approved/authorised the drawing for issue."@en ;
     skos:prefLabel "Approved By"@en , "Genehmigt"@de ;
-    skos:altLabel "approved"@en , "authorised"@en ;
+    skos:altLabel "approved"@en , "authorised"@en , "App'd"@en , "Ap By"@en ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange adprov:Person ;
     adprov:mapsToProperty :isApprovedBy .
@@ -791,7 +792,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The revision identifier of the drawing (or its current revision)."@en ;
     rdfs:comment "For example, 'A', 'P01' or '00'." ;
     skos:prefLabel "Revision Code"@en , "Revisionsstand"@de ;
-    skos:altLabel "Rev."@en , "Revision"@en , "Rev"@en , "Index"@de ;
+    skos:altLabel "Rev."@en , "Revision"@en , "Revision No."@en , "Issue"@en , "Index"@de ;
     skos:example "A" , "P01" , "00" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -801,7 +802,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Issue Date Field" ;
     skos:definition "The date the drawing (or its current revision) was issued."@en ;
     skos:prefLabel "Issue Date"@en , "Datum"@de ;
-    skos:altLabel "Date"@en , "date"@en , "issued"@en ;
+    skos:altLabel "Date"@en , "issued"@en , "Date of Issue"@en , "First Date of Issue"@en , "Drawing Date"@en , "Rev. Date"@en ;
     rdfs:comment "Its value is an xsd:date when the drawing prints a full date, and an xsd:gYearMonth when it prints a month and year with no day, as issueDate records it; the promotion writes it unchanged, and no day is filled in (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/424)." ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:date , xsd:gYearMonth ;
@@ -811,7 +812,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Discipline Field" ;
     skos:definition "The engineering/design discipline the drawing belongs to."@en ;
     skos:prefLabel "Discipline"@en , "Fachbereich"@de ;
-    skos:altLabel "discipline"@en , "Gewerk"@de ;
+    skos:altLabel "Gewerk"@de ;
     skos:example "A" , "S" , "M" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -821,7 +822,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Project Title Field" ;
     skos:definition "The name of the project the drawing belongs to."@en ;
     skos:prefLabel "Project Title"@en , "Bauvorhaben"@de ;
-    skos:altLabel "Project"@en , "Projekt"@de ;
+    skos:altLabel "Project"@en , "Project Name"@en , "Projekt"@de , "Projektbezeichnung"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :projectName .
@@ -830,7 +831,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Project Number Field" ;
     skos:definition "The number assigned to the project the drawing belongs to."@en ;
     skos:prefLabel "Project Number"@en , "Projektnummer"@de ;
-    skos:altLabel "Project No."@en , "Proj. No."@en ;
+    skos:altLabel "Project No."@en , "Proj. No."@en , "Job No."@en , "Internal Job No."@en , "Origin. Job No."@en , "Contract No."@en , "Contract Number"@en , "Proj.-Nr."@de , "Baumaßnahmennummer"@de , "Maßnahmennummer"@de , "Auftrag-Nr."@de , "Auftragsnr."@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :projectNumber .
@@ -839,7 +840,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Sheet Size Field" ;
     skos:definition "The paper/sheet size designation of the drawing."@en ;
     skos:prefLabel "Sheet Size"@en , "Blattgröße"@de ;
-    skos:altLabel "Size"@en , "Format"@en ;
+    skos:altLabel "Size"@en , "Format"@en , "Print Size"@en , "Original Paper Size"@en , "Format"@de , "Plangröße"@de ;
     skos:example "A1" , "A0" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -849,7 +850,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Drawing Package Field" ;
     skos:definition "The package, volume or submission grouping the drawing belongs to."@en ;
     skos:prefLabel "Drawing Package"@en ;
-    skos:altLabel "Package"@en , "Component / Package"@en , "volume"@en ;
+    skos:altLabel "Package"@en , "Component / Package"@en , "volume"@en , "Lot No."@en , "Baumaßnahme"@de ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :packageName .
@@ -859,7 +860,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The status or suitability the drawing (or its current revision) is issued with, as a code from a code list of statuses."@en ;
     rdfs:comment "For example, S2 (suitable for information) or For Comment. A value is of this kind when it is found in a code list of StatusCodes, whatever its caption: a 'Status' field that prints 'Tender' gives a PurposeOfIssueField assertion (see the scheme's note). Its value is the StatusCode (adprov:hasValueEntity), promoted to hasStatusCode on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
     skos:prefLabel "Status"@en ;
-    skos:altLabel "Suitability"@en , "Issue"@en , "status code"@en , "Status"@de ;
+    skos:altLabel "Suitability"@en , "status code"@en , "Status of Drawing"@en , "Drawing Status"@en , "Document Status"@en , "Issue Status"@en , "Drawing Approval Status"@en , "Suitability Description"@en , "Status"@de ;
     skos:example "S2" , "S3" , "For Comment" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange :StatusCode ;
@@ -923,7 +924,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The number or letter that identifies a layout within its drawing, as printed in the layout's caption."@en ;
     rdfs:comment "Printed at the start of the caption line or in a circle beside it ('3  MULLION HEAD  1:5'); a reference to the layout prints the same number ('3/S601')." ;
     skos:prefLabel "Layout Number"@en ;
-    skos:altLabel "layout number"@en , "detail number"@en , "view number"@en , "Detail No."@en ;
+    skos:altLabel "detail number"@en , "view number"@en , "Detail No."@en , "Ref."@en ;
     skos:example "3" , "A" ;
     skos:inScheme :LayoutFieldScheme ;
     adprov:expectedRange xsd:string ;

@@ -902,7 +902,7 @@ The number or letter that identifies a layout within its drawing, as printed in 
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Layout Field Scheme](#LayoutFieldScheme)
 - **Preferred labels:** "Layout Number" (en)
-- **Alternative labels:** "Detail No." (en), "detail number" (en), "layout number" (en), "view number" (en)
+- **Alternative labels:** "Detail No." (en), "Ref." (en), "detail number" (en), "view number" (en)
 - **Examples:** "3", "A"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [layoutIdentifier](#layoutIdentifier)
@@ -1190,10 +1190,10 @@ Stage 7 of the RIBA Plan of Work 2020, in which the building is in use.
 The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an [adprov:AssertionKind](adiro_provenance.md#AssertionKind).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#TitleblockFieldScheme`
-- **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and the region it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), usually a [Titleblock](#Titleblock)). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is the class of the subject the value is about, such as Titleblock for [assertsClient](#assertsClient) or [Project](#Project) for [projectNumber](#projectNumber). The scheme names no class itself: a region and a field kind meet only through assertions.
+- **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and the region it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), usually a [Titleblock](#Titleblock)). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is the class of the subject the value is about, such as Titleblock for [assertsClient](#assertsClient) or [Project](#Project) for [projectNumber](#projectNumber). The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).
 - **Scope note:** Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI.
 - **Note:** Status, stage and purpose of issue are matched by value, not by caption. A title block prints any of the three under any of their captions ('Status', 'Suitability', 'Purpose of Issue', 'Status of Drawing'), so for [StatusField](#StatusField), [StageField](#StageField) and [PurposeOfIssueField](#PurposeOfIssueField) the kind of an assertion is the one whose code list holds the value read: a value in a code list of [StatusCode](#StatusCode)s is a StatusField assertion, of [Stage](#Stage)s a StageField assertion, of purposes of issue a PurposeOfIssueField assertion. One printed value can give two assertions, each of its own kind: 'RIBA Stage 3, Planning' gives a stage and a purpose of issue, and a UK National Annex code A3 gives the status A and, through the project's mapping, a stage. A value found in no code list of the project, such as a client's own 'Issued for Coordination', is still recorded, as a claim: the kind is the one the caption names (its skos:prefLabel or skos:altLabel, so 'Status' gives StatusField), the text stays in the reading of the region ([adprov:readText](adiro_provenance.md#readText)), and the assertion has no value and stays [Pending](adiro_provenance.md#Pending), so it is not promoted. Once someone places the value in a code list, ADIRO's or one of the project's own, an assertion with that concept as its value supersedes it ([adprov:supersedes](adiro_provenance.md#supersedes)) and is accepted and promoted (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
-- **Note:** Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. The sentinel [UnidentifiedField](#UnidentifiedField) is not a member, so it is never looked for.
+- **Note:** Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so a caption that differs from a name only in case, punctuation or spacing adds no name, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision, a status or a purpose of issue), is kept as a name of at most one. The sentinel [UnidentifiedField](#UnidentifiedField) is not a member, so it is never looked for.
 
 #### Approved By Field {#ApprovedByField}
 
@@ -1203,7 +1203,7 @@ The individual who approved/authorised the drawing for issue.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Approved By" (en), "Genehmigt" (de)
-- **Alternative labels:** "approved" (en), "authorised" (en)
+- **Alternative labels:** "Ap By" (en), "App'd" (en), "approved" (en), "authorised" (en)
 - **expectedRange:** [`adprov:Person`](adiro_provenance.md#Person)
 - **mapsToProperty:** [isApprovedBy](#isApprovedBy)
 
@@ -1215,7 +1215,7 @@ The individual who checked the drawing.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Checked By" (en), "Geprüft" (de)
-- **Alternative labels:** "checked" (en), "Gepr." (de)
+- **Alternative labels:** "Ch'd" (en), "Chk" (en), "Chk'd" (en), "Rev'd" (en), "checked" (en), "Gepr." (de)
 - **expectedRange:** [`adprov:Person`](adiro_provenance.md#Person)
 - **mapsToProperty:** [isCheckedBy](#isCheckedBy)
 
@@ -1227,7 +1227,7 @@ The party commissioning the works - the organisation the drawing is produced for
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Client" (en), "Auftraggeber" (de)
-- **Alternative labels:** "client" (en), "employer" (en), "for" (en), "Bauherr" (de)
+- **Alternative labels:** "Customer" (en), "Prepared For" (en), "employer" (en), "for" (en), "Bauherr" (de), "Bauherr/Maßnahmenträger" (de), "Bauherrin/Maßnahmenträgerin" (de)
 - **expectedRange:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **mapsToProperty:** [asserts client](#assertsClient)
 
@@ -1239,7 +1239,7 @@ An alternative or external identifier for the drawing - e.g. a client, design-te
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Cross-Reference Number" (en)
-- **Alternative labels:** "Alternative Ref. No." (en), "Design Team Drawing Number" (en), "EDMS document number" (en), "SA/SK No." (en), "client reference number" (en)
+- **Alternative labels:** "Alternative Ref. No." (en), "Design Team Drawing Number" (en), "EDMS document number" (en), "ISO File Number" (en), "SA/SK No." (en), "client reference number" (en)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [assertsCrossReferenceNumber](#assertsCrossReferenceNumber)
 
@@ -1252,7 +1252,7 @@ The engineering/design discipline the drawing belongs to.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Discipline" (en), "Fachbereich" (de)
-- **Alternative labels:** "discipline" (en), "Gewerk" (de)
+- **Alternative labels:** "Gewerk" (de)
 - **Examples:** "A", "M", "S"
 - **expectedRange:** `xsd:string`
 
@@ -1264,7 +1264,7 @@ The identifier assigned to the drawing within its numbering system.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawing Number" (en), "Zeichnungsnummer" (de)
-- **Alternative labels:** "Drawing No." (en), "Dwg No." (en), "drawing number" (en)
+- **Alternative labels:** "Document Number" (en), "Drawing No." (en), "Drawing Sheet Number" (en), "Drg No." (en), "Drw. No." (en), "Dwg No." (en), "Dwg Ref." (en), "Plan-Nr." (de), "Plan-Nummer" (de)
 - **Examples:** "ST-201"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingIdentifier](#drawingIdentifier)
@@ -1277,7 +1277,7 @@ The package, volume or submission grouping the drawing belongs to.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawing Package" (en)
-- **Alternative labels:** "Component / Package" (en), "Package" (en), "volume" (en)
+- **Alternative labels:** "Component / Package" (en), "Lot No." (en), "Package" (en), "volume" (en), "Baumaßnahme" (de)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [packageName](#packageName)
 
@@ -1289,7 +1289,7 @@ The descriptive title of the drawing.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawing Title" (en), "Zeichnungstitel" (de)
-- **Alternative labels:** "Sheet Title" (en), "drawing title" (en), "title" (en), "view title" (en)
+- **Alternative labels:** "Drawing Name" (en), "Drawing Sheet Title" (en), "Drg Title" (en), "Sheet Title" (en), "title" (en), "view title" (en), "Betrifft" (de), "Planinhalt" (de)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingTitle](#drawingTitle)
 
@@ -1301,7 +1301,7 @@ The individual who drew/authored the drawing, as distinct from the originating o
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Drawn By" (en), "Gezeichnet" (de)
-- **Alternative labels:** "Author" (en), "drawn" (en), "Bearb." (de), "Verfasser" (de)
+- **Alternative labels:** "Author" (en), "Authored By" (en), "Dr By" (en), "Drn" (en), "Drw" (en), "Prepared By" (en), "drawn" (en), "Bearb." (de), "Bearb./Gez." (de), "Gez." (de), "Verfasser" (de), "Zeichner" (de)
 - **expectedRange:** [`adprov:Person`](adiro_provenance.md#Person)
 - **mapsToProperty:** [isAuthoredBy](#isAuthoredBy)
 
@@ -1314,7 +1314,7 @@ The date the drawing (or its current revision) was issued.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Issue Date" (en), "Datum" (de)
-- **Alternative labels:** "Date" (en), "date" (en), "issued" (en)
+- **Alternative labels:** "Date" (en), "Date of Issue" (en), "Drawing Date" (en), "First Date of Issue" (en), "Rev. Date" (en), "issued" (en)
 - **expectedRange:**
     - `xsd:date`
     - `xsd:gYearMonth`
@@ -1328,7 +1328,7 @@ The organisation that authored/produced the drawing (the consultant or design pr
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Originator" (en), "Planverfasser" (de)
-- **Alternative labels:** "consultant" (en), "drawn by (company)" (en), "originator" (en)
+- **Alternative labels:** "Drawing Originator" (en), "Lead Design Consultant" (en), "consultant" (en), "drawn by (company)" (en)
 - **expectedRange:** [`adprov:Organisation`](adiro_provenance.md#Organisation)
 - **mapsToProperty:** [asserts originator](#assertsOriginator)
 
@@ -1340,7 +1340,7 @@ The number assigned to the project the drawing belongs to.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Project Number" (en), "Projektnummer" (de)
-- **Alternative labels:** "Proj. No." (en), "Project No." (en)
+- **Alternative labels:** "Contract No." (en), "Contract Number" (en), "Internal Job No." (en), "Job No." (en), "Origin. Job No." (en), "Proj. No." (en), "Project No." (en), "Auftrag-Nr." (de), "Auftragsnr." (de), "Baumaßnahmennummer" (de), "Maßnahmennummer" (de), "Proj.-Nr." (de)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [projectNumber](#projectNumber)
 
@@ -1352,7 +1352,7 @@ The name of the project the drawing belongs to.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Project Title" (en), "Bauvorhaben" (de)
-- **Alternative labels:** "Project" (en), "Projekt" (de)
+- **Alternative labels:** "Project" (en), "Project Name" (en), "Projekt" (de), "Projektbezeichnung" (de)
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [projectName](#projectName)
 
@@ -1379,7 +1379,7 @@ The revision identifier of the drawing (or its current revision).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Revision Code" (en), "Revisionsstand" (de)
-- **Alternative labels:** "Rev" (en), "Rev." (en), "Revision" (en), "Index" (de)
+- **Alternative labels:** "Issue" (en), "Rev." (en), "Revision" (en), "Revision No." (en), "Index" (de)
 - **Examples:** "00", "A", "P01"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [revisionCode](#revisionCode)
@@ -1389,10 +1389,11 @@ The revision identifier of the drawing (or its current revision).
 The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale') or 'as shown'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ScaleField`
+- **Comment:** A caption such as 'Scale @ A1' names this field: a drawing prints one scale, and the paper size in the caption says the scale holds when the drawing is printed on that size. A drawing printed smaller, such as an A1 drawing on A3, keeps the caption of its full size (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Scale" (en), "Maßstab" (de)
-- **Alternative labels:** "NTS" (en), "as shown" (en), "scale" (en)
+- **Alternative labels:** "NTS" (en), "Scale (A0 Size)" (en), "Scale @ A0" (en), "Scale @ A1" (en), "Scale @ A3" (en), "Scale A0 (841x1189)" (en), "Scales" (en), "Scales @ A1" (en), "as shown" (en), "Maszstab" (de)
 - **Examples:** "1:100", "1:50", "NTS"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingScale](#drawingScale)
@@ -1405,7 +1406,7 @@ The paper/sheet size designation of the drawing.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Sheet Size" (en), "Blattgröße" (de)
-- **Alternative labels:** "Format" (en), "Size" (en)
+- **Alternative labels:** "Format" (en), "Original Paper Size" (en), "Print Size" (en), "Size" (en), "Format" (de), "Plangröße" (de)
 - **Examples:** "A0", "A1"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [sheetSize](#sheetSize)
@@ -1433,7 +1434,7 @@ The status or suitability the drawing (or its current revision) is issued with, 
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Status" (en)
-- **Alternative labels:** "Issue" (en), "Suitability" (en), "status code" (en), "Status" (de)
+- **Alternative labels:** "Document Status" (en), "Drawing Approval Status" (en), "Drawing Status" (en), "Issue Status" (en), "Status of Drawing" (en), "Suitability" (en), "Suitability Description" (en), "status code" (en), "Status" (de)
 - **Examples:** "For Comment", "S2", "S3"
 - **expectedRange:** [StatusCode](#StatusCode)
 - **mapsToProperty:** [hasStatusCode](#hasStatusCode)
