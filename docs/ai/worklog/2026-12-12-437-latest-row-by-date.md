@@ -1,5 +1,7 @@
 ## 2026-12-12 - The current issue of a revision table is its latest-dated row ([#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437))
 
-The title-block survey found revision tables listed newest first in most projects and oldest first in some, and revision codes that do not sort by time (a C01 after a P04). UC-01's note on the current issue's date (added in v0.33 for #419) said "the latest dated row" without saying how to find it; it now says the row with the latest date, not its position or its code.
-- Checked: no recorded UC-01 query picks a revision by its position or its code (ADIRO records no order of a drawing's revisions), so no query changes.
-- Verified: `use_case_versions.py check`, `mkdocs build --strict`.
+The title-block survey found revision tables listed newest first in most projects and oldest first in some, and revision codes that do not sort by time (a C01 after a P04). UC-01's note on the current issue's date (added in v0.33 for [#419](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/419)) said "the latest dated row" without saying how to find it; it now says the row with the latest date, not its position or its code.
+- Review of [#440](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/440): once the current row is the latest dated one, a query can pick the latest dated recorded revision, so "ADIRO records no order of the revisions" and "which the extraction can see and a query cannot" no longer held. Both passages now give the reason that does: the recorded revisions may be incomplete or undated, while the extraction reads every row of the table. CQ 3.5 and CQ 3.6 read the same as before.
+- Checked: no recorded UC-01 query picks a revision by its position or its code, so no query changes.
+- Open: how the extraction compares a row dated with a month and no day against a row dated within that month (asked on the review; [#443](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/443) states a rule for its queries).
+- Verified: `use_case_versions.py check`, `mkdocs build --strict`, the UC-01 and docs tests.
