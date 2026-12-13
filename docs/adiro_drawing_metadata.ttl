@@ -1103,7 +1103,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 :ReviewStateScheme rdf:type skos:ConceptScheme ;
     rdfs:label "Review State Scheme" ;
     skos:definition "ADIRO's code list of the review states a drawing is issued with: preliminary, for information, for comment, for review, for approval, approved."@en ;
-    rdfs:comment "Review states recur at every stage and with every purpose, so they are statuses (StatusCode), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead (UKNationalAnnex2021SuitabilityScheme)." .
+    rdfs:comment "Review states recur at every stage and with every purpose, so they are statuses (StatusCode), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead (UKNationalAnnex2021SuitabilityScheme). The codes whose meaning is close to a review state are linked to it with skos:closeMatch, stated on the codes; the pairs are ADIRO's judgement (see UKNationalAnnex2021SuitabilityScheme)." .
 
 :PreliminaryStatus rdf:type skos:Concept , :StatusCode ;
     rdfs:label "Preliminary Status" ;
@@ -1150,7 +1150,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 :UKNationalAnnex2021SuitabilityScheme rdf:type skos:ConceptScheme ;
     rdfs:label "UK National Annex 2021 Suitability Scheme" ;
     skos:definition "The status codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition: the suitability codes S0 to S5 and the published codes A and B, as a code list of StatusCodes."@en ;
-    rdfs:comment "Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed (revisionCode)." ;
+    rdfs:comment "Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed (revisionCode). Five codes are linked with skos:closeMatch to the review state of the ReviewStateScheme whose meaning is close: S2 to ForInformationStatus, S3 to ForCommentStatus and ForReviewStatus, S4 and S5 to ForApprovalStatus, and A to ApprovedStatus; S0, S1 and B are linked to none. The pairs are ADIRO's judgement, not stated by the National Annex. They are close matches, not exact ones: skos:exactMatch is transitive, so S3 matched exactly to two review states would make those two equal. A query that asks for a review state follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
     skos:scopeNote "Cites the codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition, as reproduced in the UK BIM Framework guidance (Guidance Part 2, 6th edition; Guidance Part C, 1st edition); the meanings are paraphrased in ADIRO's own words." .
 
 :NA2021S0 rdf:type skos:Concept , :StatusCode ;
@@ -1172,28 +1172,32 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:prefLabel "Suitable for information"@en ;
     skos:notation "S2" ;
     skos:definition "Suitability code S2 of the UK National Annex, 2021 edition: shared for information only."@en ;
-    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForInformationStatus .
 
 :NA2021S3 rdf:type skos:Concept , :StatusCode ;
     rdfs:label "UK National Annex 2021 S3" ;
     skos:prefLabel "Suitable for review and comment"@en ;
     skos:notation "S3" ;
     skos:definition "Suitability code S3 of the UK National Annex, 2021 edition: shared for review and comment."@en ;
-    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForCommentStatus , :ForReviewStatus .
 
 :NA2021S4 rdf:type skos:Concept , :StatusCode ;
     rdfs:label "UK National Annex 2021 S4" ;
     skos:prefLabel "Suitable for review and authorisation"@en ;
     skos:notation "S4" ;
     skos:definition "Suitability code S4 of the UK National Annex, 2021 edition: shared for review and authorisation by the lead appointed party."@en ;
-    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForApprovalStatus .
 
 :NA2021S5 rdf:type skos:Concept , :StatusCode ;
     rdfs:label "UK National Annex 2021 S5" ;
     skos:prefLabel "Suitable for review and acceptance"@en ;
     skos:notation "S5" ;
     skos:definition "Suitability code S5 of the UK National Annex, 2021 edition: shared for review and acceptance by the appointing party."@en ;
-    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForApprovalStatus .
 
 :NA2021A rdf:type skos:Concept , :StatusCode ;
     rdfs:label "UK National Annex 2021 A" ;
@@ -1201,7 +1205,8 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:notation "A" ;
     skos:definition "Published code A of the UK National Annex, 2021 edition: the information has been authorised and accepted, and is published as contractual."@en ;
     rdfs:comment "Printed with a number (A1, A2, ...); what the number means is set by the project's information standard, not by the National Annex." ;
-    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ApprovedStatus .
 
 :NA2021B rdf:type skos:Concept , :StatusCode ;
     rdfs:label "UK National Annex 2021 B" ;

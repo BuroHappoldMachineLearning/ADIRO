@@ -379,7 +379,7 @@ SELECT ?drawing ?issueDate ?possibly WHERE {
 }
 ```
 
-CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date the title block gives for the drawing's current issue, and a revision's date is that revision's. The latest dated revision is not always the current issue, since the current issue's row may not have been read or its date may be missing, so a revision's date does not stand in for the drawing's own (CQ 7.1, CQ 7.2 and CQ 8.2, which ask about revisions, read the latest dated one). *(Amended in [Unreleased](#9-version-history).)* A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date the title block gives for the drawing's current issue, and a revision's date is that revision's. The latest dated revision is not always the current issue, since the current issue's row may not have been read or its date may be missing, so a revision's date does not stand in for the drawing's own (CQ 7.1, CQ 7.2 and CQ 8.2, which ask about revisions, read the latest one and leave out a drawing with an undated revision). *(Amended in [Unreleased](#9-version-history).)* A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -513,7 +513,7 @@ The query reads the assertions about the drawing and about each of its revisions
 | CQ 7.2 | Which drawings changed status from "For Review" to "Approved" from one revision to the next? *(Amended in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 7.3 | Which drawings were issued at RIBA Stage 4 or later? *(Added in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
 
-The latest revision of a drawing is the one with the latest issue date; the queries compare the dates as text, as CQ 3.2 does, so a date and a month printed with no day are read alike (within the same month, a full date counts as later than the month). A revision with no issue date is not compared: a drawing whose revisions record no issue date has no latest revision, and a drawing whose newest revision is undated is answered from its latest dated one. Two revisions issued on the same date are both latest. CQ 7.1 reads the purpose of issue: on a project that prints only the UK National Annex codes, construction is an A code that the project's information standard maps to construction, which the project records as the purpose. "Approved for Construction" is recorded as two values, the status `ApprovedStatus` and the purpose `ConstructionIssue`, so CQ 7.2 asks about the status, and a query adds `?after admeta:hasPurposeOfIssue admeta:ConstructionIssue` to ask about both. CQ 7.3 compares ranks within the RIBA Plan of Work 2020 only; a stage of another plan of work is not ordered against it. It reads the code list from the ontology, loaded as data (§5). *(Added in [Unreleased](#9-version-history).)*
+The latest revision of a drawing is the one with the latest issue date; the queries compare the dates as text, as CQ 3.2 does, so a date and a month printed with no day are read alike (within the same month, a full date counts as later than the month). Two revisions issued on the same date are both latest. A drawing with a revision that records no issue date is left out of CQ 7.1, CQ 7.2 and CQ 8.2, as not decidable, not as not matching: the undated revision may be the newest, or lie between two others, so an answer from the dated ones could be wrong. Such a revision is a normal case (a date read as `Illegible`, or not yet accepted, gives none), and the drawings left out are listed by the condition the three queries share, `?drawing admeta:hasRevision ?undated . FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }`. *(Amended in [Unreleased](#9-version-history).)* CQ 7.1 reads the purpose of issue: on a project that prints only the UK National Annex codes, construction is an A code that the project's information standard maps to construction, which the project records as the purpose. "Approved for Construction" is recorded as two values, the status `ApprovedStatus` and the purpose `ConstructionIssue`, so CQ 7.2 asks about the status, and a query adds `?after admeta:hasPurposeOfIssue admeta:ConstructionIssue` to ask about both. CQ 7.2 and CQ 8.2 ask for a review state and also find a code linked to it by `skos:closeMatch`, in either direction: a UK National Annex code whose meaning is close to the review state (S2 For Information; S3 For Comment and For Review; S4 and S5 For Approval; A Approved; S0, S1 and B none), so S3 → A is a change from For Review to Approved. The links are ADIRO's judgement, not stated by the National Annex, and they are read from the ontology loaded as data (§5). *(Amended in [Unreleased](#9-version-history).)* CQ 7.3 compares ranks within the RIBA Plan of Work 2020 only; a stage of another plan of work is not ordered against it. It reads the code list from the ontology, loaded as data (§5). *(Added in [Unreleased](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -528,24 +528,35 @@ SELECT ?drawing ?revision WHERE {
     ?later   admeta:issueDate   ?laterDate .
     FILTER (STR(?laterDate) > STR(?date))
   }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
 }
 ```
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
 
 # CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next
 SELECT DISTINCT ?drawing ?before ?after WHERE {
-  ?drawing admeta:hasRevision ?before , ?after .
-  ?before  admeta:hasStatusCode admeta:ForReviewStatus ;
-           admeta:issueDate     ?beforeDate .
-  ?after   admeta:hasStatusCode admeta:ApprovedStatus ;
-           admeta:issueDate     ?afterDate .
+  ?drawing    admeta:hasRevision   ?before , ?after .
+  ?before     admeta:hasStatusCode ?beforeCode ;
+              admeta:issueDate     ?beforeDate .
+  ?beforeCode (skos:closeMatch|^skos:closeMatch)? admeta:ForReviewStatus .
+  ?after      admeta:hasStatusCode ?afterCode ;
+              admeta:issueDate     ?afterDate .
+  ?afterCode  (skos:closeMatch|^skos:closeMatch)? admeta:ApprovedStatus .
   FILTER (STR(?beforeDate) < STR(?afterDate))
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?between .
     ?between admeta:issueDate   ?betweenDate .
     FILTER (STR(?beforeDate) < STR(?betweenDate) && STR(?betweenDate) < STR(?afterDate))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
   }
 }
 ```
@@ -573,22 +584,28 @@ SELECT DISTINCT ?drawing WHERE {
 | CQ 8.3 | Which package does the title block of drawing "ST-101" name, if it names one? *(Added in [v0.8](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 8.4 | Which drawings are filed in a package other than the one their title block names? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
 
-CQ 8.2 reads the status of the latest revision, as CQ 7.1 reads its purpose (the note under CQ Group 7). "For Comment" is a review state; on a project that prints the UK National Annex codes, the same question asks for S3 (`admeta:NA2021S3`). *(Added in [Unreleased](#9-version-history).)*
+CQ 8.2 reads the status of the latest revision, as CQ 7.1 reads its purpose (the note under CQ Group 7). "For Comment" is a review state; a drawing whose latest revision prints the UK National Annex code S3 (`admeta:NA2021S3`), linked to it by `skos:closeMatch`, is found too, and a drawing with an undated revision is left out, as under CQ Group 7. *(Added in [Unreleased](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
 
 # CQ 8.2: the drawings in package "Volume 3" whose latest revision is still for comment
-SELECT ?drawing WHERE {
+SELECT DISTINCT ?drawing WHERE {
   ?drawing  admeta:belongsToPackage ?package ;
             admeta:hasRevision      ?revision .
   ?package  admeta:packageName      "Volume 3" .
-  ?revision admeta:hasStatusCode    admeta:ForCommentStatus ;
+  ?revision admeta:hasStatusCode    ?code ;
             admeta:issueDate        ?date .
+  ?code     (skos:closeMatch|^skos:closeMatch)? admeta:ForCommentStatus .
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?later .
     ?later   admeta:issueDate   ?laterDate .
     FILTER (STR(?laterDate) > STR(?date))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
   }
 }
 ```
@@ -959,7 +976,7 @@ The queries read the data as written, with no inference. A step records a page i
 **How the recorded queries are run.** *(Added in [v0.18](#9-version-history).)* Every query recorded in this document is written for a store in which each run's data is a named graph of its own, corrections are in another, and nothing is inferred:
 
 - **Union default graph.** The queries name no graph: they read the union of the named graphs, so a value, the step that produced it and the run it is part of are found together wherever each was written, and a correction in its own graph supersedes an assertion of a run. A store whose default graph is not the union of its named graphs is configured so, or each query is given its graphs with `FROM`. A question about one run selects it by its IRI (CQ 10.2, CQ 11.3), not by its graph.
-- **No inference.** The queries read the data as written: a class or a property is matched as stated, never through `rdfs:subClassOf` or `rdfs:subPropertyOf`, and where a sub-property can carry the same fact both are named (`prov:used|adprov:inferredFrom` in CQ 11.3 and CQ 11.4). The facts the queries take from the ontology, the property a field kind is promoted to (`adprov:mapsToProperty`, read by the promotion) and the code lists of stages, purposes and statuses (`skos:inScheme` and `admeta:stageRank`, read by CQ 7.3), are read from the ontology modules loaded into the store as data, in a graph of their own. *(Amended in [Unreleased](#9-version-history).)* For the same reason, the old and the new names of the renamed assertion terms are both read (`adprov:Assertion` and `adprov:FieldAssertion`, `hasAssertionKind|assertsFieldKind`, `mapsToProperty|mapsToFieldProperty`, [#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)): the old terms are deprecated and equivalent, but without inference only a query that names both finds data written before the rename. *(Amended in [v0.31](#9-version-history).)*
+- **No inference.** The queries read the data as written: a class or a property is matched as stated, never through `rdfs:subClassOf` or `rdfs:subPropertyOf`, and where a sub-property can carry the same fact both are named (`prov:used|adprov:inferredFrom` in CQ 11.3 and CQ 11.4). The facts the queries take from the ontology, the property a field kind is promoted to (`adprov:mapsToProperty`, read by the promotion) and the code lists of stages, purposes and statuses (`skos:inScheme` and `admeta:stageRank`, read by CQ 7.3, and the `skos:closeMatch` links between status codes, read by CQ 7.2 and CQ 8.2), are read from the ontology modules loaded into the store as data, in a graph of their own. *(Amended in [Unreleased](#9-version-history).)* For the same reason, the old and the new names of the renamed assertion terms are both read (`adprov:Assertion` and `adprov:FieldAssertion`, `hasAssertionKind|assertsFieldKind`, `mapsToProperty|mapsToFieldProperty`, [#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)): the old terms are deprecated and equivalent, but without inference only a query that names both finds data written before the rename. *(Amended in [v0.31](#9-version-history).)*
 
 The tests run every recorded query twice: on the case's data as one graph, and on the same triples spread over several named graphs through the union default graph, and the answers must be the same ([#241](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/241); `tests/conftest.py`). No test loads a reasoner.
 
@@ -1093,7 +1110,7 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:Stage`, `admeta:stageRank`, `admeta:RIBAPlanOfWork2020StageScheme` | `adiro_drawing_metadata` | NEW | CQ 7.3 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
 | `admeta:PurposeOfIssue`, `admeta:PurposeOfIssueScheme` | `adiro_drawing_metadata` | NEW | CQ 7.1 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
 | `admeta:ReviewStateScheme` | `adiro_drawing_metadata` | NEW | CQ 7.2, CQ 8.2 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
-| `admeta:UKNationalAnnex2021SuitabilityScheme` | `adiro_drawing_metadata` | NEW | CQ 8.2 (on a project that prints the UK National Annex codes) | FR 7 *(Added in [Unreleased](#9-version-history).)* |
+| `admeta:UKNationalAnnex2021SuitabilityScheme` | `adiro_drawing_metadata` | NEW | CQ 7.2, CQ 8.2 (by `skos:closeMatch` to the review states) | FR 7 *(Added in [Unreleased](#9-version-history).)* |
 | `admeta:DrawingPackage`      | `adiro_drawing_metadata` | NEW    | CQ 8.x                                         | FR 8                               |
 | `admeta:contains`            | `adiro_drawing_metadata` | REUSE  | CQ 1.4, CQ 1.6, CQ 1.7, CQ-I 1, CQ-I 2, CQ-I 3                         | (structural)                       |
 | `admeta:hasRevision`         | `adiro_drawing_metadata` | NEW    | CQ 3.x                                         | FR 3                               |

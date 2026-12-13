@@ -640,13 +640,68 @@ def test_cq_7_2_does_not_read_a_change_backwards():
     assert run(recorded_query("# CQ 7.2"), backwards) == {"st101"}
 
 
-def test_cq_7_1_answers_a_drawing_whose_newest_revision_is_undated_from_its_latest_dated_one():
-    # st105's tender issue has no issue date read: it is not compared, as the note under CQ Group 7 says
+def test_cq_7_1_leaves_out_a_drawing_with_an_undated_revision():
+    # st105's tender issue has no issue date read, so its latest revision is not known: the drawing is left out as not
+    # decidable, not answered from its latest dated revision (the note under CQ Group 7, review of #443)
     undated = REVISIONS + (f':st105 a admeta:DrawingSheet ; admeta:hasRevision :st105a , :st105b .\n'
                            f':st105a a admeta:DrawingRevision ; admeta:issueDate "2024-03-01"^^{XSD_DATE} ;'
                            ' admeta:hasPurposeOfIssue admeta:ConstructionIssue .\n'
                            ':st105b a admeta:DrawingRevision ; admeta:hasPurposeOfIssue admeta:TenderIssue .\n')
-    assert run(recorded_query("# CQ 7.1"), undated) == {"st101", "st105"}
+    assert run(recorded_query("# CQ 7.1"), undated) == {"st101"}
+
+
+def test_cq_7_2_leaves_out_a_drawing_with_an_undated_revision_between():
+    # st101 gains an undated revision, which may lie between For Review and Approved: st101 is left out
+    undated = REVISIONS + (':st101x a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ForCommentStatus .\n'
+                           ':st101 admeta:hasRevision :st101x .\n')
+    assert run(recorded_query("# CQ 7.2"), undated) == set()
+
+
+def test_cq_8_2_leaves_out_a_drawing_with_an_undated_revision():
+    undated = REVISIONS + ':st102c a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ApprovedStatus .\n' \
+                          ':st102 admeta:hasRevision :st102c .\n'
+    assert run(recorded_query("# CQ 8.2"), undated) == set()
+
+
+# st201 prints the UK National Annex codes: S3, then A1 (recorded as the code A); st202 prints S1 only.
+NATIONAL_ANNEX = f""":st201 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st201p01 , :st201c01 .
+:st201p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021S3 .
+:st201c01 a admeta:DrawingRevision ; admeta:issueDate "2025-06-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021A .
+:st202 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st202p01 .
+:st202p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021S1 .
+:vol3 admeta:packageName "Volume 3" .
+"""
+
+
+def test_cq_8_2_finds_an_s3_drawing_by_its_close_match_to_for_comment():
+    # st201 without its approval: its latest revision is S3, close to For Comment; st202's S1 is matched to nothing
+    s3_only = NATIONAL_ANNEX.replace(" , :st201c01 .", " .")
+    assert first_column(with_metadata(s3_only), "# CQ 8.2") == {"st201"}
+
+
+def test_cq_8_2_does_not_find_s3_without_the_code_lists():
+    # the close matches are read from the ontology loaded as data, never inferred
+    assert run(recorded_query("# CQ 8.2"), NATIONAL_ANNEX.replace(" , :st201c01 .", " .")) == set()
+
+
+def test_cq_7_2_finds_a_change_from_s3_to_a():
+    # S3 is close to For Review and A to Approved; st101 (worded review states) is still found alongside
+    assert first_column(with_metadata(REVISIONS + NATIONAL_ANNEX), "# CQ 7.2") == {"st101", "st201"}
+
+
+def test_s1_is_matched_to_no_review_state():
+    from rdflib import URIRef
+
+    graph = with_metadata("")
+    close = URIRef("http://www.w3.org/2004/02/skos/core#closeMatch")
+    s1 = URIRef("https://w3id.org/adiro/adiro_drawing_metadata#NA2021S1")
+    assert not list(graph.triples((s1, close, None))) and not list(graph.triples((None, close, s1)))
+    for state in ("ForInformationStatus", "ForCommentStatus", "ForReviewStatus", "ForApprovalStatus", "ApprovedStatus",
+                  "PreliminaryStatus"):
+        query = ("PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>\n"
+                 "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n"
+                 f"ASK {{ admeta:NA2021S1 (skos:closeMatch|^skos:closeMatch) admeta:{state} }}")
+        assert not graph.query(query).askAnswer
 
 
 def test_cq_7_3_compares_the_ranks_of_riba_stages_only():

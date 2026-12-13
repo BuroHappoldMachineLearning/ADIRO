@@ -1018,7 +1018,7 @@ An issue of a drawing for tender, or for bid, to price the work.
 ADIRO's code list of the review states a drawing is issued with: preliminary, for information, for comment, for review, for approval, approved.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ReviewStateScheme`
-- **Comment:** Review states recur at every stage and with every purpose, so they are statuses ([StatusCode](#StatusCode)), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead ([UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme)).
+- **Comment:** Review states recur at every stage and with every purpose, so they are statuses ([StatusCode](#StatusCode)), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead ([UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme)). The codes whose meaning is close to a review state are linked to it with skos:closeMatch, stated on the codes; the pairs are ADIRO's judgement (see UKNationalAnnex2021SuitabilityScheme).
 
 #### Approved Status {#ApprovedStatus}
 
@@ -1443,7 +1443,7 @@ The status or suitability the drawing (or its current revision) is issued with, 
 The status codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition: the suitability codes S0 to S5 and the published codes A and B, as a code list of [StatusCode](#StatusCode)s.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#UKNationalAnnex2021SuitabilityScheme`
-- **Comment:** Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed ([revisionCode](#revisionCode)).
+- **Comment:** Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed ([revisionCode](#revisionCode)). Five codes are linked with skos:closeMatch to the review state of the [ReviewStateScheme](#ReviewStateScheme) whose meaning is close: S2 to [ForInformationStatus](#ForInformationStatus), S3 to [ForCommentStatus](#ForCommentStatus) and [ForReviewStatus](#ForReviewStatus), S4 and S5 to [ForApprovalStatus](#ForApprovalStatus), and A to [ApprovedStatus](#ApprovedStatus); S0, S1 and B are linked to none. The pairs are ADIRO's judgement, not stated by the National Annex. They are close matches, not exact ones: skos:exactMatch is transitive, so S3 matched exactly to two review states would make those two equal. A query that asks for a review state follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Scope note:** Cites the codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition, as reproduced in the UK BIM Framework guidance (Guidance Part 2, 6th edition; Guidance Part C, 1st edition); the meanings are paraphrased in ADIRO's own words.
 
 #### UK National Annex 2021 A {#NA2021A}
@@ -1455,6 +1455,7 @@ Published code A of the UK National Annex, 2021 edition: the information has bee
 - **Type:** [StatusCode](#StatusCode)
 - **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
 - **Preferred labels:** "Authorised and accepted" (en)
+- **closeMatch:** [Approved Status](#ApprovedStatus)
 - **notation:** "A"
 
 #### UK National Annex 2021 B {#NA2021B}
@@ -1496,6 +1497,7 @@ Suitability code S2 of the UK National Annex, 2021 edition: shared for informati
 - **Type:** [StatusCode](#StatusCode)
 - **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
 - **Preferred labels:** "Suitable for information" (en)
+- **closeMatch:** [For Information Status](#ForInformationStatus)
 - **notation:** "S2"
 
 #### UK National Annex 2021 S3 {#NA2021S3}
@@ -1506,6 +1508,9 @@ Suitability code S3 of the UK National Annex, 2021 edition: shared for review an
 - **Type:** [StatusCode](#StatusCode)
 - **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
 - **Preferred labels:** "Suitable for review and comment" (en)
+- **closeMatch:**
+    - [For Comment Status](#ForCommentStatus)
+    - [For Review Status](#ForReviewStatus)
 - **notation:** "S3"
 
 #### UK National Annex 2021 S4 {#NA2021S4}
@@ -1516,6 +1521,7 @@ Suitability code S4 of the UK National Annex, 2021 edition: shared for review an
 - **Type:** [StatusCode](#StatusCode)
 - **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
 - **Preferred labels:** "Suitable for review and authorisation" (en)
+- **closeMatch:** [For Approval Status](#ForApprovalStatus)
 - **notation:** "S4"
 
 #### UK National Annex 2021 S5 {#NA2021S5}
@@ -1526,6 +1532,7 @@ Suitability code S5 of the UK National Annex, 2021 edition: shared for review an
 - **Type:** [StatusCode](#StatusCode)
 - **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
 - **Preferred labels:** "Suitable for review and acceptance" (en)
+- **closeMatch:** [For Approval Status](#ForApprovalStatus)
 - **notation:** "S5"
 
 ### Other concepts
