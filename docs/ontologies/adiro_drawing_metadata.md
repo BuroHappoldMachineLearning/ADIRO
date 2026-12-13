@@ -891,7 +891,7 @@ The descriptive title of a layout, as printed in its caption.
 The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an [adprov:AssertionKind](adiro_provenance.md#AssertionKind).
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#TitleblockFieldScheme`
-- **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and the region it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), usually a [Titleblock](#Titleblock)). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is the class of the subject the value is about, such as Titleblock for [assertsClient](#assertsClient) or [Project](#Project) for [projectNumber](#projectNumber). The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Scale@A1' (the scale and the sheet size), 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).
+- **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and the region it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), usually a [Titleblock](#Titleblock)). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is the class of the subject the value is about, such as Titleblock for [assertsClient](#assertsClient) or [Project](#Project) for [projectNumber](#projectNumber). The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).
 - **Scope note:** Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI.
 - **Note:** Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so each name is written once, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision or a status), is kept as a name of at most one. The sentinel [UnidentifiedField](#UnidentifiedField) is not a member, so it is never looked for.
 
@@ -1065,7 +1065,7 @@ The revision identifier of the drawing (or its current revision).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Revision Code" (en), "Revisionsstand" (de)
-- **Alternative labels:** "Rev" (en), "Rev." (en), "Revision" (en), "Revision No." (en), "Index" (de)
+- **Alternative labels:** "Issue" (en), "Rev" (en), "Rev." (en), "Revision" (en), "Revision No." (en), "Index" (de)
 - **Examples:** "00", "A", "P01"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [revisionCode](#revisionCode)
@@ -1075,10 +1075,11 @@ The revision identifier of the drawing (or its current revision).
 The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale') or 'as shown'.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ScaleField`
+- **Comment:** A caption such as 'Scale @ A1' names this field: a drawing prints one scale, and the paper size in the caption says the scale holds when the drawing is printed on that size. A drawing printed smaller, such as an A1 drawing on A3, keeps the caption of its full size (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Scale" (en), "Maßstab" (de)
-- **Alternative labels:** "NTS" (en), "Scales" (en), "as shown" (en), "scale" (en), "Maszstab" (de)
+- **Alternative labels:** "NTS" (en), "Scale (A0 Size)" (en), "Scale @ A0" (en), "Scale @ A1" (en), "Scale @ A3" (en), "Scale A0 (841x1189)" (en), "Scales" (en), "Scales @ A1" (en), "as shown" (en), "scale" (en), "Maszstab" (de)
 - **Examples:** "1:100", "1:50", "NTS"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [drawingScale](#drawingScale)
@@ -1105,7 +1106,7 @@ The issue status / suitability of the drawing.
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Status" (en)
-- **Alternative labels:** "Document Status" (en), "Drawing Approval Status" (en), "Drawing Status" (en), "Issue" (en), "Issue Status" (en), "Status of Drawing" (en), "Suitability" (en), "Suitability Description" (en), "status code" (en), "Status" (de)
+- **Alternative labels:** "Document Status" (en), "Drawing Approval Status" (en), "Drawing Status" (en), "Issue Status" (en), "Status of Drawing" (en), "Suitability" (en), "Suitability Description" (en), "status code" (en), "Status" (de)
 - **Examples:** "AFC", "IFC", "IFR"
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [statusLabel](#statusLabel)

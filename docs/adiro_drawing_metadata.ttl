@@ -660,7 +660,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 :TitleblockFieldScheme rdf:type skos:ConceptScheme ;
     rdfs:label "Titleblock Field Scheme" ;
     skos:definition "The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an adprov:AssertionKind."@en ;
-    rdfs:comment "An extracted value is an Assertion that names its kind (adprov:hasAssertionKind) and the region it was read from (adprov:hasSource, usually a Titleblock). Once accepted, the value is promoted to the property its kind maps to (adprov:mapsToProperty), whose domain is the class of the subject the value is about, such as Titleblock for assertsClient or Project for projectNumber. The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Scale@A1' (the scale and the sheet size), 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
+    rdfs:comment "An extracted value is an Assertion that names its kind (adprov:hasAssertionKind) and the region it was read from (adprov:hasSource, usually a Titleblock). Once accepted, the value is promoted to the property its kind maps to (adprov:mapsToProperty), whose domain is the class of the subject the value is about, such as Titleblock for assertsClient or Project for projectNumber. The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:scopeNote "Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI." ;
     skos:note "Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so each name is written once, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision or a status), is kept as a name of at most one. The sentinel UnidentifiedField is not a member, so it is never looked for." .
 
@@ -714,7 +714,8 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Scale Field" ;
     skos:definition "The drawing scale - a ratio such as 1:50, or a note such as NTS ('not to scale') or 'as shown'."@en ;
     skos:prefLabel "Scale"@en , "Maßstab"@de ;
-    skos:altLabel "scale"@en , "NTS"@en , "as shown"@en , "Scales"@en , "Maszstab"@de ;
+    skos:altLabel "scale"@en , "NTS"@en , "as shown"@en , "Scales"@en , "Scale @ A0"@en , "Scale @ A1"@en , "Scale @ A3"@en , "Scales @ A1"@en , "Scale (A0 Size)"@en , "Scale A0 (841x1189)"@en , "Maszstab"@de ;
+    rdfs:comment "A caption such as 'Scale @ A1' names this field: a drawing prints one scale, and the paper size in the caption says the scale holds when the drawing is printed on that size. A drawing printed smaller, such as an A1 drawing on A3, keeps the caption of its full size (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:example "1:50" , "1:100" , "NTS" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -752,7 +753,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The revision identifier of the drawing (or its current revision)."@en ;
     rdfs:comment "For example, 'A', 'P01' or '00'." ;
     skos:prefLabel "Revision Code"@en , "Revisionsstand"@de ;
-    skos:altLabel "Rev."@en , "Revision"@en , "Rev"@en , "Revision No."@en , "Index"@de ;
+    skos:altLabel "Rev."@en , "Revision"@en , "Rev"@en , "Revision No."@en , "Issue"@en , "Index"@de ;
     skos:example "A" , "P01" , "00" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
@@ -820,7 +821,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The issue status / suitability of the drawing."@en ;
     rdfs:comment "For example, IFC (Issued for Construction), IFR (Issued for Review) or AFC (Approved for Construction)." ;
     skos:prefLabel "Status"@en ;
-    skos:altLabel "Suitability"@en , "Issue"@en , "status code"@en , "Status of Drawing"@en , "Drawing Status"@en , "Document Status"@en , "Issue Status"@en , "Drawing Approval Status"@en , "Suitability Description"@en , "Status"@de ;
+    skos:altLabel "Suitability"@en , "status code"@en , "Status of Drawing"@en , "Drawing Status"@en , "Document Status"@en , "Issue Status"@en , "Drawing Approval Status"@en , "Suitability Description"@en , "Status"@de ;
     skos:example "IFC" , "IFR" , "AFC" ;
     skos:inScheme :TitleblockFieldScheme ;
     adprov:expectedRange xsd:string ;
