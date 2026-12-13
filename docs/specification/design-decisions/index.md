@@ -3,7 +3,7 @@
 The decisions on this page apply to the whole ADIRO suite. A decision that belongs to one use case sits with that
 use case, under its **Design notes**:
 
-- [UC-01 design notes](../use-cases/UC-01/design-notes/titleblock-vocabulary-review.md): the title-block vocabulary and its field survey.
+- [UC-01 design notes](../use-cases/UC-01/design-notes/titleblock-vocabulary-review.md): the title-block vocabulary and its field surveys ([2026-09](../use-cases/UC-01/design-notes/titleblock-field-survey-2026-09.md), [2026-12](../use-cases/UC-01/design-notes/titleblock-field-survey-2026-12.md)).
 - [UC-03 design notes](../use-cases/UC-03/design-notes/uc03-three-layer-model.md): the semantic, geometry and provenance layers, the reference expressions and the provenance profile.
 
 ## Suite-wide decisions
