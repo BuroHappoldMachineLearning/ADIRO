@@ -1,0 +1,3 @@
+Changes from v{previous}, made to clarify open issue UC03-4 ([#446](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/446)). MINOR: a clarification of an open issue.
+
+- **UC03-4** (§8): the open issue named "Match Lines" as not covered. The text printed along a match line (a grid location or a layout number, a slash and a drawing number) is an inline reference, or a standalone one when it names a drawing only, and is covered, as the comment of `adsym:InlineLayoutDrawingReference` already says. What stays open is a graphical match-line marker, with the schedule references and the key-plan references. [#37](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/37) keeps tracking it.
