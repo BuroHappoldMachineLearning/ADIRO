@@ -145,7 +145,7 @@ A specific revision of a [DrawingSheet](#DrawingSheet).
 A flat, frontal orthographic view of a building facade or interior face, showing surface appearance, window positions, and heights without revealing internal construction.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Elevation`
-- **Comment:** Corresponds to the elevation of ISO 10209:2022 §3.2.15 (elevation), a view on a vertical projection plane. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.
+- **Comment:** The nearest ISO term is ISO 10209:2022 §3.2.15 (elevation), which is set by the plane a view is projected onto; ADIRO's Elevation is narrower, one layout that shows a building facade or an interior face. Close to the elevation of A/E/C Graphics Standard 2.2:2023 §4.2.4.2 (elevation indicator symbol), which points to an elevation shown on an elevations sheet.
 - **Sub class of:** [Layout content type](#LayoutContentType)
 - **isComputerVisionLabel:** true
 
