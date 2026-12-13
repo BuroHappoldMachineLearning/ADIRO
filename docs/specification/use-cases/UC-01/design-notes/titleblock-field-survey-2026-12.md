@@ -148,7 +148,7 @@ Breadth is the number of projects, of 39, that print the field; the share is tha
 | **Stage** | **none** (on 2026-12-12) | 0/4 → 17 | 52% | **clears; no field kind** ([4.1](#41-stage-status-and-purpose-of-issue)) |
 | CAD file or model reference | none | 0/4 → 16 | 45% | clears; no competency question reads it |
 | Zone, level or location | none | 1/4 → 17 | 39% | at the line |
-| Paper size as a field of its own | `SheetSizeField` | 0/4 → 12 (but 20 of 38 projects print the paper size with the scale) | 30% | below as a field; common with the scale |
+| Paper size as a field of its own | `SheetSizeField` | 0/4 → 12 (and 20 of 38 projects print, with the scale, the paper size it holds at) | 30% | below as a field; with the scale, part of the scale |
 | Cross-reference number | `CrossReferenceNumberField` | 3/4 → 11 | 21% | below |
 | Package | `DrawingPackageField` | 1/4 → 9 | 19% | below |
 | Designed by | none | 0/4 → 8 | 19% | below |
@@ -243,7 +243,9 @@ submittal sequence), read on [#263](https://github.com/BuroHappoldMachineLearnin
 - **(a) Stage is printed, and in the UK apart from purpose.** 17 of 30 UK drawings show a stage: 10 in a field of its
   own ("Stage", "Project Stage", "Design Stage", "RIBA Stage", "drawing stage", twice "Project Status"), one in a
   field it shares with the purpose (row 6), two inside another code (the drawing number, an A code), three in the
-  revision text and one as a key in the notes. 7 of 30 print a stage and a separate purpose that is not a status
+  revision text and one as a key in the notes. Rows 1 and 24 also print an An code (A3, A4) but are not counted in
+  the table as posted on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263); read as carrying a
+  stage, as row 14's is, they make 19 of 30. 7 of 30 print a stage and a separate purpose that is not a status
   (rows 7, 21, 23, 25, 26, 27, 30); row 25 prints RIBA Stage 4 and "Tender".
 - **(b) Suitability plays a third role, "permitted use".** S1 to S3 are review states, S4 and S5 approval states, and
   an An code joins "authorised and accepted" with a stage number; the older D codes and an A code "for construction"
@@ -321,10 +323,14 @@ texts). Compared with the names of the field kinds (`skos:prefLabel` and `skos:a
 | Record no field kind (stage, architect and other roles, file and model references, copyright, seals, zone and level) | 214 |
 
 - **Missing English names**, for example: "Drg Title", "Job No.", "Status of Drawing", "App'd".
-- **Missing German names**, for example: "PLAN-NR" (drawing number), "MASSSTAB" (scale), "PLANINHALT" (drawing
-  title), "GEZ" (drawn by). The first edition had no German project, so this gap was invisible
+- **Missing German names**, for example: "GEZ" (drawn by), "PLAN-NR" (drawing number), "PLANINHALT" (drawing
+  title). The first edition had no German project, so this gap was invisible
   to it.
-- **A caption can name two kinds at once:** "Scale@A1", "Drawn/Designed By.", "Drawing No & Revision".
+- **Captions in capitals spell ß as SS:** "MASSSTAB" is `Maßstab`, already a name of `ScaleField`. Matching a caption
+  to a name therefore needs Unicode case folding, not only lower case.
+- **A caption can name two kinds at once:** "Drawn/Designed By.", "Drawing No & Revision".
+- **"Scale@A1" and its family name the scale only:** a drawing prints one scale, and the paper size in the caption is
+  the size the scale holds at, not a second field. A reduced print keeps the caption of its full size.
 - **A name of one kind is printed for another:** 22 captions are a name of a kind other than the one they hold. Nine
   are column headings of the revision table ("Rev", "Date", "Datum", "Index", "Drawn", "Checked"); others caption
   the segments of a drawing number ("Project", "Originator", "Volume"), or another field ("Project" over a project
@@ -338,8 +344,9 @@ Adding the missing names is [#438](https://github.com/BuroHappoldMachineLearning
 
 *For UC-01's [scale rules](../UC-01-Titleblock-Based%20Drawing%20Search.md#where-a-scale-is-printed-and-which-property-records-it).*
 
-- **The paper size is printed with the scale in 20 of 38 projects**, either in the caption ("Scale@A1") or in the
-  value ("1:100 @ A1").
+- **20 of 38 projects print, with the scale, the paper size it holds at**, either in the caption ("Scale@A1") or in
+  the value ("1:100 @ A1"). It is part of the scale, not a second field: a reduced print keeps the size of the full
+  print.
 - **Forms of the value:** a ratio ("1:50", the German "1:1.000" with a thousands separator), "As indicated",
   "As shown", "NTS", the German "OHNE" (none), imperial scales, and an empty field on a schedule.
 - **Layouts print their own scale in 27 projects**, so a drawing's scale and its layouts' scales are both common.
