@@ -4,3 +4,4 @@
 - Use-case history: `unreleased/446-uc03-4-match-line-text.md` (MINOR). No ontology term changes.
 - Verified: `use_case_versions.py check --base origin/main`, `tests/test_docs_navigation.py`.
 - Next: a comment on #37 with the narrowed scope.
+- Review of #447: "Schedule references" had the same text-versus-graphic gap. A drawing number printed in a schedule is a `StandaloneDrawingReference` (its example image of a door schedule; the semantic-references design note), so the row and the entry now say it is covered, name both classes, and leave open only a graphical tag that points to a schedule row.
