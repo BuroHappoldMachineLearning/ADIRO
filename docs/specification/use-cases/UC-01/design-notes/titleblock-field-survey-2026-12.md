@@ -167,10 +167,10 @@ support is [Discussion #433](https://github.com/BuroHappoldMachineLearning/ADIRO
 ### 4.1 Stage, status and purpose of issue
 
 *For [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), whose options are compared there. The
-decision is pending on #263; this section records the evidence.*
+decision is pending there; this section records the evidence.*
 
 The question is whether a drawing's issue carries one value (stage and purpose being one ordered sequence, with review
-states apart: option E on #263) or more, and whether the caption tells which kind a value is.
+states apart: option E on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)) or more, and whether the caption tells which kind a value is.
 
 #### What the UK conventions prescribe
 
@@ -235,13 +235,15 @@ were checked against an image of the title block, the others rely on the order o
 list of issues such as SD, DD, CD, bid set, addendum, "issued for permit", "90% submittal"); "not for construction",
 "preliminary" and "progress print" appear as banners or stamps; no review-type value appears in a title block. This
 agrees with the A/E/C Graphics Standard Release 2.2 (§2.1.12: one status field, whose examples are positions in the
-submittal sequence), read on #263.
+submittal sequence), read on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 
 #### What the desk research shows
 
-- **(a) Stage is printed, and in the UK apart from purpose.** 14 of 30 UK drawings carry a stage, 10 in a field of its
-  own ("Stage", "Project Stage", "Design Stage", "RIBA Stage", twice "Project Status"). 7 of 30 print a stage and a
-  separate purpose that is not a status (rows 7, 21, 23, 25, 26, 27, 30); row 25 prints RIBA Stage 4 and "Tender".
+- **(a) Stage is printed, and in the UK apart from purpose.** 17 of 30 UK drawings show a stage: 10 in a field of its
+  own ("Stage", "Project Stage", "Design Stage", "RIBA Stage", "drawing stage", twice "Project Status"), one in a
+  field it shares with the purpose (row 6), two inside another code (the drawing number, an A code), three in the
+  revision text and one as a key in the notes. 7 of 30 print a stage and a separate purpose that is not a status
+  (rows 7, 21, 23, 25, 26, 27, 30); row 25 prints RIBA Stage 4 and "Tender".
 - **(b) Suitability plays a third role, "permitted use".** S1 to S3 are review states, S4 and S5 approval states, and
   an An code joins "authorised and accepted" with a stage number; the older D codes and an A code "for construction"
   were purposes.
@@ -300,7 +302,7 @@ drawings ([5](#5-limits)).
 - **The title-block date is not always the current issue's:** in some projects it is the date of the first issue,
   while the revision table holds the later ones.
 
-Month-and-year dates are not rare, which confirms the choice of #436: `issueDate` is an `xsd:date` or an
+Month-and-year dates are not rare, which confirms the choice of [#436](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/436): `issueDate` is an `xsd:date` or an
 `xsd:gYearMonth`. The formats above are a test set for the extraction of `IssueDateField` and for CQ 3.2.
 
 ### 4.3 The names of the field kinds
@@ -317,9 +319,9 @@ colons):
 | Record a field kind, but are not among its names | 169 |
 | Record no field kind (stage, architect and other roles, file and model references, copyright, seals, zone and level) | 213 |
 
-- **Missing English names**, for example: "Drg Title", "Job No.", "Status of Drawing", "App'd", "Issue Date".
+- **Missing English names**, for example: "Drg Title", "Job No.", "Status of Drawing", "App'd".
 - **Missing German names**, for example: "PLAN-NR" (drawing number), "MASSSTAB" (scale), "PLANINHALT" (drawing
-  title), "GEZ" (drawn by), "Bauherr" (client). The first edition had no German project, so this gap was invisible
+  title), "GEZ" (drawn by). The first edition had no German project, so this gap was invisible
   to it.
 - **A caption can name two kinds at once:** "Scale@A1", "Drawn/Designed By.", "Drawing No & Revision".
 - **A name of one kind is printed for another:** 22 captions are a name of a kind other than the one they hold. Nine
@@ -421,7 +423,7 @@ directions.
 - **Paper size** on a line outside the border; CAD file paths and plot stamps along the border.
 
 For several field kinds, the title block is not the only region that states the value: this is the evidence an
-expected-source annotation, proposed on #256, would encode.
+expected-source annotation, proposed on [#256](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/256), would encode.
 
 ### 4.11 View captions and names
 
@@ -464,7 +466,7 @@ the first edition parked (its §3.1).*
   `assertsOriginator` record it.
 
 Whether a use case needs the architect or the contractor, and in what shape (one property per role, or one property
-with the role as a value), is open on Discussion #439.
+with the role as a value), is open on [Discussion #439](https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/439).
 
 ---
 
@@ -474,7 +476,8 @@ with the role as a value), is open on Discussion #439.
   7 pages.
 - **Shared templates** (see the caution in [2.1](#21-the-sample)): frequencies measure templates as much as
   drawings; the German group is one campus with about three independent templates.
-- **Scans skipped:** 24 files, and four projects with no readable title block (project A, one US public set and three contractors).
+- **Scans skipped:** 24 files; four projects that gave no title block and are not counted (one US public set, three
+  contractor projects); and project A, scans only, counted from its 2026-09 data and not re-read.
 - **Mostly the first page of a file**, so later issues of a drawing were rarely seen.
 - **Text-layer reading:** fields were read from the text layer, with image checks on some title blocks; layout
   captions mainly from text.
