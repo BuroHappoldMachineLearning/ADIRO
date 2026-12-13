@@ -41,6 +41,18 @@
       "x": -4444,
       "y": 149
     },
+    "Stage": {
+      "x": -4794,
+      "y": 149
+    },
+    "__dataprop__Stage__stageRank": {
+      "x": -4794,
+      "y": 226
+    },
+    "PurposeOfIssue": {
+      "x": -4134,
+      "y": 149
+    },
     "Titleblock": {
       "x": -3459,
       "y": 788
@@ -234,6 +246,18 @@
       "lineType": "solid"
     },
     "https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode": {
+      "show": true,
+      "showLabel": true,
+      "color": "#d9b526",
+      "lineType": "solid"
+    },
+    "https://w3id.org/adiro/adiro_drawing_metadata#hasStage": {
+      "show": true,
+      "showLabel": true,
+      "color": "#d9b526",
+      "lineType": "solid"
+    },
+    "https://w3id.org/adiro/adiro_drawing_metadata#hasPurposeOfIssue": {
       "show": true,
       "showLabel": true,
       "color": "#d9b526",

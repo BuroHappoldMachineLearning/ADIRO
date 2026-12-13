@@ -292,6 +292,15 @@ A project under which [DrawingSheet](#DrawingSheet)s are grouped.
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Project`
 - **isComputerVisionLabel:** false
 
+### Purpose Of Issue {#PurposeOfIssue}
+
+What an issue of a drawing is for, such as planning, tender or construction, as a code from a code list.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PurposeOfIssue`
+- **Comment:** Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or [Stage](#Stage) 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the [PurposeOfIssueScheme](#PurposeOfIssueScheme), since no standard code list of purposes exists; a project with purposes of its own records them as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Sub class of:** `skos:Concept`
+- **isComputerVisionLabel:** false
+
 ### Reference expression {#ReferenceExpression}
 
 Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
@@ -327,6 +336,15 @@ A layout content type: a view of a building or assembly cut by a plane, showing 
 
 ![Section — example](https://w3id.org/adiro/adiro_drawing_metadata/exampleImage/Section_01.png)
 
+### Stage {#Stage}
+
+A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Stage`
+- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, a national fee scale's work phases) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Sub class of:** `skos:Concept`
+- **isComputerVisionLabel:** false
+
 ### Standalone sheet reference {#StandaloneSheetReference}
 
 Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#StandaloneDrawingReference) of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
@@ -339,10 +357,11 @@ Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#Standalo
 
 ### StatusCode {#StatusCode}
 
-A controlled-vocabulary status assigned to a [DrawingRevision](#DrawingRevision).
+The status or suitability of an issue of a drawing: how far the issue may be relied on, or what review it awaits, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatusCode`
-- **Comment:** For example IFC (Issued for Construction), IFR (Issued for Review), AFC (Approved for Construction).
+- **Comment:** For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the [ReviewStateScheme](#ReviewStateScheme). It is neither the stage of the project ([Stage](#Stage)) nor what the issue is for ([PurposeOfIssue](#PurposeOfIssue)): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the [UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme) and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
 ### Table {#Table}
@@ -525,6 +544,16 @@ Subject is characterised by a property, or quality.
 - **Domain:** `owl:Thing`
 - **Range:** `owl:Thing`
 
+### hasPurposeOfIssue {#hasPurposeOfIssue}
+
+What a [DrawingRevision](#DrawingRevision) was issued for: a [PurposeOfIssue](#PurposeOfIssue), such as planning, tender or construction.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#hasPurposeOfIssue`
+- **Comment:** One of the three values a revision is issued with, beside its stage ([hasStage](#hasStage)) and its status ([hasStatusCode](#hasStatusCode)). A purpose says what the issue is for, a status how far it may be relied on or what review it awaits; a construction issue is a purpose. Recorded on the revision, since it changes from one issue to the next (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Sub property of:** [hasProperty](#hasProperty)
+- **Domain:** [DrawingRevision](#DrawingRevision)
+- **Range:** [Purpose Of Issue](#PurposeOfIssue)
+
 ### hasRevision {#hasRevision}
 
 A [DrawingSheet](#DrawingSheet) compositionally contains its [DrawingRevision](#DrawingRevision)s.
@@ -535,11 +564,22 @@ A [DrawingSheet](#DrawingSheet) compositionally contains its [DrawingRevision](#
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** [DrawingRevision](#DrawingRevision)
 
+### hasStage {#hasStage}
+
+The work stage of the project at which a [DrawingRevision](#DrawingRevision) was issued: a [Stage](#Stage) from a plan of work, such as RIBA Plan of Work 2020 Stage 4.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#hasStage`
+- **Comment:** One of the three values a revision is issued with, beside its purpose of issue ([hasPurposeOfIssue](#hasPurposeOfIssue)) and its status ([hasStatusCode](#hasStatusCode)). A stage is not a purpose: the same purpose, such as a tender, can be issued at more than one stage. Recorded on the revision, not on the drawing, because it changes from one issue to the next; a drawing's current stage is that of its latest revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Sub property of:** [hasProperty](#hasProperty)
+- **Domain:** [DrawingRevision](#DrawingRevision)
+- **Range:** [Stage](#Stage)
+
 ### hasStatusCode {#hasStatusCode}
 
-The controlled-vocabulary [StatusCode](#StatusCode) assigned to a [DrawingRevision](#DrawingRevision).
+The status or suitability a [DrawingRevision](#DrawingRevision) was issued with: a [StatusCode](#StatusCode) from a code list, such as a suitability code of the UK National Annex or a review state.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode`
+- **Comment:** One of the three values a revision is issued with, beside its stage ([hasStage](#hasStage)) and its purpose of issue ([hasPurposeOfIssue](#hasPurposeOfIssue)); a title block may print any of them, in one field or in several, and the code list a printed value is found in decides which of the three it is (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). Its domain and range are unchanged.
 - **Sub property of:** [hasProperty](#hasProperty)
 - **Domain:** [DrawingRevision](#DrawingRevision)
 - **Range:** [StatusCode](#StatusCode)
@@ -759,12 +799,21 @@ Sheet size designation.
 - **Domain:** [Drawing Sheet](#DrawingSheet)
 - **Range:** `xsd:string`
 
+### stageRank {#stageRank}
+
+The position of a [Stage](#Stage) in the order of its plan of work, a whole number that is larger for a later stage.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#stageRank`
+- **Comment:** Ranks compare only within one code list (skos:inScheme): [Stage](#Stage) 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known.
+- **Domain:** [Stage](#Stage)
+- **Range:** `xsd:integer`
+
 ### statusLabel {#statusLabel}
 
-Display label for the status code.
+The text a [StatusCode](#StatusCode) is printed as on a drawing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#statusLabel`
-- **Comment:** For example, 'IFC', 'IFR' or 'AFC'.
+- **Comment:** For example, 'S2', 'IFC' or 'For Comment'. It belongs to the code, not to one drawing: a revision records its status as the [StatusCode](#StatusCode) ([hasStatusCode](#hasStatusCode)), and the code carries the text it is printed as. The status codes ADIRO defines carry their code as skos:notation and their meaning as skos:prefLabel; statusLabel records the printed text of a code of a project's own code list.
 - **Domain:** [StatusCode](#StatusCode)
 - **Range:** `xsd:string`
 
@@ -886,6 +935,256 @@ The descriptive title of a layout, as printed in its caption.
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [layoutTitle](#layoutTitle)
 
+### Purpose Of Issue Scheme {#PurposeOfIssueScheme}
+
+ADIRO's code list of what an issue of a drawing is for: planning, building control or a permit, a statutory submission, tender, construction, manufacture, or the record of what was built.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PurposeOfIssueScheme`
+- **Comment:** No standard code list of purposes of issue exists, so ADIRO defines this one from the purposes title blocks print (the survey of https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437). The purposes are not ordered: a tender can be issued before or after a planning application. Each purpose carries the phrases it is printed as (skos:altLabel), such as 'Issued for Construction' or 'IFC'.
+
+#### Building Control Issue {#BuildingControlIssue}
+
+An issue of a drawing for building control approval, or for a building permit.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#BuildingControlIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Building Control" (en)
+- **Alternative labels:** "Building Regulations" (en), "For Building Control" (en), "Issued for Permit" (en), "Permit" (en)
+
+#### Construction Issue {#ConstructionIssue}
+
+An issue of a drawing for the work to be built from it.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ConstructionIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Construction" (en)
+- **Alternative labels:** "For Construction" (en), "IFC" (en), "Issued for Construction" (en)
+
+#### Manufacture Issue {#ManufactureIssue}
+
+An issue of a drawing for components to be manufactured or fabricated from it.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ManufactureIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Manufacture" (en)
+- **Alternative labels:** "Fabrication" (en), "For Fabrication" (en), "For Manufacture" (en)
+
+#### Planning Issue {#PlanningIssue}
+
+An issue of a drawing for an application for planning permission.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PlanningIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Planning" (en)
+- **Alternative labels:** "For Planning" (en), "Planning Application" (en), "Planning Submission" (en)
+
+#### Record Issue {#RecordIssue}
+
+An issue of a drawing that records the work as it was built.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RecordIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Record" (en)
+- **Alternative labels:** "As Built" (en), "As Constructed" (en), "Record Drawing" (en)
+
+#### Statutory Submission Issue {#StatutorySubmissionIssue}
+
+An issue of a drawing for a statutory application or approval other than planning permission and building control.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatutorySubmissionIssue`
+- **Comment:** For example, an application for a consent of a highway or a utility authority.
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Statutory Submission" (en)
+- **Alternative labels:** "Statutory Application" (en), "Statutory Approval" (en)
+
+#### Tender Issue {#TenderIssue}
+
+An issue of a drawing for tender, or for bid, to price the work.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#TenderIssue`
+- **Type:** [Purpose Of Issue](#PurposeOfIssue)
+- **In scheme:** [Purpose Of Issue Scheme](#PurposeOfIssueScheme)
+- **Preferred labels:** "Tender" (en)
+- **Alternative labels:** "Bid" (en), "Bid Set" (en), "For Tender" (en), "IFT" (en), "Issued for Tender" (en)
+
+### Review State Scheme {#ReviewStateScheme}
+
+ADIRO's code list of the review states a drawing is issued with: preliminary, for information, for comment, for review, for approval, approved.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ReviewStateScheme`
+- **Comment:** Review states recur at every stage and with every purpose, so they are statuses ([StatusCode](#StatusCode)), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead ([UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme)).
+
+#### Approved Status {#ApprovedStatus}
+
+A review state: the issue has been approved.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ApprovedStatus`
+- **Comment:** 'Approved for Construction' gives two values: this status, and the purpose of issue [ConstructionIssue](#ConstructionIssue).
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "Approved" (en)
+
+#### For Approval Status {#ForApprovalStatus}
+
+A review state: the issue is submitted to be approved.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ForApprovalStatus`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "For Approval" (en)
+- **Alternative labels:** "IFA" (en), "Issued for Approval" (en)
+
+#### For Comment Status {#ForCommentStatus}
+
+A review state: the issue is shared for the recipients to comment on.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ForCommentStatus`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "For Comment" (en)
+- **Alternative labels:** "Issued for Comment" (en)
+
+#### For Information Status {#ForInformationStatus}
+
+A review state: the issue is shared for information, and no response is expected.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ForInformationStatus`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "For Information" (en)
+- **Alternative labels:** "IFI" (en), "Issued for Information" (en)
+
+#### For Review Status {#ForReviewStatus}
+
+A review state: the issue is shared to be reviewed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ForReviewStatus`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "For Review" (en)
+- **Alternative labels:** "IFR" (en), "Issued for Review" (en)
+
+#### Preliminary Status {#PreliminaryStatus}
+
+A review state: the issue is a draft, not to be relied on.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PreliminaryStatus`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [Review State Scheme](#ReviewStateScheme)
+- **Preferred labels:** "Preliminary" (en)
+- **Alternative labels:** "Draft" (en)
+
+### RIBA Plan of Work 2020 Stage Scheme {#RIBAPlanOfWork2020StageScheme}
+
+The eight work stages of the RIBA Plan of Work 2020, numbered 0 to 7, as a code list of [Stage](#Stage)s.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBAPlanOfWork2020StageScheme`
+- **Comment:** Each stage carries its number as skos:notation and its rank as [stageRank](#stageRank), equal to its number, so 'issued at [Stage](#Stage) 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme.
+- **Scope note:** Cites the stage numbers and names of the RIBA Plan of Work 2020 (Overview); the definitions are ADIRO's own words.
+
+#### RIBA 2020 Stage 0 {#RIBA2020Stage0}
+
+Stage 0 of the RIBA Plan of Work 2020, in which the client's need and the case for the project are set out.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage0`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Strategic Definition" (en)
+- **Alternative labels:** "RIBA Stage 0" (en), "Stage 0" (en)
+- **notation:** "0"
+- **stageRank:** "0"
+
+#### RIBA 2020 Stage 1 {#RIBA2020Stage1}
+
+Stage 1 of the RIBA Plan of Work 2020, in which the brief of the project is prepared.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage1`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Preparation and Briefing" (en)
+- **Alternative labels:** "RIBA Stage 1" (en), "Stage 1" (en)
+- **notation:** "1"
+- **stageRank:** "1"
+
+#### RIBA 2020 Stage 2 {#RIBA2020Stage2}
+
+Stage 2 of the RIBA Plan of Work 2020, in which the design concept is developed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage2`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Concept Design" (en)
+- **Alternative labels:** "RIBA Stage 2" (en), "Stage 2" (en)
+- **notation:** "2"
+- **stageRank:** "2"
+
+#### RIBA 2020 Stage 3 {#RIBA2020Stage3}
+
+Stage 3 of the RIBA Plan of Work 2020, in which the design of the disciplines is coordinated in space.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage3`
+- **Comment:** A planning application is often made at the end of this stage.
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Spatial Coordination" (en)
+- **Alternative labels:** "RIBA Stage 3" (en), "Stage 3" (en)
+- **notation:** "3"
+- **stageRank:** "3"
+
+#### RIBA 2020 Stage 4 {#RIBA2020Stage4}
+
+Stage 4 of the RIBA Plan of Work 2020, in which the information needed to manufacture and construct the project is completed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage4`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Technical Design" (en)
+- **Alternative labels:** "RIBA Stage 4" (en), "Stage 4" (en)
+- **notation:** "4"
+- **stageRank:** "4"
+
+#### RIBA 2020 Stage 5 {#RIBA2020Stage5}
+
+Stage 5 of the RIBA Plan of Work 2020, in which the building is manufactured and constructed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage5`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Manufacturing and Construction" (en)
+- **Alternative labels:** "RIBA Stage 5" (en), "Stage 5" (en)
+- **notation:** "5"
+- **stageRank:** "5"
+
+#### RIBA 2020 Stage 6 {#RIBA2020Stage6}
+
+Stage 6 of the RIBA Plan of Work 2020, in which the building is handed over and the contract concluded.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage6`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Handover" (en)
+- **Alternative labels:** "RIBA Stage 6" (en), "Stage 6" (en)
+- **notation:** "6"
+- **stageRank:** "6"
+
+#### RIBA 2020 Stage 7 {#RIBA2020Stage7}
+
+Stage 7 of the RIBA Plan of Work 2020, in which the building is in use.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBA2020Stage7`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [RIBA Plan of Work 2020 Stage Scheme](#RIBAPlanOfWork2020StageScheme)
+- **Preferred labels:** "Use" (en)
+- **Alternative labels:** "RIBA Stage 7" (en), "Stage 7" (en)
+- **notation:** "7"
+- **stageRank:** "7"
+
 ### Titleblock Field Scheme {#TitleblockFieldScheme}
 
 The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an [adprov:AssertionKind](adiro_provenance.md#AssertionKind).
@@ -893,6 +1192,7 @@ The kinds of field an extraction looks for in a title block, such as the scale, 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#TitleblockFieldScheme`
 - **Comment:** An extracted value is an [Assertion](adiro_provenance.md#Assertion) that names its kind ([adprov:hasAssertionKind](adiro_provenance.md#hasAssertionKind)) and the region it was read from ([adprov:hasSource](adiro_provenance.md#hasSource), usually a [Titleblock](#Titleblock)). Once accepted, the value is promoted to the property its kind maps to ([adprov:mapsToProperty](adiro_provenance.md#mapsToProperty)), whose domain is the class of the subject the value is about, such as Titleblock for [assertsClient](#assertsClient) or [Project](#Project) for [projectNumber](#projectNumber). The scheme names no class itself: a region and a field kind meet only through assertions.
 - **Scope note:** Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI.
+- **Note:** Status, stage and purpose of issue are matched by value, not by caption. A title block prints any of the three under any of their captions ('Status', 'Suitability', 'Purpose of Issue', 'Status of Drawing'), so for [StatusField](#StatusField), [StageField](#StageField) and [PurposeOfIssueField](#PurposeOfIssueField) the kind of an assertion is the one whose code list holds the value read: a value in a code list of [StatusCode](#StatusCode)s is a StatusField assertion, of [Stage](#Stage)s a StageField assertion, of purposes of issue a PurposeOfIssueField assertion. One printed value can give two assertions, each of its own kind: 'RIBA Stage 3, Planning' gives a stage and a purpose of issue, and a UK National Annex code A3 gives the status A and, through the project's mapping, a stage. A value found in no code list of the project is recorded in a code list of the project's own (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Note:** Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. The sentinel [UnidentifiedField](#UnidentifiedField) is not a member, so it is never looked for.
 
 #### Approved By Field {#ApprovedByField}
@@ -1056,6 +1356,20 @@ The name of the project the drawing belongs to.
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [projectName](#projectName)
 
+#### Purpose Of Issue Field {#PurposeOfIssueField}
+
+What the drawing (or its current revision) is issued for, as a code from a code list of purposes.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PurposeOfIssueField`
+- **Comment:** For example, planning, tender or construction. A value is of this kind when it is found in a code list of purposes of issue ([PurposeOfIssue](#PurposeOfIssue)), whatever its caption: a 'Status' field that prints 'For Tender' gives an assertion of this kind (see the scheme's note). Its value is the PurposeOfIssue ([adprov:hasValueEntity](adiro_provenance.md#hasValueEntity)), promoted to [hasPurposeOfIssue](#hasPurposeOfIssue) on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
+- **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
+- **Preferred labels:** "Purpose of Issue" (en)
+- **Alternative labels:** "Issue Purpose" (en), "Issued For" (en), "Reason for Issue" (en)
+- **Examples:** "For Tender", "Issued for Construction", "Planning"
+- **expectedRange:** [Purpose Of Issue](#PurposeOfIssue)
+- **mapsToProperty:** [hasPurposeOfIssue](#hasPurposeOfIssue)
+
 #### Revision Code Field {#RevisionCodeField}
 
 The revision identifier of the drawing (or its current revision).
@@ -1096,19 +1410,123 @@ The paper/sheet size designation of the drawing.
 - **expectedRange:** `xsd:string`
 - **mapsToProperty:** [sheetSize](#sheetSize)
 
+#### Stage Field {#StageField}
+
+The work stage of the project at which the drawing (or its current revision) is issued, as a code from a plan of work.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StageField`
+- **Comment:** For example, RIBA Stage 4. A value is of this kind when it is found in a code list of [Stage](#Stage)s, whatever its caption: a 'Project Status' field that prints 'Stage 3' gives an assertion of this kind (see the scheme's note). Its value is the Stage ([adprov:hasValueEntity](adiro_provenance.md#hasValueEntity)), promoted to [hasStage](#hasStage) on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
+- **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
+- **Preferred labels:** "Stage" (en), "Leistungsphase" (de)
+- **Alternative labels:** "Design Stage" (en), "Project Stage" (en), "RIBA Stage" (en), "Work Stage" (en), "Bearbeitungsphase" (de), "LPH" (de)
+- **Examples:** "RIBA Stage 4", "Stage 3"
+- **expectedRange:** [Stage](#Stage)
+- **mapsToProperty:** [hasStage](#hasStage)
+
 #### Status Field {#StatusField}
 
-The issue status / suitability of the drawing.
+The status or suitability the drawing (or its current revision) is issued with, as a code from a code list of statuses.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatusField`
-- **Comment:** For example, IFC (Issued for Construction), IFR (Issued for Review) or AFC (Approved for Construction).
+- **Comment:** For example, S2 (suitable for information) or For Comment. A value is of this kind when it is found in a code list of [StatusCode](#StatusCode)s, whatever its caption: a 'Status' field that prints 'Tender' gives a [PurposeOfIssueField](#PurposeOfIssueField) assertion (see the scheme's note). Its value is the StatusCode ([adprov:hasValueEntity](adiro_provenance.md#hasValueEntity)), promoted to [hasStatusCode](#hasStatusCode) on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Type:** [`adprov:AssertionKind`](adiro_provenance.md#AssertionKind)
 - **In scheme:** [Titleblock Field Scheme](#TitleblockFieldScheme)
 - **Preferred labels:** "Status" (en)
 - **Alternative labels:** "Issue" (en), "Suitability" (en), "status code" (en), "Status" (de)
-- **Examples:** "AFC", "IFC", "IFR"
-- **expectedRange:** `xsd:string`
-- **mapsToProperty:** [statusLabel](#statusLabel)
+- **Examples:** "For Comment", "S2", "S3"
+- **expectedRange:** [StatusCode](#StatusCode)
+- **mapsToProperty:** [hasStatusCode](#hasStatusCode)
+
+### UK National Annex 2021 Suitability Scheme {#UKNationalAnnex2021SuitabilityScheme}
+
+The status codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition: the suitability codes S0 to S5 and the published codes A and B, as a code list of [StatusCode](#StatusCode)s.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#UKNationalAnnex2021SuitabilityScheme`
+- **Comment:** Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed ([revisionCode](#revisionCode)).
+- **Scope note:** Cites the codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition, as reproduced in the UK BIM Framework guidance (Guidance Part 2, 6th edition; Guidance Part C, 1st edition); the meanings are paraphrased in ADIRO's own words.
+
+#### UK National Annex 2021 A {#NA2021A}
+
+Published code A of the UK National Annex, 2021 edition: the information has been authorised and accepted, and is published as contractual.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021A`
+- **Comment:** Printed with a number (A1, A2, ...); what the number means is set by the project's information standard, not by the National Annex.
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Authorised and accepted" (en)
+- **notation:** "A"
+
+#### UK National Annex 2021 B {#NA2021B}
+
+Published code B of the UK National Annex, 2021 edition: the information has been authorised and accepted in part, with comments to be resolved.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021B`
+- **Comment:** Printed with a number (B1, B2, ...), as an A code is. The 2021 edition advises against its use; it is kept so that a drawing that prints it records it.
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Partially authorised and accepted" (en)
+- **notation:** "B"
+
+#### UK National Annex 2021 S0 {#NA2021S0}
+
+Suitability code S0 of the UK National Annex, 2021 edition: work in progress within a task team, not yet shared.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S0`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Work in progress" (en)
+- **notation:** "S0"
+
+#### UK National Annex 2021 S1 {#NA2021S1}
+
+Suitability code S1 of the UK National Annex, 2021 edition: shared for other task teams to coordinate their work with it.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S1`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Suitable for coordination" (en)
+- **notation:** "S1"
+
+#### UK National Annex 2021 S2 {#NA2021S2}
+
+Suitability code S2 of the UK National Annex, 2021 edition: shared for information only.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S2`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Suitable for information" (en)
+- **notation:** "S2"
+
+#### UK National Annex 2021 S3 {#NA2021S3}
+
+Suitability code S3 of the UK National Annex, 2021 edition: shared for review and comment.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S3`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Suitable for review and comment" (en)
+- **notation:** "S3"
+
+#### UK National Annex 2021 S4 {#NA2021S4}
+
+Suitability code S4 of the UK National Annex, 2021 edition: shared for review and authorisation by the lead appointed party.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S4`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Suitable for review and authorisation" (en)
+- **notation:** "S4"
+
+#### UK National Annex 2021 S5 {#NA2021S5}
+
+Suitability code S5 of the UK National Annex, 2021 edition: shared for review and acceptance by the appointing party.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#NA2021S5`
+- **Type:** [StatusCode](#StatusCode)
+- **In scheme:** [UK National Annex 2021 Suitability Scheme](#UKNationalAnnex2021SuitabilityScheme)
+- **Preferred labels:** "Suitable for review and acceptance" (en)
+- **notation:** "S5"
 
 ### Other concepts
 
