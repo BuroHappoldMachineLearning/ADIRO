@@ -324,7 +324,7 @@ Bidirectional reachability around a given Drawing or Layout.
 | CQ 7.2 | Which references on drawing "GA-001" have numbers that could not be read? | FR 11 | — |
 | CQ 7.3 | Of the targets of the references in drawing set "X", which were accepted by a rule, which by a person, and which wait for a person? | FR 11 | CQ 2.4 |
 | CQ 7.4 | Which drawings have two accepted layouts with the same number? | FR 11 | — |
-| CQ 7.5 | Which detections of a reference symbol have a type assertion that is pending or rejected? | FR 11 | — |
+| CQ 7.5 | Which detections of a reference symbol or an inline reference have a type assertion that is pending or rejected? | FR 11 | — |
 
 Notes on Groups 5–7:
 
@@ -1021,17 +1021,18 @@ SELECT DISTINCT ?reference ?assertion ?target ?review WHERE {
 }
 ```
 
-**CQ 7.5:** *Which detections of a reference symbol have a type assertion that is pending or rejected?*
+**CQ 7.5:** *Which detections of a reference symbol or an inline reference have a type assertion that is pending or rejected?* *(Amended in [Unreleased](#10-version-history).)*
 
 ```sparql
 PREFIX adsym:  <https://w3id.org/adiro/adiro_drawing_symbology#>
 PREFIX adprov: <https://w3id.org/adiro/adiro_provenance#>
 
-# CQ 7.5: the detections of a reference symbol whose type assertion, in force, is pending or rejected
+# CQ 7.5: the detections of a reference symbol or an inline reference whose type assertion, in force, is pending or rejected
 SELECT ?detection ?assertion ?acceptance ?confidence ?step WHERE {
+  VALUES ?type { adsym:ReferenceSymbol adsym:InlineLayoutDrawingReference }
   ?assertion adprov:assertedAbout    ?detection ;
              adprov:hasAssertionKind adprov:DetectedType ;
-             adprov:hasValueEntity   adsym:ReferenceSymbol .
+             adprov:hasValueEntity   ?type .
   FILTER NOT EXISTS { ?newer adprov:supersedes+ ?assertion ; adprov:hasAcceptance adprov:Accepted }
   OPTIONAL { ?assertion adprov:hasAcceptance ?status }
   BIND (COALESCE(?status, adprov:Pending) AS ?acceptance)
@@ -1041,7 +1042,7 @@ SELECT ?detection ?assertion ?acceptance ?confidence ?step WHERE {
 }
 ```
 
-A rejected detection is never typed, so it is not a `ReferenceSymbol` in any other query (Section 2.1); this query is how it is found.
+A rejected detection is never typed, so it is not a `ReferenceSymbol` or an `InlineLayoutDrawingReference` in any other query (Section 2.1); this query is how it is found. An inline reference is detected and typed as a symbol is, so one whose type is not yet accepted is listed here, and its numbers are not listed by CQ 7.1.
 
 ---
 

@@ -436,11 +436,25 @@ def test_cq_7_5_lists_the_detections_whose_type_is_pending_or_rejected():
      adprov:supersedes :t5 ; adprov:hasAcceptance adprov:Accepted .
 :t6 adprov:assertedAbout :det4 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity admeta:Titleblock .
 :t7 adprov:assertedAbout :det7 ; adprov:hasAssertionKind adsym:ReferencedLayoutField ; adprov:hasValueEntity adsym:ReferenceSymbol .
+:i1 adprov:assertedAbout :inl1 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:InlineLayoutDrawingReference ;
+    adprov:hasAcceptance adprov:Pending ; adprov:hasConfidence "0.6"^^xsd:decimal .
+:i2 adprov:assertedAbout :inl2 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:InlineLayoutDrawingReference ;
+    adprov:hasAcceptance adprov:Rejected .
+:i3 adprov:assertedAbout :inl3 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:InlineLayoutDrawingReference ;
+    adprov:hasAcceptance adprov:Accepted .
+:i4 adprov:assertedAbout :inl4 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:InlineLayoutDrawingReference ;
+    adprov:hasAcceptance adprov:Rejected .
+:i4b adprov:assertedAbout :inl4 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:InlineLayoutDrawingReference ;
+     adprov:supersedes :i4 ; adprov:hasAcceptance adprov:Accepted .
+:i5 adprov:assertedAbout :inl5 ; adprov:hasAssertionKind adprov:DetectedType ; adprov:hasValueEntity adsym:DrawingIdentifierMention ;
+    adprov:hasAcceptance adprov:Pending .
 """
     # det4 is accepted (its pending runner-up class is not a reference symbol); det5's rejection was overturned; t7 is of
-    # another kind
+    # another kind. The same holds for an inline reference: inl1 and inl2 are listed, inl3 is accepted, inl4's rejection was
+    # overturned, and inl5 is a mention, which is not a reference.
     assert rows("# CQ 7.5", data, "detection", "acceptance", "confidence") == {
-        ("det1", "Pending", "0.4"), ("det2", "Pending", None), ("det3", "Rejected", None)}
+        ("det1", "Pending", "0.4"), ("det2", "Pending", None), ("det3", "Rejected", None),
+        ("inl1", "Pending", "0.6"), ("inl2", "Rejected", None)}
 
 
 def test_every_query_of_groups_5_to_7_is_recorded_except_cq_7_4():
