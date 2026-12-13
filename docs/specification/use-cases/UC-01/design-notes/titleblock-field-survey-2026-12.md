@@ -309,15 +309,15 @@ Month-and-year dates are not rare, which confirms the choice of [#436](https://g
 
 *For `TitleblockFieldScheme` and [#438](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438).*
 
-The survey records 427 distinct pairs of a caption as printed and the kind of value it holds (394 distinct caption
-texts). Compared with the names of the field kinds (`skos:prefLabel` and `skos:altLabel`, ignoring case, dots and
-colons):
+The survey records 428 distinct pairs of a caption as printed and the kind of value it holds (395 distinct caption
+texts). Compared with the names of the field kinds (`skos:prefLabel` and `skos:altLabel`, ignoring case, punctuation and spacing, before the names added for
+[#438](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)):
 
 | | Captions |
 |---|---|
-| Already a name of the field kind they record | 45 |
-| Record a field kind, but are not among its names | 169 |
-| Record no field kind (stage, architect and other roles, file and model references, copyright, seals, zone and level) | 213 |
+| Already a name of the field kind they record | 46 |
+| Record a field kind, but are not among its names | 168 |
+| Record no field kind (stage, architect and other roles, file and model references, copyright, seals, zone and level) | 214 |
 
 - **Missing English names**, for example: "Drg Title", "Job No.", "Status of Drawing", "App'd".
 - **Missing German names**, for example: "PLAN-NR" (drawing number), "MASSSTAB" (scale), "PLANINHALT" (drawing
