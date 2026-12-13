@@ -1,0 +1,6 @@
+## 2026-12-13 - UC-03 CQ 7.5 also lists pending or rejected printed drawing numbers ([#444](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/444))
+
+- CQ 7.5 asked about type assertions whose value is `adsym:ReferenceSymbol` only. A `DrawingIdentifierMention` is the other class a step detects and types by assertion (profile, step 5, convention 11), so one left `Pending` or `Rejected` was listed by no query, while the note under CQ 5.5 says CQ 7.5 lists it. The recorded query (`VALUES ?type { ReferenceSymbol DrawingIdentifierMention }`), the question, the §4 row and the sentence under the query now cover both. No ontology term changes.
+- First version listed `InlineLayoutDrawingReference` instead, as #444 proposed; review showed that the specification never types an inline reference by assertion (step 8 parses it, `FieldExtraction`), and that a pending mention still fell between CQ 5.5 and CQ 7.5. A drawing number inside an inline reference is now listed as its mention.
+- `tests/test_uc03_competency_queries.py`: the CQ 7.5 test gains a pending and a rejected mention (listed), an accepted one, one whose rejection was overturned, and a type assertion about an inline reference (not listed).
+- Use-case history: `unreleased/444-cq75-inline-references.md` (MAJOR, a question re-scoped).
