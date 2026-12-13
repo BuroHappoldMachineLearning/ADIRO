@@ -630,6 +630,25 @@ def test_cq_7_2_finds_a_change_of_status_from_one_revision_to_the_next():
     assert run(recorded_query("# CQ 7.2"), between) == set()
 
 
+def test_cq_7_2_does_not_read_a_change_backwards():
+    # st104 went from Approved to For Review: not a change from For Review to Approved
+    backwards = REVISIONS + (f':st104 a admeta:DrawingSheet ; admeta:hasRevision :st104a , :st104b .\n'
+                             f':st104a a admeta:DrawingRevision ; admeta:issueDate "2025-01-01"^^{XSD_DATE} ;'
+                             ' admeta:hasStatusCode admeta:ApprovedStatus .\n'
+                             f':st104b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
+                             ' admeta:hasStatusCode admeta:ForReviewStatus .\n')
+    assert run(recorded_query("# CQ 7.2"), backwards) == {"st101"}
+
+
+def test_cq_7_1_answers_a_drawing_whose_newest_revision_is_undated_from_its_latest_dated_one():
+    # st105's tender issue has no issue date read: it is not compared, as the note under CQ Group 7 says
+    undated = REVISIONS + (f':st105 a admeta:DrawingSheet ; admeta:hasRevision :st105a , :st105b .\n'
+                           f':st105a a admeta:DrawingRevision ; admeta:issueDate "2024-03-01"^^{XSD_DATE} ;'
+                           ' admeta:hasPurposeOfIssue admeta:ConstructionIssue .\n'
+                           ':st105b a admeta:DrawingRevision ; admeta:hasPurposeOfIssue admeta:TenderIssue .\n')
+    assert run(recorded_query("# CQ 7.1"), undated) == {"st101", "st105"}
+
+
 def test_cq_7_3_compares_the_ranks_of_riba_stages_only():
     # st101 reached Stage 4 and 5; st102 only Stage 3; st103's rank 6 is of another plan of work
     assert first_column(with_metadata(REVISIONS), "# CQ 7.3") == {"st101"}
@@ -642,6 +661,16 @@ def test_cq_7_3_reads_the_code_list_from_the_ontology():
 def test_cq_8_2_reads_the_status_of_the_latest_revision_in_the_package():
     # st102's latest revision is for comment; st103 is for comment but in Volume 4; st101 was approved
     assert run(recorded_query("# CQ 8.2"), REVISIONS) == {"st102"}
+
+
+def test_cq_8_2_does_not_read_an_earlier_revision_for_comment():
+    # st106 in Volume 3 was for comment, then approved: its latest revision is no longer for comment
+    earlier = REVISIONS + (f':st106 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st106a , :st106b .\n'
+                           f':st106a a admeta:DrawingRevision ; admeta:issueDate "2025-01-01"^^{XSD_DATE} ;'
+                           ' admeta:hasStatusCode admeta:ForCommentStatus .\n'
+                           f':st106b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
+                           ' admeta:hasStatusCode admeta:ApprovedStatus .\n')
+    assert run(recorded_query("# CQ 8.2"), earlier) == {"st102"}
 
 
 def test_one_printed_value_gives_a_stage_and_a_purpose_that_the_promotion_puts_on_the_revision():
