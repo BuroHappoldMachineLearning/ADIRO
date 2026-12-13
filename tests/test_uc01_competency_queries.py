@@ -689,6 +689,18 @@ def test_cq_7_2_finds_a_change_from_s3_to_a():
     assert first_column(with_metadata(REVISIONS + NATIONAL_ANNEX), "# CQ 7.2") == {"st101", "st201"}
 
 
+def test_cq_8_2_follows_a_close_match_stated_on_the_review_state():
+    # a project links a code of its own from the review-state side; CQ 8.2 follows the link in that direction too
+    own = f""":st301 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st301p01 .
+:st301p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode :ProjectForComment .
+:ProjectForComment a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:StatusCode .
+:vol3 admeta:packageName "Volume 3" .
+"""
+    assert first_column(with_metadata(own), "# CQ 8.2") == set()
+    linked = own + "admeta:ForCommentStatus <http://www.w3.org/2004/02/skos/core#closeMatch> :ProjectForComment .\n"
+    assert first_column(with_metadata(linked), "# CQ 8.2") == {"st301"}
+
+
 def test_s1_is_matched_to_no_review_state():
     from rdflib import URIRef
 
@@ -775,3 +787,26 @@ def test_a_status_in_no_code_list_is_not_promoted_until_it_is_placed_in_one():
     promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1])
                 for s, p, o in with_metadata(placed).query(promotion) if s == r1}
     assert promoted == {("hasStatusCode", "IssuedForCoordination")}
+
+
+def test_a_claim_placed_in_a_code_list_of_another_kind_is_rejected_and_the_new_assertion_stands_beside_it():
+    """'Issued for Coordination' printed under 'Status' is a StatusField claim; placed in a list of purposes of issue, it
+    gives a PurposeOfIssueField assertion, which cannot supersede a StatusField one (dv:SupersedesTheSameThing). The
+    claim is rejected, the new assertion stands beside it, and only the purpose of issue is promoted (review of #443)."""
+    from rdflib import URIRef
+
+    data = """:tb a admeta:Titleblock .
+:reading a adprov:TextReading ; adprov:isReadingOf :tb ; adprov:readText "Status: Issued for Coordination" .
+:claim a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasAcceptance adprov:Rejected .
+:projectPurposes a <http://www.w3.org/2004/02/skos/core#ConceptScheme> .
+:CoordinationIssue a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:PurposeOfIssue ;
+    <http://www.w3.org/2004/02/skos/core#inScheme> :projectPurposes .
+:placed a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:PurposeOfIssueField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasValueEntity :CoordinationIssue ;
+    adprov:hasAcceptance adprov:Accepted .
+"""
+    r1 = URIRef("https://ex.org/d#r1")
+    promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1])
+                for s, p, o in with_metadata(data).query(recorded_query("# Promotion")) if s == r1}
+    assert promoted == {("hasPurposeOfIssue", "CoordinationIssue")}
