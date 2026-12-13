@@ -1,4 +1,7 @@
 """The synthetic example images (#149, #151): small, clean, and tied to the terms they show."""
+import hashlib
+import io
+import json
 import sys
 from pathlib import Path
 
@@ -10,11 +13,13 @@ pytest.importorskip("PIL")
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 from rdflib import Graph  # noqa: E402
+from PIL import Image  # noqa: E402
 
 import example_images as ei  # noqa: E402
 import synthetic_example_images as syn  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
+RECORDED = json.loads((ROOT / "tests" / "fixtures" / "archived_example_images.json").read_text(encoding="utf-8"))["sha256"]
 ALL = [(module, name) for module, drawings in syn.DRAWINGS.items() for name in sorted(drawings)]
 
 
@@ -80,12 +85,25 @@ def test_every_value_in_the_ontology_has_a_drawing_and_a_committed_file(module):
 def test_an_image_no_term_links_any_more_is_still_drawn_committed_and_unchanged():
     # A released version never changes (docs/contribute/example-images.md): Layout_01.png is named by earlier releases,
     # so the address keeps answering with the same picture even though `Layout` no longer links it (#177).
+    # A module retired after a rename (#323) is read from its final release, which names its images by definition, so
+    # "linked again" is checked only for a module still in src/.
     for module, drawings in syn.ARCHIVED.items():
-        linked = {ei.file_of(value, module)[1] for _, value in ei.values(graph_of(module))}
+        in_src = (ROOT / "src" / f"{module}.ttl").is_file()
+        linked = {ei.file_of(value, module)[1] for _, value in ei.values(graph_of(module))} if in_src else set()
         for name, draw in drawings.items():
             assert name not in linked, f"{name} is linked again: move it to DRAWINGS"
             committed = ei.module_folder(ROOT, module) / name
-            assert committed.is_file() and committed.read_bytes() == draw(), f"{name} differs from what the generator draws"
+            assert committed.is_file(), f"{name} is not committed"
+            # The released file is checked against its recorded hash, not against a fresh drawing: text renders slightly
+            # differently on another platform, so a redrawing is byte-identical only where the image was drawn.
+            assert hashlib.sha256(committed.read_bytes()).hexdigest() == RECORDED[f"{module}/{name}"], f"{name} changed after release"
+            with Image.open(committed) as released, Image.open(io.BytesIO(draw())) as redrawn:
+                assert released.size == redrawn.size, f"{name}: the generator no longer draws it at its released size"
+
+
+def test_every_archived_image_has_a_recorded_hash():
+    archived = {f"{module}/{name}" for module, drawings in syn.ARCHIVED.items() for name in drawings}
+    assert set(RECORDED) == archived
 
 
 def test_drawing_sheet_shows_one_three_and_six_layouts_and_layout_shows_one_each():

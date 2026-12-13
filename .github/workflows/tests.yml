@@ -66,4 +66,4 @@ jobs:
       - name: Run the repository tests
         # `tests/` used to run only on a push to main (generate-deploy-docs.yml), so a failing test could merge and
         # break the deploy afterwards. Run them on the PR too; the command is the one the deploy workflow uses.
-        run: uv run --python 3.12 --no-project --with pytest --with pillow --with rdflib --with pyshacl --with pylode==3.2.3 python -m pytest tests -q
+        run: uv run --python 3.12 --no-project --with pytest --with pillow --with matplotlib --with rdflib --with pyshacl --with pylode==3.2.3 python -m pytest tests -q

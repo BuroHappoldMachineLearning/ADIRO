@@ -34,7 +34,10 @@ The drawing below is synthetic: the studio, the project, the people and the valu
   [checked](../../../ontologies/adiro_drawing_metadata.md#isCheckedBy) and
   [approved](../../../ontologies/adiro_drawing_metadata.md#isApprovedBy) it.
 - The other fields name the [project](../../../ontologies/adiro_drawing_metadata.md#Project), the client and the
-  [status](../../../ontologies/adiro_drawing_metadata.md#StatusCode), "Issued for Construction".
+  [purpose of issue](../../../ontologies/adiro_drawing_metadata.md#PurposeOfIssue) of the current revision, "Issued for
+  Construction". A title block may also print the [stage](../../../ontologies/adiro_drawing_metadata.md#Stage) of the
+  project, such as RIBA Stage 5, and a [status](../../../ontologies/adiro_drawing_metadata.md#StatusCode), such as S2;
+  ADIRO records the three apart, each from its own code list.
 - **F** is not in the title block: it is the scale printed in the caption of one [layout](../../../ontologies/adiro_drawing_metadata.md#Layout),
   the external wall detail, drawn at 1:5. It is that layout's [own scale](../../../ontologies/adiro_drawing_metadata.md#layoutScale).
   The framing plan prints no scale of its own, so the drawing's 1:50 applies to it.
@@ -98,7 +101,8 @@ the others are stated in the specification without one yet. Among them:
 | What scale applies to the wall detail: its own, or the drawing's? | CQ 1.4 | yes |
 | What is the latest revision of ST-101, and when was each revision issued? | CQ 3.1, CQ 3.3 | not yet |
 | Which drawings did J. Smith draw? | CQ 4.1 | not yet |
-| Which drawings are issued for construction? | CQ 7.1 | not yet |
+| Which drawings are issued for construction in their latest revision? | CQ 7.1 | yes |
+| Which drawings were issued at RIBA Stage 4 or later? | CQ 7.3 | yes |
 | Which drawings have no recorded issue date, and why? | CQ 3.5, CQ 3.6 | yes |
 | Which drawings have no recorded author, and why? | CQ 4.4, CQ 4.6 | yes |
 | For the title of ST-101: which step read it, with which model, and who accepted it? | CQ 10.1, CQ 10.3 | yes |

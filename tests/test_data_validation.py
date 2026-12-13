@@ -439,6 +439,21 @@ def test_a_superseding_assertion_is_about_the_same_subject_and_kind():
     assert len(check_assertions(other_subject)) == 1
 
 
+def test_a_claim_placed_in_a_code_list_of_another_kind_is_rejected_not_superseded():
+    # a StatusField claim whose value proves to be a purpose of issue (the note on TitleblockFieldScheme, review of #443):
+    # superseding it with a PurposeOfIssueField assertion is reported; rejecting it, with the new assertion beside it, conforms
+    beside = """@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+:claim a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:hasAcceptance adprov:Rejected .
+:placed a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:PurposeOfIssueField ;
+    adprov:hasValueEntity :CoordinationIssue ; adprov:hasAcceptance adprov:Accepted ; adprov:acceptedBy :reviewer .
+"""
+    assert check_assertions(beside) == []
+    superseding = beside.replace("adprov:acceptedBy :reviewer .", "adprov:acceptedBy :reviewer ; adprov:supersedes :claim .")
+    assert [r["message"] for r in check_assertions(superseding)] == [
+        "An assertion supersedes another about the same subject and the same kind."]
+
+
 def test_an_assertion_does_not_supersede_itself_through_a_chain():
     chain = """:a a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k .
 :b a adprov:Assertion ; adprov:assertedAbout :d ; adprov:hasAssertionKind :k ; adprov:supersedes :a .

@@ -575,3 +575,238 @@ def test_cq_11_4_counts_a_typed_title_block_of_a_drawing_on_the_page_as_found():
             + detected_on("pPending", "det1", "admeta:Titleblock", "Pending")
             + ":d1 admeta:isOnPage :pAccepted ; admeta:contains :tb1 .\n:tb1 a admeta:Titleblock .\n")
     assert cq_11_4_pages(data) == set()
+
+
+# --- the stage, the purpose of issue and the status of a revision (#263) ---------------------------------------------
+METADATA_TTL = ROOT / "src" / "adiro_drawing_metadata.ttl"
+
+# ST-101 prints all three values on each revision: P02 at RIBA Stage 4, for tender, for review; C01 at Stage 5, for
+# construction, approved. ST-102 was issued for construction, then re-issued for planning and comment (in a month printed
+# with no day). ST-103 prints a stage of a project's own plan of work, ranked 6 there, not ordered against the RIBA stages.
+REVISIONS = f""":st101 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st101p02 , :st101c01 .
+:st101p02 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ;
+    admeta:hasStage admeta:RIBA2020Stage4 ; admeta:hasPurposeOfIssue admeta:TenderIssue ; admeta:hasStatusCode admeta:ForReviewStatus .
+:st101c01 a admeta:DrawingRevision ; admeta:issueDate "2025-06-01"^^{XSD_DATE} ;
+    admeta:hasStage admeta:RIBA2020Stage5 ; admeta:hasPurposeOfIssue admeta:ConstructionIssue ; admeta:hasStatusCode admeta:ApprovedStatus .
+:st102 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st102a , :st102b .
+:st102a a admeta:DrawingRevision ; admeta:issueDate "2025-01-10"^^{XSD_DATE} ;
+    admeta:hasStage admeta:RIBA2020Stage3 ; admeta:hasPurposeOfIssue admeta:ConstructionIssue ; admeta:hasStatusCode admeta:ForReviewStatus .
+:st102b a admeta:DrawingRevision ; admeta:issueDate "2025-02"^^<http://www.w3.org/2001/XMLSchema#gYearMonth> ;
+    admeta:hasPurposeOfIssue admeta:PlanningIssue ; admeta:hasStatusCode admeta:ForCommentStatus .
+:st103 a admeta:DrawingSheet ; admeta:belongsToPackage :vol4 ; admeta:hasRevision :st103a .
+:st103a a admeta:DrawingRevision ; admeta:issueDate "2025-04-01"^^{XSD_DATE} ;
+    admeta:hasStage :clientStage6 ; admeta:hasStatusCode admeta:ForCommentStatus .
+:clientStage6 a admeta:Stage ; <http://www.w3.org/2004/02/skos/core#inScheme> :clientFramework ; admeta:stageRank 6 .
+:vol3 admeta:packageName "Volume 3" .
+:vol4 admeta:packageName "Volume 4" .
+"""
+
+
+def with_metadata(data):
+    graph = Graph().parse(str(METADATA_TTL), format="turtle")
+    graph.parse(data=PREFIXES + data, format="turtle")
+    return graph
+
+
+def first_column(graph, marker):
+    return {str(row[0]).rsplit("#", 1)[-1] for row in graph.query(recorded_query(marker))}
+
+
+def test_cq_7_1_reads_the_purpose_of_issue_of_the_latest_revision():
+    # st102's construction issue was followed by a planning issue
+    assert run(recorded_query("# CQ 7.1"), REVISIONS) == {"st101"}
+
+
+def test_cq_7_1_reads_a_month_like_a_day_by_its_text():
+    data = REVISIONS.replace('"2025-02"', '"2024-12"')  # st102's planning issue now comes first
+    assert run(recorded_query("# CQ 7.1"), data) == {"st101", "st102"}
+
+
+def test_cq_7_2_finds_a_change_of_status_from_one_revision_to_the_next():
+    assert run(recorded_query("# CQ 7.2"), REVISIONS) == {"st101"}
+    # a revision issued in between, with another status: the change was not from one revision to the next
+    between = REVISIONS + (f':st101x a admeta:DrawingRevision ; admeta:issueDate "2025-04-01"^^{XSD_DATE} ;'
+                           ' admeta:hasStatusCode admeta:ForCommentStatus .\n:st101 admeta:hasRevision :st101x .\n')
+    assert run(recorded_query("# CQ 7.2"), between) == set()
+
+
+def test_cq_7_2_does_not_read_a_change_backwards():
+    # st104 went from Approved to For Review: not a change from For Review to Approved
+    backwards = REVISIONS + (f':st104 a admeta:DrawingSheet ; admeta:hasRevision :st104a , :st104b .\n'
+                             f':st104a a admeta:DrawingRevision ; admeta:issueDate "2025-01-01"^^{XSD_DATE} ;'
+                             ' admeta:hasStatusCode admeta:ApprovedStatus .\n'
+                             f':st104b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
+                             ' admeta:hasStatusCode admeta:ForReviewStatus .\n')
+    assert run(recorded_query("# CQ 7.2"), backwards) == {"st101"}
+
+
+def test_cq_7_1_leaves_out_a_drawing_with_an_undated_revision():
+    # st105's tender issue has no issue date read, so its latest revision is not known: the drawing is left out as not
+    # decidable, not answered from its latest dated revision (the note under CQ Group 7, review of #443)
+    undated = REVISIONS + (f':st105 a admeta:DrawingSheet ; admeta:hasRevision :st105a , :st105b .\n'
+                           f':st105a a admeta:DrawingRevision ; admeta:issueDate "2024-03-01"^^{XSD_DATE} ;'
+                           ' admeta:hasPurposeOfIssue admeta:ConstructionIssue .\n'
+                           ':st105b a admeta:DrawingRevision ; admeta:hasPurposeOfIssue admeta:TenderIssue .\n')
+    assert run(recorded_query("# CQ 7.1"), undated) == {"st101"}
+
+
+def test_cq_7_2_leaves_out_a_drawing_with_an_undated_revision_between():
+    # st101 gains an undated revision, which may lie between For Review and Approved: st101 is left out
+    undated = REVISIONS + (':st101x a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ForCommentStatus .\n'
+                           ':st101 admeta:hasRevision :st101x .\n')
+    assert run(recorded_query("# CQ 7.2"), undated) == set()
+
+
+def test_cq_8_2_leaves_out_a_drawing_with_an_undated_revision():
+    undated = REVISIONS + ':st102c a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ApprovedStatus .\n' \
+                          ':st102 admeta:hasRevision :st102c .\n'
+    assert run(recorded_query("# CQ 8.2"), undated) == set()
+
+
+# st201 prints the UK National Annex codes: S3, then A1 (recorded as the code A); st202 prints S1 only.
+NATIONAL_ANNEX = f""":st201 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st201p01 , :st201c01 .
+:st201p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021S3 .
+:st201c01 a admeta:DrawingRevision ; admeta:issueDate "2025-06-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021A .
+:st202 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st202p01 .
+:st202p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode admeta:NA2021S1 .
+:vol3 admeta:packageName "Volume 3" .
+"""
+
+
+def test_cq_8_2_finds_an_s3_drawing_by_its_close_match_to_for_comment():
+    # st201 without its approval: its latest revision is S3, close to For Comment; st202's S1 is matched to nothing
+    s3_only = NATIONAL_ANNEX.replace(" , :st201c01 .", " .")
+    assert first_column(with_metadata(s3_only), "# CQ 8.2") == {"st201"}
+
+
+def test_cq_8_2_does_not_find_s3_without_the_code_lists():
+    # the close matches are read from the ontology loaded as data, never inferred
+    assert run(recorded_query("# CQ 8.2"), NATIONAL_ANNEX.replace(" , :st201c01 .", " .")) == set()
+
+
+def test_cq_7_2_finds_a_change_from_s3_to_a():
+    # S3 is close to For Review and A to Approved; st101 (worded review states) is still found alongside
+    assert first_column(with_metadata(REVISIONS + NATIONAL_ANNEX), "# CQ 7.2") == {"st101", "st201"}
+
+
+def test_cq_8_2_follows_a_close_match_stated_on_the_review_state():
+    # a project links a code of its own from the review-state side; CQ 8.2 follows the link in that direction too
+    own = f""":st301 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st301p01 .
+:st301p01 a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStatusCode :ProjectForComment .
+:ProjectForComment a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:StatusCode .
+:vol3 admeta:packageName "Volume 3" .
+"""
+    assert first_column(with_metadata(own), "# CQ 8.2") == set()
+    linked = own + "admeta:ForCommentStatus <http://www.w3.org/2004/02/skos/core#closeMatch> :ProjectForComment .\n"
+    assert first_column(with_metadata(linked), "# CQ 8.2") == {"st301"}
+
+
+def test_s1_is_matched_to_no_review_state():
+    from rdflib import URIRef
+
+    graph = with_metadata("")
+    close = URIRef("http://www.w3.org/2004/02/skos/core#closeMatch")
+    s1 = URIRef("https://w3id.org/adiro/adiro_drawing_metadata#NA2021S1")
+    assert not list(graph.triples((s1, close, None))) and not list(graph.triples((None, close, s1)))
+    for state in ("ForInformationStatus", "ForCommentStatus", "ForReviewStatus", "ForApprovalStatus", "ApprovedStatus",
+                  "PreliminaryStatus"):
+        query = ("PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>\n"
+                 "PREFIX skos: <http://www.w3.org/2004/02/skos/core#>\n"
+                 f"ASK {{ admeta:NA2021S1 (skos:closeMatch|^skos:closeMatch) admeta:{state} }}")
+        assert not graph.query(query).askAnswer
+
+
+def test_cq_7_3_compares_the_ranks_of_riba_stages_only():
+    # st101 reached Stage 4 and 5; st102 only Stage 3; st103's rank 6 is of another plan of work
+    assert first_column(with_metadata(REVISIONS), "# CQ 7.3") == {"st101"}
+
+
+def test_cq_7_3_reads_the_code_list_from_the_ontology():
+    assert run(recorded_query("# CQ 7.3"), REVISIONS) == set()
+
+
+def test_cq_8_2_reads_the_status_of_the_latest_revision_in_the_package():
+    # st102's latest revision is for comment; st103 is for comment but in Volume 4; st101 was approved
+    assert run(recorded_query("# CQ 8.2"), REVISIONS) == {"st102"}
+
+
+def test_cq_8_2_does_not_read_an_earlier_revision_for_comment():
+    # st106 in Volume 3 was for comment, then approved: its latest revision is no longer for comment
+    earlier = REVISIONS + (f':st106 a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :st106a , :st106b .\n'
+                           f':st106a a admeta:DrawingRevision ; admeta:issueDate "2025-01-01"^^{XSD_DATE} ;'
+                           ' admeta:hasStatusCode admeta:ForCommentStatus .\n'
+                           f':st106b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
+                           ' admeta:hasStatusCode admeta:ApprovedStatus .\n')
+    assert run(recorded_query("# CQ 8.2"), earlier) == {"st102"}
+
+
+def test_one_printed_value_gives_a_stage_and_a_purpose_that_the_promotion_puts_on_the_revision():
+    """'RIBA Stage 3, Planning', printed in one field, is read as two assertions of two kinds, and the suitability S3 as a
+    third; once accepted, the promotion gives the revision its stage, its purpose and its status."""
+    from rdflib import URIRef
+
+    data = """:stage a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StageField ;
+    adprov:capturedCaption "Project Stage" ; adprov:hasValueEntity admeta:RIBA2020Stage3 ; adprov:hasAcceptance adprov:Accepted .
+:purpose a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:PurposeOfIssueField ;
+    adprov:capturedCaption "Project Stage" ; adprov:hasValueEntity admeta:PlanningIssue ; adprov:hasAcceptance adprov:Accepted .
+:status a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Suitability" ; adprov:hasValueEntity admeta:NA2021S3 ; adprov:hasAcceptance adprov:Accepted .
+"""
+    graph = with_metadata(data)
+    rows = list(graph.query(recorded_query("# Promotion")))
+    promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1]) for s, p, o in rows if s == URIRef("https://ex.org/d#r1")}
+    assert promoted == {("hasStage", "RIBA2020Stage3"), ("hasPurposeOfIssue", "PlanningIssue"), ("hasStatusCode", "NA2021S3")}
+    for triple in rows:
+        graph.add(triple)
+    graph.parse(data=PREFIXES + ":d1 a admeta:DrawingSheet ; admeta:hasRevision :r1 .\n", format="turtle")
+    assert first_column(graph, "# CQ 7.3") == set()  # Stage 3 is before Stage 4
+
+
+def test_a_status_in_no_code_list_is_not_promoted_until_it_is_placed_in_one():
+    """A value no code list holds ('Issued for Coordination') is a StatusField assertion by its caption, with its text in
+    the reading and no value, and stays Pending: it is not promoted. Once the value is placed in a code list, an
+    assertion with that concept supersedes it and, accepted, is promoted (review of #443)."""
+    from rdflib import URIRef
+
+    unknown = """:tb a admeta:Titleblock .
+:reading a adprov:TextReading ; adprov:isReadingOf :tb ; adprov:readText "Status: Issued for Coordination" .
+:unknown a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasAcceptance adprov:Pending .
+"""
+    promotion = recorded_query("# Promotion")
+    r1 = URIRef("https://ex.org/d#r1")
+    assert not [row for row in with_metadata(unknown).query(promotion) if row[0] == r1]
+
+    placed = unknown + """:projectStatuses a <http://www.w3.org/2004/02/skos/core#ConceptScheme> .
+:IssuedForCoordination a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:StatusCode ;
+    <http://www.w3.org/2004/02/skos/core#inScheme> :projectStatuses ; admeta:statusLabel "Issued for Coordination" .
+:placed a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasValueEntity :IssuedForCoordination ;
+    adprov:supersedes :unknown ; adprov:hasAcceptance adprov:Accepted .
+"""
+    promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1])
+                for s, p, o in with_metadata(placed).query(promotion) if s == r1}
+    assert promoted == {("hasStatusCode", "IssuedForCoordination")}
+
+
+def test_a_claim_placed_in_a_code_list_of_another_kind_is_rejected_and_the_new_assertion_stands_beside_it():
+    """'Issued for Coordination' printed under 'Status' is a StatusField claim; placed in a list of purposes of issue, it
+    gives a PurposeOfIssueField assertion, which cannot supersede a StatusField one (dv:SupersedesTheSameThing). The
+    claim is rejected, the new assertion stands beside it, and only the purpose of issue is promoted (review of #443)."""
+    from rdflib import URIRef
+
+    data = """:tb a admeta:Titleblock .
+:reading a adprov:TextReading ; adprov:isReadingOf :tb ; adprov:readText "Status: Issued for Coordination" .
+:claim a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:StatusField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasAcceptance adprov:Rejected .
+:projectPurposes a <http://www.w3.org/2004/02/skos/core#ConceptScheme> .
+:CoordinationIssue a <http://www.w3.org/2004/02/skos/core#Concept> , admeta:PurposeOfIssue ;
+    <http://www.w3.org/2004/02/skos/core#inScheme> :projectPurposes .
+:placed a adprov:Assertion ; adprov:assertedAbout :r1 ; adprov:hasAssertionKind admeta:PurposeOfIssueField ;
+    adprov:capturedCaption "Status" ; adprov:hasSource :tb ; adprov:hasValueEntity :CoordinationIssue ;
+    adprov:hasAcceptance adprov:Accepted .
+"""
+    r1 = URIRef("https://ex.org/d#r1")
+    promoted = {(str(p).rsplit("#", 1)[-1], str(o).rsplit("#", 1)[-1])
+                for s, p, o in with_metadata(data).query(recorded_query("# Promotion")) if s == r1}
+    assert promoted == {("hasPurposeOfIssue", "CoordinationIssue")}

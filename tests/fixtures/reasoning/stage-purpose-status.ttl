@@ -1,0 +1,65 @@
+# A reasoning fixture: the stage, the purpose of issue and the status of a revision, each a concept of a code list (#263).
+#
+# The pattern #263 decided: a revision records three values, each a skos:Concept typed with the class its property ranges
+# over (admeta:Stage, admeta:PurposeOfIssue, admeta:StatusCode), from a code list ADIRO defines or from a project's own.
+# Assertions of the three field kinds carry the concept as their value (hasValueEntity), and one printed value ("RIBA
+# Stage 3, Planning") gives two assertions. The suite with this data must stay consistent and in OWL 2 DL: a concept is an
+# individual, never a class, so nothing is punned.
+#
+# It owl:imports every module, so the properties parse as what they are (tests/test_reasoning_fixtures.py). Its own IRIs
+# are minted outside https://w3id.org/adiro/.
+
+@prefix :       <https://example.org/adiro/stage-purpose-status#> .
+@prefix owl:    <http://www.w3.org/2002/07/owl#> .
+@prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
+@prefix skos:   <http://www.w3.org/2004/02/skos/core#> .
+@prefix adprov: <https://w3id.org/adiro/adiro_provenance#> .
+@prefix admeta: <https://w3id.org/adiro/adiro_drawing_metadata#> .
+
+<https://example.org/adiro/stage-purpose-status> a owl:Ontology ;
+    owl:imports <https://w3id.org/adiro/adiro_provenance> ,
+                <https://w3id.org/adiro/adiro_geometry> ,
+                <https://w3id.org/adiro/adiro_drawing_metadata> ,
+                <https://w3id.org/adiro/adiro_drawing_symbology> ,
+                <https://w3id.org/adiro/adiro_discipline_core> ,
+                <https://w3id.org/adiro/adiro_facade_discipline> .
+
+# A project's own plan of work: a scheme of the project, its stages typed Stage, with their ranks.
+:ClientFramework a skos:ConceptScheme .
+:ClientStage4 a skos:Concept , admeta:Stage ;
+    skos:inScheme :ClientFramework ;
+    skos:notation "4" ;
+    admeta:stageRank "4"^^xsd:integer .
+
+# A drawing whose revision prints all three: RIBA Stage 4, For Tender, S3.
+:drawing a admeta:DrawingSheet ;
+    admeta:hasRevision :p03 , :p02 .
+:p03 a admeta:DrawingRevision ;
+    admeta:revisionCode "P03" ;
+    admeta:hasStage admeta:RIBA2020Stage4 ;
+    admeta:hasPurposeOfIssue admeta:TenderIssue ;
+    admeta:hasStatusCode admeta:NA2021S3 .
+:p02 a admeta:DrawingRevision ;
+    admeta:revisionCode "P02" ;
+    admeta:hasStage :ClientStage4 ;
+    admeta:hasStatusCode admeta:ForCommentStatus .
+
+# One printed value, "RIBA Stage 3, Planning", read as two assertions of two kinds.
+:titleblock a admeta:Titleblock .
+:stageOfP01 a adprov:Assertion ;
+    adprov:assertedAbout :p01 ;
+    adprov:hasSource :titleblock ;
+    adprov:hasAssertionKind admeta:StageField ;
+    adprov:capturedCaption "Project Stage" ;
+    adprov:hasValueEntity admeta:RIBA2020Stage3 ;
+    adprov:hasAcceptance adprov:Accepted .
+:purposeOfP01 a adprov:Assertion ;
+    adprov:assertedAbout :p01 ;
+    adprov:hasSource :titleblock ;
+    adprov:hasAssertionKind admeta:PurposeOfIssueField ;
+    adprov:capturedCaption "Project Stage" ;
+    adprov:hasValueEntity admeta:PlanningIssue ;
+    adprov:hasAcceptance adprov:Accepted .
+:p01 a admeta:DrawingRevision ;
+    admeta:hasStage admeta:RIBA2020Stage3 ;
+    admeta:hasPurposeOfIssue admeta:PlanningIssue .

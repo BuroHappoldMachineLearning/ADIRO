@@ -1,0 +1,32 @@
+{
+  "_comment": "SHA-256 of each example image that an earlier release names but no current term links (synthetic_example_images.ARCHIVED). A released image never changes, so these never change; add a line when an image is archived.",
+  "sha256": {
+    "adiro_common_symbols/Dimension_01.png": "957003de31d41f6a1c0ce2c7fd23b22cd36cc887434a16997bfcc8c0adb41035",
+    "adiro_common_symbols/Grid_01.png": "ea8aff99daa88cd9826cf877ff594763a31b6664cde7beeb08d48c21dab3d7d2",
+    "adiro_common_symbols/ReferenceSymbol_01.png": "c81d97f97d0e5796dc2a5a578a26861af68f42e8bac2e7f52bfb922269a9e145",
+    "adiro_domain_common/CHS_01.png": "ad4b980f5c14d63475850fbee9a0cf9e9ca402405a610978614aab3822176fb9",
+    "adiro_domain_common/ISection_01.png": "b04365354f0d3c564cdf51b1504237a89633efbb387b05bbc153f378fb0b8e55",
+    "adiro_domain_common/RHS_01.png": "cb16f29eb9e6f0de3ddafde6474053dfdcbf51a5f08ae22cd6a4c4bfe2792686",
+    "adiro_domain_common/SectionChannel_01.png": "0684886a098f80d2c4b30c83a6890afa59f2940b5ef6f2622df3da935b3e77ef",
+    "adiro_domain_common/TopHat_01.png": "1cc66c23db0d41293755207c21244784999b8b21c4064ea3a57304196b9c099f",
+    "adiro_drawing_metadata/DrawingIdentifierMention_01.png": "aa94e1d9511cfb924e72bbb036d1646fb0743b5b8eeb619c39d58874ab877b0a",
+    "adiro_drawing_metadata/InlineLayoutSheetReference_01.png": "d309a66df0735428718231a348ef81e32f952a9048ab7dc1c28457bb4b35848e",
+    "adiro_drawing_metadata/LayoutIdentifierMention_01.png": "bb31c32dcf81c2d09fe4afda2195e6cd5971fa0a638999614d4cb19218f1df08",
+    "adiro_drawing_metadata/StandaloneSheetReference_01.png": "580ae3310564082283eccbcad369a4b2a2d65c8eb3ab8517e6e1e7edffa7e9f9",
+    "adiro_drawing_symbology/DrawingIdentifierMention_01.png": "aa94e1d9511cfb924e72bbb036d1646fb0743b5b8eeb619c39d58874ab877b0a",
+    "adiro_drawing_symbology/InlineLayoutDrawingReference_01.png": "541b5881ba1a31ad88593478060b709febc7a06878764c8435207e185f7e240f",
+    "adiro_drawing_symbology/LayoutIdentifierMention_01.png": "bb31c32dcf81c2d09fe4afda2195e6cd5971fa0a638999614d4cb19218f1df08",
+    "adiro_drawing_symbology/ReferenceSymbol_01.png": "c81d97f97d0e5796dc2a5a578a26861af68f42e8bac2e7f52bfb922269a9e145",
+    "adiro_drawing_symbology/StandaloneDrawingReference_01.png": "124f6f21764d230791c03025e8a06ebae8cc5a05d142a577beb05d387484fbb3",
+    "adiro_facade_domain/Bracket_01.png": "0d70c2b201a6a44fc85b2a460030506537022f2101b142008369dc3a185487c1",
+    "adiro_facade_domain/DGU_01.png": "a8f277a385b39983d5cc93406931f25907f2e6dd010ea261aa2e1b5c5877bfcc",
+    "adiro_facade_domain/Firestop_01.png": "c32baf2a19b5d8831dd66d8dae956052dfa620a046e27e7dfa425bb93bf7896e",
+    "adiro_facade_domain/Gasket_01.png": "8b1ebf21b02d131f5e8fa1b7822a10a8599d06ba3dec590ff7ea703b2cf82f9b",
+    "adiro_facade_domain/MineralWool_01.png": "ad310497ff75e7225b8a7d20f1532a3a60e64fea5ae41e54f37e28c1a5b452b2",
+    "adiro_facade_domain/Mullion_01.png": "7b7915b97e9c6b3be3903baa952b68b1658c8969f3ed80a2b7e649cac6fced3a",
+    "adiro_facade_domain/Sealant_01.png": "3b74cb714d51ce893689ba49a3dc966e6d3f9ddb948c4ebc86acf22b338d7d00",
+    "adiro_facade_domain/ShelfAngle_01.png": "78adbdaeb53d4bf2770d8a48f81011b529d2d6b878b76e7d5807b4878d473265",
+    "adiro_facade_domain/Transom_01.png": "08df28521a653f1d5f7ccc52d6e65b9aff562aa4a93b8b00fbdfff5918307fc1",
+    "aec_drawing_metadata/Layout_01.png": "36a2f54fd1d4e322c0a2d1302a83841582f6e429b7f74522bfd3264659b2f377"
+  }
+}

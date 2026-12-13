@@ -103,6 +103,7 @@ request:
 - every value is an absolute `https` IRI in the module's `exampleImage` folder, and the file exists;
 - the file name is the local name of the term that carries the value, then `_NN`, then a lower-case extension;
 - no file is left in a folder that neither a term nor an archived release uses, and no two files differ only by case;
+- an image that an earlier release names but no current term links is unchanged: its SHA-256 is recorded in `tests/fixtures/archived_example_images.json`, and `tests/test_synthetic_example_images.py` compares the committed file with it (a fresh drawing is byte-identical only on the platform it was drawn on, since text renders slightly differently elsewhere);
 - every address that an archived release names (`versions/`) is still served: by a file, a rename or a takedown's
   placeholder (blocking, `ENFORCE_ARCHIVED_IMAGES=1` in `validate-ontology.yml`: advisory during the first release cycle after
   [#154](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/154), which passed without a finding,

@@ -50,7 +50,7 @@ BOT_EMAIL = "340218862+adiro-bot[bot]@users.noreply.github.com"
 VERIFY = [
     ("dependencies", ["uv", "sync", "--python", "3.12", "--no-install-project"]),
     ("validation", ["uv", "run", "--python", "3.12", "--no-project", "python", "scripts/validate_ontology.py"]),
-    ("tests", ["uv", "run", "--python", "3.12", "--no-project", "--with", "pytest", "--with", "pillow", "--with", "rdflib",
+    ("tests", ["uv", "run", "--python", "3.12", "--no-project", "--with", "pytest", "--with", "pillow", "--with", "matplotlib", "--with", "rdflib",
                "--with", "pyshacl", "--with", "pylode==3.2.3", "python", "-m", "pytest", "tests", "-q"]),
 ]
 

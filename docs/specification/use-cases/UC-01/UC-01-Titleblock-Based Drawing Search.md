@@ -39,7 +39,9 @@ Things that exist independently and will become OWL Classes.
 | `StepKind`          | `adiro_provenance`                    | NEW    | What a step of an extraction did. UC-01 uses region detection, text recognition and field extraction; the list has other values, such as entity linking, which UC-01 does not use. *(Added in [v0.18](#9-version-history); amended in [v0.27](#9-version-history).)* |
 | `DetectedType`      | `adiro_provenance`                    | REUSE  | The assertion kind of a detection's type: a detected title block is typed `Titleblock` by promotion once this assertion is accepted (design note below). *(Added in [v0.35](#9-version-history).)* |
 | `Discipline`        | `adiro_discipline_core`                 | REUSE  | Existing class hierarchy (`Structural`, `MEP`, `Architectural`, …).                      |
-| `StatusCode`        | `adiro_drawing_metadata`              | NEW    | Approval state (IFC, IFR, AFC…) expressed as a controlled vocabulary.                    |
+| `StatusCode`        | `adiro_drawing_metadata`              | NEW    | The status or suitability a revision is issued with (S2, For Comment…), a concept of a code list. *(Amended in [Unreleased](#9-version-history).)* |
+| `Stage`             | `adiro_drawing_metadata`              | NEW    | The work stage a revision is issued at (RIBA Stage 4…), a concept of a plan of work, with its rank. *(Added in [Unreleased](#9-version-history).)* |
+| `PurposeOfIssue`    | `adiro_drawing_metadata`              | NEW    | What a revision is issued for (planning, tender, construction…), a concept of a code list. *(Added in [Unreleased](#9-version-history).)* |
 | `DrawingPackage`    | `adiro_drawing_metadata`              | NEW    | Drawings are grouped into volumes or packages within a project.                          |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
@@ -111,7 +113,8 @@ Characteristics of a single entity. **Datatype properties on `DrawingSheet` are 
 | `projectName`    | `Project`         | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
 | `projectNumber`  | `Project`         | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
 | `packageName`    | `DrawingPackage`  | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
-| `statusLabel`    | `StatusCode`      | `adiro_drawing_metadata` | NEW    | `xsd:string`  | |
+| `statusLabel`    | `StatusCode`      | `adiro_drawing_metadata` | NEW    | `xsd:string`  | The text a status code of a project's own code list is printed as; the codes ADIRO defines carry theirs as `skos:notation`. *(Amended in [Unreleased](#9-version-history).)* |
+| `stageRank`      | `Stage`           | `adiro_drawing_metadata` | NEW    | `xsd:integer` | The position of a stage in its plan of work, compared only within one code list. *(Added in [Unreleased](#9-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
@@ -155,6 +158,8 @@ Links between two entities. New properties are wired into the existing generic t
 | `coversRegion`        | `CoordinateFrame` (a crop) | `BoundingBox` | `adiro_geometry` | NEW | (top-level) *(Added in [v0.19](#9-version-history).)* |
 | `imageOf`             | `DrawingFile` (a kept image) | `CoordinateFrame` | `adiro_geometry` | NEW | (top-level) *(Added in [v0.19](#9-version-history).)* |
 | `hasStatusCode`       | `DrawingRevision` | `StatusCode`        | `adiro_drawing_metadata` | NEW    | `admeta:hasProperty`  |
+| `hasStage`            | `DrawingRevision` | `Stage`             | `adiro_drawing_metadata` | NEW    | `admeta:hasProperty` *(Added in [Unreleased](#9-version-history).)* |
+| `hasPurposeOfIssue`   | `DrawingRevision` | `PurposeOfIssue`    | `adiro_drawing_metadata` | NEW    | `admeta:hasProperty` *(Added in [Unreleased](#9-version-history).)* |
 
 *Action* is the LOT step for the term: NEW, introduced by this use case (it may since have been released); REUSE, an existing term this use case reuses.
 
@@ -200,10 +205,10 @@ Each FR describes one representational capability the ontology must have, in imp
 
 **FR 3 — Revision History and Temporal Metadata**
 
-> The ontology MUST represent multiple revisions of the same drawing as distinct entities, each carrying a revision code, issue date, and status code, such that both the current state and the full revision history of a drawing can be queried.
+> The ontology MUST represent multiple revisions of the same drawing as distinct entities, each carrying a revision code, an issue date, and the stage, purpose of issue and status it was issued with, such that both the current state and the full revision history of a drawing can be queried.
 
 - Source: UC-01
-- Derived terms: `admeta:DrawingRevision` (NEW), `admeta:hasRevision` (NEW, `subPropertyOf admeta:contains`), `admeta:assertsRevision` (NEW, from a `RevisionTable` to each revision it lists), `admeta:revisionCode`, `admeta:issueDate` (NEW)
+- Derived terms: `admeta:DrawingRevision` (NEW), `admeta:hasRevision` (NEW, `subPropertyOf admeta:contains`), `admeta:assertsRevision` (NEW, from a `RevisionTable` to each revision it lists), `admeta:revisionCode`, `admeta:issueDate` (NEW); the stage, purpose of issue and status are FR 7's. *(Amended in [Unreleased](#9-version-history).)*
 
 ---
 
@@ -239,12 +244,14 @@ Each FR describes one representational capability the ontology must have, in imp
 
 ---
 
-**FR 7 — Issue Status**
+**FR 7 — Stage, Purpose of Issue and Status** *(Amended in [Unreleased](#9-version-history).)*
 
-> The ontology MUST represent the approval status of each drawing revision using a controlled vocabulary of status codes, such that drawings can be filtered by their current or historical approval state.
+> The ontology MUST represent the stage, the purpose of issue and the status of each drawing revision, each as a value of a code list, such that drawings can be filtered by the stage, purpose or status of their latest revision or of any earlier one, and stages can be compared by their order in a plan of work.
 
 - Source: UC-01
-- Derived terms: `admeta:StatusCode` (NEW), `admeta:hasStatusCode` (NEW, `subPropertyOf admeta:hasProperty`), `admeta:statusLabel` (NEW)
+- Derived terms: `admeta:Stage`, `admeta:hasStage`, `admeta:stageRank` (NEW); `admeta:PurposeOfIssue`, `admeta:hasPurposeOfIssue` (NEW); `admeta:StatusCode` (NEW, re-scoped to the status or suitability of an issue), `admeta:hasStatusCode` (NEW, `subPropertyOf admeta:hasProperty`), `admeta:statusLabel` (NEW); the code lists `RIBAPlanOfWork2020StageScheme`, `PurposeOfIssueScheme`, `ReviewStateScheme` and `UKNationalAnnex2021SuitabilityScheme`, and the field kinds `StatusField`, `StageField` and `PurposeOfIssueField` (NEW). `hasStage` and `hasPurposeOfIssue` are sub-properties of `admeta:hasProperty`, as `hasStatusCode` is.
+
+> **Design note — three values of a revision.** A title block can print where the project is in its plan of work (the *stage*, such as RIBA Stage 4), what the issue is for (the *purpose of issue*, such as tender) and how far it may be relied on or what review it awaits (the *status*, such as the suitability code S3 or "For Comment"). They are three values, not one: UK drawings print a stage and a separate purpose on the same drawing, a tender can be issued at RIBA Stage 3 or Stage 4, and review states recur at every stage ([#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), from the desk research and the survey of [#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)). Each is recorded on the `DrawingRevision`, since each changes from one issue to the next, and each is a `skos:Concept` in the scheme of its code list (`skos:inScheme`), typed with the class its property ranges over (`Stage`, `PurposeOfIssue`, `StatusCode`), so the same printed code in two conventions ("CD" as a US phase and as a RIBA stage) stays two values. ADIRO defines the code lists UC-01's questions use: the stages of the RIBA Plan of Work 2020, each with its rank (`stageRank`), so "Stage 4 or later" is a numeric filter; a list of purposes of issue; a list of review states (preliminary, for information, for comment, for review, for approval, approved); and the suitability codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition. A project whose drawings use another code list (an earlier RIBA plan, a client's framework, the US phases, the German work phases) records it as a `skos:ConceptScheme` of its own, in its own namespace, with its concepts typed with the same classes and its stages ranked. The caption does not tell which of the three a value is: "Status", "Suitability" and "Purpose of Issue" each hold all three kinds of value in practice, so an extraction chooses the field kind (`StatusField`, `StageField`, `PurposeOfIssueField`) by the code list that holds the value read, and one printed value can give two assertions, each of its own kind ("RIBA Stage 3, Planning" gives a stage and a purpose; "Approved for Construction" gives the status Approved and the purpose construction). A value that no code list of the project holds, such as a client's own "Issued for Coordination", is still recorded, as a claim: its kind is the one its caption names ("Status" gives `StatusField`), its text stays in the reading of the region (`readText`), and the assertion has no value and stays `Pending`, so it is not promoted; once someone places the value in a code list, an assertion of the kind that list gives, with that concept as its value, is accepted and promoted. It supersedes the claim when its kind is the caption's; otherwise the claim is rejected and the new assertion stands beside it, since an assertion supersedes only one about the same subject and of the same kind (`dv:SupersedesTheSameThing`). *(Added in [Unreleased](#9-version-history).)* The P or C prefix of a revision code is part of `revisionCode`, not a fourth value. *(Added in [Unreleased](#9-version-history).)*
 
 ---
 
@@ -372,7 +379,7 @@ SELECT ?drawing ?issueDate ?possibly WHERE {
 }
 ```
 
-CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and the revisions recorded for a drawing may be incomplete or undated, so the latest dated of them need not be its current issue. *(Amended in [v0.37](#9-version-history).)* A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
+CQ 3.5 and CQ 3.6 ask CQ 4.4 and CQ 4.6 of the issue date *(Added in [v0.32](#9-version-history).)*. The reason tells a defect of the drawing from a gap in its reading. Unlike the author (CQ 4.4, where a revision's author counts), only the drawing's own issue date counts: it is the date of the drawing's current issue, a revision's date is that revision's, and the revisions recorded for a drawing may be incomplete or undated, so the latest dated of them need not be its current issue. *(Amended in [v0.37](#9-version-history).)* CQ 7.1, CQ 7.2 and CQ 8.2, which ask about revisions, read the latest one and leave out a drawing with an undated revision, as the note under CQ Group 7 says. *(Added in [Unreleased](#9-version-history).)* A drawing whose own date is missing is listed even when a revision is dated, and CQ 3.6 reads only the assertions about the drawing itself; CQ 3.3 lists each revision with its issue date. *(Amended in [v0.33](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
@@ -409,7 +416,7 @@ SELECT ?drawing ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 }
 ```
 
-CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (its latest dated row: the extraction reads every row of the table, while the revisions recorded from it may be incomplete or undated, so a query over them may miss the current one) *(Amended in [v0.37](#9-version-history).)* as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [v0.33](#9-version-history).)* The latest row is the one with the latest date, not the first or the last row: tables list their rows newest first or oldest first, and a revision code does not sort by time (a C01 can follow a P04), so neither the position of a row nor its code tells which is current ([#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)). *(Added in [v0.37](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (its latest dated row: the extraction reads every row of the table, while the revisions recorded from it may be incomplete or undated, so a query over them may miss the current one) *(Amended in [v0.37](#9-version-history).)* as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [v0.33](#9-version-history).)* The latest row is the one with the latest date, not the first or the last row: tables list their rows newest first or oldest first, and a revision code does not sort by time (a C01 can follow a P04), so neither the position of a row nor its code tells which is current ([#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)). *(Added in [v0.37](#9-version-history).)* Dates are compared as the note under CQ Group 7 says: within a month, a full date counts as later than the month printed with no day, and two rows with the same date are both latest. *(Added in [Unreleased](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
@@ -498,21 +505,110 @@ The query reads the assertions about the drawing and about each of its revisions
 | CQ 6.1 | What drawings contain a Layout of content type `Section`?                       | — |
 | CQ 6.2 | What content types are used across the Layouts of project "X"?               | — |
 
-### CQ Group 7 — Issue Status (validates FR 7)
+### CQ Group 7 — Stage, Purpose of Issue and Status (validates FR 7)
 
 | ID     | Competency Question                                                                                     | Suite ORSD CQ |
 | ------ | ------------------------------------------------------------------------------------------------------- | --- |
-| CQ 7.1 | What drawings currently carry the status "Issued for Construction"?                                       | CQ 1.1 (in part) |
-| CQ 7.2 | Which drawings changed from status "Issued for Review" to "Approved for Construction" across revisions?   | CQ 1.1 (in part) |
+| CQ 7.1 | What drawings are currently issued for construction, that is, whose latest revision has the purpose of issue construction? *(Amended in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 7.2 | Which drawings changed status from "For Review" to "Approved" from one revision to the next? *(Amended in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
+| CQ 7.3 | Which drawings were issued at RIBA Stage 4 or later? *(Added in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
+
+The latest revision of a drawing is the one with the latest issue date; the queries compare the dates as text, as CQ 3.2 does, so a date and a month printed with no day are read alike (within the same month, a full date counts as later than the month). Two revisions issued on the same date are both latest. A drawing with a revision that records no issue date is left out of CQ 7.1, CQ 7.2 and CQ 8.2, as not decidable, not as not matching: the undated revision may be the newest, or lie between two others, so an answer from the dated ones could be wrong. Such a revision is a normal case (a date read as `Illegible`, or not yet accepted, gives none), and the drawings left out are listed by the condition the three queries share, `?drawing admeta:hasRevision ?undated . FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }`. *(Amended in [Unreleased](#9-version-history).)* CQ 7.1 reads the purpose of issue: on a project that prints only the UK National Annex codes, construction is an A code that the project's information standard maps to construction, which the project records as the purpose. "Approved for Construction" is recorded as two values, the status `ApprovedStatus` and the purpose `ConstructionIssue`, so CQ 7.2 asks about the status, and a query adds `?after admeta:hasPurposeOfIssue admeta:ConstructionIssue` to ask about both. CQ 7.2 and CQ 8.2 ask for a review state and also find a code linked to it by `skos:closeMatch`, in either direction: a UK National Annex code whose meaning is close to the review state (S2 For Information; S3 For Comment and For Review; S4 and S5 For Approval; A Approved; S0, S1 and B none), so S3 → A is a change from For Review to Approved. The links are ADIRO's judgement, not stated by the National Annex, and they are read from the ontology loaded as data (§5). *(Amended in [Unreleased](#9-version-history).)* CQ 7.3 compares ranks within the RIBA Plan of Work 2020 only; a stage of another plan of work is not ordered against it. It reads the code list from the ontology, loaded as data (§5). *(Added in [Unreleased](#9-version-history).)*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 7.1: the drawings whose latest revision was issued for construction
+SELECT ?drawing ?revision WHERE {
+  ?drawing  admeta:hasRevision       ?revision .
+  ?revision admeta:hasPurposeOfIssue admeta:ConstructionIssue ;
+            admeta:issueDate         ?date .
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?later .
+    ?later   admeta:issueDate   ?laterDate .
+    FILTER (STR(?laterDate) > STR(?date))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}
+```
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next
+SELECT DISTINCT ?drawing ?before ?after WHERE {
+  ?drawing    admeta:hasRevision   ?before , ?after .
+  ?before     admeta:hasStatusCode ?beforeCode ;
+              admeta:issueDate     ?beforeDate .
+  ?beforeCode (skos:closeMatch|^skos:closeMatch)? admeta:ForReviewStatus .
+  ?after      admeta:hasStatusCode ?afterCode ;
+              admeta:issueDate     ?afterDate .
+  ?afterCode  (skos:closeMatch|^skos:closeMatch)? admeta:ApprovedStatus .
+  FILTER (STR(?beforeDate) < STR(?afterDate))
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?between .
+    ?between admeta:issueDate   ?betweenDate .
+    FILTER (STR(?beforeDate) < STR(?betweenDate) && STR(?betweenDate) < STR(?afterDate))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}
+```
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 7.3: the drawings with a revision issued at RIBA Plan of Work 2020 Stage 4 or later
+SELECT DISTINCT ?drawing WHERE {
+  ?drawing  admeta:hasRevision ?revision .
+  ?revision admeta:hasStage    ?stage .
+  ?stage    skos:inScheme      admeta:RIBAPlanOfWork2020StageScheme ;
+            admeta:stageRank   ?rank .
+  FILTER (?rank >= 4)
+}
+```
 
 ### CQ Group 8 — Package Grouping (validates FR 8)
 
 | ID     | Competency Question                                                              | Suite ORSD CQ |
 | ------ | -------------------------------------------------------------------------------- | --- |
 | CQ 8.1 | What drawings belong to package "Volume 3"?                                        | — |
-| CQ 8.2 | Which drawings in package "Volume 3" still have status "Issued for Comment"?       | CQ 1.1 (in part) |
+| CQ 8.2 | Which drawings in package "Volume 3" still have the status "For Comment", in their latest revision? *(Amended in [Unreleased](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 8.3 | Which package does the title block of drawing "ST-101" name, if it names one? *(Added in [v0.8](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 8.4 | Which drawings are filed in a package other than the one their title block names? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
+
+CQ 8.2 reads the status of the latest revision, as CQ 7.1 reads its purpose (the note under CQ Group 7). "For Comment" is a review state; a drawing whose latest revision prints the UK National Annex code S3 (`admeta:NA2021S3`), linked to it by `skos:closeMatch`, is found too, and a drawing with an undated revision is left out, as under CQ Group 7. *(Added in [Unreleased](#9-version-history).)*
+
+```sparql
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 8.2: the drawings in package "Volume 3" whose latest revision is still for comment
+SELECT DISTINCT ?drawing WHERE {
+  ?drawing  admeta:belongsToPackage ?package ;
+            admeta:hasRevision      ?revision .
+  ?package  admeta:packageName      "Volume 3" .
+  ?revision admeta:hasStatusCode    ?code ;
+            admeta:issueDate        ?date .
+  ?code     (skos:closeMatch|^skos:closeMatch)? admeta:ForCommentStatus .
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?later .
+    ?later   admeta:issueDate   ?laterDate .
+    FILTER (STR(?laterDate) > STR(?date))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}
+```
 
 CQ 8.4 as a query (a title block that names no package is not compared):
 
@@ -880,7 +976,7 @@ The queries read the data as written, with no inference. A step records a page i
 **How the recorded queries are run.** *(Added in [v0.18](#9-version-history).)* Every query recorded in this document is written for a store in which each run's data is a named graph of its own, corrections are in another, and nothing is inferred:
 
 - **Union default graph.** The queries name no graph: they read the union of the named graphs, so a value, the step that produced it and the run it is part of are found together wherever each was written, and a correction in its own graph supersedes an assertion of a run. A store whose default graph is not the union of its named graphs is configured so, or each query is given its graphs with `FROM`. A question about one run selects it by its IRI (CQ 10.2, CQ 11.3), not by its graph.
-- **No inference.** The queries read the data as written: a class or a property is matched as stated, never through `rdfs:subClassOf` or `rdfs:subPropertyOf`, and where a sub-property can carry the same fact both are named (`prov:used|adprov:inferredFrom` in CQ 11.3 and CQ 11.4). The one fact the queries take from the ontology, the property a field kind is promoted to (`adprov:mapsToProperty`, read by the promotion), is read from the ontology modules loaded into the store as data, in a graph of their own. For the same reason, the old and the new names of the renamed assertion terms are both read (`adprov:Assertion` and `adprov:FieldAssertion`, `hasAssertionKind|assertsFieldKind`, `mapsToProperty|mapsToFieldProperty`, [#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)): the old terms are deprecated and equivalent, but without inference only a query that names both finds data written before the rename. *(Amended in [v0.31](#9-version-history).)*
+- **No inference.** The queries read the data as written: a class or a property is matched as stated, never through `rdfs:subClassOf` or `rdfs:subPropertyOf`, and where a sub-property can carry the same fact both are named (`prov:used|adprov:inferredFrom` in CQ 11.3 and CQ 11.4). The facts the queries take from the ontology, the property a field kind is promoted to (`adprov:mapsToProperty`, read by the promotion) and the code lists of stages, purposes and statuses (`skos:inScheme` and `admeta:stageRank`, read by CQ 7.3, and the `skos:closeMatch` links between status codes, read by CQ 7.2 and CQ 8.2), are read from the ontology modules loaded into the store as data, in a graph of their own. *(Amended in [Unreleased](#9-version-history).)* For the same reason, the old and the new names of the renamed assertion terms are both read (`adprov:Assertion` and `adprov:FieldAssertion`, `hasAssertionKind|assertsFieldKind`, `mapsToProperty|mapsToFieldProperty`, [#390](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390)): the old terms are deprecated and equivalent, but without inference only a query that names both finds data written before the rename. *(Amended in [v0.31](#9-version-history).)*
 
 The tests run every recorded query twice: on the case's data as one graph, and on the same triples spread over several named graphs through the union default graph, and the answers must be the same ([#241](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/241); `tests/conftest.py`). No test loads a reasoner.
 
@@ -1010,7 +1106,11 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:DrawingRevision`     | `adiro_drawing_metadata` | NEW    | CQ 3.x, CQ 4.x, CQ 7.x                         | FR 3, FR 4, FR 7                   |
 | `admeta:Project`             | `adiro_drawing_metadata` | NEW    | CQ 2.x, CQ-I 1                                 | FR 2                               |
 | `adcore:Discipline`           | `adiro_discipline_core`    | REUSE  | CQ 5.x, CQ-I 1, CQ-I 2, CQ-I 3                 | FR 5                               |
-| `admeta:StatusCode`          | `adiro_drawing_metadata` | NEW    | CQ 7.x, CQ 8.2                                 | FR 7                               |
+| `admeta:StatusCode`          | `adiro_drawing_metadata` | NEW    | CQ 7.2, CQ 8.2                                 | FR 7                               |
+| `admeta:Stage`, `admeta:stageRank`, `admeta:RIBAPlanOfWork2020StageScheme` | `adiro_drawing_metadata` | NEW | CQ 7.3 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
+| `admeta:PurposeOfIssue`, `admeta:PurposeOfIssueScheme` | `adiro_drawing_metadata` | NEW | CQ 7.1 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
+| `admeta:ReviewStateScheme` | `adiro_drawing_metadata` | NEW | CQ 7.2, CQ 8.2 | FR 7 *(Added in [Unreleased](#9-version-history).)* |
+| `admeta:UKNationalAnnex2021SuitabilityScheme` | `adiro_drawing_metadata` | NEW | CQ 7.2, CQ 8.2 (by `skos:closeMatch` to the review states) | FR 7 *(Added in [Unreleased](#9-version-history).)* |
 | `admeta:DrawingPackage`      | `adiro_drawing_metadata` | NEW    | CQ 8.x                                         | FR 8                               |
 | `admeta:contains`            | `adiro_drawing_metadata` | REUSE  | CQ 1.4, CQ 1.6, CQ 1.7, CQ-I 1, CQ-I 2, CQ-I 3                         | (structural)                       |
 | `admeta:hasRevision`         | `adiro_drawing_metadata` | NEW    | CQ 3.x                                         | FR 3                               |
@@ -1018,7 +1118,9 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:isCheckedBy`          | `adiro_drawing_metadata` | NEW    | CQ 4.2, CQ 4.5                                 | FR 4                               |
 | `admeta:isApprovedBy`         | `adiro_drawing_metadata` | NEW    | CQ 4.3, CQ 4.5, CQ-I 1                         | FR 4                               |
 | `admeta:assertsRevision`      | `adiro_drawing_metadata` | NEW    | CQ 3.4                                         | FR 3                               |
-| `admeta:hasStatusCode`       | `adiro_drawing_metadata` | NEW    | CQ 7.x, CQ 8.2                                 | FR 7                               |
+| `admeta:hasStatusCode`       | `adiro_drawing_metadata` | NEW    | CQ 7.2, CQ 8.2                                 | FR 7                               |
+| `admeta:hasStage`            | `adiro_drawing_metadata` | NEW    | CQ 7.3                                         | FR 7 *(Added in [Unreleased](#9-version-history).)* |
+| `admeta:hasPurposeOfIssue`   | `adiro_drawing_metadata` | NEW    | CQ 7.1                                         | FR 7 *(Added in [Unreleased](#9-version-history).)* |
 | `admeta:belongsToProject`    | `adiro_drawing_metadata` | NEW    | CQ 2.x, CQ-I 1, CQ-I 2, CQ-I 3                 | FR 2                               |
 | `admeta:assertsProject`      | `adiro_drawing_metadata` | NEW    | CQ 2.3, CQ 2.4                                 | FR 2                               |
 | `adcore:hasDiscipline`        | `adiro_discipline_core`    | REUSE  | CQ 5.x, CQ-I 1, CQ-I 2, CQ-I 3                 | FR 5                               |
@@ -1053,7 +1155,7 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `admeta:layoutScale`         | `adiro_drawing_metadata` | NEW    | CQ 1.4, CQ 1.6, CQ 1.7 (directly, or through `hasScale` with entailment) | FR 1                               |
 | `admeta:sheetSize`           | `adiro_drawing_metadata` | NEW    | —                                              | FR 1                               |
 | `admeta:revisionCode`        | `adiro_drawing_metadata` | NEW    | CQ 3.1, CQ 3.3                                 | FR 3                               |
-| `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ 3.5, CQ 3.6, CQ-I 1         | FR 3                               |
+| `admeta:issueDate`           | `adiro_drawing_metadata` | NEW    | CQ 3.2, CQ 3.3, CQ 3.5, CQ 3.6, CQ 7.1, CQ 7.2, CQ 8.2, CQ-I 1 | FR 3                               |
 | `adprov:Person`                 | `adiro_provenance`       | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
 | `adprov:AssertionOutcome` (`Empty`, `Illegible`, `NotPrinted`, `NotFound`, `Failed`, `Inconclusive`, `NotAttempted`), `adprov:hasOutcome` | `adiro_provenance` | NEW | CQ 3.6, CQ 4.6, CQ 10.3, CQ 11.2, CQ 11.3 | FR 3, FR 4, FR 11 |
 | `adprov:AcceptanceStatus` (`Pending`, `Accepted`, `Rejected`), `adprov:hasAcceptance` | `adiro_provenance` | NEW | CQ 3.6, CQ 4.6 | FR 3, FR 4 |
@@ -1061,7 +1163,7 @@ CQ 1.5 and CQ 1.6 are the closed-world checks for a missing scale (see §2.2).
 | `adprov:acceptedBy` | `adiro_provenance` | NEW | CQ 10.3 | FR 4 |
 | `adprov:acceptedAt`, `adprov:acceptedUnder` | `adiro_provenance` | NEW | none yet: the record of an acceptance (the decision of [#85](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/85)), not asked by a question | FR 4 |
 | `admeta:personName`          | `adiro_drawing_metadata` | NEW    | CQ 4.x, CQ-I 1                                 | FR 4                               |
-| `admeta:statusLabel`         | `adiro_drawing_metadata` | NEW    | CQ 7.x                                         | FR 7                               |
+| `admeta:statusLabel`         | `adiro_drawing_metadata` | NEW    | none: the printed text of a code of a project's own code list *(Amended in [Unreleased](#9-version-history).)* | FR 7                               |
 | `admeta:projectName`         | `adiro_drawing_metadata` | NEW    | CQ 2.x                                         | FR 2                               |
 | `admeta:projectNumber`       | `adiro_drawing_metadata` | NEW    | CQ 2.x                                         | FR 2                               |
 | `admeta:packageName`         | `adiro_drawing_metadata` | NEW    | CQ 8.x                                         | FR 8                               |
@@ -1094,7 +1196,7 @@ adiro_provenance                      (foundational, domain-neutral: provenance 
 
 | Module                 | UC-01 contribution                                                                                                                                                          |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `adiro_drawing_metadata` | **New classes:** `DrawingRevision`, `Project`, `StatusCode`, `DrawingPackage`. **New properties:** all UC-01 datatype properties; `hasRevision` (⊂ `contains`), `hasStatusCode` (⊂ `hasProperty`), `belongsToProject`, `belongsToPackage`, `isAuthoredBy`, `isCheckedBy`, `isApprovedBy`, `isOnPage`. |
+| `adiro_drawing_metadata` | **New classes:** `DrawingRevision`, `Project`, `StatusCode`, `Stage`, `PurposeOfIssue`, `DrawingPackage`. **New properties:** all UC-01 datatype properties; `hasRevision` (⊂ `contains`), `hasStatusCode`, `hasStage` and `hasPurposeOfIssue` (⊂ `hasProperty`), `belongsToProject`, `belongsToPackage`, `isAuthoredBy`, `isCheckedBy`, `isApprovedBy`, `isOnPage`. **New code lists:** the stages of the RIBA Plan of Work 2020, the purposes of issue, the review states and the UK National Annex suitability codes (2021 edition). *(Amended in [Unreleased](#9-version-history).)* |
 | `adiro_provenance`       | **New classes:** `AssertionKind` (the class of the field kinds of the `TitleblockFieldScheme`), `Configuration` (FR 10, with `configurationContent`), `TextReading` and `StepKind` (FR 11, with the outcome value `Failed` and the property `looksFor`), `DrawingFile`, `FilePage`, and the agents `Party`, `Person` and `Organisation` (moved here from `adiro_drawing_metadata`), with the file and page properties of FR 9. **Reused:** `Assertion`, `InferenceMeta`, `hasConfidence`, `capturedCaption`, `hasSource`, `inferredBy`/`inferredWith`/`inferredFrom`/`inferredAt`, the `TitleblockFieldScheme` binding via `hasAssertionKind`, and `InferredEntity` with the assertion kind `DetectedType`, which record a detected title block before its type is accepted. Carries **extracted** title-block values, and the types of detections, before validation - see the design notes in §2.1. *(Amended in [v0.31](#9-version-history).)* *(Amended in [v0.35](#9-version-history).)* |
 | `adiro_geometry`         | **Reused:** the `Titleblock` region may carry a `BoundingBox` (via `hasBoundingBox`; the box is never itself typed `Titleblock`, §2.1) interpreted by a `CoordinateFrame` (which reads the page the drawing is on, via `describesPage`) — i.e. *where the title block sits on the page*. The extracted field values are read from within that one region and are **not** individually localised. **New:** `resolutionDpi`, `coversRegion` and `imageOf` (FR 10): the image of the page, or of a region of it, that a step saw, at its resolution, and the kept image file. *(Added in [v0.5](#9-version-history); amended in [v0.19](#9-version-history).)* *(Amended in [v0.35](#9-version-history).)* |
 | `adiro_drawing_symbology`   | No UC-01 contribution.                                                                                                                                                      |
@@ -1108,7 +1210,9 @@ admeta:contains (already exists)
   └── admeta:hasRevision (NEW)
 
 admeta:hasProperty (already exists)
-  └── admeta:hasStatusCode (NEW)
+  ├── admeta:hasStatusCode (NEW)
+  ├── admeta:hasStage (NEW)
+  └── admeta:hasPurposeOfIssue (NEW)
 ```
 
 All other new object properties (`belongsToProject`, `belongsToPackage`, `isAuthoredBy`, `isCheckedBy`, `isApprovedBy`, `assertsRevision`, `assertsProject`, `assertsPackage`) are declared at the top level — they are associative or role-differentiated and do not fit the "containment" or "characterising property" generalisations.

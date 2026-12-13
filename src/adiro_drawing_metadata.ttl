@@ -173,10 +173,27 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :hasStatusCode rdf:type owl:ObjectProperty ;
     rdfs:label "hasStatusCode" ;
-    skos:definition "The controlled-vocabulary StatusCode assigned to a DrawingRevision."@en ;
+    skos:definition "The status or suitability a DrawingRevision was issued with: a StatusCode from a code list, such as a suitability code of the UK National Annex or a review state."@en ;
+    rdfs:comment "One of the three values a revision is issued with, beside its stage (hasStage) and its purpose of issue (hasPurposeOfIssue); a title block may print any of them, in one field or in several, and the code list a printed value is found in decides which of the three it is (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). Its domain and range are unchanged." ;
     rdfs:subPropertyOf :hasProperty ;
     rdfs:domain :DrawingRevision ;
     rdfs:range :StatusCode .
+
+:hasStage rdf:type owl:ObjectProperty ;
+    rdfs:label "hasStage" ;
+    skos:definition "The work stage of the project at which a DrawingRevision was issued: a Stage from a plan of work, such as RIBA Plan of Work 2020 Stage 4."@en ;
+    rdfs:comment "One of the three values a revision is issued with, beside its purpose of issue (hasPurposeOfIssue) and its status (hasStatusCode). A stage is not a purpose: the same purpose, such as a tender, can be issued at more than one stage. Recorded on the revision, not on the drawing, because it changes from one issue to the next; a drawing's current stage is that of its latest revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    rdfs:subPropertyOf :hasProperty ;
+    rdfs:domain :DrawingRevision ;
+    rdfs:range :Stage .
+
+:hasPurposeOfIssue rdf:type owl:ObjectProperty ;
+    rdfs:label "hasPurposeOfIssue" ;
+    skos:definition "What a DrawingRevision was issued for: a PurposeOfIssue, such as planning, tender or construction."@en ;
+    rdfs:comment "One of the three values a revision is issued with, beside its stage (hasStage) and its status (hasStatusCode). A purpose says what the issue is for, a status how far it may be relied on or what review it awaits; a construction issue is a purpose. Recorded on the revision, since it changes from one issue to the next (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    rdfs:subPropertyOf :hasProperty ;
+    rdfs:domain :DrawingRevision ;
+    rdfs:range :PurposeOfIssue .
 
 #################################################################
 #    Object Properties — title-block assertions
@@ -379,10 +396,17 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 
 :statusLabel rdf:type owl:DatatypeProperty ;
     rdfs:label "statusLabel" ;
-    skos:definition "Display label for the status code."@en ;
-    rdfs:comment "For example, 'IFC', 'IFR' or 'AFC'." ;
+    skos:definition "The text a StatusCode is printed as on a drawing."@en ;
+    rdfs:comment "For example, 'S2', 'IFC' or 'For Comment'. It belongs to the code, not to one drawing: a revision records its status as the StatusCode (hasStatusCode), and the code carries the text it is printed as. The status codes ADIRO defines carry their code as skos:notation and their meaning as skos:prefLabel; statusLabel records the printed text of a code of a project's own code list." ;
     rdfs:domain :StatusCode ;
     rdfs:range xsd:string .
+
+:stageRank rdf:type owl:DatatypeProperty ;
+    rdfs:label "stageRank" ;
+    skos:definition "The position of a Stage in the order of its plan of work, a whole number that is larger for a later stage."@en ;
+    rdfs:comment "Ranks compare only within one code list (skos:inScheme): Stage 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known." ;
+    rdfs:domain :Stage ;
+    rdfs:range xsd:integer .
 
 #################################################################
 #    Datatype Properties — title-block assertions
@@ -635,8 +659,23 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 
 :StatusCode rdf:type owl:Class ;
     rdfs:label "StatusCode" ;
-    skos:definition "A controlled-vocabulary status assigned to a DrawingRevision."@en ;
-    rdfs:comment "For example IFC (Issued for Construction), IFR (Issued for Review), AFC (Approved for Construction)." ;
+    rdfs:subClassOf skos:Concept ;
+    skos:definition "The status or suitability of an issue of a drawing: how far the issue may be relied on, or what review it awaits, as a code from a code list."@en ;
+    rdfs:comment "For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the ReviewStateScheme. It is neither the stage of the project (Stage) nor what the issue is for (PurposeOfIssue): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the UKNationalAnnex2021SuitabilityScheme and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    :isComputerVisionLabel "false"^^xsd:boolean .
+
+:Stage rdf:type owl:Class ;
+    rdfs:label "Stage" ;
+    rdfs:subClassOf skos:Concept ;
+    skos:definition "A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list."@en ;
+    rdfs:comment "A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan (stageRank), so 'Stage 3' of two plans of work stays two values. ADIRO defines the RIBAPlanOfWork2020StageScheme; a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, a national fee scale's work phases) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    :isComputerVisionLabel "false"^^xsd:boolean .
+
+:PurposeOfIssue rdf:type owl:Class ;
+    rdfs:label "Purpose Of Issue" ;
+    rdfs:subClassOf skos:Concept ;
+    skos:definition "What an issue of a drawing is for, such as planning, tender or construction, as a code from a code list."@en ;
+    rdfs:comment "Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or Stage 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the PurposeOfIssueScheme, since no standard code list of purposes exists; a project with purposes of its own records them as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
     :isComputerVisionLabel "false"^^xsd:boolean .
 
 :DrawingPackage rdf:type owl:Class ;
@@ -662,7 +701,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "The kinds of field an extraction looks for in a title block, such as the scale, the client or who drew the drawing; each member is an adprov:AssertionKind."@en ;
     rdfs:comment "An extracted value is an Assertion that names its kind (adprov:hasAssertionKind) and the region it was read from (adprov:hasSource, usually a Titleblock). Once accepted, the value is promoted to the property its kind maps to (adprov:mapsToProperty), whose domain is the class of the subject the value is about, such as Titleblock for assertsClient or Project for projectNumber. The scheme names no class itself: a region and a field kind meet only through assertions. A caption that names two kinds at once, such as 'Drawing No & Revision', 'Drawn/Designed By.', 'BY/CHK'D' or 'DATUM / BEARBEITER', is a composite caption: it is a name of neither kind, and an extraction splits it into one field of each kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/438)." ;
     skos:scopeNote "Public content. Every name, synonym and example in this scheme is generic: standard AEC field names, their common German equivalents, and example values that identify nothing (scales, status, revision and discipline codes). A name that only one project uses stays outside ADIRO and refers to a field kind by its IRI." ;
-    skos:note "Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so a caption that differs from a name only in case, punctuation or spacing adds no name, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision or a status), is kept as a name of at most one. The sentinel UnidentifiedField is not a member, so it is never looked for." .
+    skos:note "Unique synonyms. Within this scheme, an alternative name (skos:altLabel) in a given language names at most one field kind, so a project's synonym that matches a name of another kind is a real conflict, not an ambiguity in ADIRO. Names are compared ignoring case, punctuation and spacing ('Approved By.', 'APPROVED BY:' and 'Approved by' are one name), so a caption that differs from a name only in case, punctuation or spacing adds no name, and a caption printed for two kinds on different drawings, such as 'Issue' (a revision, a status or a purpose of issue), is kept as a name of at most one. The sentinel UnidentifiedField is not a member, so it is never looked for." .
 
 :ClientField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Client Field" ;
@@ -818,14 +857,38 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 
 :StatusField rdf:type skos:Concept , adprov:AssertionKind ;
     rdfs:label "Status Field" ;
-    skos:definition "The issue status / suitability of the drawing."@en ;
-    rdfs:comment "For example, IFC (Issued for Construction), IFR (Issued for Review) or AFC (Approved for Construction)." ;
+    skos:definition "The status or suitability the drawing (or its current revision) is issued with, as a code from a code list of statuses."@en ;
+    rdfs:comment "For example, S2 (suitable for information) or For Comment. A value is of this kind when it is found in a code list of StatusCodes, whatever its caption: a 'Status' field that prints 'Tender' gives a PurposeOfIssueField assertion (see the scheme's note). Its value is the StatusCode (adprov:hasValueEntity), promoted to hasStatusCode on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
     skos:prefLabel "Status"@en ;
     skos:altLabel "Suitability"@en , "status code"@en , "Status of Drawing"@en , "Drawing Status"@en , "Document Status"@en , "Issue Status"@en , "Drawing Approval Status"@en , "Suitability Description"@en , "Status"@de ;
-    skos:example "IFC" , "IFR" , "AFC" ;
+    skos:example "S2" , "S3" , "For Comment" ;
     skos:inScheme :TitleblockFieldScheme ;
-    adprov:expectedRange xsd:string ;
-    adprov:mapsToProperty :statusLabel .
+    adprov:expectedRange :StatusCode ;
+    adprov:mapsToProperty :hasStatusCode .
+
+:StageField rdf:type skos:Concept , adprov:AssertionKind ;
+    rdfs:label "Stage Field" ;
+    skos:definition "The work stage of the project at which the drawing (or its current revision) is issued, as a code from a plan of work."@en ;
+    rdfs:comment "For example, RIBA Stage 4. A value is of this kind when it is found in a code list of Stages, whatever its caption: a 'Project Status' field that prints 'Stage 3' gives an assertion of this kind (see the scheme's note). Its value is the Stage (adprov:hasValueEntity), promoted to hasStage on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    skos:prefLabel "Stage"@en , "Leistungsphase"@de ;
+    skos:altLabel "Project Stage"@en , "Design Stage"@en , "RIBA Stage"@en , "Work Stage"@en , "Bearbeitungsphase"@de , "LPH"@de ;
+    skos:example "RIBA Stage 4" , "Stage 3" ;
+    skos:inScheme :TitleblockFieldScheme ;
+    adprov:expectedRange :Stage ;
+    adprov:mapsToProperty :hasStage .
+
+:PurposeOfIssueField rdf:type skos:Concept , adprov:AssertionKind ;
+    rdfs:label "Purpose Of Issue Field" ;
+    skos:definition "What the drawing (or its current revision) is issued for, as a code from a code list of purposes."@en ;
+    rdfs:comment "For example, planning, tender or construction. A value is of this kind when it is found in a code list of purposes of issue (PurposeOfIssue), whatever its caption: a 'Status' field that prints 'For Tender' gives an assertion of this kind (see the scheme's note). Its value is the PurposeOfIssue (adprov:hasValueEntity), promoted to hasPurposeOfIssue on the revision (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    skos:prefLabel "Purpose of Issue"@en ;
+    skos:altLabel "Reason for Issue"@en , "Issue Purpose"@en , "Issued For"@en ;
+    skos:example "For Tender" , "Issued for Construction" , "Planning" ;
+    skos:inScheme :TitleblockFieldScheme ;
+    adprov:expectedRange :PurposeOfIssue ;
+    adprov:mapsToProperty :hasPurposeOfIssue .
+
+:TitleblockFieldScheme skos:note "Status, stage and purpose of issue are matched by value, not by caption. A title block prints any of the three under any of their captions ('Status', 'Suitability', 'Purpose of Issue', 'Status of Drawing'), so for StatusField, StageField and PurposeOfIssueField the kind of an assertion is the one whose code list holds the value read: a value in a code list of StatusCodes is a StatusField assertion, of Stages a StageField assertion, of purposes of issue a PurposeOfIssueField assertion. One printed value can give two assertions, each of its own kind: 'RIBA Stage 3, Planning' gives a stage and a purpose of issue, and a UK National Annex code A3 gives the status A and, through the project's mapping, a stage. A value found in no code list of the project, such as a client's own 'Issued for Coordination', is still recorded, as a claim: the kind is the one the caption names (its skos:prefLabel or skos:altLabel, so 'Status' gives StatusField), the text stays in the reading of the region (adprov:readText), and the assertion has no value and stays Pending, so it is not promoted. Once someone places the value in a code list, ADIRO's or one of the project's own, an assertion of the kind that list gives, with that concept as its value, is accepted and promoted. When that kind is the caption's, the new assertion supersedes the claim (adprov:supersedes); when it is another (a value printed under 'Status' that proves to be a purpose of issue), the claim is rejected and the new assertion stands beside it, since an assertion supersedes only one about the same subject and of the same kind (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." .
 
 #################################################################
 #    Unidentified-field sentinel
@@ -888,6 +951,271 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:inScheme :LayoutFieldScheme ;
     adprov:expectedRange xsd:string ;
     adprov:mapsToProperty :layoutScale .
+
+#################################################################
+#    Code lists of the stage, the purpose of issue and the status
+#
+#    A revision is issued at a stage (hasStage), for a purpose
+#    (hasPurposeOfIssue) and with a status (hasStatusCode). Each value
+#    is a skos:Concept in the scheme of its code list, typed with the
+#    class the property ranges over (Stage, PurposeOfIssue, StatusCode),
+#    so a concept is an individual and nothing is punned. ADIRO defines
+#    the four code lists that UC-01's questions use; a project records any
+#    other as a skos:ConceptScheme of its own, in its own namespace
+#    (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+#    The names of stages and codes are cited; their meanings are
+#    paraphrased, never quoted.
+#################################################################
+
+:RIBAPlanOfWork2020StageScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "RIBA Plan of Work 2020 Stage Scheme" ;
+    skos:definition "The eight work stages of the RIBA Plan of Work 2020, numbered 0 to 7, as a code list of Stages."@en ;
+    rdfs:comment "Each stage carries its number as skos:notation and its rank as stageRank, equal to its number, so 'issued at Stage 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme." ;
+    skos:scopeNote "Cites the stage numbers and names of the RIBA Plan of Work 2020 (Overview); the definitions are ADIRO's own words." .
+
+:RIBA2020Stage0 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 0" ;
+    skos:prefLabel "Strategic Definition"@en ;
+    skos:altLabel "Stage 0"@en , "RIBA Stage 0"@en ;
+    skos:notation "0" ;
+    skos:definition "Stage 0 of the RIBA Plan of Work 2020, in which the client's need and the case for the project are set out."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "0"^^xsd:integer .
+
+:RIBA2020Stage1 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 1" ;
+    skos:prefLabel "Preparation and Briefing"@en ;
+    skos:altLabel "Stage 1"@en , "RIBA Stage 1"@en ;
+    skos:notation "1" ;
+    skos:definition "Stage 1 of the RIBA Plan of Work 2020, in which the brief of the project is prepared."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "1"^^xsd:integer .
+
+:RIBA2020Stage2 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 2" ;
+    skos:prefLabel "Concept Design"@en ;
+    skos:altLabel "Stage 2"@en , "RIBA Stage 2"@en ;
+    skos:notation "2" ;
+    skos:definition "Stage 2 of the RIBA Plan of Work 2020, in which the design concept is developed."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "2"^^xsd:integer .
+
+:RIBA2020Stage3 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 3" ;
+    skos:prefLabel "Spatial Coordination"@en ;
+    skos:altLabel "Stage 3"@en , "RIBA Stage 3"@en ;
+    skos:notation "3" ;
+    skos:definition "Stage 3 of the RIBA Plan of Work 2020, in which the design of the disciplines is coordinated in space."@en ;
+    rdfs:comment "A planning application is often made at the end of this stage." ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "3"^^xsd:integer .
+
+:RIBA2020Stage4 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 4" ;
+    skos:prefLabel "Technical Design"@en ;
+    skos:altLabel "Stage 4"@en , "RIBA Stage 4"@en ;
+    skos:notation "4" ;
+    skos:definition "Stage 4 of the RIBA Plan of Work 2020, in which the information needed to manufacture and construct the project is completed."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "4"^^xsd:integer .
+
+:RIBA2020Stage5 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 5" ;
+    skos:prefLabel "Manufacturing and Construction"@en ;
+    skos:altLabel "Stage 5"@en , "RIBA Stage 5"@en ;
+    skos:notation "5" ;
+    skos:definition "Stage 5 of the RIBA Plan of Work 2020, in which the building is manufactured and constructed."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "5"^^xsd:integer .
+
+:RIBA2020Stage6 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 6" ;
+    skos:prefLabel "Handover"@en ;
+    skos:altLabel "Stage 6"@en , "RIBA Stage 6"@en ;
+    skos:notation "6" ;
+    skos:definition "Stage 6 of the RIBA Plan of Work 2020, in which the building is handed over and the contract concluded."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "6"^^xsd:integer .
+
+:RIBA2020Stage7 rdf:type skos:Concept , :Stage ;
+    rdfs:label "RIBA 2020 Stage 7" ;
+    skos:prefLabel "Use"@en ;
+    skos:altLabel "Stage 7"@en , "RIBA Stage 7"@en ;
+    skos:notation "7" ;
+    skos:definition "Stage 7 of the RIBA Plan of Work 2020, in which the building is in use."@en ;
+    skos:inScheme :RIBAPlanOfWork2020StageScheme ;
+    :stageRank "7"^^xsd:integer .
+
+:PurposeOfIssueScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "Purpose Of Issue Scheme" ;
+    skos:definition "ADIRO's code list of what an issue of a drawing is for: planning, building control or a permit, a statutory submission, tender, construction, manufacture, or the record of what was built."@en ;
+    rdfs:comment "No standard code list of purposes of issue exists, so ADIRO defines this one from the purposes title blocks print (the survey of https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437). The purposes are not ordered: a tender can be issued before or after a planning application. Each purpose carries the phrases it is printed as (skos:altLabel), such as 'Issued for Construction' or 'IFC'." .
+
+:PlanningIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Planning Issue" ;
+    skos:prefLabel "Planning"@en ;
+    skos:altLabel "For Planning"@en , "Planning Application"@en , "Planning Submission"@en ;
+    skos:definition "An issue of a drawing for an application for planning permission."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:BuildingControlIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Building Control Issue" ;
+    skos:prefLabel "Building Control"@en ;
+    skos:altLabel "For Building Control"@en , "Building Regulations"@en , "Permit"@en , "Issued for Permit"@en ;
+    skos:definition "An issue of a drawing for building control approval, or for a building permit."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:StatutorySubmissionIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Statutory Submission Issue" ;
+    skos:prefLabel "Statutory Submission"@en ;
+    skos:altLabel "Statutory Application"@en , "Statutory Approval"@en ;
+    skos:definition "An issue of a drawing for a statutory application or approval other than planning permission and building control."@en ;
+    rdfs:comment "For example, an application for a consent of a highway or a utility authority." ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:TenderIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Tender Issue" ;
+    skos:prefLabel "Tender"@en ;
+    skos:altLabel "For Tender"@en , "Issued for Tender"@en , "IFT"@en , "Bid"@en , "Bid Set"@en ;
+    skos:definition "An issue of a drawing for tender, or for bid, to price the work."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:ConstructionIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Construction Issue" ;
+    skos:prefLabel "Construction"@en ;
+    skos:altLabel "For Construction"@en , "Issued for Construction"@en , "IFC"@en ;
+    skos:definition "An issue of a drawing for the work to be built from it."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:ManufactureIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Manufacture Issue" ;
+    skos:prefLabel "Manufacture"@en ;
+    skos:altLabel "For Manufacture"@en , "For Fabrication"@en , "Fabrication"@en ;
+    skos:definition "An issue of a drawing for components to be manufactured or fabricated from it."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:RecordIssue rdf:type skos:Concept , :PurposeOfIssue ;
+    rdfs:label "Record Issue" ;
+    skos:prefLabel "Record"@en ;
+    skos:altLabel "As Built"@en , "As Constructed"@en , "Record Drawing"@en ;
+    skos:definition "An issue of a drawing that records the work as it was built."@en ;
+    skos:inScheme :PurposeOfIssueScheme .
+
+:ReviewStateScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "Review State Scheme" ;
+    skos:definition "ADIRO's code list of the review states a drawing is issued with: preliminary, for information, for comment, for review, for approval, approved."@en ;
+    rdfs:comment "Review states recur at every stage and with every purpose, so they are statuses (StatusCode), not stages. They are the statuses a drawing prints in words; a project that uses the UK National Annex suitability codes prints those instead (UKNationalAnnex2021SuitabilityScheme). The codes whose meaning is close to a review state are linked to it with skos:closeMatch, stated on the codes; the pairs are ADIRO's judgement (see UKNationalAnnex2021SuitabilityScheme)." .
+
+:PreliminaryStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "Preliminary Status" ;
+    skos:prefLabel "Preliminary"@en ;
+    skos:altLabel "Draft"@en ;
+    skos:definition "A review state: the issue is a draft, not to be relied on."@en ;
+    skos:inScheme :ReviewStateScheme .
+
+:ForInformationStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "For Information Status" ;
+    skos:prefLabel "For Information"@en ;
+    skos:altLabel "Issued for Information"@en , "IFI"@en ;
+    skos:definition "A review state: the issue is shared for information, and no response is expected."@en ;
+    skos:inScheme :ReviewStateScheme .
+
+:ForCommentStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "For Comment Status" ;
+    skos:prefLabel "For Comment"@en ;
+    skos:altLabel "Issued for Comment"@en ;
+    skos:definition "A review state: the issue is shared for the recipients to comment on."@en ;
+    skos:inScheme :ReviewStateScheme .
+
+:ForReviewStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "For Review Status" ;
+    skos:prefLabel "For Review"@en ;
+    skos:altLabel "Issued for Review"@en , "IFR"@en ;
+    skos:definition "A review state: the issue is shared to be reviewed."@en ;
+    skos:inScheme :ReviewStateScheme .
+
+:ForApprovalStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "For Approval Status" ;
+    skos:prefLabel "For Approval"@en ;
+    skos:altLabel "Issued for Approval"@en , "IFA"@en ;
+    skos:definition "A review state: the issue is submitted to be approved."@en ;
+    skos:inScheme :ReviewStateScheme .
+
+:ApprovedStatus rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "Approved Status" ;
+    skos:prefLabel "Approved"@en ;
+    skos:definition "A review state: the issue has been approved."@en ;
+    rdfs:comment "'Approved for Construction' gives two values: this status, and the purpose of issue ConstructionIssue." ;
+    skos:inScheme :ReviewStateScheme .
+
+:UKNationalAnnex2021SuitabilityScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "UK National Annex 2021 Suitability Scheme" ;
+    skos:definition "The status codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition: the suitability codes S0 to S5 and the published codes A and B, as a code list of StatusCodes."@en ;
+    rdfs:comment "Each code carries its code as skos:notation. The 2021 edition changed the codes of the 2018 edition (it removed S6, S7 and CR, and gave S4 and S5 new meanings), so the same code can mean different things in the two editions, and the 2018 edition's codes are a different code list, not in this scheme. A published code is printed with a number (A1, A2, ..., B1, ...); the letter is the status, and the number is what the project's information standard says it is, often a stage, recorded as a stage of the project's code list when it is one. Under the National Annex an S code goes with a preliminary revision (P01) and an A code with a contractual one (C01); the revision code is recorded as printed (revisionCode). Five codes are linked with skos:closeMatch to the review state of the ReviewStateScheme whose meaning is close: S2 to ForInformationStatus, S3 to ForCommentStatus and ForReviewStatus, S4 and S5 to ForApprovalStatus, and A to ApprovedStatus; S0, S1 and B are linked to none. The pairs are ADIRO's judgement, not stated by the National Annex. They are close matches, not exact ones: skos:exactMatch is transitive, so S3 matched exactly to two review states would make those two equal. A query that asks for a review state follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    skos:scopeNote "Cites the codes of the UK National Annex to BS EN ISO 19650-2, 2021 edition, as reproduced in the UK BIM Framework guidance (Guidance Part 2, 6th edition; Guidance Part C, 1st edition); the meanings are paraphrased in ADIRO's own words." .
+
+:NA2021S0 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S0" ;
+    skos:prefLabel "Work in progress"@en ;
+    skos:notation "S0" ;
+    skos:definition "Suitability code S0 of the UK National Annex, 2021 edition: work in progress within a task team, not yet shared."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+
+:NA2021S1 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S1" ;
+    skos:prefLabel "Suitable for coordination"@en ;
+    skos:notation "S1" ;
+    skos:definition "Suitability code S1 of the UK National Annex, 2021 edition: shared for other task teams to coordinate their work with it."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
+
+:NA2021S2 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S2" ;
+    skos:prefLabel "Suitable for information"@en ;
+    skos:notation "S2" ;
+    skos:definition "Suitability code S2 of the UK National Annex, 2021 edition: shared for information only."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForInformationStatus .
+
+:NA2021S3 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S3" ;
+    skos:prefLabel "Suitable for review and comment"@en ;
+    skos:notation "S3" ;
+    skos:definition "Suitability code S3 of the UK National Annex, 2021 edition: shared for review and comment."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForCommentStatus , :ForReviewStatus .
+
+:NA2021S4 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S4" ;
+    skos:prefLabel "Suitable for review and authorisation"@en ;
+    skos:notation "S4" ;
+    skos:definition "Suitability code S4 of the UK National Annex, 2021 edition: shared for review and authorisation by the lead appointed party."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForApprovalStatus .
+
+:NA2021S5 rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 S5" ;
+    skos:prefLabel "Suitable for review and acceptance"@en ;
+    skos:notation "S5" ;
+    skos:definition "Suitability code S5 of the UK National Annex, 2021 edition: shared for review and acceptance by the appointing party."@en ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ForApprovalStatus .
+
+:NA2021A rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 A" ;
+    skos:prefLabel "Authorised and accepted"@en ;
+    skos:notation "A" ;
+    skos:definition "Published code A of the UK National Annex, 2021 edition: the information has been authorised and accepted, and is published as contractual."@en ;
+    rdfs:comment "Printed with a number (A1, A2, ...); what the number means is set by the project's information standard, not by the National Annex." ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme ;
+    skos:closeMatch :ApprovedStatus .
+
+:NA2021B rdf:type skos:Concept , :StatusCode ;
+    rdfs:label "UK National Annex 2021 B" ;
+    skos:prefLabel "Partially authorised and accepted"@en ;
+    skos:notation "B" ;
+    skos:definition "Published code B of the UK National Annex, 2021 edition: the information has been authorised and accepted in part, with comments to be resolved."@en ;
+    rdfs:comment "Printed with a number (B1, B2, ...), as an A code is. The 2021 edition advises against its use; it is kept so that a drawing that prints it records it." ;
+    skos:inScheme :UKNationalAnnex2021SuitabilityScheme .
 
 #################################################################
 #    Deprecated — the UC-03 reference terms, now defined in adiro_drawing_symbology (#277)
