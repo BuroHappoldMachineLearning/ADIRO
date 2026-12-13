@@ -9,7 +9,8 @@
 This survey records what real drawings print in their title blocks: which fields, under which captions, with values
 of which form. It is evidence for decisions about ADIRO's title-block vocabulary, read from drawings rather than from
 standards. The data and the drawings stay with the authors; this page publishes the method, the sample described by
-kind, the findings as counts, and the limits.
+kind, the findings as counts, and the limits. What it says of ADIRO itself (which field kinds exist, their names, which
+decisions are open) is ADIRO as it was on the survey date, 2026-12-12.
 
 ---
 
@@ -144,7 +145,7 @@ Breadth is the number of projects, of 39, that print the field; the share is tha
 | Copyright statement | none | 0/4 → 20 | 62% | clears; no competency question reads it |
 | Status / suitability | `StatusField` | 1/4 → 21 | 61% | clears |
 | **Architect** | **none** | 2/4 → 21 | 59% | **clears; no field kind** ([4.12](#412-organisation-roles)) |
-| **Stage** | **none** | 0/4 → 17 | 52% | **clears; no field kind** ([4.1](#41-stage-status-and-purpose-of-issue)) |
+| **Stage** | **none** (on 2026-12-12) | 0/4 → 17 | 52% | **clears; no field kind** ([4.1](#41-stage-status-and-purpose-of-issue)) |
 | CAD file or model reference | none | 0/4 → 16 | 45% | clears; no competency question reads it |
 | Zone, level or location | none | 1/4 → 17 | 39% | at the line |
 | Paper size as a field of its own | `SheetSizeField` | 0/4 → 12 (but 20 of 38 projects print the paper size with the scale) | 30% | below as a field; common with the scale |
@@ -153,7 +154,7 @@ Breadth is the number of projects, of 39, that print the field; the share is tha
 | Designed by | none | 0/4 → 8 | 19% | below |
 | Contractor | none | 2/4 → 8 (contractors' drawings only) | 10% | below |
 | Discipline | `DisciplineField` | 2/4 → 7 (mostly a code in the drawing number) | 10% | below |
-| Purpose of issue as a caption of its own | none | 0/4 → 6 | 12% | below |
+| Purpose of issue as a caption of its own | none (on 2026-12-12) | 0/4 → 6 | 12% | below |
 
 The rule decides whether a field **without** a term is worth one. A field kind below the line is not withdrawn on
 that ground: each of the four is printed on at least seven projects, and the question of terms that drawings do not
@@ -167,7 +168,7 @@ support is [Discussion #433](https://github.com/BuroHappoldMachineLearning/ADIRO
 ### 4.1 Stage, status and purpose of issue
 
 *For [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), whose options are compared there. The
-decision is pending there; this section records the evidence.*
+decision was pending there on the survey date; this section records the evidence.*
 
 The question is whether a drawing's issue carries one value (stage and purpose being one ordered sequence, with review
 states apart: option E on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)) or more, and whether the caption tells which kind a value is.
@@ -258,7 +259,7 @@ submittal sequence), read on [#263](https://github.com/BuroHappoldMachineLearnin
 #### What the surveyed drawings show
 
 - **Stage is a field in practice:** printed in 17 of 39 projects (52% of the new title blocks), which clears the 40%
-  rule; ADIRO has no field kind for it. By group: 6 of 8 UK designers, 5 of 10 Middle East designers, 5 of 6 German
+  rule; on the survey date ADIRO had no field kind for it. By group: 6 of 8 UK designers, 5 of 10 Middle East designers, 5 of 6 German
   projects, 1 of 9 contractors, no US project.
 - **The authors' own consultant template prints stage and status in two fields:** a project-stage box (for example
   "RIBA Stage 4") and a separate status box; the purpose of issue is written in the revision description ("Issued
@@ -284,7 +285,7 @@ status or suitability), each from its own code list, while US practice prints on
 list, not the caption it was printed under, decides what kind of value it is, which bears on how `StatusField` and any
 new field kind are defined. The options built on this evidence (E′, three values of a revision; B, with or without a
 stage term) are compared on [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), where the decision
-is pending. Still missing: UK designers' drawings at the construction stage (RIBA Stage 5) and main-contractor
+was pending on the survey date. Still missing: UK designers' drawings at the construction stage (RIBA Stage 5) and main-contractor
 drawings ([5](#5-limits)).
 
 ### 4.2 Dates
@@ -390,7 +391,7 @@ the roles question of [Discussion #439](https://github.com/BuroHappoldMachineLea
   (7 projects, mostly as a code inside the drawing number), `DrawingPackageField` (9) and
   `CrossReferenceNumberField` (11, fewer than the first edition suggested once project B's number is read as the
   drawing's own).
-- **The opposite gap is larger:** fields that drawings print and ADIRO has no field kind for: stage (17 projects),
+- **The opposite gap is larger:** fields that drawings print and ADIRO had no field kind for on the survey date: stage (17 projects),
   architect (21), other organisation roles, designed by (8), file and model references (16), copyright (20), zone,
   level and location (17).
 
@@ -495,7 +496,7 @@ with the role as a value), is open on [Discussion #439](https://github.com/BuroH
 - **The sample:** 39 projects and 196 title blocks, instead of 4 projects; Germany, the US and facade contractors are
   groups of their own, and every caption is recorded as printed, with the form of its value.
 - **Fields the first edition found on no project now clear the 40% rule:** project number, originator, approved by,
-  status, and two fields with no field kind, stage and architect.
+  status, and two fields with no field kind on the survey date, stage and architect.
 - **Cross-reference number** is weaker than the first edition found (11 projects, 21%), once project B's "Design Team
   Drawing Number" is read as the drawing's own number.
 - **The withdrawn terms of §7.3:** the composite plan code returns, inside the drawing number; the number of a
