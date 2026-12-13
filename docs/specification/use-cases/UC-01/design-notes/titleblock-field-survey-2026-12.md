@@ -50,31 +50,31 @@ actually print. Where a standard is named here, it is cited by clause, never quo
 ### 2.1 The sample
 
 196 title blocks from 38 projects were read; with project A, whose 2026-09 data is reused, the field breadths below
-count 39 projects. 180 title blocks come from 35 new projects (E onwards) and 16 from projects B, C and D of the first
+count 39 projects. 180 title blocks come from 35 new projects and 16 from projects B, C and D of the first
 edition, re-read for the fields its spreadsheet did not record.
 
 | Group | Projects | Title blocks | Disciplines | Issuer | Years |
 |---|---|---|---|---|---|
-| UK designers | 8 (E–H, K–N) | 52 | civil (4), structural (4) | designer | 2019–2025 |
-| Middle East designers | 9 (I, J, P–V) + B | 53 + 10 | civil, structural, MEP; B: MEP, audio-visual, ICT and infrastructure | designer | 2023–2025 |
-| US | 5 (W, Y, Z, AA, AB) | 28 | architecture, structural, MEP, civil | designer | 2015–2024 |
-| Germany, one campus | 6 (AC–AH) | 25 | architecture, the client body's own drawings, engineering consultants, surveyors, MEP, a contractor's as-built drawings | designer; one contractor | 2017–2026 |
-| Facade contractors | 7 (O, AI–AL, AN, AQ) + C, D | 22 + 6 | facade | contractor | 1999–2023 |
+| UK designers | 8 | 52 | civil (4), structural (4) | designer | 2019–2025 |
+| Middle East designers | 9 + B | 53 + 10 | civil, structural, MEP; B: MEP, audio-visual, ICT and infrastructure | designer | 2023–2025 |
+| US | 5 | 28 | architecture, structural, MEP, civil | designer | 2015–2024 |
+| Germany, one campus | 6 | 25 | architecture, the client body's own drawings, engineering consultants, surveyors, MEP, a contractor's as-built drawings | designer; one contractor | 2017–2026 |
+| Facade contractors | 7 + C, D | 22 + 6 | facade | contractor | 1999–2023 |
 | **Total** | **35 new + 3 re-read** (+ A) | **180 + 16 = 196** | | | |
 
 - **A** (UK, mixed incoming drawings) is scans only and was not re-read; its 2026-09 frequencies are reused.
 - **The US group** is four public bid sets and one benchmark set, the latter a US site drawn by a UK practice on an
-  ISO 19650 template. One further public set (X) was scans only and gave no title block.
+  ISO 19650 template. One further public set was scans only and gave no title block.
 - **The contractors** are UK facade contractors, with one contractor based elsewhere in Europe.
 - **Files:** 177 drawing files were opened; 24 were scans with no text layer and were skipped (no OCR was run), and
   7 were skipped for other reasons (duplicates, documents that are not drawings, a page with no title block). Three
-  contractor projects (AM, AO, AP) were scans only and gave no title block.
+  contractor projects were scans only and gave no title block.
 
 !!! warning "Shared templates"
     A project printed from one template is close to one data point, however many title blocks it has, and several
-    projects share a template: one consultant's template covers ten projects (E–I, T and U, and a variant of it K, L
-    and N); one architect's template family covers P and R; and the six German projects use about three templates,
-    one of them the client body's (AC, AD, AE and AH). A frequency below therefore counts templates as much as
+    projects share a template: one consultant's template covers ten projects (seven as it is, three in a variant); one architect's template
+    family covers two Middle East projects; and the six German projects use about three templates, one of them the
+    client body's (four projects). A frequency below therefore counts templates as much as
     independent drawings, and breadth (the number of projects) overstates the number of independent designs.
 
 ### 2.2 Method
@@ -113,12 +113,12 @@ at the captions being tested, so it shows that a pattern exists, not how common 
 | Published here | Kept by the authors |
 |---|---|
 | The method | The drawings, their images and crops |
-| The sample by group: number of projects and title blocks, country or region, discipline, designer or contractor, year range | The mapping from a project's letter to the project, and the location of its files |
+| The sample by group: number of projects and title blocks, country or region, discipline, designer or contractor, year range | The list of projects and the location of their files |
 | The findings as counts and frequencies, captions as printed where they identify nothing | The per-title-block table, the caption table and the field table |
 | What each convention prescribes, cited by clause | The text of any licensed standard |
 | The limits | Anything that names or locates a project, client, practice, place or person |
 
-Projects are referred to by letter, continuing the first edition's A–D. The public drawings of the desk research are
+The projects of the first edition keep its letters A–D; the new projects are not named, even by letter, and appear only as counts within their groups. The public drawings of the desk research are
 described by discipline and year only.
 
 ---
@@ -474,7 +474,7 @@ with the role as a value), is open on Discussion #439.
   7 pages.
 - **Shared templates** (see the caution in [2.1](#21-the-sample)): frequencies measure templates as much as
   drawings; the German group is one campus with about three independent templates.
-- **Scans skipped:** 24 files, and four projects with no readable title block (A, X, and three contractors).
+- **Scans skipped:** 24 files, and four projects with no readable title block (project A, one US public set and three contractors).
 - **Mostly the first page of a file**, so later issues of a drawing were rarely seen.
 - **Text-layer reading:** fields were read from the text layer, with image checks on some title blocks; layout
   captions mainly from text.

@@ -7,3 +7,4 @@ New design note `docs/specification/use-cases/UC-01/design-notes/titleblock-fiel
 - Verified: `use_case_versions.py check --base origin/main`, `mkdocs build --strict`, the navigation, use-case-version, worklog and internal-names tests. Full suite left to CI.
 - Not done: findings were not posted on #419 (revision tables) and #179 (people), both closed or merged; the #437 findings comment covers them, so the third "Done when" box of #437 is not strictly met, and the PR says `Related #437`.
 - Next: the decision on #263 (E′ or B), #438 (the missing names), Discussion #439 (roles).
+- Maintainer decisions (2026-12-13): the new projects lose their letters (only the first edition's A–D, already published, keep theirs; the rest appear as counts within their groups), and the 30-row public UK table stays on the page, so the page carries its own evidence. Findings are not posted on #419 and #179; #437 is closed by hand after merge.
