@@ -368,3 +368,82 @@ def test_a_held_module_keeps_its_dcterms_modified(tmp_path):
     set_overrides(repo, {"aec_x": "hold"})
     pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
     assert 'dcterms:modified "2026-01-01"^^xsd:date' in ttl.read_text(encoding="utf-8")
+
+
+# --- compatibility with the previous release (#458) ------------------------------------------------------------------
+
+W3ID_X = "https://w3id.org/adiro/aec_x"
+
+
+def test_a_minor_or_patch_release_is_backward_compatible_with_the_previous_one(tmp_path):
+    repo = make_repo(tmp_path, ":B a owl:Class .\n", ENTRY)  # an addition: MINOR, 1.0.0 -> 1.1.0
+    pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
+    ttl = (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8")
+    assert f"owl:backwardCompatibleWith <{W3ID_X}/1.0.0> ;" in ttl and "owl:incompatibleWith" not in ttl
+    # after the owl:priorVersion lines, before owl:versionIRI
+    assert ttl.index("owl:priorVersion") < ttl.index("owl:backwardCompatibleWith") < ttl.index("owl:versionIRI")
+    assert pr.sync_priors(repo) == []  # the cut and `priors` agree
+
+
+def test_a_major_release_is_incompatible_with_the_previous_one(tmp_path):
+    repo = make_repo(tmp_path, entry="\n### Removed\n- A.\n")
+    (repo / "src" / "aec_x.ttl").write_text(HEADER.replace(":A a owl:Class .\n", ""), encoding="utf-8")  # a removal: MAJOR
+    pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
+    ttl = (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8")
+    assert 'owl:versionInfo "2.0.0"' in ttl
+    assert f"owl:incompatibleWith <{W3ID_X}/1.0.0> ;" in ttl and "owl:backwardCompatibleWith" not in ttl
+
+
+def test_a_bump_raised_to_major_by_an_override_is_incompatible(tmp_path):
+    repo = make_repo(tmp_path, ":B a owl:Class .\n", ENTRY)
+    set_overrides(repo, {"aec_x": "major"})
+    pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
+    assert f"owl:incompatibleWith <{W3ID_X}/1.0.0> ;" in (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8")
+
+
+def test_a_first_release_states_no_compatibility(tmp_path):
+    repo = make_repo(tmp_path, entry=ENTRY, released=False)
+    pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
+    ttl = (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8")
+    assert "owl:backwardCompatibleWith" not in ttl and "owl:incompatibleWith" not in ttl
+
+
+def test_the_compatibility_line_is_rewritten_not_appended_and_keeps_crlf(tmp_path):
+    repo = make_repo(tmp_path, released=False)
+    ttl = repo / "src" / "aec_x.ttl"
+    stale = f"    owl:incompatibleWith <{W3ID_X}/0.1.0> ;\n"
+    ttl.write_bytes(ttl.read_bytes().replace(b"    owl:versionIRI", stale.encode() + b"    owl:versionIRI").replace(b"\n", b"\r\n"))
+    add_archive(repo, "0.9.0")  # 1.0.0 follows 0.9.0: a MAJOR release
+    assert pr.sync_priors(repo) == ["aec_x"]
+    raw = ttl.read_bytes()
+    assert raw.count(b"owl:incompatibleWith") == 1 and f"owl:incompatibleWith <{W3ID_X}/0.9.0> ;\r\n".encode() in raw
+    assert raw.count(b"\n") == raw.count(b"\r\n")  # no bare LF introduced
+    assert pr.sync_priors(repo) == []  # idempotent
+    add_archive(repo, "0.9.5")
+    pr.sync_priors(repo)
+    assert f"owl:incompatibleWith <{W3ID_X}/0.9.5> ;".encode() in ttl.read_bytes()  # always the release just before
+
+
+def test_the_compatibility_follows_the_version_numbers():
+    iris = [f"{W3ID_X}/1.0.0", f"{W3ID_X}/1.2.0"]
+    assert pr.compatibility([], "1.0.0") is None
+    assert pr.compatibility(iris, "1.2.1") == ("owl:backwardCompatibleWith", f"{W3ID_X}/1.2.0")
+    assert pr.compatibility(iris, "1.3.0") == ("owl:backwardCompatibleWith", f"{W3ID_X}/1.2.0")
+    assert pr.compatibility(iris, "2.0.0") == ("owl:incompatibleWith", f"{W3ID_X}/1.2.0")
+
+
+def test_a_compatibility_form_the_script_cannot_rewrite_fails_loudly(tmp_path):
+    repo = make_repo(tmp_path)
+    ttl = repo / "src" / "aec_x.ttl"
+    two = f"    owl:backwardCompatibleWith <{W3ID_X}/0.1.0>, <{W3ID_X}/0.2.0> ;\n"
+    ttl.write_text(ttl.read_text(encoding="utf-8").replace("    owl:versionIRI", two + "    owl:versionIRI"), encoding="utf-8")
+    with pytest.raises(ValueError, match="backwardCompatibleWith"):
+        pr.sync_priors(repo)
+
+
+def test_a_held_module_keeps_its_compatibility(tmp_path):
+    repo = make_repo(tmp_path, ":B a owl:Class .\n", ENTRY)
+    set_overrides(repo, {"aec_x": "hold"})
+    before = (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8")
+    pr.apply_plan(repo, pr.plan(repo), "2026-10-09")
+    assert (repo / "src" / "aec_x.ttl").read_text(encoding="utf-8") == before

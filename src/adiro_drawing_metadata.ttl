@@ -30,6 +30,14 @@
     dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Drawing Metadata Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
     bibo:status <http://purl.org/ontology/bibo/status/published> ;
+    foaf:logo <https://w3id.org/adiro/img/favicon.png> ;
+    dcterms:source <https://github.com/BuroHappoldMachineLearning/ADIRO> ;
+    dcterms:contributor <https://orcid.org/0009-0002-3338-7806> ;
+    dcterms:contributor <https://orcid.org/0009-0003-0140-332X> ;
+    dcterms:contributor <https://orcid.org/0009-0008-3649-7115> ;
+    dcterms:contributor <https://orcid.org/0000-0001-9997-2560> ;
+    dcterms:contributor <https://orcid.org/0000-0002-0712-0959> ;
+    dcterms:contributor <https://orcid.org/0000-0002-9048-7873> ;
     dcterms:description "The core drawing vocabulary. It describes the structure of a drawing: its layouts, title block, revisions, and the fields read from them. It imports the provenance module (which also holds the file, the page and the agents) and the geometry module (where a title block's region is located), and the discipline modules build on it." ;
     dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
     dcterms:creator "Buro Happold — Machine Learning R&D" ;
@@ -50,6 +58,7 @@
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_metadata/8.0.0> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_metadata/8.0.1> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_metadata/9.0.0> ;
+    owl:incompatibleWith <https://w3id.org/adiro/adiro_drawing_metadata/9.0.0> ;
     owl:versionIRI <https://w3id.org/adiro/adiro_drawing_metadata/10.0.0> ;
     owl:versionInfo "10.0.0" .
 

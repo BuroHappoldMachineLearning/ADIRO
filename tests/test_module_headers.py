@@ -70,3 +70,62 @@ def test_the_creation_date_citation_doi_and_status_are_declared():
         assert re.search(r"\. \(20\d\d\)\. ADIRO: ", citation), (module, "the citation states the year after the authors")
         assert str(one(graph, ontology, bibo.doi)) == doi, module
         assert one(graph, ontology, bibo.status) == bibo["status/published"], module
+
+
+LOGO = "https://w3id.org/adiro/img/favicon.png"  # the site's logo (mkdocs.yml, docs/img/favicon.png), through w3id.org/adiro
+REPOSITORY = "https://github.com/BuroHappoldMachineLearning/ADIRO"
+
+
+def test_the_logo_and_the_source_are_declared():
+    """The detailed metadata FOOPS! reads (OM3, #458): a logo, and the source the module comes from, the repository that holds
+    its documentation, issues, Discussions and decisions."""
+    rdflib = pytest.importorskip("rdflib")
+    foaf = rdflib.Namespace("http://xmlns.com/foaf/0.1/")
+    assert (ROOT / "docs" / "img" / "favicon.png").is_file(), "the logo the header names is published from docs/img/"
+    assert "img/favicon.png" in (ROOT / "mkdocs.yml").read_text(encoding="utf-8"), "the header's logo is the site's"
+    for module, graph, ontology in live_modules():
+        assert one(graph, ontology, foaf.logo) == rdflib.URIRef(LOGO), module
+        assert one(graph, ontology, rdflib.DCTERMS.source) == rdflib.URIRef(REPOSITORY), module
+
+
+def test_the_contributors_are_the_authors_of_the_citation():
+    """dcterms:contributor names each author of CITATION.cff by their ORCID IRI (#458), so the two cannot drift apart. An
+    author with no ORCID has no IRI to name, so the test asks for one: add it to CITATION.cff, or decide here how to name
+    that author."""
+    rdflib = pytest.importorskip("rdflib")
+    cff = (ROOT / "CITATION.cff").read_text(encoding="utf-8")
+    authors = cff.split("\nauthors:", 1)[1].split("\n", 1)[1]
+    authors = authors[: re.search(r"^\S", authors, re.M).start()]  # up to the next top-level key
+    entries = re.split(r"^  - ", authors, flags=re.M)[1:]
+    assert entries, "CITATION.cff lists its authors"
+    orcids = []
+    for entry in entries:
+        found = re.search(r'orcid: "(https://orcid\.org/\d{4}-\d{4}-\d{4}-\d{3}[\dX])"', entry)
+        assert found, ("every author of CITATION.cff has an ORCID", entry.splitlines()[0])
+        orcids.append(rdflib.URIRef(found.group(1)))
+    for module, graph, ontology in live_modules():
+        assert sorted(graph.objects(ontology, rdflib.DCTERMS.contributor)) == sorted(orcids), module
+
+
+def test_the_compatibility_with_the_previous_release_is_declared():
+    """The header states how this release stands to the one before it (#458): owl:backwardCompatibleWith the previous version
+    IRI after a MINOR or PATCH release, owl:incompatibleWith it after a MAJOR one (a renamed module's first release included,
+    against its predecessor's last release). The release cut writes it (scripts/prepare_release.py), beside owl:priorVersion."""
+    rdflib = pytest.importorskip("rdflib")
+
+    def key(iri):
+        return tuple(int(x) for x in str(iri).rsplit("/", 1)[1].split("."))
+
+    for module, graph, ontology in live_modules():
+        version = key(one(graph, ontology, rdflib.OWL.versionIRI))
+        priors = sorted(graph.objects(ontology, rdflib.OWL.priorVersion), key=key)
+        compatible = list(graph.objects(ontology, rdflib.OWL.backwardCompatibleWith))
+        incompatible = list(graph.objects(ontology, rdflib.OWL.incompatibleWith))
+        if not priors:
+            assert not compatible and not incompatible, module
+            continue
+        expected = [priors[-1]]
+        if key(priors[-1])[0] == version[0]:
+            assert (compatible, incompatible) == (expected, []), module
+        else:
+            assert (compatible, incompatible) == ([], expected), module

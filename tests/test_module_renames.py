@@ -188,6 +188,8 @@ def test_the_new_module_names_every_release_of_the_old_one(repo):
     text = (repo / "src" / "adiro_a.ttl").read_text(encoding="utf-8")
     assert f"owl:versionIRI <{W3ID}adiro_a/3.0.0>" in text and 'owl:versionInfo "3.0.0"' in text
     assert f"owl:priorVersion <{W3ID}aec_a/2.0.0>" in text
+    # the first release under the new name (MODULE_RENAMED, MAJOR) is incompatible with the old module's last one (#458)
+    assert f"owl:incompatibleWith <{W3ID}aec_a/2.0.0> ;" in text and "owl:backwardCompatibleWith" not in text
     graph = Graph().parse(str(repo / "src" / "adiro_a.ttl"), format="turtle")
     assert vo.find_prior_version_problems(graph, repo / "src" / "adiro_a.ttl") == []
 
