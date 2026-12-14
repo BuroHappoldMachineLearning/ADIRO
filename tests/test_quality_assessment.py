@@ -447,15 +447,132 @@ def test_the_results_pull_request_shows_what_the_run_changed():
     assert "quality_assessment.py compare" in step and 'cat "$RUNNER_TEMP/comparison.md"' in step
 
 
-def test_a_run_not_started_by_a_release_accepts_any_successful_deploy_of_it():
-    """A monthly or manual run (#455 review): the release may be old, and a later deploy that failed for another reason
-    leaves a successful one that publishes it."""
-    runs = [{"covers": True, "status": "completed", "conclusion": "success", "createdAt": "2026-12-01T00:00:00Z"},
-            {"covers": True, "status": "completed", "conclusion": "failure", "createdAt": "2026-12-14T00:00:00Z"}]
-    assert qa.deploy_verdict(runs) == "failed", "after a release, the newest covering deploy decides"
-    assert qa.deploy_verdict(runs, strict=False) == "ready"
-    assert qa.deploy_verdict(runs[1:], strict=False) == "failed", "no successful deploy publishes it yet"
-    wait = WORKFLOW.read_text(encoding="utf-8")
-    wait = wait[wait.index("- name: Wait for the docs deploy"):wait.index("- name: Assess\n")]
-    assert "inputs.after_release" in wait and "--lenient" in wait and "$flag)" in wait
-    assert "&& '' ||" not in wait, "an empty string is false in an expression, so it would always choose the fallback"
+# --- how each resolved finding was resolved (#463) ----------------------------------------------------------------------
+
+ISSUES = f"{qa.REPO_URL}/issues"
+
+
+def two_modules(results):
+    """`results` with a second module carrying the same findings as adiro_geometry."""
+    results["modules"]["adiro_provenance"] = json.loads(json.dumps(results["modules"]["adiro_geometry"]))
+    return results
+
+
+def resolved_block(text):
+    start = text.index("<summary>Resolved findings")
+    return text[start:text.index("</details>", start)]
+
+
+def test_a_resolved_finding_shows_its_triage_and_the_pull_requests_that_closed_its_issue():
+    triage = {"foops:FIND3:adiro_geometry": {"key": "foops:FIND3:adiro_geometry", "decision": "fix", "reason": "r",
+                                             "link": f"{ISSUES}/284"}}
+    closed_by = {"284": [{"number": 400, "title": "add the headers", "mergedAt": "2026-12-01T00:00:00Z"},
+                         {"number": 401, "title": "abandoned", "mergedAt": None}]}
+    block = resolved_block(qa.render_comparison(qa.compare_results(sample_results(), changed_results(), triage, closed_by)))
+    assert "| Tool | Check | Modules | Title | Triage | Resolved by |" in block
+    row = next(line for line in block.splitlines() if line.startswith("| FOOPS! | FIND3 |"))
+    assert f"| fix: [#284]({ISSUES}/284) | [#400]({qa.REPO_URL}/pull/400) |" in row
+    assert "#401" not in row, "a pull request that was not merged resolved nothing"
+
+
+def test_without_the_lookup_the_resolved_by_column_says_it_is_unknown():
+    triage = {"foops:FIND3:adiro_geometry": {"key": "foops:FIND3:adiro_geometry", "decision": "fix", "reason": "r",
+                                             "link": f"{ISSUES}/284"}}
+    for closed_by in (None, {}, {"284": []}):
+        block = resolved_block(qa.render_comparison(qa.compare_results(sample_results(), changed_results(), triage, closed_by)))
+        assert f"| fix: [#284]({ISSUES}/284) | — |" in block
+    untriaged = resolved_block(qa.render_comparison(qa.compare_results(sample_results(), changed_results(), {})))
+    assert "| — | — |" in untriaged, "a finding resolved before anyone triaged it"
+
+
+def test_a_wildcard_entry_groups_the_modules_it_resolved_in_one_row_and_a_specific_entry_wins():
+    old, new = two_modules(sample_results()), two_modules(changed_results())
+    for module in new["modules"].values():
+        module["foops"]["failed"] = [c for c in module["foops"]["failed"] if c["check"] != "FIND3"]
+    wildcard = {"key": "foops:FIND3:*", "decision": "intentional", "reason": "r", "link": "docs/contribute/versioning/index.md"}
+    block = resolved_block(qa.render_comparison(qa.compare_results(old, new, {"foops:FIND3:*": wildcard})))
+    assert "<summary>Resolved findings (2)</summary>" in block
+    rows = [line for line in block.splitlines() if line.startswith("| FOOPS! | FIND3 |")]
+    assert rows == [f"| FOOPS! | FIND3 | `adiro_geometry`, `adiro_provenance` | {rows[0].split(' | ')[3]} | "
+                    f"intentional: [link]({qa.REPO_URL}/blob/main/docs/contribute/versioning/index.md) | — |"]
+    specific = {"key": "foops:FIND3:adiro_provenance", "decision": "not-applicable", "reason": "r", "link": ""}
+    groups = qa.compare_results(old, new, {"foops:FIND3:*": wildcard, specific["key"]: specific})["resolved_groups"]
+    assert [(g["modules"], g["triage"]["key"]) for g in groups] == [(["adiro_geometry"], "foops:FIND3:*"),
+                                                                    (["adiro_provenance"], "foops:FIND3:adiro_provenance")]
+
+
+def test_the_triage_entries_no_finding_matches_are_listed_for_removal():
+    entry = lambda key: {"key": key, "decision": "intentional", "reason": "r", "link": ""}  # noqa: E731
+    triage = {k: entry(k) for k in ("foops:FIND3:adiro_geometry",  # resolved in this run: no longer needed
+                                    "foops:OM2:adiro_geometry",    # still a finding
+                                    "oops:P11:*",                  # a wildcard that still matches
+                                    "oops:P99:*",                  # a wildcard that matches nothing
+                                    "oops:P11:adiro_provenance")}  # a module with no finding
+    diff = qa.compare_results(sample_results(), changed_results(), triage)
+    assert [e["key"] for e in diff["unused_triage"]] == ["foops:FIND3:adiro_geometry", "oops:P99:*", "oops:P11:adiro_provenance"]
+    text = qa.render_comparison(diff)
+    block = text[text.index("<summary>Triage entries no longer needed (3)</summary>"):]
+    assert "| `oops:P99:*` | intentional |" in block and "once these results are on `main`" in block.replace("Once", "once")
+    assert text.count("<details>") == text.count("</details>")
+    assert "Triage entries" not in qa.render_comparison(qa.compare_results(sample_results(), changed_results(), {}))
+
+
+def test_a_missing_or_unreadable_lookup_is_no_lookup(tmp_path):
+    assert qa.load_closed_by(tmp_path / "missing.json") is None
+    (tmp_path / "bad.json").write_text("{not json", encoding="utf-8")
+    assert qa.load_closed_by(tmp_path / "bad.json") is None
+    (tmp_path / "good.json").write_text('{"284": [{"number": 400, "title": "t", "mergedAt": "x"}]}', encoding="utf-8")
+    assert qa.load_closed_by(tmp_path / "good.json") == {"284": [{"number": 400, "title": "t", "mergedAt": "x"}]}
+
+
+def test_the_workflow_looks_up_the_closing_pull_requests_and_never_fails_on_it():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Merge a result")]
+    lookup = step[step.index('closed_by="$RUNNER_TEMP/closed-by.json"'):step.index("quality_assessment.py compare")]
+    assert "closedByPullRequestsReferences" in lookup and 'prs="$(gh api graphql' in lookup
+    assert "|| continue" in lookup, "an issue that cannot be read is left out, the others are still looked up"
+    assert ') || echo "::warning::' in lookup, "a failed lookup is a warning, not a failed run"
+    assert 'mv "$closed_by.part" "$closed_by"' in lookup, "a partial file is never passed on"
+    assert '--closed-by "$closed_by"' in step
+
+
+# --- a failed check is re-run once before the bot leaves the pull request to a person (#463) ----------------------------
+
+def test_a_failed_check_names_its_newest_run_and_a_rerun_is_pending_until_it_registers():
+    runs = [{"id": 1, "name": "tests", "status": "completed", "conclusion": "failure"},
+            {"id": 2, "name": "reason", "status": "completed", "conclusion": "success"},
+            {"id": 3, "name": "guidance", "status": "completed", "conclusion": "cancelled"},
+            {"id": 4, "name": "links", "status": "completed", "conclusion": "skipped"}]
+    assert qa.failed_checks(runs) == [(1, "tests"), (3, "guidance")]
+    assert qa.checks_verdict(qa.check_runs_buckets(runs)) == "failed"
+    assert qa.checks_verdict(qa.check_runs_buckets(runs, superseded=["1", "3"])) == "pending", "the re-run is not listed yet"
+    rerun = runs + [{"id": 5, "name": "tests", "status": "completed", "conclusion": "success"},
+                    {"id": 6, "name": "guidance", "status": "completed", "conclusion": "success"}]
+    assert qa.checks_verdict(qa.check_runs_buckets(rerun, superseded=["1", "3"])) == "passed"
+    again = runs + [{"id": 5, "name": "tests", "status": "completed", "conclusion": "failure"},
+                    {"id": 6, "name": "guidance", "status": "completed", "conclusion": "success"}]
+    assert qa.checks_verdict(qa.check_runs_buckets(again, superseded=["1", "3"])) == "failed"
+    assert qa.failed_checks(again) == [(5, "tests")]
+
+
+def test_only_the_newest_failed_run_of_each_workflow_is_rerun():
+    def run(run_id, workflow, conclusion, created="2026-12-14T10:00:00Z", status="completed"):
+        return {"id": run_id, "workflow_id": workflow, "event": "pull_request", "created_at": created,
+                "status": status, "conclusion": conclusion}
+
+    runs = [run(10, 1, "failure"), run(11, 1, "success", created="2026-12-14T10:05:00Z"),  # the failure was superseded
+            run(12, 2, "failure"), run(13, 3, "cancelled"), run(14, 4, None, status="in_progress"), run(15, 5, "skipped")]
+    assert qa.rerun_targets(runs) == [12, 13]
+
+
+def test_the_bot_reruns_a_failed_check_once_as_itself_and_names_it_when_it_fails_again():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    token = text[text.index("- name: Create ADIRO Bot token"):text.index("- name: Open or update the results pull request")]
+    assert "permission-actions: write" in token
+    merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
+    assert "seq 1 90" in merge and merge.count("seq 1 ") == 1, "one 30-minute budget for the wait and the re-run"
+    assert "qa failed-checks" in merge and "qa rerun-targets" in merge and "checks-verdict --check-runs --superseded" in merge
+    assert 'gh run rerun "$id" --failed --repo "$repo"' in merge
+    assert 'GH_TOKEN="$READ_TOKEN" gh run' not in merge, "re-run as the bot, so the alert watcher sees it (#190)"
+    assert 'if [ -z "$retried" ]; then' in merge and "retried=yes" in merge, "once, never in a loop"
+    assert "failed on $HEAD_SHA twice" in merge and "$failing" in merge

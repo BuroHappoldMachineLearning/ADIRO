@@ -31,6 +31,19 @@ def test_a_step_that_dispatches_a_workflow_does_not_use_github_token():
     assert offenders == [], "dispatch with the ADIRO Bot token (steps.app-token.outputs.token), not GITHUB_TOKEN: " + "; ".join(offenders)
 
 
+def test_a_step_that_reruns_a_workflow_does_so_as_the_bot():
+    """A re-run made with GITHUB_TOKEN is started by github-actions[bot] as well (#463). A step may still hold the default
+    token for reading (READ_TOKEN), so the rule is on the step's GH_TOKEN and on the command line itself."""
+    offenders = []
+    for path in sorted(WORKFLOWS.glob("*.yml")):
+        for step in steps(path.read_text(encoding="utf-8")):
+            for line in re.findall(r"^.*\bgh run rerun\b.*$", step, re.M):
+                if ("GH_TOKEN: ${{ steps.app-token.outputs.token }}" not in step or "GH_TOKEN=" in line
+                        or "GITHUB_TOKEN" in line or "github.token" in line):
+                    offenders.append(f"{path.name}: {line.strip()}")
+    assert offenders == [], "re-run with the ADIRO Bot token: " + "; ".join(offenders)
+
+
 def test_the_commit_back_job_starts_from_the_tip_of_the_branch():
     text = (WORKFLOWS / "generate-deploy-docs.yml").read_text(encoding="utf-8")
     generate = text[text.index("  generate-docs:"):text.index("  deploy:")]
@@ -47,6 +60,17 @@ def test_the_link_check_tolerates_a_transient_server_error_but_not_a_missing_pag
     assert {502, 503, 504} <= codes, "a transient 5xx from GitHub must not fail the deploy (#202)"
     assert 404 not in codes and 410 not in codes, "a missing page must still fail: it is how a wrong issue number is caught"
     assert re.search(r"--max-concurrency \d+", text), "the link check limits its concurrency instead of using lychee's default of 128"
+
+
+def test_the_link_check_skips_the_quality_tools_home_pages_and_nothing_of_ours():
+    """oops.linkeddata.es and w3id.org/foops time out often enough to fail the check (#463); our own pages stay checked."""
+    patterns = [re.compile(line) for line in (WORKFLOWS.parent.parent / ".lycheeignore").read_text(encoding="utf-8").splitlines()
+                if line.strip() and not line.startswith("#")]
+    ignored = lambda url: any(p.search(url) for p in patterns)  # noqa: E731
+    assert ignored("https://oops.linkeddata.es/") and ignored("https://w3id.org/foops/") and ignored("https://w3id.org/foops")
+    for url in ("https://w3id.org/adiro/adiro_geometry", "https://w3id.org/foopsy", "https://github.com/oeg-upm/OOPS",
+                "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/463", "https://oops.linkeddata.es.example.org/"):
+        assert not ignored(url), url
 
 
 def test_deploys_do_not_wait_for_the_checks_of_the_published_site():

@@ -4,3 +4,8 @@
 ^https://www\.gnu\.org/licenses/
 # The ISO 21597-1 (ICDD) namespace is not a page: only .../Container.rdf answers, the term IRIs (.../Container#Document) do not dereference (#197)
 ^https://standards\.iso\.org/iso/21597/-1/ed-1/en/Container(#|$)
+# Third-party tool home pages, linked as references from the generated quality page (docs/specification/quality-assessment.md).
+# They time out often enough to fail the post-deploy check with nothing of ours broken (#463, alerts #450 and #464), and the
+# assessment itself records whether each tool ran. Only these two exact prefixes are excluded: w3id.org/adiro is still checked.
+^https://oops\.linkeddata\.es(/|$)
+^https://w3id\.org/foops(/|$)

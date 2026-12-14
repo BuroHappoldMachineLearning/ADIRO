@@ -19,8 +19,12 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
                                                  nothing "not assessed"), and write to F the paragraph saying so or why not
     checks-verdict [--check-runs]                read `gh pr checks --json name,bucket` on stdin (or, with --check-runs,
                                                  the check runs of one commit from the REST API) and print "passed",
-                                                 "pending" or "failed"
-    compare --base FILE --out FILE               write the Markdown of what these results change compared with FILE (the
+                                                 "pending" or "failed"; --superseded IDS counts those failed runs as
+                                                 pending (the bot asked to re-run them, #463)
+    failed-checks                                read the check runs of one commit; print "id<TAB>name" per failed check
+    rerun-targets                                read the Actions runs of one commit; print the ids to re-run once
+    compare --base FILE --out FILE [--closed-by F]
+                                                 write the Markdown of what these results change compared with FILE (the
                                                  results on main; a missing FILE means none) for the results pull request
     deploy-verdict --release SHA                 read `gh run list --json status,conclusion,headSha,createdAt` of the docs
                                                  deploy on stdin and print "ready" (the newest deploy that contains SHA
@@ -36,6 +40,7 @@ import datetime
 import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -258,23 +263,45 @@ def checks_verdict(checks, required=("tests",)):
     return "passed" if all(buckets[name] == "pass" for name in required) else "failed"
 
 
-def check_runs_buckets(check_runs):
+def check_runs_buckets(check_runs, superseded=()):
     """The check runs of one commit (REST `commits/<sha>/check-runs`) as `gh pr checks` buckets, newest run per name.
 
     Reading the checks of the commit the run pushed, not of the pull request's head, is what pins the merge to the
-    commit that was verified: a later push has checks of its own (#455)."""
+    commit that was verified: a later push has checks of its own (#455). A run whose id is in `superseded` (a failed
+    run the bot has asked to re-run, #463) counts as pending until the re-run registers a newer one."""
     newest = {}
     for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
         newest[run.get("name")] = run
+    superseded = {str(i) for i in superseded}
     buckets = []
     for name, run in newest.items():
-        if run.get("status") != "completed":
+        if run.get("status") != "completed" or str(run.get("id")) in superseded:
             bucket = "pending"
         else:
             bucket = {"success": "pass", "skipped": "skipping", "neutral": "skipping",
                       "cancelled": "cancel"}.get(run.get("conclusion"), "fail")
         buckets.append({"name": name, "bucket": bucket})
     return buckets
+
+
+def failed_checks(check_runs):
+    """The newest run of each check of one commit that failed or was cancelled, as (id, name): what the bot re-runs once
+    before it leaves the pull request to a person (#463), and names in its comment if it fails again."""
+    newest = {}
+    for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
+        newest[run.get("name")] = run
+    return [(run.get("id"), name) for name, run in newest.items()
+            if run.get("status") == "completed" and run.get("conclusion") not in ("success", "skipped", "neutral")]
+
+
+def rerun_targets(workflow_runs):
+    """The ids of the workflow runs to re-run once (`gh run rerun ID --failed`, #463): of the Actions runs of one commit
+    (REST `actions/runs?head_sha=`), the newest of each workflow and event, when it completed without success."""
+    newest = {}
+    for run in sorted(workflow_runs, key=lambda r: (r.get("created_at") or "", r.get("id", 0))):
+        newest[(run.get("workflow_id"), run.get("event"))] = run
+    return [run["id"] for run in newest.values()
+            if run.get("status") == "completed" and run.get("conclusion") in ("failure", "cancelled", "timed_out")]
 
 
 def deploy_verdict(runs, strict=True):
@@ -466,12 +493,17 @@ BODY_BUDGET = 50000
 """Characters the comparison may take in the pull request's description: GitHub refuses a body over 65,536."""
 
 
-def compare_results(old, new, triage):
+def compare_results(old, new, triage, closed_by=None):
     """What `new` changes compared with `old` (the results on main, or None when main has none).
 
     A finding is identified by its triage key, `<tool>:<check>:<module>`. `changed` holds the findings whose title,
     severity or detail differ; `scores` one row per module (or the merged suite) whose FOOPS! score, OOPS! pitfall
-    counts or assessment status differ; `untriaged` the findings of `new` that no triage entry covers."""
+    counts or assessment status differ; `untriaged` the findings of `new` that no triage entry covers.
+
+    `resolved_groups` says how the resolved findings were resolved (#463): one group per check and triage entry, with
+    the modules it covers, the entry, and the merged pull requests that closed the entry's issue, read from
+    `closed_by` (issue number as a string -> [{number, title, mergedAt}], looked up by the workflow; None when the
+    lookup did not run or failed). `unused_triage` holds the triage entries no finding of `new` matches."""
     new_found = {f["key"]: f for f in findings(new)}
     old_found = {f["key"]: f for f in findings(old)} if old else {}
     changed = [(old_found[k], new_found[k]) for k in new_found if k in old_found
@@ -505,11 +537,43 @@ def compare_results(old, new, triage):
                         row["changes"].append(f"{name} assessed again")
             if row["changes"]:
                 scores.append(row)
+    resolved = [f for k, f in old_found.items() if k not in new_found]
     return {"baseline": old is not None,
             "untriaged": [f for f in new_found.values() if triage_of(f, triage) is None],
             "new": [f for k, f in new_found.items() if k not in old_found],
-            "resolved": [f for k, f in old_found.items() if k not in new_found],
+            "resolved": resolved, "resolved_groups": resolution_groups(resolved, triage, closed_by),
+            "unused_triage": unused_triage(new_found.values(), triage),
             "changed": changed, "scores": scores}
+
+
+ISSUE_LINK = re.compile(re.escape(REPO_URL) + r"/issues/(\d+)/?$")
+
+
+def resolution_groups(resolved, triage, closed_by=None):
+    """The resolved findings grouped by tool, check and triage entry, each with the modules it covers, the entry (None
+    when the finding was never triaged) and the merged pull requests that closed the entry's issue (None when unknown:
+    no entry, a link that is not an issue of this repository, or no lookup)."""
+    groups = {}
+    for f in resolved:
+        entry = triage_of(f, triage)
+        group = groups.setdefault((f["tool"], f["check"], entry["key"] if entry else None),
+                                  {"tool": f["tool"], "check": f["check"], "title": f["title"], "modules": [],
+                                   "triage": entry, "resolved_by": None})
+        group["modules"].append(f["module"])
+    for group in groups.values():
+        match = ISSUE_LINK.match((group["triage"] or {}).get("link", ""))
+        if match and closed_by is not None and match.group(1) in closed_by:
+            group["resolved_by"] = [pr for pr in closed_by[match.group(1)] if pr.get("mergedAt")]
+    return list(groups.values())
+
+
+def unused_triage(found, triage):
+    """The triage entries that match no finding: an exact key that is not a finding's, or a wildcard whose tool and check
+    no finding has. Listed for the next triage pull request; an entry is removed only once these results are on main."""
+    keys = {f["key"] for f in found}
+    checks = {k.rsplit(":", 1)[0] for k in keys}
+    return [entry for key, entry in triage.items()
+            if not (key in keys or (key.endswith(":*") and key[:-2] in checks))]
 
 
 def _score(foops):
@@ -550,21 +614,62 @@ def render_comparison(diff, budget=BODY_BUDGET):
         lines += table(finding_header, [finding_row(f) for f in diff["untriaged"]])
     else:
         lines.append("None.")
+    resolved_header = ["| Tool | Check | Modules | Title | Triage | Resolved by |", "|---|---|---|---|---|---|"]
+    resolved_rows = [f"| {g['tool']} | {g['check']} | {', '.join(_where({'module': m}) for m in g['modules'])} | "
+                     f"{_cell(g['title'])} | {_triage_link(g['triage'])} | {_pull_requests(g['resolved_by'])} |"
+                     for g in diff.get("resolved_groups", [])]
+    unused_rows = [f"| `{e['key']}` | {_triage_link(e)} |" for e in diff.get("unused_triage", [])]
     blocks = [("New findings", finding_header, [finding_row(f) for f in diff["new"]]),
-              ("Resolved findings", finding_header, [finding_row(f) for f in diff["resolved"]]),
+              (f"Resolved findings ({len(diff['resolved'])})", resolved_header, resolved_rows),
               ("Changed", ["| Tool | Check | Module | Before | Now |", "|---|---|---|---|---|"],
                [f"| {b['tool']} | {b['check']} | {_where(b)} | {_cell(b['severity'])}: {_cell(b['detail'])} | "
                 f"{_cell(a['severity'])}: {_cell(a['detail'])} |" for b, a in diff["changed"]]),
               ("Scores and not assessed", ["| Module | Change |", "|---|---|"],
                [f"| {'merged suite' if r['module'] == SUITE else '`' + r['module'] + '`'} | {'; '.join(r['changes'])} |"
-                for r in diff["scores"]])]
+                for r in diff["scores"]]),
+              ("Triage entries no longer needed", ["| Key | Triage |", "|---|---|"], unused_rows)]
     for title, header, rows in blocks:
         if rows:
-            lines += ["", f"<details><summary>{title} ({len(rows)})</summary>", ""] + table(header, rows) + ["", "</details>"]
+            summary = title if title.endswith(")") else f"{title} ({len(rows)})"
+            note = []
+            if title.startswith("Triage entries"):
+                note = ["No finding of this run matches these entries. Once these results are on `main`, a triage pull "
+                        "request can remove them from `config/quality_triage.json`.", ""]
+            lines += ["", f"<details><summary>{summary}</summary>", ""] + note + table(header, rows) + ["", "</details>"]
     if cut:
         lines += ["", f"{cut} row(s) cut to keep this description within GitHub's limit: the full list is on the page "
                       "(`docs/specification/quality-assessment.md`) and in the diff."]
     return "\n".join(lines) + "\n"
+
+
+def _triage_link(entry):
+    """A triage entry's decision, linked to its issue, Discussion or design decision; "—" for no entry."""
+    if entry is None:
+        return "—"
+    label = {"fix": "fix", "intentional": "intentional", "not-applicable": "not applicable"}[entry["decision"]]
+    link = entry.get("link", "")
+    if not link:
+        return label
+    if not link.startswith("http"):
+        link = f"{REPO_URL}/blob/main/{link}"
+    number = re.match(re.escape(REPO_URL) + r"/(?:issues|discussions|pull)/(\d+)/?$", link)
+    return f"{label}: [{'#' + number.group(1) if number else 'link'}]({link})"
+
+
+def _pull_requests(prs):
+    if not prs:
+        return "—"
+    return ", ".join(f"[#{pr['number']}]({REPO_URL}/pull/{pr['number']})" for pr in prs)
+
+
+def load_closed_by(path):
+    """The workflow's lookup of the pull requests that closed each triage issue, or None when it is missing or unreadable
+    (the lookup failed): the comparison then says nothing about them, and the run goes on."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return {str(k): v for k, v in data.items() if isinstance(v, list)} if isinstance(data, dict) else None
 
 
 # --- command line -------------------------------------------------------------------------------------------------------
@@ -585,9 +690,13 @@ def main(argv=None):
     decide.add_argument("--body-out")
     verdict = sub.add_parser("checks-verdict")
     verdict.add_argument("--check-runs", action="store_true", help="stdin is the REST check runs of one commit")
+    verdict.add_argument("--superseded", default="", help="ids of failed check runs the bot asked to re-run (#463)")
+    sub.add_parser("failed-checks", help="stdin: the REST check runs of one commit; print 'id<TAB>name' per failed check")
+    sub.add_parser("rerun-targets", help="stdin: the REST Actions runs of one commit; print the ids to re-run once")
     compare = sub.add_parser("compare")
     compare.add_argument("--base", required=True, help="the results on main; a missing file means main has none")
     compare.add_argument("--out", required=True)
+    compare.add_argument("--closed-by", help="JSON: issue number -> the merged pull requests that closed it (#463)")
     deploy = sub.add_parser("deploy-verdict")
     deploy.add_argument("--release", required=True, help="the commit that must be published: the latest snapshot")
     deploy.add_argument("--lenient", action="store_true",
@@ -600,7 +709,16 @@ def main(argv=None):
         return 0
     if args.command == "checks-verdict":
         data = json.loads(sys.stdin.read() or "[]")
-        print(checks_verdict(check_runs_buckets(data.get("check_runs", [])) if args.check_runs else data))
+        superseded = args.superseded.split()
+        print(checks_verdict(check_runs_buckets(data.get("check_runs", []), superseded) if args.check_runs else data))
+        return 0
+    if args.command == "failed-checks":
+        for run_id, name in failed_checks(json.loads(sys.stdin.read() or "{}").get("check_runs", [])):
+            print(f"{run_id}\t{name}")
+        return 0
+    if args.command == "rerun-targets":
+        for run_id in rerun_targets(json.loads(sys.stdin.read() or "{}").get("workflow_runs", [])):
+            print(run_id)
         return 0
     if args.command == "deploy-verdict":
         runs = json.loads(sys.stdin.read() or "[]")
@@ -624,7 +742,8 @@ def main(argv=None):
     if args.command == "compare":
         base = Path(args.base)
         old = json.loads(base.read_text(encoding="utf-8")) if base.is_file() else None
-        diff = compare_results(old, results, load_triage(ROOT / TRIAGE))
+        closed_by = load_closed_by(args.closed_by) if args.closed_by else None
+        diff = compare_results(old, results, load_triage(ROOT / TRIAGE), closed_by)
         Path(args.out).write_text(render_comparison(diff), encoding="utf-8")
         return 0
     if args.command == "merge-decision":
