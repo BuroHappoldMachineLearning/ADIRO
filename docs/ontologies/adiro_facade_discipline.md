@@ -2,9 +2,10 @@
 
 <div class="adiro-actions" markdown="span">
 <details class="adiro-version">
-<summary class="md-button">Version 5.0.3 (latest)</summary>
+<summary class="md-button">Version 5.0.4 (latest)</summary>
 <ul>
-<li><a href="./" class="adiro-version-current" aria-current="page">5.0.3 (latest)</a></li>
+<li><a href="./" class="adiro-version-current" aria-current="page">5.0.4 (latest)</a></li>
+<li><a href="5.0.3/">5.0.3</a></li>
 <li><a href="5.0.2/">5.0.2</a></li>
 <li><a href="5.0.1/">5.0.1</a></li>
 <li><a href="5.0.0/">5.0.0</a></li>
@@ -26,7 +27,7 @@
 Facade-engineering concepts and symbols, such as curtain-wall systems and glazing units. It is a discipline-specific module at the end of the dependency chain, building on the drawing-metadata and discipline-core modules.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline`
-- **Versioned IRI:** `https://w3id.org/adiro/adiro_facade_discipline/5.0.3`
+- **Versioned IRI:** `https://w3id.org/adiro/adiro_facade_discipline/5.0.4`
 - **Imports:** `adiro_discipline_core`, `adiro_drawing_metadata`
 
 ## Interactive view
