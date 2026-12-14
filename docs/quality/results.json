@@ -1,5 +1,5 @@
 {
-  "assessed_on": "2026-12-10",
+  "assessed_on": "2026-12-14",
   "tools": {
     "foops": {
       "version": "0.4.0"
@@ -10,11 +10,11 @@
   },
   "modules": {
     "adiro_provenance": {
-      "version": "3.0.0",
+      "version": "3.0.2",
       "iri": "https://w3id.org/adiro/adiro_provenance",
       "foops": {
         "status": "assessed",
-        "score": 0.8055556,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -43,33 +43,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
           }
         ]
       },
@@ -81,7 +54,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/43e8bfb4-2303-43d6-abad-696548d126b6"
+              "http://oops.linkeddata.es/data/01090a2b-15f5-4282-ad86-722b1c9b5085"
             ],
             "count": 1
           },
@@ -184,11 +157,11 @@
       }
     },
     "adiro_geometry": {
-      "version": "3.1.2",
+      "version": "3.1.4",
       "iri": "https://w3id.org/adiro/adiro_geometry",
       "foops": {
         "status": "assessed",
-        "score": 0.8055556,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -217,33 +190,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
           }
         ]
       },
@@ -312,11 +258,11 @@
       }
     },
     "adiro_drawing_metadata": {
-      "version": "9.0.0",
+      "version": "10.0.1",
       "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
       "foops": {
         "status": "assessed",
-        "score": 0.8055556,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -345,33 +291,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
           }
         ]
       },
@@ -383,7 +302,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/c8e14d93-bc2a-4bab-9923-a4b468b8395f"
+              "http://oops.linkeddata.es/data/491911e9-cb20-44f7-a067-621837abb648"
             ],
             "count": 1
           },
@@ -405,10 +324,20 @@
             "count": 2
           },
           {
+            "check": "P04",
+            "title": "Creating unconnected ontology elements",
+            "importance": "MINOR",
+            "elements": [
+              "http://www.w3.org/2004/02/skos/core#Concept"
+            ],
+            "count": 1
+          },
+          {
             "check": "P08-A",
             "title": "Missing annotations - Label & Comment",
             "importance": "MINOR",
             "elements": [
+              "http://www.w3.org/2004/02/skos/core#Concept",
               "https://w3id.org/adiro/adiro_drawing_symbology#DrawingIdentifierMention",
               "https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference",
               "https://w3id.org/adiro/adiro_drawing_symbology#LayoutIdentifierMention",
@@ -417,7 +346,7 @@
               "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
               "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
             ],
-            "count": 7
+            "count": 8
           },
           {
             "check": "P13-N",
@@ -436,7 +365,9 @@
               "https://w3id.org/adiro/adiro_drawing_metadata#hasLayout",
               "https://w3id.org/adiro/adiro_drawing_metadata#hasLayoutContentType",
               "https://w3id.org/adiro/adiro_drawing_metadata#hasOrientation",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasPurposeOfIssue",
               "https://w3id.org/adiro/adiro_drawing_metadata#hasRevision",
+              "https://w3id.org/adiro/adiro_drawing_metadata#hasStage",
               "https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode",
               "https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout",
               "https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy",
@@ -446,7 +377,7 @@
               "https://w3id.org/adiro/adiro_drawing_symbology#denotesDrawingSheet",
               "https://w3id.org/adiro/adiro_drawing_symbology#inlineReferencesLayout"
             ],
-            "count": 21
+            "count": 23
           },
           {
             "check": "P13-S",
@@ -473,23 +404,22 @@
             "title": "Untyped class",
             "importance": "MINOR",
             "elements": [
-              "http://www.w3.org/2004/02/skos/core#Concept",
               "http://www.w3.org/2004/02/skos/core#ConceptScheme",
               "https://w3id.org/adiro/adiro_provenance#AssertionKind",
               "https://w3id.org/adiro/adiro_provenance#FilePage"
             ],
-            "count": 4
+            "count": 3
           }
         ],
         "checks_crashed": 2
       }
     },
     "adiro_discipline_core": {
-      "version": "5.0.2",
+      "version": "5.0.4",
       "iri": "https://w3id.org/adiro/adiro_discipline_core",
       "foops": {
         "status": "assessed",
-        "score": 0.8055556,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -518,33 +448,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
           }
         ]
       },
@@ -587,11 +490,11 @@
       }
     },
     "adiro_drawing_symbology": {
-      "version": "7.0.0",
+      "version": "7.0.2",
       "iri": "https://w3id.org/adiro/adiro_drawing_symbology",
       "foops": {
         "status": "assessed",
-        "score": 0.8055556,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -620,33 +523,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
           }
         ]
       },
@@ -716,11 +592,11 @@
       }
     },
     "adiro_facade_discipline": {
-      "version": "5.0.2",
+      "version": "5.0.4",
       "iri": "https://w3id.org/adiro/adiro_facade_discipline",
       "foops": {
         "status": "assessed",
-        "score": 0.77517366,
+        "score": 0.8446181,
         "checks_run": 24,
         "failed": [
           {
@@ -751,33 +627,6 @@
             "run": 1
           },
           {
-            "check": "OM2",
-            "principle": "R1",
-            "title": "Ontology declares recommended metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: creation date, citation. Warning: The following OPTIONAL recommended metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 4
-          },
-          {
-            "check": "OM3",
-            "principle": "R1",
-            "title": "Ontology declares detailed metadata",
-            "status": "error",
-            "explanation": "The following metadata was not found: doi, logo, status, source. Warning: The following OPTIONAL detailed metadata could not be found: backwards compatibility. Please consider adding them if appropriate.",
-            "passed": 2,
-            "run": 6
-          },
-          {
-            "check": "OM5_1",
-            "principle": "R1.2",
-            "title": "Ontology declares basic provenance metadata",
-            "status": "error",
-            "explanation": "The following provenance information was not found: creation date. Warning: The following OPTIONAL provenance metadata could not be found: contributor. Please consider adding them if appropriate.",
-            "passed": 1,
-            "run": 2
-          },
-          {
             "check": "VOC4",
             "principle": "R1",
             "title": "Ontology documentation: all terms have definitions",
@@ -803,8 +652,8 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/b0df515c-38e6-4e35-982a-5d1d7e802564",
-              "http://oops.linkeddata.es/data/c7ee92d2-1a2e-4357-8ea5-372dcdb529c9"
+              "http://oops.linkeddata.es/data/9484a99e-678b-4dff-8a44-64c571863be1",
+              "http://oops.linkeddata.es/data/e1ca7c19-e877-4bf8-9a21-b252b7fd15d6"
             ],
             "count": 2
           },
@@ -923,8 +772,8 @@
           "title": "Defining wrong equivalent classes",
           "importance": "CRITICAL",
           "elements": [
-            "http://oops.linkeddata.es/data/35f33910-0c27-4a46-9b97-d31a8383fd7d",
-            "http://oops.linkeddata.es/data/a3aea74e-901e-4cbd-93b0-751d116cfe4b"
+            "http://oops.linkeddata.es/data/78b5d369-1cdd-47dd-b420-a937362fbfb1",
+            "http://oops.linkeddata.es/data/f5a4b5c4-8dd1-4017-9f6e-584627f22aff"
           ],
           "count": 2
         },
@@ -959,9 +808,9 @@
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/0a072ff7-2a45-4d55-aa1f-6800c244606a",
-            "http://oops.linkeddata.es/data/535bef0d-fbd7-4425-bb69-68b850bc157e",
-            "http://oops.linkeddata.es/data/59728df0-47a9-44b4-807c-181e846d4601"
+            "http://oops.linkeddata.es/data/1b4fd37d-20c3-4881-8161-f1c03180aeef",
+            "http://oops.linkeddata.es/data/60a6cf05-b8d0-452e-8e96-21d9c6b306ac",
+            "http://oops.linkeddata.es/data/c58a3eb5-1c5d-4180-8a02-5872ed36f29a"
           ],
           "count": 3
         },
@@ -1101,7 +950,9 @@
             "https://w3id.org/adiro/adiro_drawing_metadata#hasLayout",
             "https://w3id.org/adiro/adiro_drawing_metadata#hasLayoutContentType",
             "https://w3id.org/adiro/adiro_drawing_metadata#hasOrientation",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasPurposeOfIssue",
             "https://w3id.org/adiro/adiro_drawing_metadata#hasRevision",
+            "https://w3id.org/adiro/adiro_drawing_metadata#hasStage",
             "https://w3id.org/adiro/adiro_drawing_metadata#hasStatusCode",
             "https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout",
             "https://w3id.org/adiro/adiro_drawing_metadata#isApprovedBy",
@@ -1139,7 +990,7 @@
             "https://w3id.org/adiro/adiro_provenance#looksFor",
             "https://w3id.org/adiro/adiro_provenance#supersedes"
           ],
-          "count": 57
+          "count": 59
         },
         {
           "check": "P13-S",
