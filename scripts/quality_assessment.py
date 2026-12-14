@@ -20,6 +20,8 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
     checks-verdict [--check-runs]                read `gh pr checks --json name,bucket` on stdin (or, with --check-runs,
                                                  the check runs of one commit from the REST API) and print "passed",
                                                  "pending" or "failed"
+    compare --base FILE --out FILE               write the Markdown of what these results change compared with FILE (the
+                                                 results on main; a missing FILE means none) for the results pull request
     deploy-verdict --release SHA                 read `gh run list --json status,conclusion,headSha,createdAt` of the docs
                                                  deploy on stdin and print "ready" (the newest deploy that contains SHA
                                                  succeeded), "pending" or "failed"
@@ -454,6 +456,113 @@ def render_untriaged(items):
     return "\n".join(lines) + "\n"
 
 
+# --- what a run changed, for the results pull request ---------------------------------------------------------------
+
+BODY_BUDGET = 50000
+"""Characters the comparison may take in the pull request's description: GitHub refuses a body over 65,536."""
+
+
+def compare_results(old, new, triage):
+    """What `new` changes compared with `old` (the results on main, or None when main has none).
+
+    A finding is identified by its triage key, `<tool>:<check>:<module>`. `changed` holds the findings whose title,
+    severity or detail differ; `scores` one row per module (or the merged suite) whose FOOPS! score, OOPS! pitfall
+    counts or assessment status differ; `untriaged` the findings of `new` that no triage entry covers."""
+    new_found = {f["key"]: f for f in findings(new)}
+    old_found = {f["key"]: f for f in findings(old)} if old else {}
+    changed = [(old_found[k], new_found[k]) for k in new_found if k in old_found
+               and any(old_found[k][field] != new_found[k][field] for field in ("title", "severity", "detail"))]
+    scores = []
+    if old:
+        old_skipped = {(m, t) for m, t, _ in not_assessed(old)}
+        new_skipped = {(m, t) for m, t, _ in not_assessed(new)}
+        modules = list(new.get("modules", {})) + [m for m in old.get("modules", {}) if m not in new.get("modules", {})]
+        for module in modules + [SUITE]:
+            before = old.get("suite", {}) if module == SUITE else old.get("modules", {}).get(module)
+            after = new.get("suite", {}) if module == SUITE else new.get("modules", {}).get(module)
+            row = {"module": module, "changes": []}
+            if before is None or after is None:
+                row["changes"].append("new module" if before is None else "no longer assessed (not released)")
+            else:
+                if module != SUITE:
+                    if before.get("version") != after.get("version"):
+                        row["changes"].append(f"version {before.get('version')} → {after.get('version')}")
+                    old_score, new_score = _score(before.get("foops", {})), _score(after.get("foops", {}))
+                    if old_score != new_score:
+                        row["changes"].append(f"FOOPS! score {old_score} → {new_score}")
+                old_counts, new_counts = _pitfall_counts(before.get("oops", {})), _pitfall_counts(after.get("oops", {}))
+                if old_counts != new_counts:
+                    row["changes"].append(f"OOPS! pitfalls {old_counts} → {new_counts}")
+                for tool in ("foops", "oops"):
+                    name = "FOOPS!" if tool == "foops" else "OOPS!"
+                    if (module, tool) in new_skipped and (module, tool) not in old_skipped:
+                        row["changes"].append(f"{name} newly not assessed")
+                    elif (module, tool) in old_skipped and (module, tool) not in new_skipped:
+                        row["changes"].append(f"{name} assessed again")
+            if row["changes"]:
+                scores.append(row)
+    return {"baseline": old is not None,
+            "untriaged": [f for f in new_found.values() if triage_of(f, triage) is None],
+            "new": [f for k, f in new_found.items() if k not in old_found],
+            "resolved": [f for k, f in old_found.items() if k not in new_found],
+            "changed": changed, "scores": scores}
+
+
+def _score(foops):
+    return f"{foops['score']:.2f}" if foops.get("status") == "assessed" and foops.get("score") is not None else "not assessed"
+
+
+def _where(finding):
+    return "merged suite" if finding["module"] == SUITE else f"`{finding['module']}`"
+
+
+def render_comparison(diff, budget=BODY_BUDGET):
+    """The Markdown of `compare_results`: the untriaged findings first and visible, since they need someone; then one
+    collapsed block each for the new, resolved and changed findings and the scores, an empty one left out. Rows past
+    `budget` characters are cut, with a note saying how many."""
+    used = 0
+    cut = 0
+
+    def table(header, rows):
+        nonlocal used, cut
+        lines = header[:]
+        for row in rows:
+            if used + len(row) > budget:
+                cut += 1
+                continue
+            used += len(row) + 1
+            lines.append(row)
+        return lines
+
+    def finding_row(f):
+        return f"| {f['tool']} | {f['check']} | {_where(f)} | {_cell(f['title'])} | {_cell(f['detail'])} |"
+
+    finding_header = ["| Tool | Check | Module | Title | What it says |", "|---|---|---|---|---|"]
+    lines = ["### What this run changed", ""]
+    lines.append("Compared with the results on `main`." if diff["baseline"]
+                 else "There are no results on `main` yet: every finding is listed as new.")
+    lines += ["", f"**Untriaged findings ({len(diff['untriaged'])})**", ""]
+    if diff["untriaged"]:
+        lines += table(finding_header, [finding_row(f) for f in diff["untriaged"]])
+    else:
+        lines.append("None.")
+    blocks = [("New findings", finding_header, [finding_row(f) for f in diff["new"]]),
+              ("Resolved findings", finding_header, [finding_row(f) for f in diff["resolved"]]),
+              ("Changed", ["| Tool | Check | Module | Before | Now |", "|---|---|---|---|---|"],
+               [f"| {b['tool']} | {b['check']} | {_where(b)} | {_cell(b['severity'])}: {_cell(b['detail'])} | "
+                f"{_cell(a['severity'])}: {_cell(a['detail'])} |" for b, a in diff["changed"]]),
+              ("Scores and not assessed", ["| Module | Change |", "|---|---|"],
+               [f"| {'merged suite' if r['module'] == SUITE else '`' + r['module'] + '`'} | {'; '.join(r['changes'])} |"
+                for r in diff["scores"]])]
+    for title, header, rows in blocks:
+        if rows:
+            lines += ["", f"<details><summary>{title} ({len(rows)})</summary>", ""] + table(header, rows) + ["", "</details>"]
+    if cut:
+        lines += ["", f"{cut} row(s) cut to keep this description within GitHub's limit: the full list is on the page "
+                      "(`docs/specification/quality-assessment.md`) and in the diff."]
+    return "\n".join(lines) + "\n"
+
+
 # --- command line -------------------------------------------------------------------------------------------------------
 
 def main(argv=None):
@@ -472,6 +581,9 @@ def main(argv=None):
     decide.add_argument("--body-out")
     verdict = sub.add_parser("checks-verdict")
     verdict.add_argument("--check-runs", action="store_true", help="stdin is the REST check runs of one commit")
+    compare = sub.add_parser("compare")
+    compare.add_argument("--base", required=True, help="the results on main; a missing file means main has none")
+    compare.add_argument("--out", required=True)
     deploy = sub.add_parser("deploy-verdict")
     deploy.add_argument("--release", required=True, help="the commit that must be published: the latest snapshot")
     args = parser.parse_args(argv)
@@ -503,6 +615,12 @@ def main(argv=None):
         print(f"wrote {RESULTS}")
         return 0
     results = json.loads((ROOT / RESULTS).read_text(encoding="utf-8"))
+    if args.command == "compare":
+        base = Path(args.base)
+        old = json.loads(base.read_text(encoding="utf-8")) if base.is_file() else None
+        diff = compare_results(old, results, load_triage(ROOT / TRIAGE))
+        Path(args.out).write_text(render_comparison(diff), encoding="utf-8")
+        return 0
     if args.command == "merge-decision":
         decision = merge_decision(results, args.untriaged)
         if args.body_out:

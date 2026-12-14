@@ -370,3 +370,78 @@ def test_a_failed_deploy_or_a_wait_that_times_out_fails_the_run():
     assert "deploy-verdict --release" in wait and "-- versions/" in wait and '--branch "$DEFAULT"' in wait
     assert 'failed) echo "::error::' in wait and wait.rstrip().endswith("exit 1")
     assert "::warning::" not in wait, "a timeout no longer assesses the site as it is"
+
+
+# --- what a run changed, in the results pull request's description --------------------------------------------------
+
+def changed_results():
+    """sample_results() a run later: FIND3 resolved, OM2 reworded, a new P04, a better score, the suite assessed again."""
+    new = sample_results()
+    geometry = new["modules"]["adiro_geometry"]
+    geometry["version"] = "3.1.3"
+    geometry["foops"]["failed"] = [dict(c, explanation="Only the citation is missing.") if c["check"] == "OM2" else c
+                                   for c in geometry["foops"]["failed"] if c["check"] != "FIND3"]
+    geometry["foops"]["score"] = 0.86
+    geometry["oops"]["pitfalls"].append({"check": "P04", "title": "Creating unconnected ontology elements",
+                                         "importance": "MINOR", "elements": ["http://www.w3.org/2004/02/skos/core#Concept"],
+                                         "count": 1})
+    new["suite"]["oops"] = {"status": "assessed", "pitfalls": []}
+    return new
+
+
+def test_the_comparison_lists_new_resolved_and_changed_findings_by_triage_key():
+    triage = {"oops:P04:*": {"key": "oops:P04:*", "decision": "intentional", "reason": "SKOS", "link": ""}}
+    diff = qa.compare_results(sample_results(), changed_results(), triage)
+    assert diff["baseline"]
+    assert [f["key"] for f in diff["new"]] == ["oops:P04:adiro_geometry"]
+    assert [f["key"] for f in diff["resolved"]] == ["foops:FIND3:adiro_geometry"]
+    assert [(b["key"], a["detail"]) for b, a in diff["changed"]] == [("foops:OM2:adiro_geometry", "Only the citation is missing.")]
+    assert {f["key"] for f in diff["untriaged"]} == {"foops:OM2:adiro_geometry", "oops:P31:adiro_geometry",
+                                                     "oops:P10:adiro_geometry", "oops:P11:adiro_geometry"}
+
+
+def test_the_comparison_reports_scores_pitfall_counts_and_what_is_assessed_again():
+    diff = qa.compare_results(sample_results(), changed_results(), {})
+    rows = {r["module"]: r["changes"] for r in diff["scores"]}
+    assert rows["adiro_geometry"] == ["version 3.1.2 → 3.1.3", "FOOPS! score 0.81 → 0.86", "OOPS! pitfalls 1 / 2 / 0 → 1 / 2 / 1"]
+    assert rows[qa.SUITE] == ["OOPS! pitfalls not assessed → 0 / 0 / 0", "OOPS! assessed again"]
+    back = {r["module"]: r["changes"] for r in qa.compare_results(changed_results(), sample_results(), {})["scores"]}
+    assert "OOPS! newly not assessed" in back[qa.SUITE]
+    assert qa.compare_results(sample_results(), sample_results(), {})["scores"] == []
+
+
+def test_with_no_results_on_main_every_finding_is_new():
+    diff = qa.compare_results(None, sample_results(), {})
+    assert not diff["baseline"] and len(diff["new"]) == 5 and diff["resolved"] == [] and diff["scores"] == []
+    text = qa.render_comparison(diff)
+    assert "no results on `main` yet" in text and "<summary>New findings (5)</summary>" in text
+
+
+def test_the_untriaged_findings_are_shown_first_and_the_rest_is_collapsed():
+    text = qa.render_comparison(qa.compare_results(sample_results(), changed_results(), {}))
+    untriaged = text.index("**Untriaged findings (5)**")
+    assert untriaged < text.index("<details>"), "what needs action is visible, before any collapsed block"
+    assert "| OOPS! | P04 | `adiro_geometry` |" in text[untriaged:text.index("<details>")]
+    for title in ("New findings (1)", "Resolved findings (1)", "Changed (1)", "Scores and not assessed (2)"):
+        assert f"<details><summary>{title}</summary>" in text
+    assert text.count("<details>") == text.count("</details>") == 4
+    same = qa.render_comparison(qa.compare_results(sample_results(), sample_results(), {}))
+    assert "<details>" not in same, "an empty block is left out"
+    clean = qa.compare_results(sample_results(), changed_results(), {})
+    assert "**Untriaged findings (0)**\n\nNone." in qa.render_comparison(dict(clean, untriaged=[]))
+
+
+def test_a_huge_comparison_is_cut_with_a_note_and_its_blocks_stay_closed():
+    diff = qa.compare_results(None, sample_results(), {})
+    diff["new"] = diff["new"] * 400
+    text = qa.render_comparison(diff, budget=5000)
+    assert len(text) < 7000 and "row(s) cut to keep this description within GitHub's limit" in text
+    assert text.count("<details>") == text.count("</details>")
+
+
+def test_the_results_pull_request_shows_what_the_run_changed():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Merge a result")]
+    assert step.index("git show HEAD:docs/quality/results.json") < step.index('git checkout -B "$BRANCH"'), \
+        "main's results are read before the branch is rebuilt"
+    assert "quality_assessment.py compare" in step and 'cat "$RUNNER_TEMP/comparison.md"' in step
