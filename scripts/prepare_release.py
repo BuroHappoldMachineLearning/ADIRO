@@ -11,7 +11,8 @@ does the mechanical part so a reviewer only has to approve it:
                       #431) into its [Unreleased] changelog section, move that section under a dated
                       heading and delete the files, update the root CHANGELOG.md rollup, the README release-badge links and the AGENTS.md versions line
     priors            rewrite the owl:priorVersion lines of every module's header for its declared
-                      version (idempotent; `apply` does this for each module it releases)
+                      version, and its owl:backwardCompatibleWith / owl:incompatibleWith line naming the
+                      previous release (#458) (idempotent; `apply` does this for each module it releases)
     body              the Release PR description (Markdown) for the current plan, including, per module, the
                       merged PRs that changed its ontology file since its last tagged release; it is rebuilt
                       on every push to main, so a PR merged while the Release PR is open appears on the next
@@ -284,8 +285,49 @@ def _set_prior_versions(text, iris):
     return text[:at] + "".join(f"{indent}owl:priorVersion <{iri}> ;{nl}" for iri in iris) + text[at:]
 
 
+COMPAT_LINE_RE = re.compile(r"^[ \t]*owl:(?:backwardCompatibleWith|incompatibleWith)[ \t]+<[^>\r\n]*>[ \t]*;[ \t]*\r?\n", re.M)
+
+
+def compatibility(prior_iris, version):
+    """How a release of `version` stands to the release before it (#458): `("owl:backwardCompatibleWith", iri)` after a
+    MINOR or PATCH release, `("owl:incompatibleWith", iri)` after a MAJOR one, or None for a first release.
+
+    `prior_iris` is `prior_version_iris(...)`, lowest first, so the previous release is the last one; for a renamed module's
+    first release it is the last release of the module it replaced (a MODULE_RENAMED change, MAJOR). The bump is read from
+    the two version numbers, which the release cut derives from the bump itself (an override included)."""
+    if not prior_iris:
+        return None
+    previous = prior_iris[-1]
+    same_major = _semver_key(previous.rsplit("/", 1)[1])[0] == _semver_key(version)[0]
+    return ("owl:backwardCompatibleWith" if same_major else "owl:incompatibleWith"), previous
+
+
+def _set_compatibility(text, statement):
+    """Rewrite the header's owl:backwardCompatibleWith / owl:incompatibleWith line: one line, just before owl:versionIRI
+    (so after the owl:priorVersion lines), or none for a first release."""
+    nl = "\r\n" if "\r\n" in text else "\n"
+    text = COMPAT_LINE_RE.sub("", text)
+    if "owl:backwardCompatibleWith" in text or "owl:incompatibleWith" in text:
+        raise ValueError("owl:backwardCompatibleWith / owl:incompatibleWith in a form this script does not rewrite: "
+                         "use one `<property> <iri> ;` line")
+    if statement is None:
+        return text
+    found = list(VERSION_IRI_LINE_RE.finditer(text))
+    if len(found) != 1:
+        raise ValueError("expected exactly one owl:versionIRI line in the ontology header")
+    at, indent = found[0].start(), found[0].group(1)
+    return text[:at] + f"{indent}{statement[0]} <{statement[1]}> ;{nl}" + text[at:]
+
+
+def _set_history(text, root, module, version):
+    """The header's owl:priorVersion lines and its compatibility with the previous release, for `version`."""
+    iris = prior_version_iris(root, module, version)
+    return _set_compatibility(_set_prior_versions(text, iris), compatibility(iris, version))
+
+
 def sync_priors(root):
-    """Rewrite every module's owl:priorVersion lines for its declared version; return the modules that changed."""
+    """Rewrite every module's owl:priorVersion lines, and its compatibility with the previous release, for its declared
+    version; return the modules that changed."""
     root, changed = Path(root), []
     for module in modules(root):
         version = src_version(root, module)
@@ -293,7 +335,7 @@ def sync_priors(root):
             continue
         ttl = root / "src" / f"{module}.ttl"
         old = _read(ttl)
-        new = _set_prior_versions(old, prior_version_iris(root, module, version))
+        new = _set_history(old, root, module, version)
         if new != old:
             _write(ttl, new)
             changed.append(module)
@@ -308,7 +350,7 @@ def apply_plan(root, entries, day):
         text = old = _read(ttl)
         if e["declared"] != e["next"]:
             text = _bump_ttl(text, module, e["declared"], e["next"])
-        text = _set_prior_versions(text, prior_version_iris(root, module, e["next"]))
+        text = _set_history(text, root, module, e["next"])
         text = _set_modified(text, day)
         if text != old:
             _write(ttl, text)

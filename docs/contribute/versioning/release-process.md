@@ -46,7 +46,7 @@ The same cut can still be made by hand, for example when the bot is unavailable:
 1. **Determine the bump** — classify the change per the [compatibility-diff spec](compatibility-diff-algorithm-spec.md) → MAJOR / MINOR / PATCH.
 2. **Bump** `owl:versionInfo` **and** `owl:versionIRI` in that module's `src/<module>.ttl` on `main` (CI enforces tag == `versionInfo` == `versionIRI` tail).
 3. **Move** that module's changelog entries under the new version heading of `changelogs/<module>.md`: its entry files in `changelogs/unreleased/<module>/` (deleted once moved) and its `[Unreleased]` entries, grouped by section as [the cut does](index.md#writing-a-changelog-entry).
-4. **Name the earlier versions**: run `uv run python scripts/prepare_release.py priors`, which rewrites the `owl:priorVersion` lines of each module's header for its declared version (see [Naming earlier versions](index.md#naming-earlier-versions-with-owlpriorversion)). The bot does this for every module it releases.
+4. **Name the earlier versions**: run `uv run python scripts/prepare_release.py priors`, which rewrites the `owl:priorVersion` lines of each module's header for its declared version, and its `owl:backwardCompatibleWith` or `owl:incompatibleWith` line naming the previous release (see [Naming earlier versions](index.md#naming-earlier-versions-with-owlpriorversion)). The bot does this for every module it releases.
 5. **Tag** `<module>-v<semver>` (e.g. `aec_common_symbols-v1.2.0`) and publish a **GitHub Release** from that tag.
 
 > Tag convention: `<module>-v<semver>`. Module names use `_` and never contain `-v`, so the tag parses unambiguously into module + version, and maps 1:1 to the versionIRI path `…/<module>/<semver>`.

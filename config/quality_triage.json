@@ -4,13 +4,13 @@
     {
       "key": "foops:FIND3:*",
       "decision": "fix",
-      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "reason": "The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
     },
     {
       "key": "foops:FIND_3_BIS:*",
       "decision": "fix",
-      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "reason": "The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
     },
     {
@@ -119,6 +119,12 @@
       "key": "oops:P04:adiro_drawing_symbology",
       "decision": "not-applicable",
       "reason": "DrawingElement is a class of adiro_drawing_metadata, connected there; the module is assessed without its imports.",
+      "link": ""
+    },
+    {
+      "key": "oops:P04:adiro_drawing_metadata",
+      "decision": "not-applicable",
+      "reason": "Concept is SKOS's class, which Stage, PurposeOfIssue and StatusCode specialise; its axioms live in SKOS, and the module is assessed without it.",
       "link": ""
     },
     {
