@@ -13,9 +13,17 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
     stale [--also FILE]                          print "true" when a module's released version is not the one assessed
                                                  (with --also, only when FILE, the results of the pending pull request,
                                                  does not cover it either)
+    pending                                      print each release whose snapshot is not in versions/ yet, one tag a
+                                                 line; nothing once the last snapshot of a release is in (#455)
+    merge-decision --untriaged N [--body-out F]  print "true" when the results need no person (nothing untriaged,
+                                                 nothing "not assessed"), and write to F the paragraph saying so or why not
+    checks-verdict                               read `gh pr checks --json name,bucket` on stdin and print "passed",
+                                                 "pending" or "failed"
 
 A tool that cannot be run (a service down, a build that failed) is recorded as "not assessed" for that input, never as a
-pass. The results page is generated: change the triage file or this script, never the page.
+pass. A released version with no archived snapshot is not a tool that cannot run: its release is not finished, so the
+assessment fails, and the snapshot that completes the release starts it again (#455). The results page is generated:
+change the triage file or this script, never the page.
 """
 import argparse
 import datetime
@@ -30,6 +38,9 @@ from pathlib import Path
 
 from rdflib import Graph, Literal, Namespace
 from rdflib.namespace import OWL, RDF
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import prepare_release  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
 RESULTS = Path("docs/quality/results.json")
@@ -152,8 +163,27 @@ def run_oops(graph, oops_dir, timeout=900):
             return {"status": "not-assessed", "reason": f"OOPS! did not run: {type(error).__name__}"}
 
 
+class SnapshotsMissing(RuntimeError):
+    """A release is not finished: its cut is merged, but its snapshot is not in versions/ yet."""
+
+
+def snapshots_missing(root=ROOT):
+    """The tags (`<module>-v<semver>`) of the releases whose cut is merged and whose snapshot is not in versions/ yet.
+
+    The release automation's own rule (`prepare_release.releases_to_complete`): the snapshot is the last thing a release
+    writes, and a version is released from the moment its cut is merged, before its tag exists (the Release PR publishes
+    the Releases 90 s apart). Empty once the last snapshot of a release is in: the assessment may start."""
+    return prepare_release.releases_to_complete(root)
+
+
 def assess(root, foops_endpoint, oops_dir):
-    """Both tools on every released module, and OOPS! on the merged suite."""
+    """Both tools on every released module, and OOPS! on the merged suite.
+
+    Raises SnapshotsMissing, before any tool runs, while a release has no snapshot: assessing then would record its
+    modules as "not assessed" although nothing failed but the timing (#455)."""
+    missing = snapshots_missing(root)
+    if missing:
+        raise SnapshotsMissing(", ".join(missing))
     modules = released_modules(root)
     results = {"assessed_on": datetime.date.today().isoformat(),
                "tools": {"foops": {"version": FOOPS_VERSION}, "oops": {"commit": OOPS_COMMIT}},
@@ -167,10 +197,59 @@ def assess(root, foops_endpoint, oops_dir):
             suite += graph
             entry["oops"] = run_oops(graph, oops_dir)
         else:
-            entry["oops"] = {"status": "not-assessed", "reason": "no archived snapshot of this release"}
+            # Only a module never released gets here: a released one without a snapshot stops the run above.
+            entry["oops"] = {"status": "not-assessed", "reason": "not released yet: no archived snapshot"}
         results["modules"][module["module"]] = entry
     results["suite"] = {"oops": run_oops(suite, oops_dir)}
     return results
+
+
+def not_assessed(results):
+    """(module, tool, reason) for each input a tool could not assess; the module is SUITE for the merged suite."""
+    missing = [(m, tool, e[tool].get("reason", "")) for m, e in results.get("modules", {}).items()
+               for tool in ("foops", "oops") if e.get(tool, {}).get("status") != "assessed"]
+    suite = results.get("suite", {}).get("oops", {})
+    if suite.get("status") not in (None, "assessed"):
+        missing.append((SUITE, "oops", suite.get("reason", "")))
+    return missing
+
+
+def merge_decision(results, untriaged_count):
+    """Whether the results pull request needs a person, and why (#455).
+
+    It needs none when every finding is triaged and every input was assessed: the page then only records what is already
+    decided, and the ADIRO Bot merges it once its checks pass. A check that crashed inside OOPS! does not hold it: the
+    rest of that module was assessed, and the page says how many checks did not run."""
+    reasons = []
+    if untriaged_count:
+        reasons.append(f"{untriaged_count} untriaged finding(s): triage them in `config/quality_triage.json`, in a pull "
+                       "request of its own (the tracking issue \"Quality assessment has untriaged findings\" lists them).")
+    for module, tool, reason in not_assessed(results):
+        name = "the merged suite" if module == SUITE else f"`{module}`"
+        reasons.append(f"Not assessed: {name} by {'FOOPS!' if tool == 'foops' else 'OOPS!'} ({_cell(reason)}).")
+    return {"merge": not reasons, "reasons": reasons}
+
+
+def render_merge_note(decision):
+    """The paragraph of the results pull request that says whether the bot merges it, or what a person must look at."""
+    if decision["merge"]:
+        return ("Nothing here needs a person: every finding is triaged, and every module and the merged suite were "
+                "assessed. The ADIRO Bot merges this pull request once its checks pass "
+                "([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)).\n")
+    return "This pull request waits for a person:\n\n" + "".join(f"- {r}\n" for r in decision["reasons"])
+
+
+def checks_verdict(checks, required=("tests",)):
+    """"passed", "pending" or "failed" for the checks of a pull request (`gh pr checks --json name,bucket`).
+
+    A required check must have passed: one that is missing has not registered yet (pending), one that was skipped
+    checked nothing (failed). Any other check may pass or be skipped, but not fail or be cancelled."""
+    buckets = {c.get("name"): c.get("bucket") for c in checks}
+    if any(c.get("bucket") in ("fail", "cancel") for c in checks):
+        return "failed"
+    if any(c.get("bucket") == "pending" for c in checks) or any(name not in buckets for name in required):
+        return "pending"
+    return "passed" if all(buckets[name] == "pass" for name in required) else "failed"
 
 
 def is_stale(modules, candidates):
@@ -256,9 +335,10 @@ def render_page(results, triage):
     lines = ["<!-- Generated by scripts/quality_assessment.py from docs/quality/results.json and config/quality_triage.json.",
              "     Do not edit: change the triage file, or re-run the assessment (quality-assessment.yml). -->", "",
              "# Quality assessment", "",
-             "Each released module of the suite is assessed with two external tools, re-run after every release by "
+             "Each released module of the suite is assessed with two external tools by "
              "[`quality-assessment.yml`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/.github/workflows/quality-assessment.yml) "
-             "([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)):", "",
+             "([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)), "
+             "once the last module of a release is archived, every month, and by hand:", "",
              "- [OOPS!](https://oops.linkeddata.es/) (OntOlogy Pitfall Scanner) checks a module against a catalogue of "
              "common modelling pitfalls. It is run on each module's released file, and once on the merged suite.",
              "- [FOOPS!](https://w3id.org/foops/) scores a module's published IRI against FAIR checks: persistent and "
@@ -266,6 +346,9 @@ def render_page(results, triage):
              "A finding is not a defect by itself. Each is triaged as **fix** (an issue tracks it), **intentional** (a "
              "design decision explains it) or **not applicable** (the check does not fit a modular suite, with the reason). "
              "The logical soundness of the suite is checked separately, on every pull request, by the reasoner.", "",
+             "The results reach this page through a pull request. When every finding is triaged and every module was "
+             "assessed, the ADIRO Bot merges it once its checks pass; otherwise it waits for a person and says why "
+             "([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)).", "",
              f"Assessed on **{results.get('assessed_on', '?')}**, with FOOPS! {results['tools']['foops']['version']} and "
              f"OOPS! at commit [`{results['tools']['oops']['commit'][:12]}`](https://github.com/oeg-upm/OOPS/tree/{results['tools']['oops']['commit']}).", "",
              "## Summary", "",
@@ -277,13 +360,10 @@ def render_page(results, triage):
         failed = str(len(foops.get("failed", []))) if foops.get("status") == "assessed" else "–"
         lines.append(f"| `{module}` | {entry['version']} | {score} | {failed} | {_pitfall_counts(entry['oops'])} |")
     lines.append(f"| merged suite | – | – | – | {_pitfall_counts(results.get('suite', {}).get('oops', {}))} |")
-    not_assessed = [(m, tool, e[tool]["reason"]) for m, e in results["modules"].items() for tool in ("foops", "oops")
-                    if e[tool].get("status") != "assessed"]
-    if results.get("suite", {}).get("oops", {}).get("status") not in (None, "assessed"):
-        not_assessed.append((SUITE, "oops", results["suite"]["oops"]["reason"]))
-    if not_assessed:
+    skipped = not_assessed(results)
+    if skipped:
         lines += ["", "Not assessed in this run:", ""] + [
-            f"- {'merged suite' if m == SUITE else f'`{m}`'}, {t.upper()}: {_cell(r)}" for m, t, r in not_assessed]
+            f"- {'merged suite' if m == SUITE else f'`{m}`'}, {t.upper()}: {_cell(r)}" for m, t, r in skipped]
 
     found = findings(results)
     open_items = [f for f in found if triage_of(f, triage) is None]
@@ -340,15 +420,39 @@ def main(argv=None):
     rep.add_argument("--untriaged-out")
     stale = sub.add_parser("stale")
     stale.add_argument("--also", help="the results of the pending pull request: not stale when they cover the release")
+    sub.add_parser("pending")
+    decide = sub.add_parser("merge-decision")
+    decide.add_argument("--untriaged", type=int, required=True)
+    decide.add_argument("--body-out")
+    sub.add_parser("checks-verdict")
     args = parser.parse_args(argv)
 
+    if args.command == "pending":
+        for tag in snapshots_missing(ROOT):
+            print(tag)
+        return 0
+    if args.command == "checks-verdict":
+        print(checks_verdict(json.loads(sys.stdin.read() or "[]")))
+        return 0
     if args.command == "assess":
-        results = assess(ROOT, args.foops_endpoint, args.oops_dir)
+        try:
+            results = assess(ROOT, args.foops_endpoint, args.oops_dir)
+        except SnapshotsMissing as missing:
+            print(f"::error::A released version has no archived snapshot yet ({missing}), so its release is not finished. "
+                  "Nothing was assessed. The snapshot job (backup-version.yml) starts the assessment once the last snapshot "
+                  "of a release is in; if a snapshot failed, run that job again for its tag.", file=sys.stderr)
+            return 1
         (ROOT / RESULTS).parent.mkdir(parents=True, exist_ok=True)
         (ROOT / RESULTS).write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print(f"wrote {RESULTS}")
         return 0
     results = json.loads((ROOT / RESULTS).read_text(encoding="utf-8"))
+    if args.command == "merge-decision":
+        decision = merge_decision(results, args.untriaged)
+        if args.body_out:
+            Path(args.body_out).write_text(render_merge_note(decision), encoding="utf-8")
+        print("true" if decision["merge"] else "false")
+        return 0
     if args.command == "stale":
         candidates = [results]
         if args.also and Path(args.also).is_file():

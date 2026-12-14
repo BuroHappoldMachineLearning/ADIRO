@@ -197,3 +197,125 @@ def test_a_held_branch_skips_the_tools_after_a_deploy_and_is_commented_on_once()
     assert 'grep -vxF "$BOT"' in gate and "run=false" in gate
     step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Track untriaged")]
     assert ".comments[-1].body" in step and '"The quality assessment of "*"was not pushed to"*' in step
+
+
+# --- after the last snapshot of a release, and merging a clean result (#455) -------------------------------------------
+
+BACKUP = ROOT / ".github" / "workflows" / "backup-version.yml"
+MODULE_TTL = """@prefix owl: <http://www.w3.org/2002/07/owl#> .
+<https://w3id.org/adiro/adiro_{name}> a owl:Ontology ;
+    owl:versionIRI <https://w3id.org/adiro/adiro_{name}/{version}> ;
+    owl:versionInfo "{version}" .
+"""
+
+
+def make_release(root, name, version, dated=True, snapshot=True):
+    """A module of a tiny repository at `version`: its release cut merged (a dated changelog heading) or not, and its
+    snapshot archived or not."""
+    module = f"adiro_{name}"
+    for folder in ("src", "changelogs"):
+        (root / folder).mkdir(exist_ok=True)
+    (root / "src" / f"{module}.ttl").write_text(MODULE_TTL.format(name=name, version=version), encoding="utf-8")
+    heading = f"## [{version}] — 2026-12-13" if dated else "## [Unreleased]"
+    (root / "changelogs" / f"{module}.md").write_text(f"# Changelog\n\n{heading}\n\n- A change.\n", encoding="utf-8")
+    if snapshot:
+        snap = root / "versions" / module / version
+        snap.mkdir(parents=True)
+        (snap / f"{module}.ttl").write_text(MODULE_TTL.format(name=name, version=version), encoding="utf-8")
+
+
+def test_the_last_snapshot_of_a_release_is_the_one_that_leaves_nothing_missing(tmp_path):
+    """The Releases of a cut are published 90 s apart, and every version of the cut is released from the merge: a module
+    whose tag does not exist yet is missing too, so the first snapshot does not start the assessment."""
+    make_release(tmp_path, "geometry", "3.1.3")
+    make_release(tmp_path, "provenance", "3.0.1", snapshot=False)
+    make_release(tmp_path, "facade_discipline", "5.0.4", dated=False, snapshot=False)  # not released: not waited for
+    assert qa.snapshots_missing(tmp_path) == ["adiro_provenance-v3.0.1"]
+    snap = tmp_path / "versions" / "adiro_provenance" / "3.0.1"
+    snap.mkdir(parents=True)
+    (snap / "adiro_provenance.ttl").write_text(MODULE_TTL.format(name="provenance", version="3.0.1"), encoding="utf-8")
+    assert qa.snapshots_missing(tmp_path) == []
+
+
+def test_a_released_version_with_no_snapshot_fails_the_run_before_any_tool_runs(tmp_path, monkeypatch, capsys):
+    make_release(tmp_path, "geometry", "3.1.3", snapshot=False)
+
+    def no_tool(*args, **kwargs):
+        raise AssertionError("no tool runs while a release is not finished")
+    monkeypatch.setattr(qa, "run_foops", no_tool)
+    monkeypatch.setattr(qa, "run_oops", no_tool)
+    with pytest.raises(qa.SnapshotsMissing, match="adiro_geometry-v3.1.3"):
+        qa.assess(tmp_path, "http://localhost:1", "unused")
+    monkeypatch.setattr(qa, "ROOT", tmp_path)
+    assert qa.main(["assess", "--foops-endpoint", "http://localhost:1", "--oops-dir", "unused"]) == 1
+    assert "no archived snapshot yet (adiro_geometry-v3.1.3)" in capsys.readouterr().err
+    assert not (tmp_path / qa.RESULTS).exists(), "nothing is recorded, so no module is written down as not assessed"
+
+
+def test_a_clean_result_is_merged_by_the_bot_and_any_other_waits_and_says_why():
+    clean = sample_results()
+    clean["suite"]["oops"] = {"status": "assessed", "pitfalls": []}
+    assert qa.merge_decision(clean, 0) == {"merge": True, "reasons": []}
+    assert "merges this pull request once its checks pass" in qa.render_merge_note(qa.merge_decision(clean, 0))
+
+    untriaged = qa.merge_decision(clean, 2)
+    assert not untriaged["merge"] and "2 untriaged finding(s)" in untriaged["reasons"][0]
+
+    partial = qa.merge_decision(sample_results(), 0)  # the merged suite was not assessed
+    assert not partial["merge"]
+    assert partial["reasons"] == ["Not assessed: the merged suite by OOPS! (OOPS! did not run: TimeoutExpired)."]
+    note = qa.render_merge_note(partial)
+    assert note.startswith("This pull request waits for a person:") and "- Not assessed: the merged suite" in note
+
+
+def test_a_check_that_crashed_inside_oops_does_not_hold_a_clean_result():
+    """The pinned OOPS! crashes on a few checks in every run; the page counts them, and the module is still assessed."""
+    results = sample_results()
+    results["suite"]["oops"] = {"status": "assessed", "pitfalls": [], "checks_crashed": 1}
+    results["modules"]["adiro_geometry"]["oops"]["checks_crashed"] = 2
+    assert qa.merge_decision(results, 0)["merge"]
+
+
+@pytest.mark.parametrize("checks, verdict", [
+    ([], "pending"),                                                              # nothing registered yet
+    ([{"name": "guidance", "bucket": "skipping"}], "pending"),                    # the tests have not registered yet
+    ([{"name": "tests", "bucket": "pending"}], "pending"),
+    ([{"name": "tests", "bucket": "pass"}, {"name": "guidance", "bucket": "skipping"}], "passed"),
+    ([{"name": "tests", "bucket": "pass"}, {"name": "reason", "bucket": "pending"}], "pending"),
+    ([{"name": "tests", "bucket": "pass"}, {"name": "validate", "bucket": "fail"}], "failed"),
+    ([{"name": "tests", "bucket": "cancel"}], "failed"),
+    ([{"name": "tests", "bucket": "skipping"}], "failed"),                         # a skipped test checked nothing
+])
+def test_the_bot_merges_only_once_the_tests_have_passed_and_no_check_failed(checks, verdict):
+    assert qa.checks_verdict(checks) == verdict
+
+
+def test_the_assessment_starts_from_the_last_snapshot_not_from_a_deploy():
+    """A deploy follows the first Release of a cut, while the other snapshots are still being committed (#451)."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    on = text[text.index("\non:"):text.index("\npermissions:")]
+    assert "workflow_run" not in on and "schedule:" in on and "workflow_dispatch:" in on and "after_release:" in on
+    gate = text[text.index("- name: Decide whether to assess"):text.index("- name: Set up Java")]
+    assert "inputs.after_release" in gate and "after_release)" in gate and "stale --also" in gate
+    assert text.index("- name: Wait for the docs deploy") < text.index("- name: Assess\n")
+
+    backup = BACKUP.read_text(encoding="utf-8")
+    step = backup[backup.index("- name: Assess the release once its last snapshot is in"):]
+    step = step[:step.find("\n      - name:", 1) if step.find("\n      - name:", 1) > 0 else len(step)]
+    assert "quality_assessment.py pending" in step and 'if [ -n "$missing" ]' in step
+    assert "gh workflow run quality-assessment.yml" in step and "-f after_release=true" in step
+    assert "steps.app-token.outputs.token" in step, "dispatched as the ADIRO Bot, so the alert watcher sees the run (#190)"
+    assert backup.index("- name: Commit and push snapshot") < backup.index("- name: Assess the release once its last")
+
+
+def test_the_bot_merges_a_clean_result_with_a_merge_commit_after_the_tests_pass():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Merge a result")]
+    assert "merge-decision" in step and "merge-note.md" in step and 'echo "merge=$merge"' in step
+    merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
+    assert "if: steps.pr.outputs.merge == 'true'" in merge
+    assert "checks-verdict" in merge and 'if [ "$verdict" != "passed" ]' in merge
+    assert "gh pr merge" in merge and "--merge --admin" in merge and "--squash" not in merge and "--rebase" not in merge
+    assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in merge
+    tests = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
+    assert "github.head_ref == 'quality/next'" in tests, "the Tests check runs on the bot's results branch"

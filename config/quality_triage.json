@@ -130,19 +130,19 @@
     {
       "key": "foops:OM2:*",
       "decision": "fix",
-      "reason": "The headers will state a creation date and a citation (the Zenodo DOI); dcterms:issued is not read as a creation date.",
+      "reason": "Fixed in the releases of 2026-12-13: each header states a creation date (dcterms:created, which FOOPS! reads, unlike dcterms:issued) and a citation (dcterms:bibliographicCitation, with the Zenodo DOI). The check passes from the assessment of those releases on.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
     },
     {
       "key": "foops:OM5_1:*",
       "decision": "fix",
-      "reason": "The headers will state a creation date; dcterms:issued is not read as one.",
+      "reason": "Fixed in the releases of 2026-12-13: each header states a creation date (dcterms:created, which FOOPS! reads, unlike dcterms:issued). The check passes from the assessment of those releases on.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
     },
     {
       "key": "foops:OM3:*",
-      "decision": "fix",
-      "reason": "The headers will state the DOI (the repository's Zenodo concept DOI) and a status. A logo and a source do not apply: ADIRO has no logo, and the modules are not derived from a document.",
+      "decision": "not-applicable",
+      "reason": "Each header states the DOI (bibo:doi, the repository's Zenodo concept DOI) and a status (bibo:status) since the releases of 2026-12-13. What the check still asks for does not apply: ADIRO has no logo, and the modules are not derived from a source document.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
     },
     {
