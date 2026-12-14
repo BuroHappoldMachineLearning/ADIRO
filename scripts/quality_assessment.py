@@ -17,8 +17,12 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
                                                  line; nothing once the last snapshot of a release is in (#455)
     merge-decision --untriaged N [--body-out F]  print "true" when the results need no person (nothing untriaged,
                                                  nothing "not assessed"), and write to F the paragraph saying so or why not
-    checks-verdict                               read `gh pr checks --json name,bucket` on stdin and print "passed",
+    checks-verdict [--check-runs]                read `gh pr checks --json name,bucket` on stdin (or, with --check-runs,
+                                                 the check runs of one commit from the REST API) and print "passed",
                                                  "pending" or "failed"
+    deploy-verdict --release SHA                 read `gh run list --json status,conclusion,headSha,createdAt` of the docs
+                                                 deploy on stdin and print "ready" (the newest deploy that contains SHA
+                                                 succeeded), "pending" or "failed"
 
 A tool that cannot be run (a service down, a build that failed) is recorded as "not assessed" for that input, never as a
 pass. A released version with no archived snapshot is not a tool that cannot run: its release is not finished, so the
@@ -252,6 +256,48 @@ def checks_verdict(checks, required=("tests",)):
     return "passed" if all(buckets[name] == "pass" for name in required) else "failed"
 
 
+def check_runs_buckets(check_runs):
+    """The check runs of one commit (REST `commits/<sha>/check-runs`) as `gh pr checks` buckets, newest run per name.
+
+    Reading the checks of the commit the run pushed, not of the pull request's head, is what pins the merge to the
+    commit that was verified: a later push has checks of its own (#455)."""
+    newest = {}
+    for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
+        newest[run.get("name")] = run
+    buckets = []
+    for name, run in newest.items():
+        if run.get("status") != "completed":
+            bucket = "pending"
+        else:
+            bucket = {"success": "pass", "skipped": "skipping", "neutral": "skipping",
+                      "cancelled": "cancel"}.get(run.get("conclusion"), "fail")
+        buckets.append({"name": name, "bucket": bucket})
+    return buckets
+
+
+def deploy_verdict(runs):
+    """"ready", "pending" or "failed": whether the site FOOPS! is about to read publishes the release (#455).
+
+    `runs` are the docs deploys of the default branch, each with `covers`: whether its commit contains the release (the
+    latest snapshot commit). The newest deploy that covers it decides: success is ready; still queued or running is
+    pending; failed or cancelled is failed. No covering deploy yet is pending (the one the snapshot job dispatched may
+    not be listed yet). A completed deploy is not enough: a failed one leaves the previous site in place, and FOOPS!
+    would score it under the new release's version."""
+    covering = sorted((r for r in runs if r.get("covers")), key=lambda r: r.get("createdAt", ""))
+    if not covering:
+        return "pending"
+    newest = covering[-1]
+    if newest.get("status") != "completed":
+        return "pending"
+    return "ready" if newest.get("conclusion") == "success" else "failed"
+
+
+def _contains(root, release, head):
+    """Whether commit `head` contains commit `release` (is it, or a descendant of it)."""
+    done = subprocess.run(["git", "merge-base", "--is-ancestor", release, head], cwd=root, capture_output=True)
+    return done.returncode == 0
+
+
 def is_stale(modules, candidates):
     """True when none of the results in `candidates` covers the released version of every module: main's results, and
     those of the open results pull request, so a release is assessed once even before that pull request is merged."""
@@ -424,7 +470,10 @@ def main(argv=None):
     decide = sub.add_parser("merge-decision")
     decide.add_argument("--untriaged", type=int, required=True)
     decide.add_argument("--body-out")
-    sub.add_parser("checks-verdict")
+    verdict = sub.add_parser("checks-verdict")
+    verdict.add_argument("--check-runs", action="store_true", help="stdin is the REST check runs of one commit")
+    deploy = sub.add_parser("deploy-verdict")
+    deploy.add_argument("--release", required=True, help="the commit that must be published: the latest snapshot")
     args = parser.parse_args(argv)
 
     if args.command == "pending":
@@ -432,7 +481,14 @@ def main(argv=None):
             print(tag)
         return 0
     if args.command == "checks-verdict":
-        print(checks_verdict(json.loads(sys.stdin.read() or "[]")))
+        data = json.loads(sys.stdin.read() or "[]")
+        print(checks_verdict(check_runs_buckets(data.get("check_runs", [])) if args.check_runs else data))
+        return 0
+    if args.command == "deploy-verdict":
+        runs = json.loads(sys.stdin.read() or "[]")
+        for run in runs:
+            run["covers"] = bool(run.get("headSha")) and _contains(ROOT, args.release, run["headSha"])
+        print(deploy_verdict(runs))
         return 0
     if args.command == "assess":
         try:

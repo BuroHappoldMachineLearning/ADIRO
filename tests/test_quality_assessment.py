@@ -319,3 +319,54 @@ def test_the_bot_merges_a_clean_result_with_a_merge_commit_after_the_tests_pass(
     assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in merge
     tests = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
     assert "github.head_ref == 'quality/next'" in tests, "the Tests check runs on the bot's results branch"
+
+
+def test_the_merge_is_pinned_to_the_commit_the_run_generated_and_checked():
+    """A push to quality/next during the wait must not inherit this run's clean decision (review of #459)."""
+    text = WORKFLOW.read_text(encoding="utf-8")
+    step = text[text.index("- name: Open or update the results pull request"):text.index("- name: Merge a result")]
+    assert 'echo "head=$(git rev-parse HEAD)"' in step
+    merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
+    assert "HEAD_SHA: ${{ steps.pr.outputs.head }}" in merge
+    assert '--merge --admin --match-head-commit "$HEAD_SHA"' in merge
+    assert "commits/$HEAD_SHA/check-runs" in merge and "checks-verdict --check-runs" in merge
+    assert "gh pr checks" not in merge, "the checks of the pull request's head may be another commit's"
+    assert '!= "$HEAD_SHA" ]; then leave' in merge
+
+
+def test_the_checks_of_one_commit_count_its_newest_run_of_each_check():
+    runs = [{"id": 1, "name": "tests", "status": "completed", "conclusion": "failure"},
+            {"id": 2, "name": "tests", "status": "completed", "conclusion": "success"},   # a re-run that passed
+            {"id": 3, "name": "guidance", "status": "completed", "conclusion": "skipped"},
+            {"id": 4, "name": "reason", "status": "in_progress", "conclusion": None}]
+    assert sorted(qa.check_runs_buckets(runs), key=lambda c: c["name"]) == [
+        {"name": "guidance", "bucket": "skipping"}, {"name": "reason", "bucket": "pending"}, {"name": "tests", "bucket": "pass"}]
+    assert qa.checks_verdict(qa.check_runs_buckets(runs)) == "pending"
+    assert qa.checks_verdict(qa.check_runs_buckets(runs[:3])) == "passed"
+    cancelled = [{"id": 5, "name": "tests", "status": "completed", "conclusion": "cancelled"}]
+    assert qa.checks_verdict(qa.check_runs_buckets(cancelled)) == "failed"
+
+
+def deploy(created, status="completed", conclusion="success", covers=True):
+    return {"createdAt": created, "status": status, "conclusion": conclusion, "covers": covers}
+
+
+@pytest.mark.parametrize("runs, verdict", [
+    ([], "pending"),                                                                   # the dispatched deploy is not listed yet
+    ([deploy("2026-12-13T21:00:00Z", covers=False)], "pending"),                       # only deploys from before the release
+    ([deploy("2026-12-13T21:30:00Z")], "ready"),
+    ([deploy("2026-12-13T21:30:00Z"), deploy("2026-12-13T21:40:00Z", "in_progress", None)], "pending"),
+    ([deploy("2026-12-13T21:30:00Z", conclusion="failure")], "failed"),                 # the previous site is still up
+    ([deploy("2026-12-13T21:30:00Z", conclusion="cancelled")], "failed"),
+    ([deploy("2026-12-13T21:30:00Z", conclusion="failure"), deploy("2026-12-13T21:40:00Z")], "ready"),  # a later one fixed it
+])
+def test_foops_runs_only_after_a_successful_deploy_that_contains_the_release(runs, verdict):
+    assert qa.deploy_verdict(runs) == verdict
+
+
+def test_a_failed_deploy_or_a_wait_that_times_out_fails_the_run():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    wait = text[text.index("- name: Wait for the docs deploy"):text.index("- name: Assess\n")]
+    assert "deploy-verdict --release" in wait and "-- versions/" in wait and '--branch "$DEFAULT"' in wait
+    assert 'failed) echo "::error::' in wait and wait.rstrip().endswith("exit 1")
+    assert "::warning::" not in wait, "a timeout no longer assesses the site as it is"
