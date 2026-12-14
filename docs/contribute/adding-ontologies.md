@@ -18,7 +18,10 @@ Renaming a module is a different change, with its own steps: see "Renaming a mod
   [#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)): the same text as `dcterms:description`,
   `vann:preferredNamespacePrefix` and `vann:preferredNamespaceUri`, `dcterms:issued` and `dcterms:created` (the date of the
   first release), `dcterms:modified` (the release cut sets it), a `dcterms:bibliographicCitation` (copy another module's and
-  change the title), `bibo:doi` (the repository's Zenodo DOI) and `bibo:status`. `tests/test_module_headers.py` checks them.
+  change the title), `bibo:doi` (the repository's Zenodo DOI) and `bibo:status`, `foaf:logo`, `dcterms:source` and one
+  `dcterms:contributor` per author of `CITATION.cff` (copy them from another module;
+  [#458](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/458)). The release cut writes the compatibility with the
+  previous release (`owl:backwardCompatibleWith` or `owl:incompatibleWith`); a first release has none. `tests/test_module_headers.py` checks them.
 - **The prefix of the module's names** is "ad" and its role (`adprov:`, `admeta:`, …). Declare only the prefixes the module uses.
 - **`owl:imports`** only the modules whose terms it uses.
 - **Every term** has one `rdfs:label` in English and a `skos:definition`. Its `rdfs:comment`, if any, is commentary (see

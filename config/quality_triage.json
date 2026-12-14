@@ -4,13 +4,13 @@
     {
       "key": "foops:FIND3:*",
       "decision": "fix",
-      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "reason": "The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
     },
     {
       "key": "foops:FIND_3_BIS:*",
       "decision": "fix",
-      "reason": "The modules are being registered in public vocabulary catalogues (Linked Open Vocabularies, submitted; BE-OLS).",
+      "reason": "The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284"
     },
     {
@@ -122,6 +122,12 @@
       "link": ""
     },
     {
+      "key": "oops:P04:adiro_drawing_metadata",
+      "decision": "not-applicable",
+      "reason": "Concept is SKOS's class, which Stage, PurposeOfIssue and StatusCode specialise; its axioms live in SKOS, and the module is assessed without it.",
+      "link": ""
+    },
+    {
       "key": "foops:FIND2:*",
       "decision": "fix",
       "reason": "FOOPS! looks the prefix up in prefix.cc and Linked Open Vocabularies; the modules are being registered there with their prefixes.",
@@ -130,20 +136,20 @@
     {
       "key": "foops:OM2:*",
       "decision": "fix",
-      "reason": "The headers will state a creation date and a citation (the Zenodo DOI); dcterms:issued is not read as a creation date.",
+      "reason": "Fixed in the releases of 2026-12-13: each header states a creation date (dcterms:created, which FOOPS! reads, unlike dcterms:issued) and a citation (dcterms:bibliographicCitation, with the Zenodo DOI). The check passes from the assessment of those releases on.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
     },
     {
       "key": "foops:OM5_1:*",
       "decision": "fix",
-      "reason": "The headers will state a creation date; dcterms:issued is not read as one.",
+      "reason": "Fixed in the releases of 2026-12-13: each header states a creation date (dcterms:created, which FOOPS! reads, unlike dcterms:issued). The check passes from the assessment of those releases on.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
     },
     {
       "key": "foops:OM3:*",
       "decision": "fix",
-      "reason": "The headers will state the DOI (the repository's Zenodo concept DOI) and a status. A logo and a source do not apply: ADIRO has no logo, and the modules are not derived from a document.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
+      "reason": "Each header states the DOI (bibo:doi, the repository's Zenodo concept DOI) and a status (bibo:status) since the releases of 2026-12-13. The logo (the site's) and the source (the repository, which holds the documentation, issues, Discussions and decisions) are being added, with the contributors and the backwards compatibility.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/458"
     },
     {
       "key": "oops:P11:*",
