@@ -178,10 +178,10 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   main" (as the ADIRO Bot, so the issue mirror sees it), comments on it while later runs keep failing, and closes it when
   a run passes.
 - **`.github/workflows/alert-on-failure.yml`** ([#173](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/173)) — watches
-  the docs deploy, the post-deploy checks, the release snapshot (`backup-version.yml`) and the Release PR workflows from outside, so a failure that
+  the docs deploy, the post-deploy checks, the release snapshot (`backup-version.yml`) and the Release PR workflows (the modules' and the checks') from outside, so a failure that
   the workflow itself would not report (a skipped later job, a failed push) is still visible. A failed run on `main` opens
   **one** tracking issue per workflow ("Docs deploy fails on main", "Post-deploy checks fail on main", "Release snapshot
-  fails", "Release PR automation fails"; as the ADIRO Bot) and comments on it while later runs fail. A later passing run closes the deploy and Release PR
+  fails", "Release PR automation fails", "Checks Release PR automation fails"; as the ADIRO Bot) and comments on it while later runs fail. A later passing run closes the deploy and Release PR
   issues; the snapshot issue is closed by hand once every failed tag is published, because one tag's success says nothing
   about another's. A new release or publishing workflow is added to its `workflows:` list. **A workflow dispatched with
   `GITHUB_TOKEN` is invisible to the watcher** (GitHub starts no `workflow_run` workflow for a run created that way), so a
@@ -234,8 +234,22 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   public release (`--public-hosts FILE`, an allowlist of public hosts the releaser supplies and the repository never holds): every
   address an ADIRO term records (a file's source, page and storage, an assertion's policy) must be on one of them ([#229](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/229)). The shapes and the
   UC-01 competency queries are released together as **the checks**, with their own SemVer, changelog (`changelogs/checks.md`) and tag
-  (`checks-v<semver>`), so a consumer can pin them ([#240](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/240)): a release is
-  cut by hand (`scripts/prepare_release.py checks --version <semver>` collects the entries under a dated heading, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431); then publish the Release), `backup-version.yml` exports it with `scripts/export_checks.py` into
+  (`checks-v<semver>`), so a consumer can pin them ([#240](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/240)). A release is
+  cut by **the checks' Release PR** (`.github/workflows/checks-release-pr.yml`, [#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453)): after every push to `main`
+  the ADIRO Bot rebuilds one PR, `release/checks-next` ("Release cut: checks <semver>"), with `scripts/prepare_release.py checks --version <next>`
+  (the entries collected under a dated heading, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), its description listing
+  the pending entries and the merged PRs behind them, or closes it when nothing is pending. The compatibility diff cannot compare shapes and
+  queries, so the bump is read from the entries (`checks_bump`): an entry marked **`BREAKING:`** (a query that may answer differently, a
+  shape that rejects data that passed) gives MAJOR, otherwise one under `### Added` MINOR, otherwise PATCH; a `"checks"` key in
+  `config/release_overrides.json` raises it or holds it, as for a module. **It is a draft while a module release is pending** (a
+  pending module cut or an open `release/next`, a module with pending changes held by a `"hold"` override, or a merged module cut whose
+  snapshot has not landed; `backup-version.yml` dispatches the workflow after each module snapshot, since that push is `[skip actions]`),
+  and its description says why: a
+  release of the checks writes into its `manifest.json` the module versions in `src/` (`testedWithModules`) and the addresses of those
+  released files (`moduleFiles`), so it follows the module releases; it becomes ready on the next push to `main` after them, which is why
+  the workflow runs on every push. Merging it tags `checks-v<semver>` on the commit of `main` that merged the cut (`cut_commit`, so a later
+  retry still tags the reviewed cut) and publishes the Release (notes from the dated section, 90 s after the newest Release,
+  [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)); `backup-version.yml` exports it with `scripts/export_checks.py` into
   `versions/checks/<semver>/`, and the deploy serves it at `w3id.org/adiro/checks/<semver>/`. Full guide: `docs/contribute/data-validation.md`.
 
 **After any `.ttl` edit, validate immediately:**
@@ -305,12 +319,15 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   moves (each module's entry files in `changelogs/unreleased/<module>/` and its `[Unreleased]` entries, collected under the new
   version's heading, the files deleted, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
   open Release PR means a release is pending**; merging it releases (the workflow then tags each module and
-  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module has no
+  publishes its GitHub Release, which starts `backup-version.yml`; each Release waits until 90 s after the newest one, a module's or the checks' (`RELEASE_SPACING_SECONDS`, `scripts/release_spacing.py`; the publishing jobs of `release-pr.yml` and `checks-release-pr.yml` share the concurrency group `release-publish`), because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module has no
   changelog entry (no entry file, and an empty `[Unreleased]`). It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or
   leave it out of the next release, set `"minor"`/`"major"`/`"patch"` or `"hold"` for it in
   `config/release_overrides.json` on `main` (a bump override is consumed by the cut; see `release-process.md`).
+  The checks have a Release PR of their own, `release/checks-next` (`checks-release-pr.yml`, [#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453),
+  under "Data validation" above), a draft while this one is open; **Tests**, **Validate Ontology**, the guidance comment and the worklog bot
+  treat both branches as the bot's own Release PRs.
 - **A renamed module continues the old one's history** ([#171](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/171)).
   `config/module_renames.json` (read by `scripts/module_renames.py`) maps each new module to the one it replaces. The compatibility
   diff, the release cut, the `owl:priorVersion` checks, the release notes, the version dropdown, the docs order and the badges follow

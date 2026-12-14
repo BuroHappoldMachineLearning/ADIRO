@@ -267,7 +267,7 @@ def merge(repo: Path, head: str, base: str, branch: str, verify=None, runner=sub
 
 # --- comment --------------------------------------------------------------------------------------------------------
 
-RELEASE_BRANCH = "release/next"  # rebuilt by the Release PR workflow: nobody merges into it by hand
+RELEASE_BRANCHES = ("release/next", "release/checks-next")  # rebuilt by the Release PR workflows (#453): nobody merges into them by hand
 
 
 def file_hint(path: str) -> str:
@@ -290,7 +290,7 @@ def comment(status: dict) -> str:
     No link to the run in the text: the sticky comment's footer has it, and a text that changes on every run would
     repost the comment, with a notification, on every push to `main`.
     """
-    if status.get("status") in (OTHER, EDITED) and status.get("branch") != RELEASE_BRANCH:
+    if status.get("status") in (OTHER, EDITED) and status.get("branch") not in RELEASE_BRANCHES:
         lines = []
         for path in status.get("files", []):
             hint = file_hint(path)
