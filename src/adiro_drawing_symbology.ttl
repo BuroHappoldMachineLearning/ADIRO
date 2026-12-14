@@ -19,7 +19,7 @@
     vann:preferredNamespacePrefix "adsym" ;
     vann:preferredNamespaceUri "https://w3id.org/adiro/adiro_drawing_symbology#"^^xsd:anyURI ;
     dcterms:issued "2026-11-26"^^xsd:date ;
-    dcterms:modified "2026-12-13"^^xsd:date ;
+    dcterms:modified "2026-12-14"^^xsd:date ;
     dcterms:created "2026-11-26"^^xsd:date ;
     dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Drawing Symbology Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
@@ -48,9 +48,10 @@
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_symbology/6.0.0> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_symbology/6.0.1> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_drawing_symbology/7.0.0> ;
-    owl:backwardCompatibleWith <https://w3id.org/adiro/adiro_drawing_symbology/7.0.0> ;
-    owl:versionIRI <https://w3id.org/adiro/adiro_drawing_symbology/7.0.1> ;
-    owl:versionInfo "7.0.1" ;
+    owl:priorVersion <https://w3id.org/adiro/adiro_drawing_symbology/7.0.1> ;
+    owl:backwardCompatibleWith <https://w3id.org/adiro/adiro_drawing_symbology/7.0.1> ;
+    owl:versionIRI <https://w3id.org/adiro/adiro_drawing_symbology/7.0.2> ;
+    owl:versionInfo "7.0.2" ;
     owl:imports <https://w3id.org/adiro/adiro_drawing_metadata> .
 
 

@@ -5,6 +5,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [7.0.2] — 2026-12-14
+
+### Changed
+- **The header states a logo, the source, the contributors and the compatibility with the previous release** ([#458](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/458)), the detailed metadata the FAIR checks of FOOPS! read: `foaf:logo` (the site's logo, `https://w3id.org/adiro/img/favicon.png`), `dcterms:source` (the repository, which holds the documentation, issues, Discussions and decisions the module comes from), `dcterms:contributor` (each author of `CITATION.cff`, by their ORCID IRI) and, written by the release cut beside `owl:priorVersion`, `owl:backwardCompatibleWith` the previous version IRI after a MINOR or PATCH release or `owl:incompatibleWith` it after a MAJOR one. Header only; no term changes.
+
 ## [7.0.1] — 2026-12-13
 
 ### Changed
