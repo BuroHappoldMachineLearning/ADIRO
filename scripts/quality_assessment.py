@@ -19,10 +19,10 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
                                                  nothing "not assessed"), and write to F the paragraph saying so or why not
     checks-verdict [--check-runs]                read `gh pr checks --json name,bucket` on stdin (or, with --check-runs,
                                                  the check runs of one commit from the REST API) and print "passed",
-                                                 "pending" or "failed"; --superseded IDS counts those failed runs as
-                                                 pending (the bot asked to re-run them, #463)
-    failed-checks                                read the check runs of one commit; print "id<TAB>name" per failed check
-    rerun-targets                                read the Actions runs of one commit; print the ids to re-run once
+                                                 "pending" or "failed"
+    retry-plan --check-runs F --workflow-runs F --retries F
+                                                 print, as JSON, the verdict on one commit's checks with one re-run per
+                                                 failed workflow run, and the runs to re-run now (#463)
     compare --base FILE --out FILE [--closed-by F]
                                                  write the Markdown of what these results change compared with FILE (the
                                                  results on main; a missing FILE means none) for the results pull request
@@ -263,19 +263,17 @@ def checks_verdict(checks, required=("tests",)):
     return "passed" if all(buckets[name] == "pass" for name in required) else "failed"
 
 
-def check_runs_buckets(check_runs, superseded=()):
+def check_runs_buckets(check_runs):
     """The check runs of one commit (REST `commits/<sha>/check-runs`) as `gh pr checks` buckets, newest run per name.
 
     Reading the checks of the commit the run pushed, not of the pull request's head, is what pins the merge to the
-    commit that was verified: a later push has checks of its own (#455). A run whose id is in `superseded` (a failed
-    run the bot has asked to re-run, #463) counts as pending until the re-run registers a newer one."""
+    commit that was verified: a later push has checks of its own (#455)."""
     newest = {}
     for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
         newest[run.get("name")] = run
-    superseded = {str(i) for i in superseded}
     buckets = []
     for name, run in newest.items():
-        if run.get("status") != "completed" or str(run.get("id")) in superseded:
+        if run.get("status") != "completed":
             bucket = "pending"
         else:
             bucket = {"success": "pass", "skipped": "skipping", "neutral": "skipping",
@@ -284,24 +282,59 @@ def check_runs_buckets(check_runs, superseded=()):
     return buckets
 
 
-def failed_checks(check_runs):
-    """The newest run of each check of one commit that failed or was cancelled, as (id, name): what the bot re-runs once
-    before it leaves the pull request to a person (#463), and names in its comment if it fails again."""
+RUN_OF_JOB = re.compile(r"/actions/runs/(\d+)/job/")
+
+
+def _workflow_run_of(check, by_suite):
+    """The id of the Actions run a check run belongs to (its details URL, else its check suite), or None for a check that
+    is not an Actions job."""
+    match = RUN_OF_JOB.search(check.get("details_url") or "")
+    if match:
+        return match.group(1)
+    run = by_suite.get((check.get("check_suite") or {}).get("id"))
+    return str(run["id"]) if run else None
+
+
+def retry_plan(check_runs, workflow_runs, retries):
+    """What the bot does next with the checks of the commit it is about to merge (#463): each failed check gets one
+    re-run of its workflow run, and only a check that fails again after its own re-run (or whose re-run could not be
+    requested, or that is not an Actions job) leaves the pull request to a person.
+
+    `check_runs` are the REST check runs of the commit, `workflow_runs` its Actions runs, `retries` the state so far:
+    workflow run id -> {"checks": [failed check run ids when it was re-run], "requested": whether the request worked}.
+    Returns {"verdict", "rerun", "message"}: the verdict is "passed", "pending", "failed" or "rerun"; "rerun" maps each
+    workflow run to re-run now to the ids of its failed check runs (for `retries`); "message" names the failures."""
+    by_suite = {r.get("check_suite_id"): r for r in workflow_runs}
+    status = {str(r["id"]): r.get("status") for r in workflow_runs}
     newest = {}
     for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
         newest[run.get("name")] = run
-    return [(run.get("id"), name) for name, run in newest.items()
-            if run.get("status") == "completed" and run.get("conclusion") not in ("success", "skipped", "neutral")]
-
-
-def rerun_targets(workflow_runs):
-    """The ids of the workflow runs to re-run once (`gh run rerun ID --failed`, #463): of the Actions runs of one commit
-    (REST `actions/runs?head_sha=`), the newest of each workflow and event, when it completed without success."""
-    newest = {}
-    for run in sorted(workflow_runs, key=lambda r: (r.get("created_at") or "", r.get("id", 0))):
-        newest[(run.get("workflow_id"), run.get("event"))] = run
-    return [run["id"] for run in newest.values()
-            if run.get("status") == "completed" and run.get("conclusion") in ("failure", "cancelled", "timed_out")]
+    buckets, rerun, final = [], {}, []
+    for name, check in newest.items():
+        bucket = check_runs_buckets([check])[0]["bucket"]
+        if bucket in ("fail", "cancel"):
+            run_id = _workflow_run_of(check, by_suite)
+            done = retries.get(run_id) if run_id else None
+            if run_id is None:
+                final.append(f"{name} failed (not an Actions job, so not re-run)")
+            elif done and not done.get("requested"):
+                final.append(f"{name} failed, and its re-run could not be requested")
+            elif done and check.get("id") in done.get("checks", []):
+                bucket = "pending"  # the re-run has not registered a newer run of this check yet
+            elif done:
+                final.append(f"{name} failed again after the bot re-ran its workflow once")
+            elif status.get(run_id, "completed") != "completed":
+                bucket = "pending"  # its workflow is still running: it can be re-run once it ends
+            else:
+                rerun.setdefault(run_id, []).append(check.get("id"))
+                bucket = "pending"
+        buckets.append({"name": name, "bucket": bucket})
+    if final:
+        return {"verdict": "failed", "rerun": {}, "message": "; ".join(final)}
+    if rerun:
+        return {"verdict": "rerun", "rerun": rerun, "message": ""}
+    verdict = checks_verdict(buckets)
+    return {"verdict": verdict, "rerun": {}, "message": "" if verdict != "failed" else "a required check was skipped"}
 
 
 def deploy_verdict(runs, strict=True):
@@ -690,9 +723,10 @@ def main(argv=None):
     decide.add_argument("--body-out")
     verdict = sub.add_parser("checks-verdict")
     verdict.add_argument("--check-runs", action="store_true", help="stdin is the REST check runs of one commit")
-    verdict.add_argument("--superseded", default="", help="ids of failed check runs the bot asked to re-run (#463)")
-    sub.add_parser("failed-checks", help="stdin: the REST check runs of one commit; print 'id<TAB>name' per failed check")
-    sub.add_parser("rerun-targets", help="stdin: the REST Actions runs of one commit; print the ids to re-run once")
+    plan = sub.add_parser("retry-plan")
+    plan.add_argument("--check-runs", required=True, help="REST commits/<sha>/check-runs of the commit")
+    plan.add_argument("--workflow-runs", required=True, help="REST actions/runs?head_sha=<sha>")
+    plan.add_argument("--retries", required=True, help="the re-runs so far (a missing file: none)")
     compare = sub.add_parser("compare")
     compare.add_argument("--base", required=True, help="the results on main; a missing file means main has none")
     compare.add_argument("--out", required=True)
@@ -709,16 +743,16 @@ def main(argv=None):
         return 0
     if args.command == "checks-verdict":
         data = json.loads(sys.stdin.read() or "[]")
-        superseded = args.superseded.split()
-        print(checks_verdict(check_runs_buckets(data.get("check_runs", []), superseded) if args.check_runs else data))
+        print(checks_verdict(check_runs_buckets(data.get("check_runs", [])) if args.check_runs else data))
         return 0
-    if args.command == "failed-checks":
-        for run_id, name in failed_checks(json.loads(sys.stdin.read() or "{}").get("check_runs", [])):
-            print(f"{run_id}\t{name}")
-        return 0
-    if args.command == "rerun-targets":
-        for run_id in rerun_targets(json.loads(sys.stdin.read() or "{}").get("workflow_runs", [])):
-            print(run_id)
+    if args.command == "retry-plan":
+        def read(path, default):
+            try:
+                return json.loads(Path(path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return default
+        print(json.dumps(retry_plan(read(args.check_runs, {}).get("check_runs", []),
+                                    read(args.workflow_runs, {}).get("workflow_runs", []), read(args.retries, {}))))
         return 0
     if args.command == "deploy-verdict":
         runs = json.loads(sys.stdin.read() or "[]")

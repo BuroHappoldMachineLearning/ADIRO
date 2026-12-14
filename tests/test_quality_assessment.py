@@ -314,7 +314,7 @@ def test_the_bot_merges_a_clean_result_with_a_merge_commit_after_the_tests_pass(
     assert "merge-decision" in step and "merge-note.md" in step and 'echo "merge=$merge"' in step
     merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
     assert "if: steps.pr.outputs.merge == 'true'" in merge
-    assert "checks-verdict" in merge and 'if [ "$verdict" != "passed" ]' in merge
+    assert "qa retry-plan" in merge and 'if [ "$verdict" != "passed" ]' in merge
     assert "gh pr merge" in merge and "--merge --admin" in merge and "--squash" not in merge and "--rebase" not in merge
     assert "GH_TOKEN: ${{ steps.app-token.outputs.token }}" in merge
     tests = (ROOT / ".github" / "workflows" / "tests.yml").read_text(encoding="utf-8")
@@ -329,7 +329,7 @@ def test_the_merge_is_pinned_to_the_commit_the_run_generated_and_checked():
     merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
     assert "HEAD_SHA: ${{ steps.pr.outputs.head }}" in merge
     assert '--merge --admin --match-head-commit "$HEAD_SHA"' in merge
-    assert "commits/$HEAD_SHA/check-runs" in merge and "checks-verdict --check-runs" in merge
+    assert "commits/$HEAD_SHA/check-runs" in merge and "qa retry-plan --check-runs" in merge
     assert "gh pr checks" not in merge, "the checks of the pull request's head may be another commit's"
     assert '!= "$HEAD_SHA" ]; then leave' in merge
 
@@ -538,41 +538,70 @@ def test_the_workflow_looks_up_the_closing_pull_requests_and_never_fails_on_it()
 
 # --- a failed check is re-run once before the bot leaves the pull request to a person (#463) ----------------------------
 
-def test_a_failed_check_names_its_newest_run_and_a_rerun_is_pending_until_it_registers():
-    runs = [{"id": 1, "name": "tests", "status": "completed", "conclusion": "failure"},
-            {"id": 2, "name": "reason", "status": "completed", "conclusion": "success"},
-            {"id": 3, "name": "guidance", "status": "completed", "conclusion": "cancelled"},
-            {"id": 4, "name": "links", "status": "completed", "conclusion": "skipped"}]
-    assert qa.failed_checks(runs) == [(1, "tests"), (3, "guidance")]
-    assert qa.checks_verdict(qa.check_runs_buckets(runs)) == "failed"
-    assert qa.checks_verdict(qa.check_runs_buckets(runs, superseded=["1", "3"])) == "pending", "the re-run is not listed yet"
-    rerun = runs + [{"id": 5, "name": "tests", "status": "completed", "conclusion": "success"},
-                    {"id": 6, "name": "guidance", "status": "completed", "conclusion": "success"}]
-    assert qa.checks_verdict(qa.check_runs_buckets(rerun, superseded=["1", "3"])) == "passed"
-    again = runs + [{"id": 5, "name": "tests", "status": "completed", "conclusion": "failure"},
-                    {"id": 6, "name": "guidance", "status": "completed", "conclusion": "success"}]
-    assert qa.checks_verdict(qa.check_runs_buckets(again, superseded=["1", "3"])) == "failed"
-    assert qa.failed_checks(again) == [(5, "tests")]
+def check(check_id, name, conclusion, run, status="completed"):
+    return {"id": check_id, "name": name, "status": status, "conclusion": conclusion,
+            "details_url": f"https://github.com/o/r/actions/runs/{run}/job/{check_id + 1000}"}
 
 
-def test_only_the_newest_failed_run_of_each_workflow_is_rerun():
-    def run(run_id, workflow, conclusion, created="2026-12-14T10:00:00Z", status="completed"):
-        return {"id": run_id, "workflow_id": workflow, "event": "pull_request", "created_at": created,
-                "status": status, "conclusion": conclusion}
-
-    runs = [run(10, 1, "failure"), run(11, 1, "success", created="2026-12-14T10:05:00Z"),  # the failure was superseded
-            run(12, 2, "failure"), run(13, 3, "cancelled"), run(14, 4, None, status="in_progress"), run(15, 5, "skipped")]
-    assert qa.rerun_targets(runs) == [12, 13]
+def workflow(run_id, status="completed", conclusion="success"):
+    return {"id": run_id, "status": status, "conclusion": conclusion, "check_suite_id": run_id + 5000}
 
 
-def test_the_bot_reruns_a_failed_check_once_as_itself_and_names_it_when_it_fails_again():
+def test_each_workflow_has_its_own_retry_and_only_a_check_that_failed_after_its_own_is_reported_twice():
+    # guidance (run 20) failed and was re-run; it passed. tests (run 10) was still running then, and fails only now.
+    retries = {"20": {"checks": [2], "requested": True}}
+    checks = [check(1, "tests", "failure", 10), check(2, "guidance", "failure", 20), check(3, "guidance", "success", 20)]
+    plan = qa.retry_plan(checks, [workflow(10, conclusion="failure"), workflow(20)], retries)
+    assert plan == {"verdict": "rerun", "rerun": {"10": [1]}, "message": ""}, "tests gets its own retry"
+    retries["10"] = {"checks": [1], "requested": True}
+    assert qa.retry_plan(checks, [workflow(10, "in_progress"), workflow(20)], retries)["verdict"] == "pending", \
+        "the re-run has not registered a newer run of tests yet"
+    again = checks + [check(4, "tests", "failure", 10)]
+    plan = qa.retry_plan(again, [workflow(10, conclusion="failure"), workflow(20)], retries)
+    assert plan["verdict"] == "failed" and plan["message"] == "tests failed again after the bot re-ran its workflow once"
+    assert "guidance" not in plan["message"]
+    passed = checks + [check(4, "tests", "success", 10)]
+    assert qa.retry_plan(passed, [workflow(10), workflow(20)], retries)["verdict"] == "passed"
+
+
+def test_a_failed_check_whose_workflow_is_still_running_is_waited_for_without_using_its_retry():
+    checks = [check(1, "tests", "failure", 10), check(2, "reason", None, 10, status="in_progress")]
+    plan = qa.retry_plan(checks, [workflow(10, "in_progress", None)], {})
+    assert plan == {"verdict": "pending", "rerun": {}, "message": ""}
+    checks[1] = check(2, "reason", "success", 10)
+    assert qa.retry_plan(checks, [workflow(10, conclusion="failure")], {})["rerun"] == {"10": [1]}
+
+
+def test_only_a_rerun_that_was_requested_supersedes_its_checks():
+    checks = [check(1, "tests", "failure", 10), check(2, "guidance", "failure", 20)]
+    runs = [workflow(10, conclusion="failure"), workflow(20, conclusion="failure")]
+    plan = qa.retry_plan(checks, runs, {})
+    assert plan["verdict"] == "rerun" and plan["rerun"] == {"10": [1], "20": [2]}
+    # the request for run 20 failed: guidance is reported now, not left pending until the deadline
+    retries = {"10": {"checks": [1], "requested": True}, "20": {"checks": [2], "requested": False}}
+    plan = qa.retry_plan(checks, runs, retries)
+    assert plan["verdict"] == "failed" and plan["message"] == "guidance failed, and its re-run could not be requested"
+
+
+def test_a_check_that_is_not_an_actions_job_fails_at_once_and_a_check_suite_finds_its_run():
+    outside = {"id": 1, "name": "external", "status": "completed", "conclusion": "failure", "details_url": "https://ci.example"}
+    plan = qa.retry_plan([outside], [], {})
+    assert plan["verdict"] == "failed" and "not an Actions job" in plan["message"]
+    by_suite = dict(outside, check_suite={"id": 5010})
+    assert qa.retry_plan([by_suite], [workflow(10, conclusion="failure")], {})["rerun"] == {"10": [1]}
+    assert qa.retry_plan([check(1, "tests", "success", 10)], [workflow(10)], {})["verdict"] == "passed"
+    assert qa.retry_plan([check(1, "guidance", "success", 10)], [workflow(10)], {})["verdict"] == "pending", \
+        "the required Tests check has not registered"
+
+
+def test_the_bot_reruns_each_failed_workflow_once_as_itself_and_the_loop_only_follows_the_plan():
     text = WORKFLOW.read_text(encoding="utf-8")
     token = text[text.index("- name: Create ADIRO Bot token"):text.index("- name: Open or update the results pull request")]
     assert "permission-actions: write" in token
     merge = text[text.index("- name: Merge a result that needs no person"):text.index("- name: Track untriaged")]
-    assert "seq 1 90" in merge and merge.count("seq 1 ") == 1, "one 30-minute budget for the wait and the re-run"
-    assert "qa failed-checks" in merge and "qa rerun-targets" in merge and "checks-verdict --check-runs --superseded" in merge
+    assert "seq 1 90" in merge and merge.count("seq 1 ") == 1, "one 30-minute budget for the wait and the re-runs"
+    assert "qa retry-plan" in merge and '--retries "$retries"' in merge
     assert 'gh run rerun "$id" --failed --repo "$repo"' in merge
     assert 'GH_TOKEN="$READ_TOKEN" gh run' not in merge, "re-run as the bot, so the alert watcher sees it (#190)"
-    assert 'if [ -z "$retried" ]; then' in merge and "retried=yes" in merge, "once, never in a loop"
-    assert "failed on $HEAD_SHA twice" in merge and "$failing" in merge
+    assert "requested: $ok" in merge, "a failed request is recorded, so retry_plan reports it"
+    assert 'leave "on $HEAD_SHA, $message"' in merge

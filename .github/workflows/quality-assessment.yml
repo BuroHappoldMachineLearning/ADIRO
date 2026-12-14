@@ -302,39 +302,31 @@ jobs:
           }
           head_now() { gh pr view "$NUM" --repo "$repo" --json headRefOid --jq .headRefOid; }
           qa() { uv run --no-project --with rdflib python scripts/quality_assessment.py "$@"; }
-          # A failed check is re-run once (#463): its failed jobs, as the bot (actions: write; a re-run made with
-          # GITHUB_TOKEN is invisible to the alert watcher, #190). Its old runs count as pending until the re-run registers,
-          # within the same 30 minutes. A second failure leaves the pull request to a person, naming the check.
-          verdict=pending; retried=""; superseded=""; failing=""
+          # Each failed check gets one re-run of its workflow run (#463), as the bot (actions: write; a re-run made with
+          # GITHUB_TOKEN is invisible to the alert watcher, #190), within the same 30 minutes. `retry-plan` decides (a
+          # workflow still running is waited for; a check fails for good only after its own re-run, or when its re-run
+          # could not be requested); this loop only reads the checks, requests the re-runs and records them in $retries.
+          retries="$RUNNER_TEMP/retries.json"; echo '{}' > "$retries"
+          verdict=pending; message=""
           for i in $(seq 1 90); do
             sleep 20
             if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi
-            runs="$(GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/commits/$HEAD_SHA/check-runs?per_page=100")" || runs='{}'
-            verdict="$(echo "$runs" | qa checks-verdict --check-runs --superseded "$superseded")"
-            if [ "$verdict" = "failed" ]; then
-              failed="$(echo "$runs" | qa failed-checks)"
-              failing="$(echo "$failed" | cut -f2 | paste -sd, - | sed 's/,/, /g')"
-              if [ -z "$retried" ]; then
-                retried=yes
-                actions="$(GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/actions/runs?head_sha=$HEAD_SHA&per_page=100")" || actions='{}'
-                rerun=""
-                for id in $(echo "$actions" | qa rerun-targets); do
-                  gh run rerun "$id" --failed --repo "$repo" && rerun="$rerun $id"
-                done
-                if [ -n "$rerun" ]; then
-                  echo "Re-running the failed jobs of run(s)$rerun once: $failing failed on $HEAD_SHA." >> "$GITHUB_STEP_SUMMARY"
-                  superseded="$(echo "$failed" | cut -f1 | paste -sd' ' -)"
-                  continue
-                fi
-              fi
+            GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/commits/$HEAD_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json" || echo '{}' > "$RUNNER_TEMP/checks.json"
+            GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/actions/runs?head_sha=$HEAD_SHA&per_page=100" > "$RUNNER_TEMP/actions.json" || echo '{}' > "$RUNNER_TEMP/actions.json"
+            plan="$(qa retry-plan --check-runs "$RUNNER_TEMP/checks.json" --workflow-runs "$RUNNER_TEMP/actions.json" --retries "$retries")"
+            verdict="$(echo "$plan" | jq -r .verdict)"; message="$(echo "$plan" | jq -r .message)"
+            if [ "$verdict" = "rerun" ]; then
+              for id in $(echo "$plan" | jq -r '.rerun | keys[]'); do
+                if gh run rerun "$id" --failed --repo "$repo"; then ok=true; else ok=false; fi
+                echo "Re-run of the failed jobs of run $id on $HEAD_SHA requested: $ok." >> "$GITHUB_STEP_SUMMARY"
+                jq --arg id "$id" --argjson ok "$ok" --argjson checks "$(echo "$plan" | jq -c --arg id "$id" '.rerun[$id]')" \
+                  '.[$id] = {checks: $checks, requested: $ok}' "$retries" > "$retries.next" && mv "$retries.next" "$retries"
+              done
+              continue
             fi
             [ "$verdict" != "pending" ] && break
           done
-          if [ "$verdict" = "failed" ] && [ -n "$superseded" ]; then
-            leave "the check(s) $failing failed on $HEAD_SHA twice (re-run once by the bot)"; exit 0
-          elif [ "$verdict" = "failed" ]; then
-            leave "the check(s) $failing failed on $HEAD_SHA, and the bot could not re-run them"; exit 0
-          fi
+          if [ "$verdict" = "failed" ]; then leave "on $HEAD_SHA, $message"; exit 0; fi
           if [ "$verdict" != "passed" ]; then leave "the checks of $HEAD_SHA are $verdict"; exit 0; fi
           if ! gh pr merge "$NUM" --repo "$repo" --merge --admin --match-head-commit "$HEAD_SHA"; then
             if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi
