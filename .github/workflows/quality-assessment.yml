@@ -6,16 +6,19 @@ name: Quality assessment
 # when nothing is left untriaged.
 #
 # Never on a pull request, and it never blocks anything: both tools assess what is published, and some findings are
-# deliberate choices, so a gate would fail on unrelated changes or for good. It runs after a deploy of main that follows a
-# release (the deploy is what publishes a release's IRIs, which FOOPS! resolves), once a month, and by hand.
+# deliberate choices, so a gate would fail on unrelated changes or for good. It runs once a month, by hand, and after a
+# release: backup-version.yml dispatches it (`after_release`) once the LAST snapshot of a release is in (#455). It used to
+# start after the deploy that followed the first Release of a cut, while the other modules' snapshots were still being
+# committed, and recorded them as "not assessed" (#451). A run that still finds a released version with no snapshot fails
+# instead; the snapshot that completes the release starts it again.
 #
 # Both tools are pinned: OOPS! is built from a commit of its repository and run offline on each released file; FOOPS! is
 # its released server, run locally. A tool that cannot run records "not assessed" for that input; the run does not fail.
+#
+# When every finding is triaged and nothing is "not assessed", the ADIRO Bot merges the results pull request itself once
+# its checks pass (#455); otherwise the pull request waits for a person and its description says why.
 
 on:
-  workflow_run:
-    workflows: [Post-deploy checks]
-    types: [completed]
   schedule:
     - cron: "41 6 3 * *"   # the 3rd of each month
   push:
@@ -23,9 +26,19 @@ on:
     branches: [main]
     paths: ['config/quality_triage.json']
   workflow_dispatch:
+    inputs:
+      after_release:
+        # Set by backup-version.yml: assess only a release the results do not cover yet, so re-running a snapshot job (the
+        # repair path) does not assess the same release twice. A run by hand leaves it unset and always assesses.
+        description: "Started by the snapshot job after a release: assess only when a released version is not assessed yet"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
+  actions: read         # wait for the docs deploy before FOOPS! resolves the published IRIs
+  checks: read          # read the checks of the results pull request before the bot merges it
+  pull-requests: read
 
 concurrency:
   group: quality-assessment
@@ -41,11 +54,6 @@ env:
 
 jobs:
   assess:
-    # After a deploy, only when it succeeded on the default branch; a scheduled or manual run always.
-    if: >-
-      github.event_name != 'workflow_run' ||
-      (github.event.workflow_run.conclusion == 'success' &&
-       github.event.workflow_run.head_branch == github.event.repository.default_branch)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout main
@@ -62,16 +70,20 @@ jobs:
 
       - name: Decide whether to assess
         id: gate
+        env:
+          AFTER_RELEASE: ${{ github.event_name == 'workflow_dispatch' && inputs.after_release && 'true' || 'false' }}
         run: |
-          # After a deploy, assess only when a module has a release the results do not cover yet: most deploys follow a
-          # merge that releases nothing. A scheduled or manual run always assesses (a tool or a published page may change).
-          # A push of the triage file runs no tool: it only re-counts the untriaged findings for the tracking issue.
+          # After a release, assess only when a module has a release the results do not cover yet: the snapshot job may be
+          # run again for a tag that is already assessed. A scheduled or manual run always assesses (a tool or a published
+          # page may change). A push of the triage file runs no tool: it only re-counts the untriaged findings.
           # `run`: run the tools; `track`: re-count the untriaged findings and update the tracking issue.
-          case "${{ github.event_name }}" in
+          event="${{ github.event_name }}"
+          [ "$AFTER_RELEASE" = "true" ] && event=after_release
+          case "$event" in
             push) run=false ;;
-            workflow_run)
+            after_release)
               # The results of the open results pull request count too: until it is merged, main's results are behind,
-              # and every deploy would otherwise assess the same release again.
+              # and every re-run of a snapshot job would otherwise assess the same release again.
               also="$RUNNER_TEMP/next-results.json"
               held=""
               if git fetch -q origin "$BRANCH" 2>/dev/null; then
@@ -82,7 +94,7 @@ jobs:
               fi
               if [ -n "$held" ]; then
                 run=false
-                echo "\`$BRANCH\` carries commits by $(echo "$held" | paste -sd, -); not assessing after this deploy (a manual or monthly run reports it)." >> "$GITHUB_STEP_SUMMARY"
+                echo "\`$BRANCH\` carries commits by $(echo "$held" | paste -sd, -); not assessing after this release (a manual or monthly run reports it)." >> "$GITHUB_STEP_SUMMARY"
               else
                 run="$(uv run --no-project --with rdflib python scripts/quality_assessment.py stale --also "$also")"
               fi
@@ -119,7 +131,39 @@ jobs:
           git -C "$RUNNER_TEMP/oops" checkout -q "$OOPS_COMMIT"
           mvn -q -f "$RUNNER_TEMP/oops/pom.xml" package -Dmaven.test.skip=true
 
+      - name: Wait for the docs deploy
+        # FOOPS! resolves each module's published IRI, and the snapshot job dispatches a docs deploy just before it
+        # dispatches this run: assess what that deploy publishes, not the site before it. The newest deploy of the default
+        # branch whose commit contains the latest snapshot must SUCCEED (deploy-verdict); a failed or cancelled one, or
+        # none within 30 minutes, fails the run: nothing is assessed, so nothing is merged (#455).
+        if: steps.gate.outputs.run == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT: ${{ github.event.repository.default_branch }}
+          # After a release, the newest deploy containing it is the one that first publishes it, and must succeed. A monthly
+          # or manual run assesses a release that any successful deploy since has published (--lenient).
+          LENIENT: ${{ (github.event_name == 'workflow_dispatch' && inputs.after_release) && 'false' || 'true' }}   # an empty string reads as false in an expression
+        run: |
+          flag=""; [ "$LENIENT" = "true" ] && flag="--lenient"
+          release="$(git log -1 --format=%H HEAD -- versions/)"
+          echo "The release to publish: the latest snapshot commit, $release."
+          for i in $(seq 1 90); do
+            # A deploy's commit may be newer than this checkout (the deploy commits the docs back): fetch it.
+            git fetch -q origin "+refs/heads/${DEFAULT}:refs/remotes/origin/${DEFAULT}" || true
+            runs="$(gh run list --repo "${{ github.repository }}" --workflow generate-deploy-docs.yml --branch "$DEFAULT" \
+                    --limit 30 --json status,conclusion,headSha,createdAt)" || runs='[]'
+            verdict="$(echo "$runs" | uv run --no-project --with rdflib python scripts/quality_assessment.py deploy-verdict --release "$release" $flag)"
+            case "$verdict" in
+              ready) echo "The newest deploy that contains $release succeeded."; exit 0 ;;
+              failed) echo "::error::The newest docs deploy that contains the release ($release) failed or was cancelled; the site may still be the previous one, so nothing is assessed. Fix the deploy, then run quality-assessment.yml again."; exit 1 ;;
+            esac
+            sleep 20
+          done
+          echo "::error::No successful docs deploy containing the release ($release) after 30 minutes; nothing is assessed. Run quality-assessment.yml again once it is deployed."
+          exit 1
+
       - name: Assess
+        # Fails, before any tool runs, while a released version has no archived snapshot (#455): its release is not finished.
         if: steps.gate.outputs.run == 'true'
         run: |
           uv run --no-project --with rdflib python scripts/quality_assessment.py assess \
@@ -148,6 +192,7 @@ jobs:
           permission-issues: write
 
       - name: Open or update the results pull request
+        id: pr
         if: steps.gate.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
@@ -179,6 +224,10 @@ jobs:
               exit 0
             fi
           fi
+          # What this run changes compared with the results on main (HEAD is still main here), for the description.
+          git show HEAD:docs/quality/results.json > "$RUNNER_TEMP/main-results.json" 2>/dev/null || rm -f "$RUNNER_TEMP/main-results.json"
+          uv run --no-project --with rdflib python scripts/quality_assessment.py compare \
+            --base "$RUNNER_TEMP/main-results.json" --out "$RUNNER_TEMP/comparison.md"
           git checkout -B "$BRANCH"
           git add docs/quality/results.json docs/specification/quality-assessment.md
           git commit -q -m "docs: quality assessment of the released modules (OOPS!, FOOPS!)" \
@@ -187,19 +236,65 @@ jobs:
             sed 's#x-access-token:[^@]*@#***@#g' "$RUNNER_TEMP/push.err" >&2
             exit 1
           fi
+          # Whether a person is needed (#455): nothing untriaged and nothing "not assessed" lets the bot merge it.
+          merge="$(uv run --no-project --with rdflib python scripts/quality_assessment.py merge-decision \
+                   --untriaged "$UNTRIAGED" --body-out "$RUNNER_TEMP/merge-note.md")"
           {
             echo "The latest OOPS! and FOOPS! assessment of the released modules ([#370](https://github.com/${{ github.repository }}/issues/370), [#372](https://github.com/${{ github.repository }}/issues/372)), generated by \`quality-assessment.yml\`."
+            echo ""
+            cat "$RUNNER_TEMP/merge-note.md"
+            echo ""
+            cat "$RUNNER_TEMP/comparison.md"
             echo ""
             echo "Untriaged findings: **$UNTRIAGED**. Triage them in \`config/quality_triage.json\` in a pull request of its own, then rerun the report there: \`uv run python scripts/quality_assessment.py report\`."
             echo ""
             echo "Do not commit to this branch: it is rebuilt from main on the next run, which refuses to push over a commit made by anyone else."
           } > body.md
           if [ -z "$num" ]; then
-            gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
-              --title "Quality assessment of the released modules" --body-file body.md
+            url="$(gh pr create --base "${{ github.event.repository.default_branch }}" --head "$BRANCH" \
+              --title "Quality assessment of the released modules" --body-file body.md)"
+            num="${url##*/}"
           else
             gh pr edit "$num" --body-file body.md
           fi
+          # The commit this run generated and checked: the bot merges this commit or nothing (#455).
+          { echo "number=$num"; echo "merge=$merge"; echo "head=$(git rev-parse HEAD)"; } >> "$GITHUB_OUTPUT"
+
+      - name: Merge a result that needs no person
+        # #455. Auto-merge is not enabled on the repository, so the job waits for the pull request's checks itself (the
+        # Tests check must pass: tests.yml runs on quality/next although the bot pushed it) and then merges with a merge
+        # commit. The ADIRO Bot is a bypass actor of the ruleset on main, which requires a review; --admin uses that bypass.
+        # A check that fails, or does not finish in 30 minutes, leaves the pull request open for a person.
+        # Pinned to the commit this run generated (HEAD_SHA): the checks read are that commit's, and the merge is refused
+        # (--match-head-commit) if the branch moved, so a later push never inherits this run's clean decision.
+        if: steps.pr.outputs.merge == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          READ_TOKEN: ${{ github.token }}   # checks: read, which the bot token is not asked for
+          NUM: ${{ steps.pr.outputs.number }}
+          HEAD_SHA: ${{ steps.pr.outputs.head }}
+        run: |
+          repo="${{ github.repository }}"
+          leave() {
+            msg="The ADIRO Bot did not merge this pull request: $1 (#455). A person reviews and merges it."
+            echo "$msg" >> "$GITHUB_STEP_SUMMARY"
+            gh pr comment "$NUM" --repo "$repo" --body "$msg"
+          }
+          head_now() { gh pr view "$NUM" --repo "$repo" --json headRefOid --jq .headRefOid; }
+          verdict=pending
+          for i in $(seq 1 90); do
+            sleep 20
+            if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi
+            runs="$(GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/commits/$HEAD_SHA/check-runs?per_page=100")" || runs='{}'
+            verdict="$(echo "$runs" | uv run --no-project --with rdflib python scripts/quality_assessment.py checks-verdict --check-runs)"
+            [ "$verdict" != "pending" ] && break
+          done
+          if [ "$verdict" != "passed" ]; then leave "the checks of $HEAD_SHA are $verdict"; exit 0; fi
+          if ! gh pr merge "$NUM" --repo "$repo" --merge --admin --match-head-commit "$HEAD_SHA"; then
+            if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi
+            exit 1
+          fi
+          echo "Merged #$NUM at $HEAD_SHA: nothing untriaged, nothing not assessed, checks passed." >> "$GITHUB_STEP_SUMMARY"
 
       - name: Track untriaged findings in one issue
         if: steps.gate.outputs.track == 'true'

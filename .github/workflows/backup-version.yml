@@ -191,6 +191,25 @@ jobs:
           echo "----- release notes -----"; cat release-notes.md
           gh release edit "$TAG" --repo "${{ github.repository }}" --notes-file release-notes.md
 
+      # #455: the quality assessment starts once the LAST snapshot of a release is in, not after the first Release of a cut
+      # (whose deploy left the other modules "not assessed", #451). The Releases of a cut are published 90 s apart and each
+      # pushes its snapshot here, rebased on the others, so the last to push is the one that finds nothing missing.
+      - name: Set up uv
+        if: steps.parse.outputs.module != 'checks'
+        uses: astral-sh/setup-uv@v5
+
+      - name: Assess the release once its last snapshot is in
+        if: steps.parse.outputs.module != 'checks'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}   # the ADIRO Bot, so the alert watcher sees the run (#190)
+        run: |
+          missing="$(uv run --no-project --with rdflib python scripts/quality_assessment.py pending)"
+          if [ -n "$missing" ]; then
+            echo "Not the last snapshot of the release; still without a snapshot: $(echo "$missing" | paste -sd, -)"
+            exit 0
+          fi
+          gh workflow run quality-assessment.yml --repo "${{ github.repository }}" --ref "${{ github.event.repository.default_branch }}" -f after_release=true
+
       - name: Summary
         run: |
           echo "Backed up ${{ steps.parse.outputs.module }} ${{ steps.parse.outputs.version }} to versions/${{ steps.parse.outputs.module }}/${{ steps.parse.outputs.version }}/"

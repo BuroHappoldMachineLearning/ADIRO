@@ -3,12 +3,14 @@
 
 # Quality assessment
 
-Each released module of the suite is assessed with two external tools, re-run after every release by [`quality-assessment.yml`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/.github/workflows/quality-assessment.yml) ([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)):
+Each released module of the suite is assessed with two external tools by [`quality-assessment.yml`](https://github.com/BuroHappoldMachineLearning/ADIRO/blob/main/.github/workflows/quality-assessment.yml) ([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)), once the last module of a release is archived, every month, and by hand:
 
 - [OOPS!](https://oops.linkeddata.es/) (OntOlogy Pitfall Scanner) checks a module against a catalogue of common modelling pitfalls. It is run on each module's released file, and once on the merged suite.
 - [FOOPS!](https://w3id.org/foops/) scores a module's published IRI against FAIR checks: persistent and versioned IRIs, licence, metadata, resolution, documentation.
 
 A finding is not a defect by itself. Each is triaged as **fix** (an issue tracks it), **intentional** (a design decision explains it) or **not applicable** (the check does not fit a modular suite, with the reason). The logical soundness of the suite is checked separately, on every pull request, by the reasoner.
+
+The results reach this page through a pull request. When every finding is triaged and every module was assessed, the ADIRO Bot merges it once its checks pass; otherwise it waits for a person and says why ([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)).
 
 Assessed on **2026-12-10**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
 
