@@ -445,3 +445,17 @@ def test_the_results_pull_request_shows_what_the_run_changed():
     assert step.index("git show HEAD:docs/quality/results.json") < step.index('git checkout -B "$BRANCH"'), \
         "main's results are read before the branch is rebuilt"
     assert "quality_assessment.py compare" in step and 'cat "$RUNNER_TEMP/comparison.md"' in step
+
+
+def test_a_run_not_started_by_a_release_accepts_any_successful_deploy_of_it():
+    """A monthly or manual run (#455 review): the release may be old, and a later deploy that failed for another reason
+    leaves a successful one that publishes it."""
+    runs = [{"covers": True, "status": "completed", "conclusion": "success", "createdAt": "2026-12-01T00:00:00Z"},
+            {"covers": True, "status": "completed", "conclusion": "failure", "createdAt": "2026-12-14T00:00:00Z"}]
+    assert qa.deploy_verdict(runs) == "failed", "after a release, the newest covering deploy decides"
+    assert qa.deploy_verdict(runs, strict=False) == "ready"
+    assert qa.deploy_verdict(runs[1:], strict=False) == "failed", "no successful deploy publishes it yet"
+    wait = WORKFLOW.read_text(encoding="utf-8")
+    wait = wait[wait.index("- name: Wait for the docs deploy"):wait.index("- name: Assess\n")]
+    assert "inputs.after_release" in wait and "--lenient" in wait and "$flag)" in wait
+    assert "&& '' ||" not in wait, "an empty string is false in an expression, so it would always choose the fallback"

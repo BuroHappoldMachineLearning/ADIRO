@@ -277,7 +277,7 @@ def check_runs_buckets(check_runs):
     return buckets
 
 
-def deploy_verdict(runs):
+def deploy_verdict(runs, strict=True):
     """"ready", "pending" or "failed": whether the site FOOPS! is about to read publishes the release (#455).
 
     `runs` are the docs deploys of the default branch, each with `covers`: whether its commit contains the release (the
@@ -286,6 +286,10 @@ def deploy_verdict(runs):
     not be listed yet). A completed deploy is not enough: a failed one leaves the previous site in place, and FOOPS!
     would score it under the new release's version."""
     covering = sorted((r for r in runs if r.get("covers")), key=lambda r: r.get("createdAt", ""))
+    if not strict and any(r.get("status") == "completed" and r.get("conclusion") == "success" for r in covering):
+        # A run not started by a release (monthly, by hand): the release may be weeks old, and any successful deploy since
+        # publishes it, so a later deploy that failed for another reason does not stop the assessment.
+        return "ready"
     if not covering:
         return "pending"
     newest = covering[-1]
@@ -586,6 +590,8 @@ def main(argv=None):
     compare.add_argument("--out", required=True)
     deploy = sub.add_parser("deploy-verdict")
     deploy.add_argument("--release", required=True, help="the commit that must be published: the latest snapshot")
+    deploy.add_argument("--lenient", action="store_true",
+                        help="not after a release: any successful deploy that contains it is enough (#455)")
     args = parser.parse_args(argv)
 
     if args.command == "pending":
@@ -600,7 +606,7 @@ def main(argv=None):
         runs = json.loads(sys.stdin.read() or "[]")
         for run in runs:
             run["covers"] = bool(run.get("headSha")) and _contains(ROOT, args.release, run["headSha"])
-        print(deploy_verdict(runs))
+        print(deploy_verdict(runs, strict=not args.lenient))
         return 0
     if args.command == "assess":
         try:

@@ -140,7 +140,11 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           DEFAULT: ${{ github.event.repository.default_branch }}
+          # After a release, the newest deploy containing it is the one that first publishes it, and must succeed. A monthly
+          # or manual run assesses a release that any successful deploy since has published (--lenient).
+          LENIENT: ${{ (github.event_name == 'workflow_dispatch' && inputs.after_release) && 'false' || 'true' }}   # an empty string reads as false in an expression
         run: |
+          flag=""; [ "$LENIENT" = "true" ] && flag="--lenient"
           release="$(git log -1 --format=%H HEAD -- versions/)"
           echo "The release to publish: the latest snapshot commit, $release."
           for i in $(seq 1 90); do
@@ -148,7 +152,7 @@ jobs:
             git fetch -q origin "+refs/heads/${DEFAULT}:refs/remotes/origin/${DEFAULT}" || true
             runs="$(gh run list --repo "${{ github.repository }}" --workflow generate-deploy-docs.yml --branch "$DEFAULT" \
                     --limit 30 --json status,conclusion,headSha,createdAt)" || runs='[]'
-            verdict="$(echo "$runs" | uv run --no-project --with rdflib python scripts/quality_assessment.py deploy-verdict --release "$release")"
+            verdict="$(echo "$runs" | uv run --no-project --with rdflib python scripts/quality_assessment.py deploy-verdict --release "$release" $flag)"
             case "$verdict" in
               ready) echo "The newest deploy that contains $release succeeded."; exit 0 ;;
               failed) echo "::error::The newest docs deploy that contains the release ($release) failed or was cancelled; the site may still be the previous one, so nothing is assessed. Fix the deploy, then run quality-assessment.yml again."; exit 1 ;;
