@@ -1,0 +1,11 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 7.3: the drawings with a revision issued at RIBA Plan of Work 2020 Stage 4 or later
+SELECT DISTINCT ?drawing WHERE {
+  ?drawing  admeta:hasRevision ?revision .
+  ?revision admeta:hasStage    ?stage .
+  ?stage    skos:inScheme      admeta:RIBAPlanOfWork2020StageScheme ;
+            admeta:stageRank   ?rank .
+  FILTER (?rank >= 4)
+}

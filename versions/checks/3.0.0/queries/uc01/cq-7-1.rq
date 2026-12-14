@@ -1,0 +1,17 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 7.1: the drawings whose latest revision was issued for construction
+SELECT ?drawing ?revision WHERE {
+  ?drawing  admeta:hasRevision       ?revision .
+  ?revision admeta:hasPurposeOfIssue admeta:ConstructionIssue ;
+            admeta:issueDate         ?date .
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?later .
+    ?later   admeta:issueDate   ?laterDate .
+    FILTER (STR(?laterDate) > STR(?date))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}
