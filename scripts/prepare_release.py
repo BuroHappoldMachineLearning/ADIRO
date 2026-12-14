@@ -528,14 +528,21 @@ def checks_draft(modules_pending, modules_incomplete, release_next_open):
 
     A release of the checks records in its manifest the version of each module in src/ (`testedWithModules`) and the
     address of each of those released files (`moduleFiles`), so it waits until no module release is pending: no module
-    with a pending cut (`modules_pending`, the modules' plan, or an open `release/next`) and no merged cut whose
-    snapshot has not landed yet (`modules_incomplete`, the tags still to complete).
+    with a pending cut (`modules_pending`, the modules' plan, or an open `release/next`), no module with pending changes
+    held back by a "hold" override (an entry of `modules_pending` with `held` true: its src/ file holds terms its declared,
+    released version lacks), and no merged cut whose snapshot has not landed yet (`modules_incomplete`, the tags still
+    to complete).
     """
-    names = sorted({e["module"] for e in modules_pending})
+    names = sorted({e["module"] for e in modules_pending if not e.get("held")})
+    held_names = sorted({e["module"] for e in modules_pending if e.get("held")})
     if names or release_next_open:
         listed = f" ({', '.join(f'`{n}`' for n in names)})" if names else ""
         return True, (f"a release of the modules is pending{listed}, in the Release PR `{RELEASE_NEXT}`. Merge or close that "
                       "one first; this PR becomes ready for review on the next run after it.")
+    if held_names:
+        return True, ("a release of the modules is held (" + ", ".join(f"`{n}`" for n in held_names) + ") by "
+                      "`config/release_overrides.json`: its file in `src/` has changes its released version lacks. Release it, "
+                      "or undo the changes, first; this PR becomes ready for review on the next run after it.")
     if modules_incomplete:
         return True, ("a release of the modules is being published (" + ", ".join(f"`{t}`" for t in modules_incomplete)
                       + "), and its snapshots are not under `versions/` yet. This PR becomes ready for review on the next "
@@ -558,7 +565,8 @@ def checks_plan(root=ROOT, release_next_open=False):
         e["held"] = True
     elif value:
         _with_override(e, value)
-    e["draft"], e["draft_reason"] = checks_draft(plan(root), releases_to_complete(root), release_next_open)
+    modules = plan(root) + [dict(m, held=True) for m in held(root)]
+    e["draft"], e["draft_reason"] = checks_draft(modules, releases_to_complete(root), release_next_open)
     return e
 
 

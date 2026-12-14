@@ -128,6 +128,16 @@ def test_a_draft_while_a_module_release_is_pending_or_being_published():
     draft, why = pr.checks_draft([], ["adiro_geometry-v3.1.3"], False)
     assert draft and "`adiro_geometry-v3.1.3`" in why
     assert pr.checks_draft([], [], False) == (False, "")
+    draft, why = pr.checks_draft([{"module": "adiro_geometry", "held": True}], [], False)
+    assert draft and why.startswith("a release of the modules is held (`adiro_geometry`)")
+
+
+def test_the_plan_is_a_draft_while_a_module_with_pending_changes_is_held(tmp_path):
+    repo = checks_repo(tmp_path, entries={"1-a.md": ADDED}, module_pending=True)
+    set_overrides(repo, {"aec_x": "hold"})
+    assert pr.plan(repo) == []
+    e = pr.checks_plan(repo)
+    assert e["draft"] and "is held (`aec_x`)" in e["draft_reason"]
 
 
 def test_the_plan_is_a_draft_while_a_module_has_a_release_pending(tmp_path):
@@ -212,6 +222,18 @@ def test_a_release_of_the_checks_waits_after_the_newest_release_and_carries_its_
     assert step.index("gh release list --exclude-drafts --limit 1") < step.index('sleep "$wait"') < create
     assert step.index("export_checks.py --notes") < create and "--notes-file release-notes.md" in step
     assert step.index("re-dispatching backup-version.yml") < step.index("gh release list"), "no wait for a Release that exists"
+
+
+def test_a_module_snapshot_dispatches_the_workflow():
+    """The snapshot push is [skip actions], so without a dispatch the PR would stay a draft until an unrelated push."""
+    backup = yaml.safe_load((ROOT / ".github" / "workflows" / "backup-version.yml").read_text(encoding="utf-8"))
+    steps = backup["jobs"]["backup-version"]["steps"]
+    names = [s.get("name") for s in steps]
+    step = next(s for s in steps if "checks-release-pr.yml" in str(s.get("run", "")))
+    assert step["run"].startswith("gh workflow run checks-release-pr.yml") and "default_branch" in step["run"]
+    assert step["env"]["GH_TOKEN"] == "${{ steps.app-token.outputs.token }}"
+    assert step["if"] == "steps.parse.outputs.module != 'checks'"
+    assert names.index(step["name"]) > names.index("Commit and push snapshot")
 
 
 def test_the_workflow_is_watched_and_its_branch_is_treated_as_the_bots():

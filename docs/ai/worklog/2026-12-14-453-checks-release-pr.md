@@ -23,3 +23,6 @@ The checks (shapes + UC-01 queries) get a Release PR like the modules': `release
 - Not done: detecting a missing **BREAKING:** automatically (the issue allows the author to mark it). Verified: new tests
   `tests/test_checks_release_pr.py` and the existing release/CI tests; actionlint. Not verifiable before merge: the workflow
   itself (runs only on `main`). After merge, the push starts it; `gh workflow run checks-release-pr.yml` re-runs it.
+- Review 6332615523 (both medium, fixed as suggested): `backup-version.yml` dispatches `checks-release-pr.yml` after each module
+  snapshot (bot token; the snapshot push is `[skip actions]`, so otherwise the draft would last until an unrelated push), and a
+  module with pending changes held by a `"hold"` override also keeps the checks PR a draft, with its own reason. Tests for both.

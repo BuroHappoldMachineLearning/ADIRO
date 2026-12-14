@@ -242,7 +242,9 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   queries, so the bump is read from the entries (`checks_bump`): an entry marked **`BREAKING:`** (a query that may answer differently, a
   shape that rejects data that passed) gives MAJOR, otherwise one under `### Added` MINOR, otherwise PATCH; a `"checks"` key in
   `config/release_overrides.json` raises it or holds it, as for a module. **It is a draft while a module release is pending** (a
-  pending module cut or an open `release/next`, or a merged module cut whose snapshot has not landed), and its description says why: a
+  pending module cut or an open `release/next`, a module with pending changes held by a `"hold"` override, or a merged module cut whose
+  snapshot has not landed; `backup-version.yml` dispatches the workflow after each module snapshot, since that push is `[skip actions]`),
+  and its description says why: a
   release of the checks writes into its `manifest.json` the module versions in `src/` (`testedWithModules`) and the addresses of those
   released files (`moduleFiles`), so it follows the module releases; it becomes ready on the next push to `main` after them, which is why
   the workflow runs on every push. Merging it tags `checks-v<semver>` and publishes the Release (notes from the dated section, 90 s after

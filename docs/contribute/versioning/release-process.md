@@ -153,9 +153,13 @@ built like the modules' one by `.github/workflows/checks-release-pr.yml`
   Released before a pending module release, it would point consumers at module versions that lack terms its queries and shapes use
   (the stage, purpose and status queries of [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), for one, read
   terms first released in `adiro_drawing_metadata` 10.0.0). So the PR is a draft, and its description says why, while the modules'
-  plan has a release pending, while `release/next` is open, or while a merged module cut has no snapshot under `versions/` yet
-  (`checks_draft`). It becomes ready for review on the next run after that, which is why the workflow runs on every push to `main`
-  (the merge of the modules' Release PR is one), not only on a change to the checks' entries.
+  plan has a release pending, while `release/next` is open, while a module with pending changes is held by a `"hold"` override
+  (its file in `src/` then has terms its released version lacks, and the checks would name that version), or while a merged
+  module cut has no snapshot under `versions/` yet (`checks_draft`). It becomes ready for review on the next run after that,
+  which is why the workflow runs on every push to `main` (the merge of the modules' Release PR is one), not only on a change to
+  the checks' entries. The snapshots land in commits marked `[skip actions]`, which start no workflow, so `backup-version.yml`
+  dispatches `checks-release-pr.yml` after each module snapshot: the PR becomes ready once the last one lands, without waiting
+  for another push.
 - **On merge.** The next run tags `checks-v<version>` on the merge commit and publishes the GitHub Release, with the dated
   section of the changelog as its notes, waiting until 90 s after the newest Release so that Zenodo archives each one
   ([#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). A dated section with no export under

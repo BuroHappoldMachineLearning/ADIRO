@@ -162,6 +162,15 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: gh workflow run generate-deploy-docs.yml --repo "${{ github.repository }}" --ref "${{ github.event.repository.default_branch }}"
 
+      - name: Rebuild the checks' Release PR
+        # #453: the checks' Release PR is a draft while a module release has no snapshot. The snapshot push above is marked
+        # [skip actions], so it starts no workflow; dispatch checks-release-pr.yml, which then sees the snapshot and makes the PR
+        # ready, instead of waiting for an unrelated push to main. A module tag only: a release of the checks does not change it.
+        if: steps.parse.outputs.module != 'checks'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}   # the ADIRO Bot, so the alert watcher sees the run (#190)
+        run: gh workflow run checks-release-pr.yml --repo "${{ github.repository }}" --ref "${{ github.event.repository.default_branch }}"
+
       - name: Publish changelog to the GitHub Release notes
         # RES-82 / #49: set the Release body from changelogs/<module>.md so the
         # change notes live in the repo's Releases tab alongside the release,
