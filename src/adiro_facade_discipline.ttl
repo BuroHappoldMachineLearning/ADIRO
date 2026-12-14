@@ -23,7 +23,7 @@
     vann:preferredNamespacePrefix "adfacade" ;
     vann:preferredNamespaceUri "https://w3id.org/adiro/adiro_facade_discipline#"^^xsd:anyURI ;
     dcterms:issued "2026-11-26"^^xsd:date ;
-    dcterms:modified "2026-12-13"^^xsd:date ;
+    dcterms:modified "2026-12-14"^^xsd:date ;
     dcterms:created "2026-11-26"^^xsd:date ;
     dcterms:bibliographicCitation "Lombardi, A., Elnagar, A., Huang, T., Zalouk, A., Vakaj, E. and Ragab, M. (2026). ADIRO: AEC Drawing Information Representation Ontologies, ADIRO Facade Discipline Ontology. Zenodo. https://doi.org/10.5281/zenodo.24319134" ;
     bibo:doi "10.5281/zenodo.24319134" ;
@@ -52,9 +52,10 @@
     owl:priorVersion <https://w3id.org/adiro/adiro_facade_discipline/5.0.0> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_facade_discipline/5.0.1> ;
     owl:priorVersion <https://w3id.org/adiro/adiro_facade_discipline/5.0.2> ;
-    owl:backwardCompatibleWith <https://w3id.org/adiro/adiro_facade_discipline/5.0.2> ;
-    owl:versionIRI <https://w3id.org/adiro/adiro_facade_discipline/5.0.3> ;
-    owl:versionInfo "5.0.3" ;
+    owl:priorVersion <https://w3id.org/adiro/adiro_facade_discipline/5.0.3> ;
+    owl:backwardCompatibleWith <https://w3id.org/adiro/adiro_facade_discipline/5.0.3> ;
+    owl:versionIRI <https://w3id.org/adiro/adiro_facade_discipline/5.0.4> ;
+    owl:versionInfo "5.0.4" ;
     owl:imports <https://w3id.org/adiro/adiro_drawing_metadata>,
                 <https://w3id.org/adiro/adiro_discipline_core> .
 
