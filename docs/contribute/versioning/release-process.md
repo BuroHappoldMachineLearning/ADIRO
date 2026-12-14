@@ -91,7 +91,8 @@ The bump is the compat-diff minimum, and that tool compares the Turtle syntactic
 | `"patch"`, `"minor"`, `"major"` | Raises the module's bump to at least that level. It never lowers it below what the changes require; a lower value has no effect, and the PR says so. Consumed by the release cut, so it applies to one release only. |
 | `"hold"` | Leaves the module out of the Release PR (listed under "Held back") until the entry is deleted. |
 
-An unknown module or any other value fails the workflow, so a typo cannot silently do nothing.
+The key `"checks"` does the same for the checks' Release PR ([below](#releasing-the-checks)). An unknown module or any other value
+fails the workflow, so a typo cannot silently do nothing.
 
 ### When to use an override
 
@@ -123,21 +124,53 @@ If the Release PR workflow fails with a message naming `config/release_overrides
 
 The data-validation shapes and the UC-01 competency queries are released as **the checks**, with their own version
 ([#240](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/240)); what a version number means for them is in
-[Data validation](../data-validation.md#versioning-and-publication). They are not a module, so the Release PR does not cut them.
-A release is made by hand:
+[Data validation](../data-validation.md#versioning-and-publication). They are not a module, so they have a Release PR of their own,
+built like the modules' one by `.github/workflows/checks-release-pr.yml`
+([#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453)):
 
-1. **Date the release.** In a pull request, run `uv run python scripts/prepare_release.py checks --version <version>`, choosing
-   the version by the rules above, and merge it. It collects the entry files of `changelogs/unreleased/checks/` and the
-   `[Unreleased]` entries of `changelogs/checks.md` under a new heading `## [<version>] — <date>` (today; `--date` sets another),
-   as the Release PR does for a module, and deletes the files ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)).
-2. **Publish a GitHub Release** with the tag `checks-v<version>` on that merge commit
-   (`gh release create checks-v1.0.0 --target main --title "checks 1.0.0" --notes "See changelogs/checks.md"`).
-3. **The rest is automatic.** `backup-version.yml` checks that `changelogs/checks.md` at the tag has the dated section, exports
-   the checks as they are at the tag into `versions/checks/<version>/` with the tag's own `scripts/export_checks.py`, commits the snapshot, starts
-   the docs deploy, which serves everything under `versions/checks/` at `https://w3id.org/adiro/checks/<version>/`, and sets the
-   Release notes from the changelog section. A failed run is reported by the release-snapshot alert like a module's, and
-   `gh workflow run backup-version.yml -f tag=checks-v<version>` repairs it. A snapshot that exists is never rebuilt: a repair
-   only redeploys it and resets the notes, so a pinned release does not change.
+- **The branch and the PR.** After every push to `main`, the ADIRO Bot rebuilds the branch `release/checks-next` from `main` with
+  `scripts/prepare_release.py checks --version <next>`, which collects the entry files of `changelogs/unreleased/checks/` and the
+  `[Unreleased]` entries of `changelogs/checks.md` under a new heading `## [<next>] — <date>` and deletes the files
+  ([#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), and opens or updates the PR "Release cut: checks
+  <next>". Its description lists the pending entries and the merged PRs that changed the checks' changelog or entry files since the
+  last `checks-v` tag. When nothing is pending, or a `"checks": "hold"` override holds the release, the PR is closed and its branch
+  deleted. **An open checks Release PR means a release of the checks is pending.**
+- **The version.** The compatibility diff cannot compare shapes and queries, so the bump is read from the pending entries
+  (`checks_bump` in `scripts/prepare_release.py`), counted from the newest dated section of `changelogs/checks.md`:
+
+  | The pending entries hold | Bump |
+  |---|---|
+  | an entry marked **`BREAKING:`** (`- **BREAKING: …**`), under any section | MAJOR |
+  | otherwise, an entry under `### Added` | MINOR |
+  | otherwise | PATCH |
+
+  The author of a change marks it **`BREAKING:`** in its entry file when a query may answer differently or a shape rejects data
+  that passed (the MAJOR cases of [Data validation](../data-validation.md#versioning-and-publication)); nothing detects it for them.
+  A `"checks"` key in `config/release_overrides.json` raises the bump (`"patch"`, `"minor"`, `"major"`, never lowering it) or holds
+  the release (`"hold"`), as for a module, and the cut consumes a bump override.
+- **A draft while a module release is pending.** Each release of the checks writes into its `manifest.json` the version of every
+  module in `src/` at that moment (`testedWithModules`) and the address of each of those released files (`moduleFiles`).
+  Released before a pending module release, it would point consumers at module versions that lack terms its queries and shapes use
+  (the stage, purpose and status queries of [#263](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263), for one, read
+  terms first released in `adiro_drawing_metadata` 10.0.0). So the PR is a draft, and its description says why, while the modules'
+  plan has a release pending, while `release/next` is open, or while a merged module cut has no snapshot under `versions/` yet
+  (`checks_draft`). It becomes ready for review on the next run after that, which is why the workflow runs on every push to `main`
+  (the merge of the modules' Release PR is one), not only on a change to the checks' entries.
+- **On merge.** The next run tags `checks-v<version>` on the merge commit and publishes the GitHub Release, with the dated
+  section of the changelog as its notes, waiting until 90 s after the newest Release so that Zenodo archives each one
+  ([#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). A dated section with no export under
+  `versions/checks/<version>/` stays listed (`prepare_release.py checks-tags`), so a run that failed half way is completed by the
+  next one, or by `gh workflow run checks-release-pr.yml`.
+- **The rest is automatic.** `backup-version.yml` checks that `changelogs/checks.md` at the tag has the dated section, exports
+  the checks as they are at the tag into `versions/checks/<version>/` with the tag's own `scripts/export_checks.py`, commits the snapshot, starts
+  the docs deploy, which serves everything under `versions/checks/` at `https://w3id.org/adiro/checks/<version>/`, and sets the
+  Release notes from the changelog section. A failed run is reported by the release-snapshot alert like a module's, and
+  `gh workflow run backup-version.yml -f tag=checks-v<version>` repairs it. A snapshot that exists is never rebuilt: a repair
+  only redeploys it and resets the notes, so a pinned release does not change. A failure of the checks' Release PR workflow itself
+  opens the tracking issue "Checks Release PR automation fails".
+
+`prepare_release.py checks --version <version>` still works by hand, for a cut the workflow cannot make; the workflow then tags it
+on the next push.
 
 The snapshot never holds a file named `checks.ttl`: the scripts that scan `versions/` read `versions/<name>/<version>/<name>.ttl` as a
 module release.
@@ -149,5 +182,7 @@ module release.
 - **A change to the ontology header counts as a PATCH.** The compatibility diff compares named terms only, so a header-only change, such as adding `owl:priorVersion` to every module, was invisible to it and produced no release. Header annotations other than the version and the imports are now compared as one pseudo-symbol (`ONTOLOGY_HEADER_CHANGED`, non-breaking, PATCH). A version bump is the release cut's own change, so it does not count. An added or removed `owl:imports` is its own non-breaking delta (`IMPORTS_CHANGED`, PATCH), so an imports-only change is released too.
 - **PATCH-only (annotation) changes also open a Release PR.** Opening a PR forces nothing; merging does. The purpose is that a pending release is always visible, and hiding PATCH changes would leave them unreleased and unseen until something larger arrived.
 - **A module with no changelog entry makes the PR a draft** rather than failing the job or only warning. A draft cannot be merged by accident with empty release notes, it still shows that a release is pending, and it becomes ready on its own once the changelog entry is added. This is the fallback: the earlier check belongs at PR time, where the author can write the entry while the change is fresh ([#105](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/105)).
+- **The checks have a Release PR of their own, in a workflow of its own** ([#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453)). A job of `release-pr.yml` would share its run: a failure of one cut would stop or redden the other, and the alert could not say which. A separate workflow has its own queue and its own alert, and reuses `prepare_release.py` (the collection, the override file, the merged-PR list of `release_notes.py`), so the two differ only in what they read.
+- **The checks' bump is read from the entries**, because the compatibility diff compares Turtle terms and cannot tell whether a query answers differently or a shape rejects more. The **BREAKING:** marker is the one the module changelogs already use.
 - **Overrides live in a file on `main`, not on the PR branch**, because the branch is regenerated from `main` on every merge. One value per module (a bump level or `hold`) keeps it to a single thing to remember, and a bump can only be raised so that a breaking change cannot be released as a PATCH.
 

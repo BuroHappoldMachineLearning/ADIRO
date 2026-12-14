@@ -1,7 +1,7 @@
 name: Alert on release and publishing failures
 
 # #173. The release and publishing workflows ran red for a day before anyone noticed: the docs deploy, the release
-# snapshots and the Release PR each fail on their own, and the only alert (the tracking issue of
+# snapshots and the Release PRs (the modules' and the checks', #453) each fail on their own, and the only alert (the tracking issue of
 # `verify-prior-versions`) sits behind the very job that failed, so it was skipped. A red run on `main` only
 # notifies whoever started it, and only if their notification settings allow it.
 #
@@ -17,6 +17,7 @@ on:
       - Post-deploy checks
       - Backup Ontology Version
       - Release PR
+      - Checks Release PR
       - Quality assessment
     types: [completed]
 
@@ -68,6 +69,9 @@ jobs:
             "Release PR")
               TITLE="Release PR automation fails"; AUTOCLOSE=1
               NEXT="The Release PR is not rebuilt, or a merged release is not tagged, while this fails. Open the run and find the failed job." ;;
+            "Checks Release PR")
+              TITLE="Checks Release PR automation fails"; AUTOCLOSE=1
+              NEXT="The Release PR of the checks (\`release/checks-next\`) is not rebuilt, or a merged release of the checks is not tagged, while this fails. Open the run and find the failed job; re-run with \`gh workflow run checks-release-pr.yml\` once the cause is gone." ;;
             "Quality assessment")
               TITLE="Quality assessment fails"; AUTOCLOSE=1
               NEXT="The OOPS! and FOOPS! assessment did not finish (a tool that cannot run is recorded as not assessed, so this is the workflow itself: the bot token, the push of quality/next, the pull request or the tracking issue). Open the run and find the failed step; re-run with \`gh workflow run quality-assessment.yml\`." ;;

@@ -17,9 +17,17 @@ does the mechanical part so a reviewer only has to approve it:
                       on every push to main, so a PR merged while the Release PR is open appears on the next
                       rebuild
     checks --version V [--date D]
-                      the same collection for the checks, which are cut by hand (#240, #431): fold
-                      changelogs/unreleased/checks/ into [Unreleased] of changelogs/checks.md, move it
-                      under `## [V] — D` and delete the files
+                      the same collection for the checks (#240, #431): fold changelogs/unreleased/checks/ into
+                      [Unreleased] of changelogs/checks.md, move it under `## [V] — D`, delete the files and
+                      consume a "checks" bump override
+    checks-plan [--json] [--release-next-open]
+                      the checks' release pending, if any (#453): the last released version, the bump read from
+                      the entries and the next version, and whether its Release PR is a draft (it is while a
+                      module release is pending, so the checks are released against released modules)
+    checks-body [--release-next-open]
+                      the description of the checks' Release PR, `release/checks-next`
+    checks-tags       `checks-v<V>` for each dated release of the checks with no export under
+                      versions/checks/<V>/ yet: a merged cut still to tag and publish
     tags              releases still to be completed: modules whose declared version has a
                       dated changelog heading (a merged release cut) but no snapshot under
                       versions/ yet. Idempotent: a release stays listed until its snapshot
@@ -28,6 +36,7 @@ does the mechanical part so a reviewer only has to approve it:
 config/release_overrides.json maps a module to ONE value: a bump level ("patch" | "minor" |
 "major") that raises that module's bump (never lowers it below what compat_diff requires), or
 "hold", which leaves the module out of the Release PR. A bump override is consumed by the cut.
+The key "checks" does the same for the checks' Release PR (#453).
 
 Every release names ALL of its earlier published versions with owl:priorVersion (one line per
 version IRI, taken from versions/<module>/), so a tool that reads only the latest release (OntoCanvas
@@ -135,6 +144,19 @@ def cut_checks(root, version, day):
     if not pending_body(root, ce.CHECKS):
         raise ValueError(f"nothing unreleased for the checks: no entry under [Unreleased] nor in {ce.UNRELEASED_DIR.as_posix()}/{ce.CHECKS}/")
     collect(root, ce.CHECKS, version, day)
+    consume_override(root, ce.CHECKS)
+
+
+def consume_override(root, name):
+    """Remove the bump override of `name` (a module or the checks) once its cut is made: it applies to one release. A hold stays."""
+    path = Path(root) / OVERRIDES_FILE
+    if not path.is_file():
+        return
+    overrides = load_overrides(root)
+    if overrides.get(name) in (None, "hold"):
+        return
+    del overrides[name]
+    _write(path, json.dumps(overrides, indent=2) + "\n")
 
 
 def has_dated_heading(changelog_text, version):
@@ -147,8 +169,8 @@ def load_overrides(root=ROOT):
     if not path.is_file():
         return {}
     data = json.loads(_read(path) or "{}")
-    known = set(modules(root))
-    problems = [f"{m!r}: not a module in src/" for m in data if m not in known]
+    known = set(modules(root)) | {ce.CHECKS}  # "checks": the checks' Release PR (#453)
+    problems = [f"{m!r}: not a module in src/ (nor `checks`)" for m in data if m not in known]
     problems += [f"{m!r}: {v!r} is not one of {sorted(OVERRIDE_VALUES)}" for m, v in data.items() if v not in OVERRIDE_VALUES]
     if problems:
         raise ValueError(f"{OVERRIDES_FILE}: " + "; ".join(problems))
@@ -470,6 +492,151 @@ def body(entries, root=ROOT, held_entries=(), changes=None, repo=None):
     return "\n".join(out).rstrip() + "\n"
 
 
+# --- the checks' Release PR (#453) ---------------------------------------------------------------------------------
+
+CHECKS_MARKER = "<!-- checks-release-pr -->"
+CHECKS_BRANCH = "release/checks-next"
+RELEASE_NEXT = "release/next"
+BREAKING_MARK = "**BREAKING:"
+DATED_HEADING_RE = re.compile(r"^## \[(\d+\.\d+\.\d+)\] [—-] \d{4}-\d{2}-\d{2}", re.M)
+CHECKS_PATHS = [f"changelogs/{ce.CHECKS}.md", (ce.UNRELEASED_DIR / ce.CHECKS).as_posix()]
+
+
+def checks_released(root=ROOT):
+    """The newest dated version of changelogs/checks.md (a merged cut, tagged or about to be), or None before the first."""
+    found = DATED_HEADING_RE.findall(_read(Path(root) / "changelogs" / f"{ce.CHECKS}.md"))
+    return max(found, key=_semver_key) if found else None
+
+
+def checks_bump(pending):
+    """The bump the pending entries of the checks require (#453).
+
+    The compatibility diff cannot compare shapes and queries, so the entries say it: one marked **BREAKING:** (a query
+    that may answer differently, a shape that rejects data that passed) gives MAJOR; otherwise one under `### Added`
+    gives MINOR; otherwise PATCH.
+    """
+    if BREAKING_MARK in pending:
+        return cd.BUMP_MAJOR
+    _, sections = ce.split(pending)
+    if any(name == "Added" and "\n".join(lines).strip() for name, lines in sections):
+        return cd.BUMP_MINOR
+    return cd.BUMP_PATCH
+
+
+def checks_draft(modules_pending, modules_incomplete, release_next_open):
+    """Whether the checks' Release PR is a draft, and why: (draft, reason), the reason "" when it is ready (#453).
+
+    A release of the checks records in its manifest the version of each module in src/ (`testedWithModules`) and the
+    address of each of those released files (`moduleFiles`), so it waits until no module release is pending: no module
+    with a pending cut (`modules_pending`, the modules' plan, or an open `release/next`) and no merged cut whose
+    snapshot has not landed yet (`modules_incomplete`, the tags still to complete).
+    """
+    names = sorted({e["module"] for e in modules_pending})
+    if names or release_next_open:
+        listed = f" ({', '.join(f'`{n}`' for n in names)})" if names else ""
+        return True, (f"a release of the modules is pending{listed}, in the Release PR `{RELEASE_NEXT}`. Merge or close that "
+                      "one first; this PR becomes ready for review on the next run after it.")
+    if modules_incomplete:
+        return True, ("a release of the modules is being published (" + ", ".join(f"`{t}`" for t in modules_incomplete)
+                      + "), and its snapshots are not under `versions/` yet. This PR becomes ready for review on the next "
+                      "run after they land.")
+    return False, ""
+
+
+def checks_plan(root=ROOT, release_next_open=False):
+    """The checks' pending release (#453), or None when nothing is pending. A "hold" override gives `held` true."""
+    root = Path(root)
+    pending = pending_body(root, ce.CHECKS)
+    if not pending:
+        return None
+    released = checks_released(root)
+    bump = checks_bump(pending) if released else "initial"
+    e = {"module": ce.CHECKS, "released_module": ce.CHECKS, "released": released, "declared": None,
+         "next": cd.apply_bump(released, bump) if released else "1.0.0", "bump": bump, "override": None, "held": False}
+    value = load_overrides(root).get(ce.CHECKS)
+    if value == "hold":
+        e["held"] = True
+    elif value:
+        _with_override(e, value)
+    e["draft"], e["draft_reason"] = checks_draft(plan(root), releases_to_complete(root), release_next_open)
+    return e
+
+
+def checks_to_complete(root=ROOT):
+    """`checks-v<V>` for each dated release of the checks whose export is not under versions/checks/<V>/ yet.
+
+    The export is the last thing the release writes (tag -> Release -> backup-version.yml -> versions/checks/<V>/), so a
+    release stays listed until it lands, and a run that failed half way is picked up by the next one.
+    """
+    root = Path(root)
+    found = DATED_HEADING_RE.findall(_read(root / "changelogs" / f"{ce.CHECKS}.md"))
+    return [f"{ce.CHECKS}-v{v}" for v in sorted(set(found), key=_semver_key)
+            if not (root / "versions" / ce.CHECKS / v / "manifest.json").is_file()]
+
+
+def checks_changes(root, e, repo, since=rn.changes_since):
+    """The merged PRs that changed the checks' changelog or entry files since their last tagged release; None without one."""
+    if not e["released"] or not _tag_exists(root, f"{ce.CHECKS}-v{e['released']}"):
+        return None
+    return since(root, repo, f"{ce.CHECKS}-v{e['released']}", "HEAD", CHECKS_PATHS)
+
+
+CHECKS_DRIVEN_BY = {
+    cd.BUMP_MAJOR: "an entry marked **BREAKING:**",
+    cd.BUMP_MINOR: "an entry under `### Added`, none marked **BREAKING:**",
+    cd.BUMP_PATCH: "no entry added or marked **BREAKING:**",
+    "initial": "first release",
+}
+
+
+def checks_body(e, root=ROOT, changes=None, repo=None):
+    """The description of the checks' Release PR, `release/checks-next` (#453)."""
+    root = Path(root)
+    repo = repo or os.environ.get("GITHUB_REPOSITORY") or "BuroHappoldMachineLearning/ADIRO"
+    driven = CHECKS_DRIVEN_BY.get(e["bump"], "")
+    if e["override"]:
+        driven += " — **override:** " + e["override"]
+    out = [CHECKS_MARKER, "## Release cut: checks", "",
+           "Maintained automatically: this PR is rebuilt from `main` after every push, so it always shows every pending change "
+           "of the checks (the data-validation shapes and the UC-01 competency queries, "
+           "[#240](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/240)). Merging it tags "
+           f"`checks-v{e['next']}` and publishes its GitHub Release.",
+           "", "| Released | Next | Bump | Driven by |", "|---|---|---|---|",
+           f"| {e['released'] or 'never'} | **{e['next']}** | {e['bump'].upper()} | {driven} |"]
+    if e.get("draft"):
+        out += ["", "> [!IMPORTANT]",
+                "> **A draft until the modules are released:** " + e["draft_reason"],
+                "> Each release of the checks writes into its `manifest.json` the version of every module in `src/` at that "
+                "moment (`testedWithModules`) and the address of each of those released files (`moduleFiles`). Released "
+                "before the pending module releases, it would point consumers at module versions that lack terms its queries "
+                "and shapes use."]
+    if changes is not None:
+        out += ["", "### Pull requests in this release", "",
+                "Every merged change to the checks' changelog or entry files since their last release."]
+        if not changes:
+            out += ["", "_No merged PR changed them since the last release._"]
+        else:
+            out.append("")
+            for ref, text in changes:
+                link = f"[{ref}](https://github.com/{repo}/pull/{ref[1:]})" if ref.startswith("#") else f"`{ref}`"
+                out.append(f"- {link} {text}")
+    out += ["", "### Before merging",
+            "- [ ] The bump is right. It is read from the entries: one marked **BREAKING:** gives MAJOR, one under `### Added` "
+            "MINOR, anything else PATCH. An entry that changes what a query returns, or makes a shape reject data that "
+            "passed, is marked **BREAKING:** in its file on `main`. To raise the bump, or to hold the release, set "
+            "`\"checks\"` in `config/release_overrides.json` on `main`; the branch is rebuilt on every push, so edits made "
+            "directly on it are lost.",
+            "- [ ] The changelog entries below read well as release notes.",
+            "", "### What merging does",
+            f"- Tags `checks-v{e['next']}` and publishes its GitHub Release.",
+            f"- `backup-version.yml` exports the checks into `versions/checks/{e['next']}/`, sets the Release notes from the "
+            "changelog and dispatches the Pages deploy, which serves them at "
+            f"`https://w3id.org/adiro/checks/{e['next']}/`.", "",
+            f"<details><summary>checks {e['next']} — changelog</summary>", "",
+            pending_body(root, ce.CHECKS) or "_(empty)_", "", "</details>"]
+    return "\n".join(out).rstrip() + "\n"
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -483,7 +650,37 @@ def main(argv=None):
     p_checks.add_argument("--date", default=_date.today().isoformat())
     sub.add_parser("tags")
     sub.add_parser("priors")
+    p_cplan = sub.add_parser("checks-plan", help="the checks' pending release, if any (#453)")
+    p_cplan.add_argument("--json", action="store_true")
+    p_cbody = sub.add_parser("checks-body", help="the description of the checks' Release PR (#453)")
+    for p in (p_cplan, p_cbody):
+        p.add_argument("--release-next-open", action="store_true", help="the modules' Release PR is open")
+    sub.add_parser("checks-tags", help="dated releases of the checks still to tag and publish (#453)")
     args = ap.parse_args(argv)
+
+    if args.cmd == "checks-tags":
+        for t in checks_to_complete():
+            print(t)
+        return
+    if args.cmd in ("checks-plan", "checks-body"):
+        try:
+            e = checks_plan(ROOT, args.release_next_open)
+        except ValueError as err:
+            sys.exit(f"error: {err}")
+        if args.cmd == "checks-plan":
+            if args.json:
+                print(json.dumps(e, indent=2))
+            elif e is None:
+                print("No release of the checks pending.")
+            else:
+                print(f"checks: {e['released'] or 'never'} -> {e['next']} ({e['bump']})" + ("  [held]" if e["held"] else "")
+                      + (f"  [draft: {e['draft_reason']}]" if e["draft"] else ""))
+            return
+        if e is None:
+            sys.exit("error: no release of the checks pending")
+        repo = os.environ.get("GITHUB_REPOSITORY") or "BuroHappoldMachineLearning/ADIRO"
+        sys.stdout.buffer.write(checks_body(e, ROOT, checks_changes(ROOT, e, repo), repo).encode("utf-8"))
+        return
 
     if args.cmd == "tags":
         for t in releases_to_complete():

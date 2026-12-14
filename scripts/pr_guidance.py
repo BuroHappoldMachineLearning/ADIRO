@@ -45,7 +45,7 @@ from validate_ontology import (  # noqa: E402
     missing_changelog_modules)
 
 MARKER = "<!-- adiro-pr-guidance -->"
-RELEASE_BRANCH = "release/next"
+RELEASE_BRANCHES = ("release/next", "release/checks-next")  # the Release PRs of the modules and of the checks (#453)
 CLOSING_RE = re.compile(r"\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+#(\d+)", re.I)
 
 
@@ -320,8 +320,8 @@ def main(argv=None):
     root = Path(args.root)
 
     # The bot's own cut (a branch of THIS repository) needs nothing from a person; a fork's branch that happens
-    # to be called release/next is an ordinary PR.
-    if args.head_ref == RELEASE_BRANCH and (args.head_repo or args.repo) == args.repo:
+    # to be called release/next (or release/checks-next) is an ordinary PR.
+    if args.head_ref in RELEASE_BRANCHES and (args.head_repo or args.repo) == args.repo:
         return
     # The comparison point is the merge base, so edits that landed on the base branch after this PR branched
     # are not mistaken for the PR's own (--worktree callers already pass a merge-base SHA).
