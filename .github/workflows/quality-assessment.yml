@@ -190,6 +190,7 @@ jobs:
           permission-contents: write
           permission-pull-requests: write
           permission-issues: write
+          permission-actions: write   # re-run a failed check of the results pull request once (#463)
 
       - name: Open or update the results pull request
         id: pr
@@ -226,8 +227,27 @@ jobs:
           fi
           # What this run changes compared with the results on main (HEAD is still main here), for the description.
           git show HEAD:docs/quality/results.json > "$RUNNER_TEMP/main-results.json" 2>/dev/null || rm -f "$RUNNER_TEMP/main-results.json"
+          # How each resolved finding was resolved (#463): the merged pull requests that closed each issue a triage entry
+          # links, read with the bot token (its issues permission covers the read). An issue that cannot be read is left out
+          # (its row says "—"); a lookup that fails leaves the whole file out. Neither fails the run.
+          closed_by="$RUNNER_TEMP/closed-by.json"
+          # (Each command checks its own status: `set -e` does not apply inside a subshell followed by `||`.)
+          (
+            echo '{}' > "$closed_by.part" || exit 1
+            query='query($owner: String!, $name: String!, $n: Int!) { repository(owner: $owner, name: $name) { issue(number: $n) {
+              closedByPullRequestsReferences(first: 20, includeClosedPrs: true) { nodes { number title mergedAt } } } } }'
+            issues="$(jq -r '.triage[].link // empty' config/quality_triage.json)" || exit 1
+            for n in $(echo "$issues" | sed -n "s#^https://github.com/${GITHUB_REPOSITORY}/issues/\([0-9][0-9]*\)/*\$#\1#p" | sort -un); do
+              prs="$(gh api graphql -f query="$query" -f owner="${GITHUB_REPOSITORY%/*}" \
+                     -f name="${GITHUB_REPOSITORY#*/}" -F n="$n" \
+                     --jq '[.data.repository.issue.closedByPullRequestsReferences.nodes[] | select(.mergedAt != null)]')" || continue
+              jq --arg n "$n" --argjson prs "$prs" '.[$n] = $prs' "$closed_by.part" > "$closed_by.next" || exit 1
+              mv "$closed_by.next" "$closed_by.part" || exit 1
+            done
+            mv "$closed_by.part" "$closed_by"
+          ) || echo "::warning::Could not look up the pull requests that closed the triage issues; the description leaves them out."
           uv run --no-project --with rdflib python scripts/quality_assessment.py compare \
-            --base "$RUNNER_TEMP/main-results.json" --out "$RUNNER_TEMP/comparison.md"
+            --base "$RUNNER_TEMP/main-results.json" --out "$RUNNER_TEMP/comparison.md" --closed-by "$closed_by"
           git checkout -B "$BRANCH"
           git add docs/quality/results.json docs/specification/quality-assessment.md
           git commit -q -m "docs: quality assessment of the released modules (OOPS!, FOOPS!)" \
@@ -264,7 +284,7 @@ jobs:
         # #455. Auto-merge is not enabled on the repository, so the job waits for the pull request's checks itself (the
         # Tests check must pass: tests.yml runs on quality/next although the bot pushed it) and then merges with a merge
         # commit. The ADIRO Bot is a bypass actor of the ruleset on main, which requires a review; --admin uses that bypass.
-        # A check that fails, or does not finish in 30 minutes, leaves the pull request open for a person.
+        # A check that fails is re-run once (#463); one that fails again, or a wait over 30 minutes, leaves the pull request open for a person.
         # Pinned to the commit this run generated (HEAD_SHA): the checks read are that commit's, and the merge is refused
         # (--match-head-commit) if the branch moved, so a later push never inherits this run's clean decision.
         if: steps.pr.outputs.merge == 'true'
@@ -281,14 +301,32 @@ jobs:
             gh pr comment "$NUM" --repo "$repo" --body "$msg"
           }
           head_now() { gh pr view "$NUM" --repo "$repo" --json headRefOid --jq .headRefOid; }
-          verdict=pending
+          qa() { uv run --no-project --with rdflib python scripts/quality_assessment.py "$@"; }
+          # Each failed check gets one re-run of its workflow run (#463), as the bot (actions: write; a re-run made with
+          # GITHUB_TOKEN is invisible to the alert watcher, #190), within the same 30 minutes. `retry-plan` decides (a
+          # workflow still running is waited for; a check fails for good only after its own re-run, or when its re-run
+          # could not be requested); this loop only reads the checks, requests the re-runs and records them in $retries.
+          retries="$RUNNER_TEMP/retries.json"; echo '{}' > "$retries"
+          verdict=pending; message=""
           for i in $(seq 1 90); do
             sleep 20
             if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi
-            runs="$(GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/commits/$HEAD_SHA/check-runs?per_page=100")" || runs='{}'
-            verdict="$(echo "$runs" | uv run --no-project --with rdflib python scripts/quality_assessment.py checks-verdict --check-runs)"
+            GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/commits/$HEAD_SHA/check-runs?per_page=100" > "$RUNNER_TEMP/checks.json" || echo '{}' > "$RUNNER_TEMP/checks.json"
+            GH_TOKEN="$READ_TOKEN" gh api "repos/$repo/actions/runs?head_sha=$HEAD_SHA&per_page=100" > "$RUNNER_TEMP/actions.json" || echo '{}' > "$RUNNER_TEMP/actions.json"
+            plan="$(qa retry-plan --check-runs "$RUNNER_TEMP/checks.json" --workflow-runs "$RUNNER_TEMP/actions.json" --retries "$retries")"
+            verdict="$(echo "$plan" | jq -r .verdict)"; message="$(echo "$plan" | jq -r .message)"
+            if [ "$verdict" = "rerun" ]; then
+              for id in $(echo "$plan" | jq -r '.rerun | keys[]'); do
+                if gh run rerun "$id" --failed --repo "$repo"; then ok=true; else ok=false; fi
+                echo "Re-run of the failed jobs of run $id on $HEAD_SHA requested: $ok." >> "$GITHUB_STEP_SUMMARY"
+                jq --arg id "$id" --argjson ok "$ok" --argjson checks "$(echo "$plan" | jq -c --arg id "$id" '.rerun[$id]')" \
+                  '.[$id] = {checks: $checks, requested: $ok}' "$retries" > "$retries.next" && mv "$retries.next" "$retries"
+              done
+              continue
+            fi
             [ "$verdict" != "pending" ] && break
           done
+          if [ "$verdict" = "failed" ]; then leave "on $HEAD_SHA, $message"; exit 0; fi
           if [ "$verdict" != "passed" ]; then leave "the checks of $HEAD_SHA are $verdict"; exit 0; fi
           if ! gh pr merge "$NUM" --repo "$repo" --merge --admin --match-head-commit "$HEAD_SHA"; then
             if [ "$(head_now)" != "$HEAD_SHA" ]; then leave "its branch moved past the commit this run checked ($HEAD_SHA)"; exit 0; fi

@@ -20,7 +20,11 @@ untriaged, which `quality-assessment.yml` reports in one tracking issue.
     checks-verdict [--check-runs]                read `gh pr checks --json name,bucket` on stdin (or, with --check-runs,
                                                  the check runs of one commit from the REST API) and print "passed",
                                                  "pending" or "failed"
-    compare --base FILE --out FILE               write the Markdown of what these results change compared with FILE (the
+    retry-plan --check-runs F --workflow-runs F --retries F
+                                                 print, as JSON, the verdict on one commit's checks with one re-run per
+                                                 failed workflow run, and the runs to re-run now (#463)
+    compare --base FILE --out FILE [--closed-by F]
+                                                 write the Markdown of what these results change compared with FILE (the
                                                  results on main; a missing FILE means none) for the results pull request
     deploy-verdict --release SHA                 read `gh run list --json status,conclusion,headSha,createdAt` of the docs
                                                  deploy on stdin and print "ready" (the newest deploy that contains SHA
@@ -36,6 +40,7 @@ import datetime
 import http.client
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -277,6 +282,61 @@ def check_runs_buckets(check_runs):
     return buckets
 
 
+RUN_OF_JOB = re.compile(r"/actions/runs/(\d+)/job/")
+
+
+def _workflow_run_of(check, by_suite):
+    """The id of the Actions run a check run belongs to (its details URL, else its check suite), or None for a check that
+    is not an Actions job."""
+    match = RUN_OF_JOB.search(check.get("details_url") or "")
+    if match:
+        return match.group(1)
+    run = by_suite.get((check.get("check_suite") or {}).get("id"))
+    return str(run["id"]) if run else None
+
+
+def retry_plan(check_runs, workflow_runs, retries):
+    """What the bot does next with the checks of the commit it is about to merge (#463): each failed check gets one
+    re-run of its workflow run, and only a check that fails again after its own re-run (or whose re-run could not be
+    requested, or that is not an Actions job) leaves the pull request to a person.
+
+    `check_runs` are the REST check runs of the commit, `workflow_runs` its Actions runs, `retries` the state so far:
+    workflow run id -> {"checks": [failed check run ids when it was re-run], "requested": whether the request worked}.
+    Returns {"verdict", "rerun", "message"}: the verdict is "passed", "pending", "failed" or "rerun"; "rerun" maps each
+    workflow run to re-run now to the ids of its failed check runs (for `retries`); "message" names the failures."""
+    by_suite = {r.get("check_suite_id"): r for r in workflow_runs}
+    status = {str(r["id"]): r.get("status") for r in workflow_runs}
+    newest = {}
+    for run in sorted(check_runs, key=lambda r: r.get("id", 0)):
+        newest[run.get("name")] = run
+    buckets, rerun, final = [], {}, []
+    for name, check in newest.items():
+        bucket = check_runs_buckets([check])[0]["bucket"]
+        if bucket in ("fail", "cancel"):
+            run_id = _workflow_run_of(check, by_suite)
+            done = retries.get(run_id) if run_id else None
+            if run_id is None:
+                final.append(f"{name} failed (not an Actions job, so not re-run)")
+            elif done and not done.get("requested"):
+                final.append(f"{name} failed, and its re-run could not be requested")
+            elif done and check.get("id") in done.get("checks", []):
+                bucket = "pending"  # the re-run has not registered a newer run of this check yet
+            elif done:
+                final.append(f"{name} failed again after the bot re-ran its workflow once")
+            elif status.get(run_id, "completed") != "completed":
+                bucket = "pending"  # its workflow is still running: it can be re-run once it ends
+            else:
+                rerun.setdefault(run_id, []).append(check.get("id"))
+                bucket = "pending"
+        buckets.append({"name": name, "bucket": bucket})
+    if final:
+        return {"verdict": "failed", "rerun": {}, "message": "; ".join(final)}
+    if rerun:
+        return {"verdict": "rerun", "rerun": rerun, "message": ""}
+    verdict = checks_verdict(buckets)
+    return {"verdict": verdict, "rerun": {}, "message": "" if verdict != "failed" else "a required check was skipped"}
+
+
 def deploy_verdict(runs, strict=True):
     """"ready", "pending" or "failed": whether the site FOOPS! is about to read publishes the release (#455).
 
@@ -466,12 +526,17 @@ BODY_BUDGET = 50000
 """Characters the comparison may take in the pull request's description: GitHub refuses a body over 65,536."""
 
 
-def compare_results(old, new, triage):
+def compare_results(old, new, triage, closed_by=None):
     """What `new` changes compared with `old` (the results on main, or None when main has none).
 
     A finding is identified by its triage key, `<tool>:<check>:<module>`. `changed` holds the findings whose title,
     severity or detail differ; `scores` one row per module (or the merged suite) whose FOOPS! score, OOPS! pitfall
-    counts or assessment status differ; `untriaged` the findings of `new` that no triage entry covers."""
+    counts or assessment status differ; `untriaged` the findings of `new` that no triage entry covers.
+
+    `resolved_groups` says how the resolved findings were resolved (#463): one group per check and triage entry, with
+    the modules it covers, the entry, and the merged pull requests that closed the entry's issue, read from
+    `closed_by` (issue number as a string -> [{number, title, mergedAt}], looked up by the workflow; None when the
+    lookup did not run or failed). `unused_triage` holds the triage entries no finding of `new` matches."""
     new_found = {f["key"]: f for f in findings(new)}
     old_found = {f["key"]: f for f in findings(old)} if old else {}
     changed = [(old_found[k], new_found[k]) for k in new_found if k in old_found
@@ -505,11 +570,43 @@ def compare_results(old, new, triage):
                         row["changes"].append(f"{name} assessed again")
             if row["changes"]:
                 scores.append(row)
+    resolved = [f for k, f in old_found.items() if k not in new_found]
     return {"baseline": old is not None,
             "untriaged": [f for f in new_found.values() if triage_of(f, triage) is None],
             "new": [f for k, f in new_found.items() if k not in old_found],
-            "resolved": [f for k, f in old_found.items() if k not in new_found],
+            "resolved": resolved, "resolved_groups": resolution_groups(resolved, triage, closed_by),
+            "unused_triage": unused_triage(new_found.values(), triage),
             "changed": changed, "scores": scores}
+
+
+ISSUE_LINK = re.compile(re.escape(REPO_URL) + r"/issues/(\d+)/?$")
+
+
+def resolution_groups(resolved, triage, closed_by=None):
+    """The resolved findings grouped by tool, check and triage entry, each with the modules it covers, the entry (None
+    when the finding was never triaged) and the merged pull requests that closed the entry's issue (None when unknown:
+    no entry, a link that is not an issue of this repository, or no lookup)."""
+    groups = {}
+    for f in resolved:
+        entry = triage_of(f, triage)
+        group = groups.setdefault((f["tool"], f["check"], entry["key"] if entry else None),
+                                  {"tool": f["tool"], "check": f["check"], "title": f["title"], "modules": [],
+                                   "triage": entry, "resolved_by": None})
+        group["modules"].append(f["module"])
+    for group in groups.values():
+        match = ISSUE_LINK.match((group["triage"] or {}).get("link", ""))
+        if match and closed_by is not None and match.group(1) in closed_by:
+            group["resolved_by"] = [pr for pr in closed_by[match.group(1)] if pr.get("mergedAt")]
+    return list(groups.values())
+
+
+def unused_triage(found, triage):
+    """The triage entries that match no finding: an exact key that is not a finding's, or a wildcard whose tool and check
+    no finding has. Listed for the next triage pull request; an entry is removed only once these results are on main."""
+    keys = {f["key"] for f in found}
+    checks = {k.rsplit(":", 1)[0] for k in keys}
+    return [entry for key, entry in triage.items()
+            if not (key in keys or (key.endswith(":*") and key[:-2] in checks))]
 
 
 def _score(foops):
@@ -550,21 +647,62 @@ def render_comparison(diff, budget=BODY_BUDGET):
         lines += table(finding_header, [finding_row(f) for f in diff["untriaged"]])
     else:
         lines.append("None.")
+    resolved_header = ["| Tool | Check | Modules | Title | Triage | Resolved by |", "|---|---|---|---|---|---|"]
+    resolved_rows = [f"| {g['tool']} | {g['check']} | {', '.join(_where({'module': m}) for m in g['modules'])} | "
+                     f"{_cell(g['title'])} | {_triage_link(g['triage'])} | {_pull_requests(g['resolved_by'])} |"
+                     for g in diff.get("resolved_groups", [])]
+    unused_rows = [f"| `{e['key']}` | {_triage_link(e)} |" for e in diff.get("unused_triage", [])]
     blocks = [("New findings", finding_header, [finding_row(f) for f in diff["new"]]),
-              ("Resolved findings", finding_header, [finding_row(f) for f in diff["resolved"]]),
+              (f"Resolved findings ({len(diff['resolved'])})", resolved_header, resolved_rows),
               ("Changed", ["| Tool | Check | Module | Before | Now |", "|---|---|---|---|---|"],
                [f"| {b['tool']} | {b['check']} | {_where(b)} | {_cell(b['severity'])}: {_cell(b['detail'])} | "
                 f"{_cell(a['severity'])}: {_cell(a['detail'])} |" for b, a in diff["changed"]]),
               ("Scores and not assessed", ["| Module | Change |", "|---|---|"],
                [f"| {'merged suite' if r['module'] == SUITE else '`' + r['module'] + '`'} | {'; '.join(r['changes'])} |"
-                for r in diff["scores"]])]
+                for r in diff["scores"]]),
+              ("Triage entries no longer needed", ["| Key | Triage |", "|---|---|"], unused_rows)]
     for title, header, rows in blocks:
         if rows:
-            lines += ["", f"<details><summary>{title} ({len(rows)})</summary>", ""] + table(header, rows) + ["", "</details>"]
+            summary = title if title.endswith(")") else f"{title} ({len(rows)})"
+            note = []
+            if title.startswith("Triage entries"):
+                note = ["No finding of this run matches these entries. Once these results are on `main`, a triage pull "
+                        "request can remove them from `config/quality_triage.json`.", ""]
+            lines += ["", f"<details><summary>{summary}</summary>", ""] + note + table(header, rows) + ["", "</details>"]
     if cut:
         lines += ["", f"{cut} row(s) cut to keep this description within GitHub's limit: the full list is on the page "
                       "(`docs/specification/quality-assessment.md`) and in the diff."]
     return "\n".join(lines) + "\n"
+
+
+def _triage_link(entry):
+    """A triage entry's decision, linked to its issue, Discussion or design decision; "—" for no entry."""
+    if entry is None:
+        return "—"
+    label = {"fix": "fix", "intentional": "intentional", "not-applicable": "not applicable"}[entry["decision"]]
+    link = entry.get("link", "")
+    if not link:
+        return label
+    if not link.startswith("http"):
+        link = f"{REPO_URL}/blob/main/{link}"
+    number = re.match(re.escape(REPO_URL) + r"/(?:issues|discussions|pull)/(\d+)/?$", link)
+    return f"{label}: [{'#' + number.group(1) if number else 'link'}]({link})"
+
+
+def _pull_requests(prs):
+    if not prs:
+        return "—"
+    return ", ".join(f"[#{pr['number']}]({REPO_URL}/pull/{pr['number']})" for pr in prs)
+
+
+def load_closed_by(path):
+    """The workflow's lookup of the pull requests that closed each triage issue, or None when it is missing or unreadable
+    (the lookup failed): the comparison then says nothing about them, and the run goes on."""
+    try:
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return {str(k): v for k, v in data.items() if isinstance(v, list)} if isinstance(data, dict) else None
 
 
 # --- command line -------------------------------------------------------------------------------------------------------
@@ -585,9 +723,14 @@ def main(argv=None):
     decide.add_argument("--body-out")
     verdict = sub.add_parser("checks-verdict")
     verdict.add_argument("--check-runs", action="store_true", help="stdin is the REST check runs of one commit")
+    plan = sub.add_parser("retry-plan")
+    plan.add_argument("--check-runs", required=True, help="REST commits/<sha>/check-runs of the commit")
+    plan.add_argument("--workflow-runs", required=True, help="REST actions/runs?head_sha=<sha>")
+    plan.add_argument("--retries", required=True, help="the re-runs so far (a missing file: none)")
     compare = sub.add_parser("compare")
     compare.add_argument("--base", required=True, help="the results on main; a missing file means main has none")
     compare.add_argument("--out", required=True)
+    compare.add_argument("--closed-by", help="JSON: issue number -> the merged pull requests that closed it (#463)")
     deploy = sub.add_parser("deploy-verdict")
     deploy.add_argument("--release", required=True, help="the commit that must be published: the latest snapshot")
     deploy.add_argument("--lenient", action="store_true",
@@ -601,6 +744,15 @@ def main(argv=None):
     if args.command == "checks-verdict":
         data = json.loads(sys.stdin.read() or "[]")
         print(checks_verdict(check_runs_buckets(data.get("check_runs", [])) if args.check_runs else data))
+        return 0
+    if args.command == "retry-plan":
+        def read(path, default):
+            try:
+                return json.loads(Path(path).read_text(encoding="utf-8"))
+            except (OSError, ValueError):
+                return default
+        print(json.dumps(retry_plan(read(args.check_runs, {}).get("check_runs", []),
+                                    read(args.workflow_runs, {}).get("workflow_runs", []), read(args.retries, {}))))
         return 0
     if args.command == "deploy-verdict":
         runs = json.loads(sys.stdin.read() or "[]")
@@ -624,7 +776,8 @@ def main(argv=None):
     if args.command == "compare":
         base = Path(args.base)
         old = json.loads(base.read_text(encoding="utf-8")) if base.is_file() else None
-        diff = compare_results(old, results, load_triage(ROOT / TRIAGE))
+        closed_by = load_closed_by(args.closed_by) if args.closed_by else None
+        diff = compare_results(old, results, load_triage(ROOT / TRIAGE), closed_by)
         Path(args.out).write_text(render_comparison(diff), encoding="utf-8")
         return 0
     if args.command == "merge-decision":

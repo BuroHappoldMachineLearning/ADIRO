@@ -331,12 +331,18 @@ def test_log_lines_before_the_report_are_cut_off():
         vd.report_from_jena_output("12:00:01 ERROR shacl :: failed\n")
 
 
+def entry(name):
+    """A zip entry with a fixed date: `writestr(name, ...)` stamps the current time (to 2 seconds), so two zips built
+    across a boundary would differ and a test comparing them would depend on the clock (#463)."""
+    return zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))
+
+
 def jar_bytes():
     import io
 
     buffer = io.BytesIO()
     with zipfile.ZipFile(buffer, "w") as jar:
-        jar.writestr("META-INF/MANIFEST.MF", "Manifest-Version: 1.0\n")
+        jar.writestr(entry("META-INF/MANIFEST.MF"), "Manifest-Version: 1.0\n")
     return buffer.getvalue()
 
 
@@ -345,10 +351,22 @@ def fake_jena_zip(folder):
     archive = Path(folder) / "served.zip"
     top = f"apache-jena-{vd.JENA_VERSION}"
     with zipfile.ZipFile(archive, "w") as zipped:
-        zipped.writestr(f"{top}/log4j2.properties", "status = error\n")
+        zipped.writestr(entry(f"{top}/log4j2.properties"), "status = error\n")
         for name in ("jena-base", "jena-core", "jena-arq", "jena-shacl", "jena-cmds", "other-lib"):
-            zipped.writestr(f"{top}/lib/{name}-{vd.JENA_VERSION}.jar", jar_bytes())
+            zipped.writestr(entry(f"{top}/lib/{name}-{vd.JENA_VERSION}.jar"), jar_bytes())
     return archive
+
+
+def test_the_fake_jars_do_not_depend_on_the_clock(tmp_path, monkeypatch):
+    import time
+
+    (tmp_path / "a").mkdir()
+    (tmp_path / "b").mkdir()
+    first, archive = jar_bytes(), fake_jena_zip(tmp_path / "a").read_bytes()
+    later = time.time() + 3600
+    monkeypatch.setattr(time, "time", lambda: later)
+    monkeypatch.setattr(time, "localtime", lambda secs=None: time.gmtime(later if secs is None else secs))
+    assert jar_bytes() == first and fake_jena_zip(tmp_path / "b").read_bytes() == archive
 
 
 def test_jena_is_unpacked_only_when_its_checksum_is_the_pinned_one(tmp_path):
