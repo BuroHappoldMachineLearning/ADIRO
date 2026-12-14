@@ -246,7 +246,12 @@ the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected 
 Record each change as an entry file, `changelogs/unreleased/checks/<issue>-<slug>.md`, in the pull request that makes it; the
 file holds the entry under its section heading (`### Added`, `### Changed`, …), as for a module
 ([Writing a changelog entry](versioning/index.md#writing-a-changelog-entry), [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), and the release
-collects it into `changelogs/checks.md`. Releasing is a separate step,
-described in [Releasing the checks](versioning/release-process.md#releasing-the-checks). Between releases the files in the repository
+collects it into `changelogs/checks.md`. **Mark a MAJOR change `BREAKING:`** in its entry, as a module's changelog does
+(`- **BREAKING: CQ 11.4 counts …**`): the version of the next release is read from the entries, MAJOR for an entry so marked,
+MINOR otherwise for an entry under `### Added`, PATCH otherwise, since no tool can tell from the files whether a query answers
+differently. The checks' Release PR, `release/checks-next`, holds every pending entry with the version they give, and stays a
+draft while a module release is pending, because a release of the checks names the module versions it was tested with
+([#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453)); it is described in
+[Releasing the checks](versioning/release-process.md#releasing-the-checks). Between releases the files in the repository
 are the current state, and a pinned release does not change, including what it leaves out of the data
 ([Which releases leave out what](#what-the-data-may-not-state)).

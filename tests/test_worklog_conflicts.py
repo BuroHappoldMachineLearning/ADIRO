@@ -273,7 +273,7 @@ def test_the_comment_names_each_blocking_file_and_what_to_do_with_it():
 
 
 def test_the_release_pr_branch_gets_no_comment_and_a_clean_or_ready_merge_removes_it():
-    assert wc.comment({"status": wc.OTHER, "branch": wc.RELEASE_BRANCH, "files": ["AGENTS.md"]}) == ""
+    assert wc.comment({"status": wc.OTHER, "branch": wc.RELEASE_BRANCHES[0], "files": ["AGENTS.md"]}) == ""
     assert wc.comment({"status": wc.CLEAN}) == "" and wc.comment({"status": wc.READY}) == ""
 
 

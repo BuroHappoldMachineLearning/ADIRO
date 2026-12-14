@@ -49,7 +49,7 @@ def test_the_internal_names_check_runs_on_every_pull_request_as_a_test():
     assert "find_internal_names(Path(__file__).resolve().parent.parent) == []" in text
 
 
-BOT_SKIP = "github.actor != 'adiro-bot[bot]' || github.head_ref == 'release/next'"
+BOT_SKIP = "github.actor != 'adiro-bot[bot]' || github.head_ref == 'release/next' || github.head_ref == 'release/checks-next'"
 
 
 def test_the_checks_the_worklog_bot_already_ran_skip_its_merge_commits_but_not_the_release_pr():

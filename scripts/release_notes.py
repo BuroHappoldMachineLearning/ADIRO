@@ -122,7 +122,15 @@ def collect_changes(root, repo, module, previous, tag, previous_module=None):
         return []
     old = previous_module or module
     paths = [f"src/{module}.ttl"] + ([f"src/{old}.ttl"] if old != module else [])
-    log = _run(["git", "log", "--format=%H%x09%s", f"{old}-v{previous}..{tag}", "--", *paths], root)
+    return changes_since(root, repo, f"{old}-v{previous}", tag, paths)
+
+
+def changes_since(root, repo, start, end, paths):
+    """(reference, text) per merged PR (or bare commit) that changed one of `paths` between the refs `start` and `end`.
+
+    Also the list of the checks' Release PR (#453), whose paths are the checks' changelog and entry files.
+    """
+    log = _run(["git", "log", "--format=%H%x09%s", f"{start}..{end}", "--", *paths], root)
     seen, changes = set(), []
     for line in log.stdout.splitlines():
         sha, _, subject = line.partition("\t")
