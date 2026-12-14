@@ -1873,7 +1873,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Contained by <a href="#Layout">Layout</a>. Can be a <a href="../../adiro_discipline_core.html#Facade">Facade</a> system or Facade component, or other domain-specific symbols, or generic symbols like dimensions, grids, etc. It may carry a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="../../adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>).</p></td>
+              <td><p>Contained by <a href="#Layout">Layout</a>. Can be a <a href="../../adiro_discipline_core.html#Facade">Facade</a> system or <a href="../../adiro_discipline_core.html#Facade">Facade</a> component, or other domain-specific symbols, or generic symbols like dimensions, grids, etc. It may carry a <a href="../../adiro_geometry.html#BoundingBox">BoundingBox</a>, its region on the page (<a href="../../adiro_geometry.html#hasBoundingBox">adgeom:hasBoundingBox</a>).</p></td>
             </tr>
             <tr>
               <th>
@@ -2081,7 +2081,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the <a href="../../ontologies/adiro_drawing_metadata/10.0.0/#ReviewStateScheme">ReviewStateScheme</a>. It is neither the stage of the project (<a href="#Stage">Stage</a>) nor what the issue is for (<a href="#PurposeOfIssue">PurposeOfIssue</a>): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the <a href="../../ontologies/adiro_drawing_metadata/10.0.0/#UKNationalAnnex2021SuitabilityScheme">UKNationalAnnex2021SuitabilityScheme</a> and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
+              <td><p>For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the <a href="../../ontologies/adiro_drawing_metadata/10.0.0/#ReviewStateScheme">ReviewStateScheme</a>. It is neither the stage of the project (<a href="#Stage">Stage</a>) nor what the issue is for (<a href="#PurposeOfIssue">PurposeOfIssue</a>): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the <a href="../../ontologies/adiro_drawing_metadata/10.0.0/#UKNationalAnnex2021SuitabilityScheme">UKNationalAnnex2021SuitabilityScheme</a> and the <a href="../../ontologies/adiro_drawing_metadata/10.0.0/#ReviewStateScheme">ReviewStateScheme</a>; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
             </tr>
             <tr>
               <th>
@@ -2996,7 +2996,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having drawn it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | <a href="#hasRevision">hasRevision</a>/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator). For a DrawingSheet, also corresponds to A/E/C Graphics Standard 2.2:2023 §2.1.9 (drawn by). That standard has a separate designed-by entry.</p></td>
+              <td><p>On a <a href="#DrawingSheet">DrawingSheet</a> it is the person the drawing names as having drawn it; on a <a href="#DrawingRevision">DrawingRevision</a> it is the person who authored that revision, who can differ from the one named for the drawing. A drawing that records no author of its own is read as authored by the authors of its revisions (the property path isAuthoredBy | <a href="#hasRevision">hasRevision</a>/isAuthoredBy); this is a reading convention, not an entailment, so a drawing that records its own author keeps just that author. No cardinality: a drawing may name several people and an extraction may find none, so a drawing with no recorded person is reported by a data-validation check, not by an OWL axiom (see GitHub issue #179). Corresponds to ISO 7200:2004 §5.3.5 (creator). For a <a href="#DrawingSheet">DrawingSheet</a>, also corresponds to A/E/C Graphics Standard 2.2:2023 §2.1.9 (drawn by). That standard has a separate designed-by entry.</p></td>
             </tr>
             <tr>
               <th>
@@ -3195,7 +3195,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
               </th>
-              <td><p>The work stage of the project at which a <a href="#DrawingRevision">DrawingRevision</a> was issued: a <a href="#Stage">Stage</a> from a plan of work, such as RIBA Plan of Work 2020 Stage 4.</p></td>
+              <td><p>The work stage of the project at which a <a href="#DrawingRevision">DrawingRevision</a> was issued: a <a href="#Stage">Stage</a> from a plan of work, such as RIBA Plan of Work 2020 <a href="#Stage">Stage</a> 4.</p></td>
             </tr>
             <tr>
               <th>
@@ -3710,7 +3710,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Deprecated: use <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343).</p></td>
+              <td><p>Deprecated: use <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into <a href="../../adiro_drawing_symbology.html#referencesLayout">referencesLayout</a> (see GitHub issue #343).</p></td>
             </tr>
             <tr>
               <th>
@@ -3886,7 +3886,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Applies to a <a href="#DrawingSheet">DrawingSheet</a> where one scale governs the whole drawing, and to a <a href="#Layout">Layout</a> where the drawing carries several layouts at different scales — a detail at 1:5 beside a plan at 1:100 is ordinary. Where a Layout carries its own value it is the more specific one and describes that layout; the drawing-level value, where both are present, is the drawing's nominal or predominant scale rather than a claim about every layout on it.</p></td>
+              <td><p>Applies to a <a href="#DrawingSheet">DrawingSheet</a> where one scale governs the whole drawing, and to a <a href="#Layout">Layout</a> where the drawing carries several layouts at different scales — a detail at 1:5 beside a plan at 1:100 is ordinary. Where a <a href="#Layout">Layout</a> carries its own value it is the more specific one and describes that layout; the drawing-level value, where both are present, is the drawing's nominal or predominant scale rather than a claim about every layout on it.</p></td>
             </tr>
             <tr>
               <th>
@@ -3956,7 +3956,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>It is most often printed in the title block, and can also appear in a general note or another area outside any layout. It is the drawing's nominal or predominant scale, not a claim about every layout on it: where a <a href="#Layout">Layout</a> prints its own scale, that <a href="#layoutScale">layoutScale</a> is the more specific value for that drawing. A layout's scale is not copied into drawingScale, because a drawing can gain layouts and the scale of one of them would then no longer describe the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every drawingScale value is also a hasScale value of the drawing.</p></td>
+              <td><p>It is most often printed in the title block, and can also appear in a general note or another area outside any layout. It is the drawing's nominal or predominant scale, not a claim about every layout on it: where a <a href="#Layout">Layout</a> prints its own scale, that <a href="#layoutScale">layoutScale</a> is the more specific value for that drawing. A layout's scale is not copied into drawingScale, because a drawing can gain layouts and the scale of one of them would then no longer describe the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every drawingScale value is also a <a href="#hasScale">hasScale</a> value of the drawing.</p></td>
             </tr>
             <tr>
               <th>
@@ -4143,7 +4143,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a Layout prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a hasScale value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale.</p></td>
+              <td><p>A typical case is a detail at '1:5' on a drawing whose plan is drawn at 1:100. Where a <a href="#Layout">Layout</a> carries one, it is the more specific value and describes that layout; the drawing-level <a href="#drawingScale">drawingScale</a> is only the drawing's nominal scale. Where a <a href="#Layout">Layout</a> prints no scale, no layoutScale is recorded: it is left empty, not filled from the drawing. A sub-property of <a href="#hasScale">hasScale</a>, so every layoutScale value is also a <a href="#hasScale">hasScale</a> value of the layout. Corresponds to ISO 7519:2025 §4.1.3, which asks that each view state its scale. Also corresponds to the text scale below the drawing block title line of A/E/C Graphics Standard 2.2:2023 §4.2.3.3 (text scale), which gives 'SCALE: NTS' for a drawing not drawn to scale.</p></td>
             </tr>
             <tr>
               <th>
@@ -4510,7 +4510,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Ranks compare only within one code list (skos:inScheme): <a href="#Stage">Stage</a> 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known.</p></td>
+              <td><p>Ranks compare only within one code list (skos:inScheme): <a href="#Stage">Stage</a> 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at <a href="#Stage">Stage</a> 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known.</p></td>
             </tr>
             <tr>
               <th>
@@ -4743,7 +4743,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like isComputerVisionLabel: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
+              <td><p>For example, a discipline picked as an attribute of a drawing rather than drawn as a shape. Independent of <a href="#isComputerVisionLabel">isComputerVisionLabel</a>. Named for the application it serves, like <a href="#isComputerVisionLabel">isComputerVisionLabel</a>: another application gets its own pair of annotations. Carries no reasoning weight.</p></td>
             </tr>
             <tr>
               <th>
