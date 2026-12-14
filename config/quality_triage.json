@@ -141,9 +141,9 @@
     },
     {
       "key": "foops:OM3:*",
-      "decision": "not-applicable",
-      "reason": "Each header states the DOI (bibo:doi, the repository's Zenodo concept DOI) and a status (bibo:status) since the releases of 2026-12-13. What the check still asks for does not apply: ADIRO has no logo, and the modules are not derived from a source document.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408"
+      "decision": "fix",
+      "reason": "Each header states the DOI (bibo:doi, the repository's Zenodo concept DOI) and a status (bibo:status) since the releases of 2026-12-13. The logo (the site's) and the source (the repository, which holds the documentation, issues, Discussions and decisions) are being added, with the contributors and the backwards compatibility.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/458"
     },
     {
       "key": "oops:P11:*",
