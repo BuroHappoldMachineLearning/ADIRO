@@ -110,6 +110,15 @@ def test_the_modules_plan_ignores_the_checks_override(tmp_path):
         pr.plan(repo)
 
 
+def test_an_invalid_override_leaves_the_repository_unchanged(tmp_path):
+    repo = checks_repo(tmp_path, entries={"1-a.md": ADDED})
+    set_overrides(repo, {"checks": "bogus"})
+    before = {p: p.read_bytes() for p in repo.rglob("*") if p.is_file()}
+    with pytest.raises(ValueError, match="release_overrides.json"):
+        pr.cut_checks(repo, "2.1.0", "2026-12-14")
+    assert {p: p.read_bytes() for p in repo.rglob("*") if p.is_file()} == before
+
+
 def test_the_cut_consumes_a_bump_override_and_keeps_a_hold(tmp_path):
     repo = checks_repo(tmp_path, entries={"1-a.md": ADDED})
     set_overrides(repo, {"checks": "major", "aec_x": "hold"})
@@ -213,15 +222,65 @@ def test_the_workflow_stages_every_file_the_cut_changes(tmp_path):
     assert not unstaged, f"the cut changes {unstaged} but checks-release-pr.yml does not stage them"
 
 
-def test_a_release_of_the_checks_waits_after_the_newest_release_and_carries_its_notes():
+def test_a_release_of_the_checks_waits_after_the_newest_release_and_names_the_cut():
     """#275: Zenodo lost Releases published close together, a module's and the checks' included."""
     text = WORKFLOW.read_text(encoding="utf-8")
     step = text.split("- name: Complete merged release cuts of the checks")[1].split("- name:")[0]
     assert int(re.search(r"RELEASE_SPACING_SECONDS: (\d+)", step).group(1)) >= 60
-    create = step.index('gh release create "$tag"')
-    assert step.index("gh release list --exclude-drafts --limit 1") < step.index('sleep "$wait"') < create
+    create = step.index('gh release create "$tag" --target "$cut"')
+    wait = step.index('python3 scripts/release_spacing.py --seconds "$RELEASE_SPACING_SECONDS"')
+    assert wait < create
     assert step.index("export_checks.py --notes") < create and "--notes-file release-notes.md" in step
-    assert step.index("re-dispatching backup-version.yml") < step.index("gh release list"), "no wait for a Release that exists"
+    assert step.index("re-dispatching backup-version.yml") < wait, "no wait for a Release that exists"
+    assert "GITHUB_SHA" not in step, "the tag names the cut, not the commit the run started from"
+
+
+def test_the_publishing_jobs_of_both_release_workflows_share_one_queue():
+    """#453: a Release of the checks is never published while one of a module is, so the spacing is measured under a lock."""
+    modules = yaml.safe_load((ROOT / ".github" / "workflows" / "release-pr.yml").read_text(encoding="utf-8"))
+    for wf in (workflow(), modules):
+        assert wf["jobs"]["tag"]["concurrency"] == {"group": "release-publish", "cancel-in-progress": False}, wf["name"]
+        assert wf["concurrency"]["group"] != "release-publish", "only the publishing job, not the whole run"
+
+
+@pytest.mark.parametrize("published, now, wait", [
+    ([], "2026-12-14T10:00:00Z", 0),
+    (["2026-12-14T09:58:00Z"], "2026-12-14T10:00:00Z", 0),
+    (["2026-12-14T09:59:30Z", "2026-12-14T09:00:00Z"], "2026-12-14T10:00:00Z", 60),  # the newest counts
+    (["2026-12-14T09:00:00Z", "2026-12-14T10:00:00Z", None], "2026-12-14T10:00:00Z", 90),
+])
+def test_the_spacing_is_measured_from_the_newest_release(published, now, wait):
+    import release_spacing
+    from datetime import datetime
+    assert release_spacing.seconds_to_wait(published, datetime.fromisoformat(now.replace("Z", "+00:00")), 90) == wait
+
+
+def git(repo, *args):
+    import subprocess
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.org", "-c", "commit.gpgsign=false",
+                           *args], cwd=repo, check=True, capture_output=True, text=True).stdout.strip()
+
+
+def test_the_tag_names_the_merge_of_the_cut_not_a_later_change(tmp_path):
+    """A run that publishes after a later change to the checks still tags the reviewed cut."""
+    repo = checks_repo(tmp_path, entries={"1-a.md": ADDED})
+    git(repo, "init", "-q", "-b", "main")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "base")
+    git(repo, "checkout", "-q", "-b", pr.CHECKS_BRANCH)
+    pr.cut_checks(repo, "2.1.0", "2026-12-14")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "release: checks 2.1.0")
+    git(repo, "checkout", "-q", "main")
+    git(repo, "merge", "-q", "--no-ff", "-m", "Merge the cut", pr.CHECKS_BRANCH)
+    merge = git(repo, "rev-parse", "HEAD")
+    (repo / "changelogs" / "unreleased" / "checks").mkdir(parents=True, exist_ok=True)
+    (repo / "changelogs" / "unreleased" / "checks" / "2-b.md").write_text(BREAKING, encoding="utf-8")
+    git(repo, "add", "-A")
+    git(repo, "commit", "-q", "-m", "a later change of the checks")
+    assert pr.checks_to_complete(repo) == ["checks-v2.1.0"]
+    assert pr.cut_commit(repo, "2.1.0") == merge != git(repo, "rev-parse", "HEAD")
+    assert pr.cut_commit(repo, "9.9.9") is None
 
 
 def test_a_module_snapshot_dispatches_the_workflow():

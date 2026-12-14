@@ -247,8 +247,9 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   and its description says why: a
   release of the checks writes into its `manifest.json` the module versions in `src/` (`testedWithModules`) and the addresses of those
   released files (`moduleFiles`), so it follows the module releases; it becomes ready on the next push to `main` after them, which is why
-  the workflow runs on every push. Merging it tags `checks-v<semver>` and publishes the Release (notes from the dated section, 90 s after
-  the newest Release, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)); `backup-version.yml` exports it with `scripts/export_checks.py` into
+  the workflow runs on every push. Merging it tags `checks-v<semver>` on the commit of `main` that merged the cut (`cut_commit`, so a later
+  retry still tags the reviewed cut) and publishes the Release (notes from the dated section, 90 s after the newest Release,
+  [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)); `backup-version.yml` exports it with `scripts/export_checks.py` into
   `versions/checks/<semver>/`, and the deploy serves it at `w3id.org/adiro/checks/<semver>/`. Full guide: `docs/contribute/data-validation.md`.
 
 **After any `.ttl` edit, validate immediately:**
@@ -318,7 +319,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   moves (each module's entry files in `changelogs/unreleased/<module>/` and its `[Unreleased]` entries, collected under the new
   version's heading, the files deleted, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), the `CHANGELOG.md` rollup, the README release-badge links, the `owl:priorVersion` lines naming every earlier version and the versions line below, all done by `scripts/prepare_release.py`. Its description also lists, per module, the merged PRs behind the release (since the module's last tagged release), rebuilt on every push to `main` ([#132](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/132)). **An
   open Release PR means a release is pending**; merging it releases (the workflow then tags each module and
-  publishes its GitHub Release, which starts `backup-version.yml`; it waits 90 s between two Releases, `RELEASE_SPACING_SECONDS`, because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module has no
+  publishes its GitHub Release, which starts `backup-version.yml`; each Release waits until 90 s after the newest one, a module's or the checks' (`RELEASE_SPACING_SECONDS`, `scripts/release_spacing.py`; the publishing jobs of `release-pr.yml` and `checks-release-pr.yml` share the concurrency group `release-publish`), because Zenodo loses some Releases published together, [#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). It is a draft while a pending module has no
   changelog entry (no entry file, and an empty `[Unreleased]`). It runs as the **ADIRO Bot** GitHub App (secrets `ADIRO_BOT_APP_ID` /
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or

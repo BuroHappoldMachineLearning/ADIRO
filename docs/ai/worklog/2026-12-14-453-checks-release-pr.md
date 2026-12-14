@@ -26,3 +26,10 @@ The checks (shapes + UC-01 queries) get a Release PR like the modules': `release
 - Review 6332615523 (both medium, fixed as suggested): `backup-version.yml` dispatches `checks-release-pr.yml` after each module
   snapshot (bot token; the snapshot push is `[skip actions]`, so otherwise the draft would last until an unrelated push), and a
   module with pending changes held by a `"hold"` override also keeps the checks PR a draft, with its own reason. Tests for both.
+- Review 6332984806 (three findings, all held against the code, fixed): the publishing jobs of `release-pr.yml` and
+  `checks-release-pr.yml` share the concurrency group `release-publish`, and each Release waits until 90 s after the newest
+  one (`scripts/release_spacing.py`, replacing the modules' sleep between their own Releases); the checks tag names the commit of
+  `main` that merged the dated section (`cut_commit`: first-parent pickaxe, equal to the hand-made tags of 1.0.0 and 2.0.0);
+  `cut_checks` validates the overrides before it changes anything. The modules' `tag` job has the same flaw as the checks had
+  (it tags `$GITHUB_SHA`): left for an issue. A GitHub concurrency group keeps one pending job: a third publishing job queued
+  while one runs and one waits cancels the waiting one, which the next run (or a dispatch) completes, since tagging is idempotent.

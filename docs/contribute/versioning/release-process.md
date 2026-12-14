@@ -160,9 +160,12 @@ built like the modules' one by `.github/workflows/checks-release-pr.yml`
   the checks' entries. The snapshots land in commits marked `[skip actions]`, which start no workflow, so `backup-version.yml`
   dispatches `checks-release-pr.yml` after each module snapshot: the PR becomes ready once the last one lands, without waiting
   for another push.
-- **On merge.** The next run tags `checks-v<version>` on the merge commit and publishes the GitHub Release, with the dated
-  section of the changelog as its notes, waiting until 90 s after the newest Release so that Zenodo archives each one
-  ([#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)). A dated section with no export under
+- **On merge.** The next run tags `checks-v<version>` and publishes the GitHub Release, with the dated section of the changelog
+  as its notes. The tag names the commit of `main` that brought the dated section, the merge of the cut (`cut_commit`), not the
+  commit the run started from, so a run that publishes after a later change to the checks still releases the reviewed cut. The
+  Release waits until 90 s after the newest Release, a module's included (`scripts/release_spacing.py`), so that Zenodo archives
+  each one ([#275](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/275)); the publishing jobs of `release-pr.yml` and
+  `checks-release-pr.yml` share the concurrency group `release-publish`, so no other Release is published while it waits. A dated section with no export under
   `versions/checks/<version>/` stays listed (`prepare_release.py checks-tags`), so a run that failed half way is completed by the
   next one, or by `gh workflow run checks-release-pr.yml`.
 - **The rest is automatic.** `backup-version.yml` checks that `changelogs/checks.md` at the tag has the dated section, exports

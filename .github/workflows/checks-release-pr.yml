@@ -40,6 +40,11 @@ jobs:
   tag:
     # A manual dispatch may name any branch; only the default branch may publish or rewrite release/checks-next.
     if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    # The publishing jobs of both release workflows share this group, so a Release of the checks and one of a module are
+    # never published at the same time, and the spacing below is measured while no other Release can be published.
+    concurrency:
+      group: release-publish
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - name: Create ADIRO Bot token
@@ -73,9 +78,12 @@ jobs:
           # together (#275); a Release of the checks waits until this long after the newest Release, a module's included.
           RELEASE_SPACING_SECONDS: 90
         run: |
-          tags="$(uv run --python 3.12 --no-project python scripts/prepare_release.py checks-tags)"
-          if [ -z "$tags" ]; then echo "No release of the checks to complete."; exit 0; fi
-          for tag in $tags; do
+          # One line per release: `checks-v<V> <commit>`, the commit of main that merged its dated section (the reviewed cut).
+          uv run --python 3.12 --no-project python scripts/prepare_release.py checks-tags > tags.txt
+          if [ ! -s tags.txt ]; then echo "No release of the checks to complete."; exit 0; fi
+          mapfile -t lines < tags.txt   # read up front: a gh command in the loop must not consume the list from stdin
+          for line in "${lines[@]}"; do
+            read -r tag cut <<< "$line"
             echo "::group::$tag"
             version="${tag#checks-v}"
             if gh release view "$tag" >/dev/null 2>&1; then
@@ -83,14 +91,11 @@ jobs:
               echo "Release exists without an export; re-dispatching backup-version.yml"
               gh workflow run backup-version.yml --ref "${{ github.event.repository.default_branch }}" -f tag="$tag"
             else
-              last="$(gh release list --exclude-drafts --limit 1 --json publishedAt --jq '.[0].publishedAt // empty')"
-              if [ -n "$last" ]; then
-                wait=$(( $(date -d "$last" +%s) + RELEASE_SPACING_SECONDS - $(date +%s) ))
-                if [ "$wait" -gt 0 ]; then echo "Waiting ${wait}s after the previous Release"; sleep "$wait"; fi
-              fi
               uv run --python 3.12 --no-project python scripts/export_checks.py --notes "$version" > release-notes.md
-              # Publishing fires the `release` event, which starts backup-version.yml (export, notes, deploy).
-              gh release create "$tag" --target "$GITHUB_SHA" --title "checks $version" --notes-file release-notes.md
+              python3 scripts/release_spacing.py --seconds "$RELEASE_SPACING_SECONDS"
+              # Publishing fires the `release` event, which starts backup-version.yml (export, notes, deploy). The tag names
+              # the cut, so a run that publishes after a later change to the checks still releases what was reviewed.
+              gh release create "$tag" --target "$cut" --title "checks $version" --notes-file release-notes.md
             fi
             echo "::endgroup::"
           done

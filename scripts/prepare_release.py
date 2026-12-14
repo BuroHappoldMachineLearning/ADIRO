@@ -26,8 +26,9 @@ does the mechanical part so a reviewer only has to approve it:
                       module release is pending, so the checks are released against released modules)
     checks-body [--release-next-open]
                       the description of the checks' Release PR, `release/checks-next`
-    checks-tags       `checks-v<V>` for each dated release of the checks with no export under
-                      versions/checks/<V>/ yet: a merged cut still to tag and publish
+    checks-tags       `checks-v<V> <commit>` for each dated release of the checks with no export under
+                      versions/checks/<V>/ yet: a merged cut still to tag and publish, and the commit of `main`
+                      that brought its dated section (the reviewed cut), which the tag names
     tags              releases still to be completed: modules whose declared version has a
                       dated changelog heading (a merged release cut) but no snapshot under
                       versions/ yet. Idempotent: a release stays listed until its snapshot
@@ -143,6 +144,7 @@ def cut_checks(root, version, day):
         raise ValueError(f"changelogs/{ce.CHECKS}.md already has a section for {version}")
     if not pending_body(root, ce.CHECKS):
         raise ValueError(f"nothing unreleased for the checks: no entry under [Unreleased] nor in {ce.UNRELEASED_DIR.as_posix()}/{ce.CHECKS}/")
+    load_overrides(root)  # an invalid override file fails here, before any file is changed
     collect(root, ce.CHECKS, version, day)
     consume_override(root, ce.CHECKS)
 
@@ -582,6 +584,20 @@ def checks_to_complete(root=ROOT):
             if not (root / "versions" / ce.CHECKS / v / "manifest.json").is_file()]
 
 
+def cut_commit(root, version, ref="HEAD"):
+    """The commit of the first-parent history of `ref` (`main`) that added the dated section `## [version]` to
+    changelogs/checks.md: the merge of the cut, or the cut itself when it was pushed straight to `main`; None if none did.
+
+    The Release of `checks-v<version>` is tagged there, not at the commit a run happens to start from, so a run that
+    publishes it after a later change to the checks still tags the reviewed cut (#453).
+    """
+    run = subprocess.run(["git", "log", "--first-parent", "--diff-merges=first-parent", "--no-patch", "--format=%H",
+                          "-S", f"## [{version}] ", ref, "--", f"changelogs/{ce.CHECKS}.md"],
+                         cwd=root, capture_output=True, text=True, encoding="utf-8")
+    shas = run.stdout.split() if run.returncode == 0 else []
+    return shas[-1] if shas else None  # the oldest: the commit that first added it
+
+
 def checks_changes(root, e, repo, since=rn.changes_since):
     """The merged PRs that changed the checks' changelog or entry files since their last tagged release; None without one."""
     if not e["released"] or not _tag_exists(root, f"{ce.CHECKS}-v{e['released']}"):
@@ -668,7 +684,10 @@ def main(argv=None):
 
     if args.cmd == "checks-tags":
         for t in checks_to_complete():
-            print(t)
+            sha = cut_commit(ROOT, t.split("-v", 1)[1])
+            if not sha:
+                sys.exit(f"error: no commit of main added the section of {t} to changelogs/{ce.CHECKS}.md")
+            print(t, sha)
         return
     if args.cmd in ("checks-plan", "checks-body"):
         try:
