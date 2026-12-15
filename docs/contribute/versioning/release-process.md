@@ -144,7 +144,7 @@ built like the modules' one by `.github/workflows/checks-release-pr.yml`
   | otherwise, an entry under `### Added` | MINOR |
   | otherwise | PATCH |
 
-  The author of a change marks it **`BREAKING:`** in its entry file when a query may answer differently or a shape rejects data
+  The author of a change marks it **`BREAKING:`** in its entry file when a query may answer differently for data that was valid before, or a shape rejects data
   that passed (the MAJOR cases of [Data validation](../data-validation.md#versioning-and-publication)); nothing detects it for them.
   A `"checks"` key in `config/release_overrides.json` raises the bump (`"patch"`, `"minor"`, `"major"`, never lowering it) or holds
   the release (`"hold"`), as for a module, and the cut consumes a bump override.

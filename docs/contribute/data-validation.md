@@ -238,9 +238,9 @@ the same results in Jena and pyshacl (above); 1.0.0 and 2.0.0 give the expected 
 
 **What a version number means.** The checks follow SemVer, read from the point of view of the data being checked:
 
-- **MAJOR**: a dataset that passed may now fail, or a query may answer differently: a rule tightened or added at `sh:Violation`, a
-  query changed or removed, a file renamed or removed.
-- **MINOR**: nothing that passed fails: a rule loosened, a new query, a new rule at `sh:Warning`, a new public-release rule.
+- **MAJOR**: a dataset that passed may now fail, or a query may answer differently for data that was valid before: a rule tightened or added at `sh:Violation`, a
+  query changed so that it answers such data differently, a query removed, a file renamed or removed.
+- **MINOR**: nothing that passed fails, and a query answers as before for data that was valid before (it may add answers for terms or links that are new, as CQ 7.3 did for the stages of other plans of work, [#466](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466)): a rule loosened, a new query, a new rule at `sh:Warning`, a new public-release rule.
 - **PATCH**: a message, a comment or the wording of a file, with the same results.
 
 Record each change as an entry file, `changelogs/unreleased/checks/<issue>-<slug>.md`, in the pull request that makes it; the
