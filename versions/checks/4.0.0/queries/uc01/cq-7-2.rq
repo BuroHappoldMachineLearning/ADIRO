@@ -1,0 +1,62 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+# CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next, one row per pair;
+# ?possibly marks a pair whose order the dates do not settle, or with a revision that may lie between, and ?reason says why
+SELECT ?drawing ?before ?after ?possibly ?reason WHERE {
+  {
+    SELECT ?drawing ?before ?after (GROUP_CONCAT(DISTINCT ?doubt; separator="; ") AS ?doubts) WHERE {
+      # the doubts in the order of their text, so that the reason reads the same in every run
+      {
+        SELECT ?drawing ?before ?after ?doubt WHERE {
+          ?drawing    admeta:hasRevision   ?before , ?after , ?other .
+          ?before     admeta:hasStatusCode ?beforeStatus ;
+                      admeta:issueDate     ?beforeDate .
+          ?beforeStatus (skos:closeMatch|^skos:closeMatch)? admeta:ForReviewStatus .
+          ?after      admeta:hasStatusCode ?afterStatus ;
+                      admeta:issueDate     ?afterDate .
+          ?afterStatus  (skos:closeMatch|^skos:closeMatch)? admeta:ApprovedStatus .
+          OPTIONAL { ?before admeta:revisionCode ?beforeCode }
+          OPTIONAL { ?after  admeta:revisionCode ?afterCode }
+          OPTIONAL { ?other  admeta:issueDate    ?otherDate }
+          OPTIONAL { ?other  admeta:revisionCode ?otherCode }
+          # the first and the last day of each date, as CQ 7.1 reads them
+          BIND (IF(DATATYPE(?beforeDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?beforeDate), 1, 7), "-01"), SUBSTR(STR(?beforeDate), 1, 10)) AS ?beforeStart)
+          BIND (IF(DATATYPE(?beforeDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?beforeDate), 1, 7), "-31"), SUBSTR(STR(?beforeDate), 1, 10)) AS ?beforeEnd)
+          BIND (IF(DATATYPE(?afterDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?afterDate), 1, 7), "-01"), SUBSTR(STR(?afterDate), 1, 10)) AS ?afterStart)
+          BIND (IF(DATATYPE(?afterDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?afterDate), 1, 7), "-31"), SUBSTR(STR(?afterDate), 1, 10)) AS ?afterEnd)
+          BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-01"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherStart)
+          BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-31"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherEnd)
+          BIND (COALESCE(?beforeCode, REPLACE(STR(?before), "^.*[#/]", "")) AS ?beforeName)
+          BIND (COALESCE(?afterCode, REPLACE(STR(?after), "^.*[#/]", "")) AS ?afterName)
+          BIND (COALESCE(?otherCode, REPLACE(STR(?other), "^.*[#/]", "")) AS ?otherName)
+          # the approval is not surely before the review, nor on the same day
+          FILTER (?before != ?after && ?afterEnd >= ?beforeStart && !(?afterStart = ?beforeEnd && ?afterEnd = ?beforeStart))
+          # no revision lies surely between them
+          FILTER NOT EXISTS {
+            ?drawing admeta:hasRevision ?between .
+            ?between admeta:issueDate   ?betweenDate .
+            BIND (IF(DATATYPE(?betweenDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?betweenDate), 1, 7), "-01"), SUBSTR(STR(?betweenDate), 1, 10)) AS ?betweenStart)
+            BIND (IF(DATATYPE(?betweenDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?betweenDate), 1, 7), "-31"), SUBSTR(STR(?betweenDate), 1, 10)) AS ?betweenEnd)
+            FILTER (?betweenStart > ?beforeEnd && ?betweenEnd < ?afterStart)
+          }
+          # a doubt: the approval's date overlaps the review's, so it may be the earlier; or another revision has no issue
+          # date, or a date that may lie between them (not the same day as either); "" when none
+          BIND (IF(?other = ?before, "",
+                IF(?other = ?after,
+                   IF(?afterStart > ?beforeEnd, "", CONCAT(?afterName, " (", STR(?afterDate), ") may be earlier than ",
+                                                           ?beforeName, " (", STR(?beforeDate), ")")),
+                IF(!BOUND(?otherDate), CONCAT(?otherName, " has no issue date"),
+                IF(?otherEnd >= ?beforeStart && !(?otherStart = ?beforeEnd && ?otherEnd = ?beforeStart)
+                   && ?otherStart <= ?afterEnd && !(?otherStart = ?afterEnd && ?otherEnd = ?afterStart),
+                   CONCAT(?otherName, " (", STR(?otherDate), ") may lie between ", ?beforeName, " and ", ?afterName),
+                   "")))) AS ?doubt)
+        } ORDER BY ?doubt
+      }
+    } GROUP BY ?drawing ?before ?after
+  }
+  # the doubts, without the empty one; ?reason is empty when nothing is in doubt
+  BIND (REPLACE(REPLACE(?doubts, "; ; ", "; "), "^; |; $", "") AS ?reason)
+  BIND (?reason != "" AS ?possibly)
+}

@@ -1,0 +1,24 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+# CQ 3.2: the drawings issued after 1 January 2024, one row each; ?possibly marks a drawing whose only own issue dates
+# after that day are months that contain it; ?issueDate is the own issue date that decided the row
+SELECT ?drawing ?issueDate ?possibly WHERE {
+  {
+    SELECT ?drawing (MIN(?key) AS ?decided) WHERE {
+      ?drawing a admeta:DrawingSheet ; admeta:issueDate ?date .
+      BIND ("2024-01-02" AS ?from)                     # the first day counted: the day after 1 January 2024, as YYYY-MM-DD
+      BIND (DATATYPE(?date) AS ?type)
+      BIND (SUBSTR(STR(?date), 1, 10) AS ?day)         # a date's YYYY-MM-DD, without its time zone
+      BIND (SUBSTR(STR(?date), 1, 7) AS ?month)        # a month's (or a date's) YYYY-MM
+      FILTER ((?type = xsd:date && ?day >= ?from) || (?type = xsd:gYearMonth && ?month >= SUBSTR(?from, 1, 7)))
+      # "0" for a date or a month after the day, "1" for a month that contains it; the least key is the earliest date
+      # definitely after the day, or, when there is none, the month that contains it
+      BIND (IF(?type = xsd:gYearMonth && CONCAT(?month, "-01") < ?from, "1", "0") AS ?flag)
+      BIND (CONCAT(?flag, " ", STR(?date), " ", STR(?type)) AS ?key)
+    } GROUP BY ?drawing
+  }
+  ?drawing admeta:issueDate ?issueDate .
+  FILTER (CONCAT(STR(?issueDate), " ", STR(DATATYPE(?issueDate))) = SUBSTR(?decided, 3))
+  BIND (STRSTARTS(?decided, "1") AS ?possibly)
+}

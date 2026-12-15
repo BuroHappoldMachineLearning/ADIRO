@@ -1,0 +1,17 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 10.1: the run, the step, the model and the configuration behind each value of a field of a drawing
+SELECT ?assertion ?value ?run ?started ?step ?model ?agent ?configuration WHERE {
+  ?drawing admeta:drawingIdentifier "ST-101" .
+  ?assertion adprov:assertedAbout    ?drawing ;
+             adprov:hasAssertionKind|adprov:assertsFieldKind admeta:DrawingTitleField ;
+             adprov:hasInferenceMeta ?step .
+  OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
+  OPTIONAL { ?step adprov:inferredWith ?model }
+  OPTIONAL { ?step adprov:inferredBy ?agent }
+  OPTIONAL { ?step dcterms:isPartOf ?run . OPTIONAL { ?run prov:startedAtTime ?started } }
+  OPTIONAL { ?step prov:used ?configuration . ?configuration a adprov:Configuration }
+}

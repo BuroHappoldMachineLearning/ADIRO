@@ -1,0 +1,48 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
+
+# CQ 7.1: the drawings whose latest revision was issued for construction, one row per such revision; ?possibly marks a
+# revision that another revision of the drawing may follow, and ?reason names that revision and why
+SELECT ?drawing ?revision ?possibly ?reason WHERE {
+  {
+    SELECT ?drawing ?revision (GROUP_CONCAT(DISTINCT ?doubt; separator="; ") AS ?doubts) WHERE {
+      # the doubts in the order of their text, so that the reason reads the same in every run
+      {
+        SELECT ?drawing ?revision ?doubt WHERE {
+          ?drawing  admeta:hasRevision       ?revision , ?other .
+          ?revision admeta:hasPurposeOfIssue admeta:ConstructionIssue ;
+                    admeta:issueDate         ?date .
+          OPTIONAL { ?revision admeta:revisionCode ?code }
+          OPTIONAL { ?other    admeta:issueDate    ?otherDate }
+          OPTIONAL { ?other    admeta:revisionCode ?otherCode }
+          # the first and the last day of each date, as YYYY-MM-DD: a day is both; a month runs from its day 01 to its
+          # "day 31", which no day of the month comes after as text
+          BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-01"), SUBSTR(STR(?date), 1, 10)) AS ?start)
+          BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-31"), SUBSTR(STR(?date), 1, 10)) AS ?end)
+          BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-01"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherStart)
+          BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-31"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherEnd)
+          BIND (COALESCE(?code, REPLACE(STR(?revision), "^.*[#/]", "")) AS ?name)
+          BIND (COALESCE(?otherCode, REPLACE(STR(?other), "^.*[#/]", "")) AS ?otherName)
+          # no revision is surely later: one that starts after this one ends
+          FILTER NOT EXISTS {
+            ?drawing admeta:hasRevision ?later .
+            ?later   admeta:issueDate   ?laterDate .
+            BIND (IF(DATATYPE(?laterDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?laterDate), 1, 7), "-01"), SUBSTR(STR(?laterDate), 1, 10)) AS ?laterStart)
+            FILTER (?laterStart > ?end)
+          }
+          # a doubt for each other revision that may be later: one with no issue date, or one whose date overlaps this
+          # one's (a month that contains the date, two revisions in the same month), unless both are the same day;
+          # ?doubt is "" for a revision that raises none
+          BIND (IF(?other = ?revision, "",
+                IF(!BOUND(?otherDate), CONCAT(?otherName, " has no issue date"),
+                IF(?otherEnd >= ?start && !(?otherStart = ?end && ?otherEnd = ?start),
+                   CONCAT(?otherName, " (", STR(?otherDate), ") may be later than ", ?name, " (", STR(?date), ")"),
+                   ""))) AS ?doubt)
+        } ORDER BY ?doubt
+      }
+    } GROUP BY ?drawing ?revision
+  }
+  # the doubts, without the empty one; ?reason is empty when nothing is in doubt
+  BIND (REPLACE(REPLACE(?doubts, "; ; ", "; "), "^; |; $", "") AS ?reason)
+  BIND (?reason != "" AS ?possibly)
+}

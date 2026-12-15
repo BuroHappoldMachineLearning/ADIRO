@@ -1,0 +1,20 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX adgeom:     <https://w3id.org/adiro/adiro_geometry#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+
+# CQ 10.4: the image of the page that the step behind each value of a field saw
+SELECT ?assertion ?value ?step ?frame ?dpi ?region ?box ?image ?location WHERE {
+  ?drawing admeta:drawingIdentifier "ST-101" .
+  ?assertion adprov:assertedAbout    ?drawing ;
+             adprov:hasAssertionKind|adprov:assertsFieldKind admeta:DrawingTitleField ;
+             adprov:hasInferenceMeta ?step .
+  OPTIONAL { ?assertion adprov:hasLiteralValue|adprov:hasValueEntity ?value }
+  OPTIONAL {
+    ?step prov:used|adprov:inferredFrom ?frame .
+    ?frame a adgeom:CoordinateFrame .
+    OPTIONAL { ?frame adgeom:resolutionDpi ?dpi }
+    OPTIONAL { ?frame adgeom:coversRegion ?region . OPTIONAL { ?region adgeom:bboxXYXY ?box } }
+    OPTIONAL { ?image adgeom:imageOf ?frame . OPTIONAL { ?image adprov:storageLocation ?location } }
+  }
+}
