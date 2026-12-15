@@ -8,6 +8,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/).
 
 ## [Unreleased]
 
+## [4.0.0] — 2026-12-15
+
+### Changed
+- **BREAKING: CQ 7.1, CQ 7.2 and CQ 8.2 order two issue dates only when they do not overlap, and mark a doubtful answer instead of leaving it out** ([#476](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/476)). `queries/uc01/cq-7-1.rq`, `cq-7-2.rq` and `cq-8-2.rq` compared the issue dates of a drawing's revisions as text, so a month printed with no day (an `xsd:gYearMonth`, such as `"2024-01"`) came before every full date of the same month, and they left out a drawing with a revision that records no issue date. They now read a full date as one day and a month as the whole month, as CQ 3.2 does, and a revision is surely after another only when its date starts after the other's ends. A consumer sees:
+  - **Two new columns**, `?possibly` (an `xsd:boolean`) and `?reason` (a string), as CQ 3.2 marks a doubtful answer. A certain answer has `?possibly` false and an empty `?reason`.
+  - **Rows for drawings that were left out**: a drawing with an undated revision is returned, with `?possibly` true and a reason such as "P05 has no issue date".
+  - **Rows that are now doubtful**: a revision whose date overlaps the matching one (a revision dated `2024-01` beside one dated `2024-01-15`, or two revisions dated `2024-01`) may be later, so the answer is returned with `?possibly` true and a reason such as "P04 (2024-01) may be later than P03 (2024-01-15)". CQ 7.2 flags a change whose two dates overlap ("C01 (2024-01) may be earlier than P02 (2024-01-15)") or that another revision may lie between ("P03 (2024-01) may lie between P02 and C01"). A revision is named by its `revisionCode`, or by its IRI's local name when it has none, and several reasons are joined by "; ", in the order of their text.
+  - **Rows that are not new**: before, such a drawing was returned as certain or left out, depending on the text order of the two dates. A revision that is surely later (or surely between, for CQ 7.2) still rules the answer out, and two revisions on the same day are still both latest.
+  CQ 8.2 still returns one row per drawing, CQ 7.1 one per matching revision and CQ 7.2 one per pair. **MAJOR**: the queries answer differently for data valid since 3.0.0 ([data-validation](https://w3id.org/adiro/contribute/data-validation/)). A consumer that wants only certain answers keeps the rows with `?possibly` false.
+
 ## [3.1.0] — 2026-12-15
 
 ### Changed
