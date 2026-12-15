@@ -82,7 +82,11 @@ Material-for-MkDocs static site → GitHub Pages at **https://burohappoldmachine
   `workflow_run` when a deploy of `main` succeeds, with its own queue (a newer successful deploy cancels the checks of an older one; a failed one cancels nothing), so a
   deploy never waits for the previous deploy's checks. Its jobs are `check-links` (lychee, external links of the built site,
   read from the deploy's artifact; `.lycheeignore` lists what it skips, among them the OOPS! and FOOPS! home pages, which often
-  time out, [#463](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/463)) and `verify-prior-versions` (below).
+  time out, [#463](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/463)) and `verify-prior-versions` (below), and
+  `notify-downstream` ([#481](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/481)): after a dispatched deploy
+  (how a release publishes), the ADIRO Bot sends a `repository_dispatch` event `adiro-released` to each repository in the
+  secret `RELEASE_NOTIFY_REPOSITORIES`, so a repository that vendors ADIRO picks up a release without polling. A secret,
+  not a variable, because not every repository in it is public; a failure is a warning, never a failed run.
 - **Direct pushes to `main` need a ruleset bypass** ([#173](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/173)).
   Two workflows commit straight to `main`: `generate-deploy-docs.yml` commits the regenerated `docs/` back, and
   `backup-version.yml` commits a release snapshot to `versions/`. A repository ruleset on the default branch that requires a

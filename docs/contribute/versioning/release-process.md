@@ -69,6 +69,23 @@ If several modules changed together, cut **one tag per changed module** — each
 
 Once the **last** snapshot of a release is in (the job that pushes it finds no released version without a snapshot), the same job dispatches **`quality-assessment.yml`**, which waits for a successful docs deploy that contains the release (and fails otherwise), assesses the new releases with OOPS! and FOOPS! ([#370](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/370), [#372](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/372)) and opens or updates the pull request with the results page (`docs/specification/quality-assessment.md`). When every finding is triaged and every module was assessed, the ADIRO Bot merges that pull request once its checks pass; otherwise it waits for a person and says why ([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)). An assessment that finds a released version with no snapshot fails rather than recording it as "not assessed". Nothing is to do by hand at a release: triage any new finding in `config/quality_triage.json`, which the tracking issue "Quality assessment has untriaged findings" lists.
 
+After the deploy, the `notify-downstream` job of `post-deploy-checks.yml` tells the repositories that vendor ADIRO
+that a release is live ([#481](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/481)). It runs after a
+successful deploy that was dispatched rather than pushed, which is how a release publishes, and sends each repository a
+`repository_dispatch` event, `adiro-released`, with the latest release's tag in `client_payload.tag`. The event is a hint:
+a receiver reads the current releases itself (the files are on `w3id.org/adiro` by then), so a manual deploy that sends
+it again, or a deploy that sends none, does no harm, and a receiver keeps a slower scheduled check as a fallback. To
+subscribe a repository:
+
+1. Install the ADIRO Bot GitHub App on it, with permission to create dispatch events (Contents: write).
+2. Add its `owner/name` to the secret `RELEASE_NOTIFY_REPOSITORIES` of this repository (names separated by commas,
+   spaces or new lines). It must belong to the same owner as this repository: the bot's token is for that owner's
+   installation, so a repository of another account or organisation cannot receive the event. It is a secret, not a variable, because a repository in it need not be public, and a secret is
+   masked in this public repository's logs.
+3. In the repository, start the workflow that picks up a release on `repository_dispatch: types: [adiro-released]`.
+
+Without the secret the job does nothing; a repository that cannot be reached is a warning, and the run does not fail.
+
 After the deploy, the `verify-prior-versions` job of `post-deploy-checks.yml` (run after each successful deploy, [#217](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/217)) requests every `owl:priorVersion` IRI of every module from the published site and fails the run if one does not resolve to the release it names (`scripts/check_prior_versions.py`). A failure also opens one tracking issue (opened as the ADIRO Bot, commented on while later deploys keep failing, closed by the first deploy that passes), because a red run on `main` only notifies whoever merged.
 
 ## Release badges
