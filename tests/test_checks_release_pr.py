@@ -89,7 +89,7 @@ def test_an_override_raises_the_bump_never_lowers_it_and_hold_holds(tmp_path):
     set_overrides(repo, {"checks": "major"})
     e = pr.checks_plan(repo)
     assert (e["next"], e["bump"], e["override"]) == ("3.0.0", "major", "raised from MINOR")
-    assert "**override:** raised from MINOR" in pr.checks_body(e, repo)
+    assert "(MINOR) — **raised to MAJOR**" in pr.checks_body(e, repo)
     set_overrides(repo, {"checks": "patch"})
     e = pr.checks_plan(repo)
     assert e["next"] == "2.1.0" and "no effect" in e["override"]
@@ -302,3 +302,13 @@ def test_the_workflow_is_watched_and_its_branch_is_treated_as_the_bots():
     import worklog_conflicts
     assert pr.CHECKS_BRANCH in pr_guidance.RELEASE_BRANCHES and pr.CHECKS_BRANCH in worklog_conflicts.RELEASE_BRANCHES
     assert worklog_conflicts.comment({"status": worklog_conflicts.OTHER, "branch": pr.CHECKS_BRANCH, "files": ["x"]}) == ""
+
+
+def test_the_body_gives_the_bump_of_the_entries_and_what_raised_it():
+    """#473: an override that raises the bump is not described by the reason of the raised level."""
+    e = {"released": "3.0.0", "next": "3.1.0", "bump": "minor", "override": "raised from PATCH", "draft": False}
+    body = pr.checks_body(e, changes=[])
+    row = next(line for line in body.splitlines() if line.startswith("| 3.0.0 |"))
+    assert "no entry added or marked **BREAKING:** (PATCH)" in row and "raised to MINOR" in row
+    assert "under `### Added`" not in row
+    assert "answers differently for data that was valid before" in body
