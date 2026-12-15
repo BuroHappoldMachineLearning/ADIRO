@@ -1,0 +1,10 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+
+# CQ 8.4: the drawings filed in another package than their title block names
+SELECT ?drawing ?named ?filed WHERE {
+  ?titleblock a admeta:Titleblock ;
+              admeta:assertsMetadataFor ?drawing ;
+              admeta:assertsPackage     ?named .
+  ?drawing admeta:belongsToPackage ?filed .
+  FILTER (?named != ?filed)
+}

@@ -1,0 +1,26 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX adprov:    <https://w3id.org/adiro/adiro_provenance#>
+PREFIX prov:     <http://www.w3.org/ns/prov#>
+PREFIX dcterms:  <http://purl.org/dc/terms/>
+
+# CQ 11.2: what the latest run read from the title block and from the whole of a page, or why it read nothing
+SELECT ?target ?text ?language ?outcome ?error ?run WHERE {
+  ?file adprov:fileName "A101-ground-floor.pdf" .
+  ?page adprov:belongsToFile ?file ;
+        adprov:pageNumber    ?number .
+  FILTER (?number = 1)
+  ?page (^admeta:isOnPage/admeta:contains)? ?target .
+  FILTER (?target = ?page || EXISTS { ?target a admeta:Titleblock })
+  ?reading adprov:isReadingOf ?target ;
+           adprov:hasInferenceMeta/dcterms:isPartOf ?run .
+  OPTIONAL { ?run prov:startedAtTime ?started }
+  FILTER NOT EXISTS {
+    ?later adprov:isReadingOf ?target ;
+           adprov:hasInferenceMeta/dcterms:isPartOf/prov:startedAtTime ?laterStart .
+    FILTER (!BOUND(?started) || ?laterStart > ?started)
+  }
+  OPTIONAL { ?reading adprov:readText ?text }
+  OPTIONAL { ?reading adprov:hasReadingOutcome ?outcome }
+  OPTIONAL { ?reading adprov:errorMessage ?error }
+  BIND (LANG(?text) AS ?language)
+}

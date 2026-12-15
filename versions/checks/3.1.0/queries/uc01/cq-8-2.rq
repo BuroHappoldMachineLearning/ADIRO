@@ -1,0 +1,21 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 8.2: the drawings in package "Volume 3" whose latest revision is still for comment
+SELECT DISTINCT ?drawing WHERE {
+  ?drawing  admeta:belongsToPackage ?package ;
+            admeta:hasRevision      ?revision .
+  ?package  admeta:packageName      "Volume 3" .
+  ?revision admeta:hasStatusCode    ?code ;
+            admeta:issueDate        ?date .
+  ?code     (skos:closeMatch|^skos:closeMatch)? admeta:ForCommentStatus .
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?later .
+    ?later   admeta:issueDate   ?laterDate .
+    FILTER (STR(?laterDate) > STR(?date))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}

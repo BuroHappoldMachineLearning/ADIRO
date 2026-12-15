@@ -1,0 +1,23 @@
+PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+
+# CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next
+SELECT DISTINCT ?drawing ?before ?after WHERE {
+  ?drawing    admeta:hasRevision   ?before , ?after .
+  ?before     admeta:hasStatusCode ?beforeCode ;
+              admeta:issueDate     ?beforeDate .
+  ?beforeCode (skos:closeMatch|^skos:closeMatch)? admeta:ForReviewStatus .
+  ?after      admeta:hasStatusCode ?afterCode ;
+              admeta:issueDate     ?afterDate .
+  ?afterCode  (skos:closeMatch|^skos:closeMatch)? admeta:ApprovedStatus .
+  FILTER (STR(?beforeDate) < STR(?afterDate))
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?between .
+    ?between admeta:issueDate   ?betweenDate .
+    FILTER (STR(?beforeDate) < STR(?betweenDate) && STR(?betweenDate) < STR(?afterDate))
+  }
+  FILTER NOT EXISTS {
+    ?drawing admeta:hasRevision ?undated .
+    FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }
+  }
+}
