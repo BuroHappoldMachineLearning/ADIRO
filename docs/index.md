@@ -1,6 +1,10 @@
 # Introduction
 
+<div class="adiro-intro" markdown>
+
 ![ADIRO](img/adiro_banner.png){ .adiro-banner }
+
+<div markdown>
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24319134.svg)](https://doi.org/10.5281/zenodo.24319134)
 
@@ -8,29 +12,21 @@ ADIRO (*AEC Drawing Information Representation Ontologies*) is a set of ontologi
 
 The ontologies include concepts for drawing metadata, common symbols, domain-common symbols, and domain-specific symbols. They can be used to represent the information in AEC drawings, to make them machine-readable, and to support the creation of graph databases and knowledge graphs.
 
-[:fontawesome-brands-github: View on GitHub](https://github.com/BuroHappoldMachineLearning/ADIRO){ .md-button }
-
-## Documentation
-
-<div class="grid cards" markdown>
-
--   :material-file-document-check-outline: __Ontology Requirements (ORSD)__
-
-    Ontology Requirements Specification Document: purpose, scope, intended users and uses, and the functional/non-functional requirements.
-
-    [:octicons-arrow-right-24: ORSD](specification/ORSD_v1.8.md)
-
--   :material-clipboard-list-outline: __Use Cases__
-
-    Use case catalogue (UC-01 through UC-07), prioritization matrix, and current ORSD status across all use cases.
-
-    [:octicons-arrow-right-24: Use Cases](specification/use-cases/README.md)
+</div>
 
 </div>
 
-## Available Ontologies
+## Start here
 
 <div class="grid cards" markdown>
+
+-   ### :material-file-document-check-outline: [Ontology Requirements (ORSD)](specification/ORSD_v1.8.md)
+
+    Ontology Requirements Specification Document: purpose, scope, intended users and uses, and the functional/non-functional requirements.
+
+-   ### :material-clipboard-list-outline: [Use Cases](specification/use-cases/README.md)
+
+    Use case catalogue (UC-01 through UC-07), prioritization matrix, and current ORSD status across all use cases.
 
 -   ### [Adiro Provenance](adiro_provenance.html)
 
