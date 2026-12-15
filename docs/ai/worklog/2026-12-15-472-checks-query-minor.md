@@ -1,6 +1,7 @@
-## 2026-12-15 - CQ 7.3's change is MINOR for the checks ([#466](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466))
+## 2026-12-15 - A query that only adds answers is a MINOR change of the checks ([#472](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/472)); CQ 7.3 reclassified ([#466](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466))
 
 - The checks entry of [#467](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/467) was marked `BREAKING:` by the letter of `data-validation.md` ("a query may answer differently"), so the checks' Release PR proposed 4.0.0. For data that was valid before, CQ 7.3 answers as it did (RIBA stages compare as before; the HOAI and AIA stages and their links are new; with an older module loaded the query finds no links), so it only adds answers: MINOR. Maintainer decision.
 - The rule now says what it meant: a query is MAJOR when it answers differently *for data that was valid before*; adding answers for new terms or links is MINOR. Same wording in `AGENTS.md` and `release-process.md`.
 - Expected: `release/checks-next` rebuilds as checks 3.1.0 (still a draft until the module release merges).
 - Without `BREAKING:` the entry (under `### Changed`) gives PATCH; CQ 7.3 adds answers, so `config/release_overrides.json` sets `"checks": "minor"` (consumed by the cut): the next checks release is 3.1.0.
+- Two things in one PR, recorded as such: the rule (#472, closed by this PR) and its first case, CQ 7.3 from #466 (related, already closed by #467).
