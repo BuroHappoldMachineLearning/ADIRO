@@ -12,7 +12,7 @@ A finding is not a defect by itself. Each is triaged as **fix** (an issue tracks
 
 The results reach this page through a pull request. When every finding is triaged and every module was assessed, the ADIRO Bot merges it once its checks pass; otherwise it waits for a person and says why ([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)).
 
-Assessed on **2026-12-14**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
+Assessed on **2026-12-15**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
 
 ## Summary
 
@@ -20,7 +20,7 @@ Assessed on **2026-12-14**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 |---|---|--:|--:|---|
 | `adiro_provenance` | 3.0.2 | 0.88 | 3 | 1 / 1 / 4 (1 check(s) crashed inside OOPS! and did not run) |
 | `adiro_geometry` | 3.1.4 | 0.88 | 3 | 0 / 2 / 4 |
-| `adiro_drawing_metadata` | 10.0.1 | 0.88 | 3 | 1 / 2 / 6 (2 check(s) crashed inside OOPS! and did not run) |
+| `adiro_drawing_metadata` | 10.1.0 | 0.88 | 3 | 1 / 2 / 6 (2 check(s) crashed inside OOPS! and did not run) |
 | `adiro_discipline_core` | 5.0.4 | 0.88 | 3 | 0 / 1 / 2 (1 check(s) crashed inside OOPS! and did not run) |
 | `adiro_drawing_symbology` | 7.0.2 | 0.88 | 3 | 0 / 2 / 4 (1 check(s) crashed inside OOPS! and did not run) |
 | `adiro_facade_discipline` | 5.0.4 | 0.84 | 4 | 0 / 2 / 3 (2 check(s) crashed inside OOPS! and did not run) |
