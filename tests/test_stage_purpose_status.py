@@ -135,6 +135,23 @@ def test_a_name_names_one_concept_of_its_scheme(metadata, scheme):
             assert seen.setdefault(key, concept) == concept, f"{name!r} names {seen[key]} and {concept}"
 
 
+@pytest.mark.parametrize("scheme", list(SCHEMES), ids=lambda s: str(s).rsplit("#", 1)[-1])
+def test_a_notation_names_one_concept_of_its_scheme(metadata, scheme):
+    notations = [str(n) for c in metadata.subjects(SKOS.inScheme, scheme) for n in metadata.objects(c, SKOS.notation)]
+    assert len(notations) == len(set(notations)), scheme
+
+
+def test_the_hoai_and_riba_stages_share_their_numbers_so_a_bare_number_names_no_list(metadata):
+    """Deliberate (review of #467): a notation is unique only within its list; a consumer chooses the list from the
+    context, as the HOAI scheme's comment says."""
+    def numbers(scheme):
+        return {str(metadata.value(s, SKOS.notation)) for s in metadata.subjects(SKOS.inScheme, scheme)}
+
+    assert numbers(M.HOAI2021WorkStageScheme) & numbers(M.RIBAPlanOfWork2020StageScheme) == {str(n) for n in range(1, 8)}
+    comment = str(metadata.value(M.HOAI2021WorkStageScheme, RDFS.comment))
+    assert "A notation is unique only within its list" in comment and "chooses the list from the context" in comment
+
+
 # Each HOAI and AIA stage is close to one RIBA 2020 stage: ADIRO's judgement, listed in each scheme's comment (#466).
 RIBA_PAIRS = {
     **{f"HOAI2021LPH{n}": f"RIBA2020Stage{s}" for n, s in {1: 1, 2: 2, 3: 3, 4: 3, 5: 4, 6: 4, 7: 4, 8: 5, 9: 6}.items()},

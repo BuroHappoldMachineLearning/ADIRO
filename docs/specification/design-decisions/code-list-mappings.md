@@ -9,7 +9,11 @@ ADIRO's review states, and the stages of three plans of work. The code lists the
 
 A value printed on a drawing is a concept of the code list it comes from (`skos:inScheme`), so the same printed code in
 two conventions stays two values ("S4" means different things in the 2018 and the 2021 National
-Annex). Where a value of one list means nearly what a value of another means, ADIRO links the two:
+Annex). A code (`skos:notation`) is therefore unique only within its list, never across lists: the HOAI work stages 1 to
+7 and the RIBA 2020 stages 1 to 7 share their numbers, so a bare "Stage 3" names a stage of either. A consumer that
+places a printed code chooses the list from the context (the plan of work the project follows, a prefix printed with the
+code such as "LPH", "LP" or "RIBA", or the caption), and leaves a code the context does not settle for review. Where a
+value of one list means nearly what a value of another means, ADIRO links the two:
 
 - **`skos:closeMatch`, never `skos:exactMatch`.** `skos:exactMatch` is transitive: two values matched exactly to one
   value would be equal to each other. HOAI LPH 3 and LPH 4 are both close to RIBA Stage 3, and S3 is close to both For
