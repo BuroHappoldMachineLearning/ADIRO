@@ -716,9 +716,49 @@ def test_s1_is_matched_to_no_review_state():
         assert not graph.query(query).askAnswer
 
 
-def test_cq_7_3_compares_the_ranks_of_riba_stages_only():
-    # st101 reached Stage 4 and 5; st102 only Stage 3; st103's rank 6 is of another plan of work
+def test_cq_7_3_leaves_out_a_stage_linked_to_no_riba_stage():
+    # st101 reached Stage 4 and 5; st102 only Stage 3; st103's rank 6 is of another plan of work, linked to no RIBA stage
     assert first_column(with_metadata(REVISIONS), "# CQ 7.3") == {"st101"}
+
+
+# German and US drawings: LPH 5 and CD are close to RIBA Stage 4, LPH 3 and DD to Stage 3, LPH 8 to Stage 5 (#466).
+OTHER_PLANS = f""":de5 a admeta:DrawingSheet ; admeta:hasRevision :de5a .
+:de5a a admeta:DrawingRevision ; admeta:issueDate "2025-05-01"^^{XSD_DATE} ; admeta:hasStage admeta:HOAI2021LPH5 .
+:de3 a admeta:DrawingSheet ; admeta:hasRevision :de3a .
+:de3a a admeta:DrawingRevision ; admeta:issueDate "2025-03-01"^^{XSD_DATE} ; admeta:hasStage admeta:HOAI2021LPH3 .
+:de4 a admeta:DrawingSheet ; admeta:hasRevision :de4a .
+:de4a a admeta:DrawingRevision ; admeta:issueDate "2025-04-01"^^{XSD_DATE} ; admeta:hasStage admeta:HOAI2021LPH4 .
+:de8 a admeta:DrawingSheet ; admeta:hasRevision :de8a .
+:de8a a admeta:DrawingRevision ; admeta:issueDate "2025-08-01"^^{XSD_DATE} ; admeta:hasStage admeta:HOAI2021LPH8 .
+:usCD a admeta:DrawingSheet ; admeta:hasRevision :usCDa .
+:usCDa a admeta:DrawingRevision ; admeta:issueDate "2025-06-01"^^{XSD_DATE} ; admeta:hasStage admeta:AIAConstructionDocumentsPhase .
+:usDD a admeta:DrawingSheet ; admeta:hasRevision :usDDa .
+:usDDa a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ; admeta:hasStage admeta:AIADesignDevelopmentPhase .
+"""
+
+
+def test_cq_7_3_finds_a_german_or_us_drawing_by_the_riba_stage_its_stage_is_close_to():
+    assert first_column(with_metadata(OTHER_PLANS), "# CQ 7.3") == {"de5", "de8", "usCD"}
+
+
+def test_cq_7_3_compares_riba_hoai_and_aia_drawings_in_one_set():
+    assert first_column(with_metadata(REVISIONS + OTHER_PLANS), "# CQ 7.3") == {"st101", "de5", "de8", "usCD"}
+
+
+def test_cq_7_3_reads_a_project_stage_linked_to_a_riba_stage_from_either_side():
+    # the client's stage 6 is linked to RIBA Stage 4: stated on the client's stage, or on the RIBA stage
+    for link in (":clientStage6 skos:closeMatch admeta:RIBA2020Stage4 .\n", "admeta:RIBA2020Stage4 skos:closeMatch :clientStage6 .\n"):
+        linked = REVISIONS + "@prefix skos: <http://www.w3.org/2004/02/skos/core#> .\n" + link
+        assert first_column(with_metadata(linked), "# CQ 7.3") == {"st101", "st103"}
+
+
+def test_cq_7_3_with_another_scheme_and_rank_compares_within_one_plan_of_work():
+    # "LPH 5 or later": the same query, ranked within the HOAI list, with the link to a RIBA stage left out
+    query = (recorded_query("# CQ 7.3").replace("?stage    (skos:closeMatch|^skos:closeMatch)? ?riba .", "")
+             .replace("?riba     skos:inScheme", "?stage    skos:inScheme")
+             .replace("RIBAPlanOfWork2020StageScheme", "HOAI2021WorkStageScheme").replace("?rank >= 4", "?rank >= 5"))
+    assert "?riba" not in query
+    assert {str(r[0]).rsplit("#", 1)[-1] for r in with_metadata(REVISIONS + OTHER_PLANS).query(query)} == {"de5", "de8"}
 
 
 def test_cq_7_3_reads_the_code_list_from_the_ontology():
