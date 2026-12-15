@@ -660,7 +660,12 @@ def checks_body(e, root=ROOT, changes=None, repo=None):
     root = Path(root)
     repo = repo or os.environ.get("GITHUB_REPOSITORY") or "BuroHappoldMachineLearning/ADIRO"
     driven = CHECKS_DRIVEN_BY.get(e["bump"], "")
-    if e["override"]:
+    if e["override"] and e["override"].startswith("raised from "):
+        # The entries give the bump before the override, which raised it (#473): say what they give, then what raised it.
+        base = e["override"][len("raised from "):].lower()
+        driven = (f"{CHECKS_DRIVEN_BY.get(base, '')} ({base.upper()}) — **raised to {e['bump'].upper()}** by "
+                  "`\"checks\"` in `config/release_overrides.json`")
+    elif e["override"]:
         driven += " — **override:** " + e["override"]
     out = [CHECKS_MARKER, "## Release cut: checks", "",
            "Maintained automatically: this PR is rebuilt from `main` after every push, so it always shows every pending change "
@@ -688,8 +693,9 @@ def checks_body(e, root=ROOT, changes=None, repo=None):
                 out.append(f"- {link} {text}")
     out += ["", "### Before merging",
             "- [ ] The bump is right. It is read from the entries: one marked **BREAKING:** gives MAJOR, one under `### Added` "
-            "MINOR, anything else PATCH. An entry that changes what a query returns, or makes a shape reject data that "
-            "passed, is marked **BREAKING:** in its file on `main`. To raise the bump, or to hold the release, set "
+            "MINOR, anything else PATCH. An entry whose query answers differently for data that was valid before, or whose "
+            "shape rejects data that passed, is marked **BREAKING:** in its file on `main` "
+            "([#472](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/472)). To raise the bump, or to hold the release, set "
             "`\"checks\"` in `config/release_overrides.json` on `main`; the branch is rebuilt on every push, so edits made "
             "directly on it are lost.",
             "- [ ] The changelog entries below read well as release notes.",
