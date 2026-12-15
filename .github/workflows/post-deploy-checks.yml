@@ -202,3 +202,77 @@ jobs:
         run: |
           echo "::error::at least one owl:priorVersion IRI or archived display config does not resolve (see the check output above)"
           exit 1
+
+  # #481. Repositories that vendor ADIRO's releases (the modules and the checks) learn of a new release from a
+  # `repository_dispatch` event, `adiro-released`, instead of polling on a schedule. It is sent once the release's files
+  # are live: after a successful deploy that was dispatched rather than pushed, which is how a release publishes
+  # (backup-version.yml dispatches the deploy once the snapshot is in). A manual deploy sends it too; a receiver treats it
+  # as a hint and reads the current releases itself, so a repeated or missed event does no harm (it keeps a slower
+  # scheduled check as a fallback).
+  #
+  # The repositories to notify are in the secret RELEASE_NOTIFY_REPOSITORIES (`owner/name`, separated by commas, spaces
+  # or new lines): not all of them are public, and a secret is masked in this public repository's logs while a variable
+  # is not. Each name is masked again on its own before it is used. The ADIRO Bot sends the event, so it must be
+  # installed on each of them with permission to create dispatch events (contents: write). Without the secret the job
+  # does nothing, and a failure to notify is a warning: it never fails the run (alert-on-failure.yml watches this
+  # workflow).
+  notify-downstream:
+    needs: deployed
+    if: >-
+      github.event_name == 'workflow_run' && github.event.workflow_run.event == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Read the repositories to notify
+        id: targets
+        env:
+          TARGETS: ${{ secrets.RELEASE_NOTIFY_REPOSITORIES }}
+        run: |
+          if [ -z "$TARGETS" ]; then
+            echo "No repositories to notify: the secret RELEASE_NOTIFY_REPOSITORIES is not set."
+            echo "any=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "any=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Create ADIRO Bot token for the downstream repositories
+        id: app-token
+        if: steps.targets.outputs.any == 'true'
+        continue-on-error: true   # a token problem is reported below as a warning, never as a failed run
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.ADIRO_BOT_APP_ID }}
+          private-key: ${{ secrets.ADIRO_BOT_PRIVATE_KEY }}
+          owner: ${{ github.repository_owner }}
+          permission-contents: write
+
+      - name: Send adiro-released to each repository
+        if: steps.targets.outputs.any == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          TARGETS: ${{ secrets.RELEASE_NOTIFY_REPOSITORIES }}
+          READ_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::No ADIRO Bot token, so no repository was notified of the release."
+            exit 0
+          fi
+          # The latest published release, as a hint for the receivers.
+          TAG="$(GH_TOKEN="$READ_TOKEN" gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
+                 --limit 1 --json tagName --jq '.[0].tagName // ""')"
+          SENT=0
+          FAILED=0
+          for REPO in $(printf '%s' "$TARGETS" | tr ',' ' '); do
+            echo "::add-mask::$REPO"
+            if gh api "repos/$REPO/dispatches" -f event_type=adiro-released -f "client_payload[tag]=$TAG" > /dev/null 2>&1; then
+              SENT=$((SENT + 1))
+            else
+              FAILED=$((FAILED + 1))
+            fi
+          done
+          echo "Notified $SENT repositories of $TAG."
+          if [ "$FAILED" -gt 0 ]; then
+            echo "::warning::$FAILED repositories could not be notified of $TAG: is the ADIRO Bot installed on them, with contents: write?"
+          fi
