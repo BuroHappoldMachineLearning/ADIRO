@@ -429,7 +429,7 @@ SELECT ?drawing ?assertion ?value ?outcome ?acceptance ?reason WHERE {
 }
 ```
 
-CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (its latest dated row: the extraction reads every row of the table, while the revisions recorded from it may be incomplete or undated, so a query over them may miss the current one) *(Amended in [v0.37](#9-version-history).)* as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [v0.33](#9-version-history).)* The latest row is the one with the latest date, not the first or the last row: tables list their rows newest first or oldest first, and a revision code does not sort by time (a C01 can follow a P04), so neither the position of a row nor its code tells which is current ([#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)). *(Added in [v0.37](#9-version-history).)* Dates are compared as the note under CQ Group 7 says: within a month, a full date counts as later than the month printed with no day, and two rows with the same date are both latest. *(Added in [v0.38](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
+CQ 3.6 reads the assertions of kind `IssueDateField` as CQ 4.6 reads those of kind `DrawnByField`, and its reasons are those of CQ 4.6; `AcceptedNotPromoted` is an accepted date that the promotion has not yet turned into `issueDate`. When the title block prints the date only in an issue / revision table, the extraction records the date of the current issue (its latest dated row: the extraction reads every row of the table, while the revisions recorded from it may be incomplete or undated, so a query over them may miss the current one) *(Amended in [v0.37](#9-version-history).)* as an `IssueDateField` assertion about the drawing itself, and its promotion gives the drawing's `issueDate`; the rows read as `DrawingRevision`s keep their own dates. *(Added in [v0.33](#9-version-history).)* The latest row is the one with the latest date, not the first or the last row: tables list their rows newest first or oldest first, and a revision code does not sort by time (a C01 can follow a P04), so neither the position of a row nor its code tells which is current ([#437](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/437)). *(Added in [v0.37](#9-version-history).)* Dates are compared as the note under CQ Group 7 says: a month printed with no day is the whole month, ordered against another row's date only when the two do not overlap, so a month that contains another row's date, or two rows in the same month, do not settle which row is the latest; two rows with the same day are both latest. *(Added in [v0.38](#9-version-history).)* *(Amended in [Unreleased](#9-version-history).)* A date line or a revision table printed with no entry is `Empty`; `NotPrinted` is a title block with no place for a date. Unlike CQ 4.4, CQ 3.5 is a plain query and not a check: whether every drawing must carry an issue date is not a requirement of this use case.
 
 ### CQ Group 4 — Role-Differentiated Persons (validates FR 4)
 
@@ -526,20 +526,30 @@ The query reads the assertions about the drawing and about each of its revisions
 | CQ 7.2 | Which drawings changed status from "For Review" to "Approved" from one revision to the next? *(Amended in [v0.38](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 7.3 | Which drawings were issued at Stage 4 of the RIBA Plan of Work 2020 or later, or at a stage of another plan of work linked to one? *(Added in [v0.38](#9-version-history).)* *(Amended in [v0.39](#9-version-history).)* | CQ 1.1 (in part) |
 
-The latest revision of a drawing is the one with the latest issue date; the queries compare the dates as text, as CQ 3.2 does, so a date and a month printed with no day are read alike (within the same month, a full date counts as later than the month). Two revisions issued on the same date are both latest. A drawing with a revision that records no issue date is left out of CQ 7.1, CQ 7.2 and CQ 8.2, as not decidable, not as not matching: the undated revision may be the newest, or lie between two others, so an answer from the dated ones could be wrong. Such a revision is a normal case (a date read as `Illegible`, or not yet accepted, gives none), and the drawings left out are listed by the condition the three queries share, `?drawing admeta:hasRevision ?undated . FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }`. *(Amended in [v0.38](#9-version-history).)* CQ 7.1 reads the purpose of issue: on a project that prints only the UK National Annex codes, construction is an A code that the project's information standard maps to construction, which the project records as the purpose. "Approved for Construction" is recorded as two values, the status `ApprovedStatus` and the purpose `ConstructionIssue`, so CQ 7.2 asks about the status, and a query adds `?after admeta:hasPurposeOfIssue admeta:ConstructionIssue` to ask about both. CQ 7.2 and CQ 8.2 ask for a review state and also find a code linked to it by `skos:closeMatch`, in either direction: a UK National Annex code whose meaning is close to the review state (S2 For Information; S3 For Comment and For Review; S4 and S5 For Approval; A Approved; S0, S1 and B none), so S3 → A is a change from For Review to Approved. The links are ADIRO's judgement, not stated by the National Annex, and they are read from the ontology loaded as data (§5). *(Amended in [v0.38](#9-version-history).)* CQ 7.3 compares the ranks of RIBA Plan of Work 2020 stages: a stage of the RIBA plan by its own rank, and a stage of another plan of work (the HOAI, the AIA phases, or a project's own) by the rank of the RIBA stage it is linked to by `skos:closeMatch`, followed in either direction. A drawing issued at LPH 5 or at construction documents is found, and one issued at LPH 3 or at design development is not. The links are ADIRO's judgement (the design note on stages of different plans of work, under FR 7). A stage linked to no RIBA stage is left out, as not comparable, not as earlier. A question within one plan of work ("LPH 5 or later") compares `stageRank` within that plan's scheme, as the query would with the scheme and the rank changed and the link left out. It reads the code lists and the links from the ontology, loaded as data (§5). *(Amended in [v0.39](#9-version-history).)*
+The latest revision of a drawing is the one with the latest issue date. A full date is one day and a month printed with no day is the whole month, as CQ 3.2 reads it: one revision is after another only when its date starts after the other's ends, so two dates that overlap, a month and a day within it or two revisions in the same month, are not ordered. The queries compare the first and last days as text (`YYYY-MM-DD`; a month runs from its day 01 to a day 31, which no day of the month comes after), which reads the two datatypes alike in every SPARQL engine. Two revisions issued on the same day are both latest. A drawing whose latest revision the dates do not settle, because another revision's date overlaps it, is left out of CQ 7.1 and CQ 8.2, and CQ 7.2 reports a change only between two revisions whose order the dates settle, with no other revision whose date lies, or may lie, between them: the revision dated by its month may be the newest, or lie between the two. *(Amended in [Unreleased](#9-version-history).)* A drawing with a revision that records no issue date is left out of CQ 7.1, CQ 7.2 and CQ 8.2 in the same way, as not decidable, not as not matching: the undated revision may be the newest, or lie between two others, so an answer from the dated ones could be wrong. Such a revision is a normal case (a date read as `Illegible`, or not yet accepted, gives none), and the drawings left out are listed by the condition the three queries share, `?drawing admeta:hasRevision ?undated . FILTER NOT EXISTS { ?undated admeta:issueDate ?anyDate }`. *(Amended in [v0.38](#9-version-history).)* CQ 7.1 reads the purpose of issue: on a project that prints only the UK National Annex codes, construction is an A code that the project's information standard maps to construction, which the project records as the purpose. "Approved for Construction" is recorded as two values, the status `ApprovedStatus` and the purpose `ConstructionIssue`, so CQ 7.2 asks about the status, and a query adds `?after admeta:hasPurposeOfIssue admeta:ConstructionIssue` to ask about both. CQ 7.2 and CQ 8.2 ask for a review state and also find a code linked to it by `skos:closeMatch`, in either direction: a UK National Annex code whose meaning is close to the review state (S2 For Information; S3 For Comment and For Review; S4 and S5 For Approval; A Approved; S0, S1 and B none), so S3 → A is a change from For Review to Approved. The links are ADIRO's judgement, not stated by the National Annex, and they are read from the ontology loaded as data (§5). *(Amended in [v0.38](#9-version-history).)* CQ 7.3 compares the ranks of RIBA Plan of Work 2020 stages: a stage of the RIBA plan by its own rank, and a stage of another plan of work (the HOAI, the AIA phases, or a project's own) by the rank of the RIBA stage it is linked to by `skos:closeMatch`, followed in either direction. A drawing issued at LPH 5 or at construction documents is found, and one issued at LPH 3 or at design development is not. The links are ADIRO's judgement (the design note on stages of different plans of work, under FR 7). A stage linked to no RIBA stage is left out, as not comparable, not as earlier. A question within one plan of work ("LPH 5 or later") compares `stageRank` within that plan's scheme, as the query would with the scheme and the rank changed and the link left out. It reads the code lists and the links from the ontology, loaded as data (§5). *(Amended in [v0.39](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
 
-# CQ 7.1: the drawings whose latest revision was issued for construction
+# CQ 7.1: the drawings whose latest revision was issued for construction; a drawing whose latest revision the dates do
+# not settle is left out
 SELECT ?drawing ?revision WHERE {
   ?drawing  admeta:hasRevision       ?revision .
   ?revision admeta:hasPurposeOfIssue admeta:ConstructionIssue ;
             admeta:issueDate         ?date .
+  # the first and the last day of the date, as YYYY-MM-DD: a day is both; a month runs from its day 01 to its "day 31",
+  # which no day of the month comes after as text
+  BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-01"), SUBSTR(STR(?date), 1, 10)) AS ?start)
+  BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-31"), SUBSTR(STR(?date), 1, 10)) AS ?end)
+  # no other revision is, or may be, later: one that does not end before this one starts, unless both are the same day
   FILTER NOT EXISTS {
-    ?drawing admeta:hasRevision ?later .
-    ?later   admeta:issueDate   ?laterDate .
-    FILTER (STR(?laterDate) > STR(?date))
+    ?drawing admeta:hasRevision ?other .
+    ?other   admeta:issueDate   ?otherDate .
+    FILTER (?other != ?revision)
+    BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-01"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherStart)
+    BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-31"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherEnd)
+    FILTER (?otherEnd >= ?start && !(?otherStart = ?end && ?otherEnd = ?start))
   }
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?undated .
@@ -551,8 +561,10 @@ SELECT ?drawing ?revision WHERE {
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
 
-# CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next
+# CQ 7.2: the drawings whose status changed from For Review to Approved from one revision to the next; a change is
+# reported only when the dates settle the order of the two revisions and that no other revision lies, or may lie, between
 SELECT DISTINCT ?drawing ?before ?after WHERE {
   ?drawing    admeta:hasRevision   ?before , ?after .
   ?before     admeta:hasStatusCode ?beforeCode ;
@@ -561,11 +573,22 @@ SELECT DISTINCT ?drawing ?before ?after WHERE {
   ?after      admeta:hasStatusCode ?afterCode ;
               admeta:issueDate     ?afterDate .
   ?afterCode  (skos:closeMatch|^skos:closeMatch)? admeta:ApprovedStatus .
-  FILTER (STR(?beforeDate) < STR(?afterDate))
+  # the first and the last day of each date, as CQ 7.1 reads them
+  BIND (IF(DATATYPE(?beforeDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?beforeDate), 1, 7), "-01"), SUBSTR(STR(?beforeDate), 1, 10)) AS ?beforeStart)
+  BIND (IF(DATATYPE(?beforeDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?beforeDate), 1, 7), "-31"), SUBSTR(STR(?beforeDate), 1, 10)) AS ?beforeEnd)
+  BIND (IF(DATATYPE(?afterDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?afterDate), 1, 7), "-01"), SUBSTR(STR(?afterDate), 1, 10)) AS ?afterStart)
+  BIND (IF(DATATYPE(?afterDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?afterDate), 1, 7), "-31"), SUBSTR(STR(?afterDate), 1, 10)) AS ?afterEnd)
+  FILTER (?afterStart > ?beforeEnd)                      # the approval starts after the review ends
+  # no other revision lies, or may lie, between them: one that does not end before the review starts or start after
+  # the approval ends, unless it is the same day as either
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?between .
     ?between admeta:issueDate   ?betweenDate .
-    FILTER (STR(?beforeDate) < STR(?betweenDate) && STR(?betweenDate) < STR(?afterDate))
+    FILTER (?between != ?before && ?between != ?after)
+    BIND (IF(DATATYPE(?betweenDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?betweenDate), 1, 7), "-01"), SUBSTR(STR(?betweenDate), 1, 10)) AS ?betweenStart)
+    BIND (IF(DATATYPE(?betweenDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?betweenDate), 1, 7), "-31"), SUBSTR(STR(?betweenDate), 1, 10)) AS ?betweenEnd)
+    FILTER (?betweenEnd >= ?beforeStart && !(?betweenStart = ?beforeEnd && ?betweenEnd = ?beforeStart)
+         && ?betweenStart <= ?afterEnd && !(?betweenStart = ?afterEnd && ?betweenEnd = ?afterStart))
   }
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?undated .
@@ -599,13 +622,15 @@ SELECT DISTINCT ?drawing WHERE {
 | CQ 8.3 | Which package does the title block of drawing "ST-101" name, if it names one? *(Added in [v0.8](#9-version-history).)* | CQ 1.1 (in part) |
 | CQ 8.4 | Which drawings are filed in a package other than the one their title block names? *(Added in [v0.8](#9-version-history).)* | CQ 2.3 (in part) |
 
-CQ 8.2 reads the status of the latest revision, as CQ 7.1 reads its purpose (the note under CQ Group 7). "For Comment" is a review state; a drawing whose latest revision prints the UK National Annex code S3 (`admeta:NA2021S3`), linked to it by `skos:closeMatch`, is found too, and a drawing with an undated revision is left out, as under CQ Group 7. *(Added in [v0.38](#9-version-history).)*
+CQ 8.2 reads the status of the latest revision, as CQ 7.1 reads its purpose (the note under CQ Group 7). "For Comment" is a review state; a drawing whose latest revision prints the UK National Annex code S3 (`admeta:NA2021S3`), linked to it by `skos:closeMatch`, is found too, and a drawing with an undated revision is left out, as under CQ Group 7. *(Added in [v0.38](#9-version-history).)* So is a drawing whose latest revision the dates do not settle, such as two revisions in the same month. *(Added in [Unreleased](#9-version-history).)*
 
 ```sparql
 PREFIX admeta: <https://w3id.org/adiro/adiro_drawing_metadata#>
 PREFIX skos:   <http://www.w3.org/2004/02/skos/core#>
+PREFIX xsd:    <http://www.w3.org/2001/XMLSchema#>
 
-# CQ 8.2: the drawings in package "Volume 3" whose latest revision is still for comment
+# CQ 8.2: the drawings in package "Volume 3" whose latest revision is still for comment; a drawing whose latest
+# revision the dates do not settle is left out
 SELECT DISTINCT ?drawing WHERE {
   ?drawing  admeta:belongsToPackage ?package ;
             admeta:hasRevision      ?revision .
@@ -613,10 +638,17 @@ SELECT DISTINCT ?drawing WHERE {
   ?revision admeta:hasStatusCode    ?code ;
             admeta:issueDate        ?date .
   ?code     (skos:closeMatch|^skos:closeMatch)? admeta:ForCommentStatus .
+  # the first and the last day of the date, as CQ 7.1 reads them
+  BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-01"), SUBSTR(STR(?date), 1, 10)) AS ?start)
+  BIND (IF(DATATYPE(?date) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?date), 1, 7), "-31"), SUBSTR(STR(?date), 1, 10)) AS ?end)
+  # no other revision is, or may be, later
   FILTER NOT EXISTS {
-    ?drawing admeta:hasRevision ?later .
-    ?later   admeta:issueDate   ?laterDate .
-    FILTER (STR(?laterDate) > STR(?date))
+    ?drawing admeta:hasRevision ?other .
+    ?other   admeta:issueDate   ?otherDate .
+    FILTER (?other != ?revision)
+    BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-01"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherStart)
+    BIND (IF(DATATYPE(?otherDate) = xsd:gYearMonth, CONCAT(SUBSTR(STR(?otherDate), 1, 7), "-31"), SUBSTR(STR(?otherDate), 1, 10)) AS ?otherEnd)
+    FILTER (?otherEnd >= ?start && !(?otherStart = ?end && ?otherEnd = ?start))
   }
   FILTER NOT EXISTS {
     ?drawing admeta:hasRevision ?undated .

@@ -617,7 +617,7 @@ def test_cq_7_1_reads_the_purpose_of_issue_of_the_latest_revision():
     assert run(recorded_query("# CQ 7.1"), REVISIONS) == {"st101"}
 
 
-def test_cq_7_1_reads_a_month_like_a_day_by_its_text():
+def test_cq_7_1_orders_a_month_wholly_before_a_full_date():
     data = REVISIONS.replace('"2025-02"', '"2024-12"')  # st102's planning issue now comes first
     assert run(recorded_query("# CQ 7.1"), data) == {"st101", "st102"}
 
@@ -778,6 +778,86 @@ def test_cq_8_2_does_not_read_an_earlier_revision_for_comment():
                            f':st106b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
                            ' admeta:hasStatusCode admeta:ApprovedStatus .\n')
     assert run(recorded_query("# CQ 8.2"), earlier) == {"st102"}
+
+
+# --- two issue dates are ordered only when they do not overlap (#476) ------------------------------------------------
+# A full date is one day and a month printed with no day is the whole month: a revision is after another only when it
+# starts after the other ends. A drawing whose latest revision the dates do not settle is left out, as for an undated one.
+
+def typed(value):
+    return f'"{value}"^^{XSD_MONTH if len(value) == 7 else XSD_DATE}'
+
+
+def two_revisions(asked, asked_date, other_date):
+    """Drawing :d in Volume 3: revision :a has `asked` (a purpose or a status) and `asked_date`; :b another value."""
+    return (f':d a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :a , :b .\n'
+            f':a a admeta:DrawingRevision ; admeta:issueDate {typed(asked_date)} ; {asked} .\n'
+            f':b a admeta:DrawingRevision ; admeta:issueDate {typed(other_date)} ;'
+            ' admeta:hasPurposeOfIssue admeta:TenderIssue ; admeta:hasStatusCode admeta:ApprovedStatus .\n'
+            ':vol3 admeta:packageName "Volume 3" .\n')
+
+
+LATEST = {
+    "# CQ 7.1": "admeta:hasPurposeOfIssue admeta:ConstructionIssue",
+    "# CQ 8.2": "admeta:hasStatusCode admeta:ForCommentStatus",
+}
+
+
+@pytest.mark.parametrize("marker", sorted(LATEST))
+@pytest.mark.parametrize("asked_date, other_date, found", [
+    ("2024-01-15", "2024-01", False),     # the other revision, dated by the month alone, may be later
+    ("2024-01", "2024-01-15", False),     # the asked revision, dated by the month alone, may be earlier
+    ("2024-01", "2024-01-31", False),     # the last day of the month is still in it
+    ("2024-01", "2024-01", False),        # two revisions in the same month: neither is known to be the latest
+    ("2024-02-01", "2024-01", True),      # a full date after the whole month
+    ("2024-02", "2024-01-31", True),      # a month after a full date of an earlier month
+    ("2024-02", "2024-01", True),         # a month after an earlier month
+    ("2024-01-15", "2024-01-15", True),   # two revisions on the same day are both latest, as before
+    ("2024-01", "2024-02-01", False),     # the other revision is definitely later
+    ("2024-01-31", "2024-02", False),     # the other revision's month is wholly later
+])
+def test_the_latest_revision_is_settled_only_by_dates_that_do_not_overlap(marker, asked_date, other_date, found):
+    data = two_revisions(LATEST[marker], asked_date, other_date)
+    assert run(recorded_query(marker), data) == ({"d"} if found else set())
+
+
+def review_then_approval(review_date, approval_date, between_date=None):
+    """Drawing :d: :r For Review, then :p Approved, and optionally :x For Comment."""
+    data = (f':d a admeta:DrawingSheet ; admeta:hasRevision :r , :p .\n'
+            f':r a admeta:DrawingRevision ; admeta:issueDate {typed(review_date)} ; admeta:hasStatusCode admeta:ForReviewStatus .\n'
+            f':p a admeta:DrawingRevision ; admeta:issueDate {typed(approval_date)} ; admeta:hasStatusCode admeta:ApprovedStatus .\n')
+    if between_date:
+        data += (f':x a admeta:DrawingRevision ; admeta:issueDate {typed(between_date)} ;'
+                 ' admeta:hasStatusCode admeta:ForCommentStatus .\n:d admeta:hasRevision :x .\n')
+    return data
+
+
+@pytest.mark.parametrize("review_date, approval_date, found", [
+    ("2024-01-15", "2024-01", False),     # the approval's month may start before the review
+    ("2024-01", "2024-01-15", False),     # the review's month may end after the approval
+    ("2024-01", "2024-01", False),        # both in the same month: their order is not known
+    ("2024-01", "2024-02-01", True),      # the approval is after the whole month of the review
+    ("2024-01-31", "2024-02", True),      # the approval's month is wholly after the review
+    ("2024-01", "2024-02", True),         # two months, one after the other
+    ("2024-01-15", "2024-01-15", False),  # the same day: not one after the other, as before
+])
+def test_cq_7_2_reports_a_change_only_between_revisions_whose_order_the_dates_settle(review_date, approval_date, found):
+    assert run(recorded_query("# CQ 7.2"), review_then_approval(review_date, approval_date)) == ({"d"} if found else set())
+
+
+@pytest.mark.parametrize("between_date, found", [
+    ("2024-02", False),       # wholly between the review and the approval
+    ("2024-01", False),       # the month of the review: it may be after the review
+    ("2024-03", False),       # the month of the approval: it may be before the approval
+    ("2023-12", True),        # wholly before the review
+    ("2024-04", True),        # wholly after the approval
+    ("2024-01-10", True),     # the same day as the review, as before
+    ("2024-03-05", True),     # the same day as the approval, as before
+    ("2024-01-09", True),     # a day before the review
+])
+def test_cq_7_2_leaves_out_a_change_when_another_revision_may_lie_between(between_date, found):
+    data = review_then_approval("2024-01-10", "2024-03-05", between_date)
+    assert run(recorded_query("# CQ 7.2"), data) == ({"d"} if found else set())
 
 
 def test_one_printed_value_gives_a_stage_and_a_purpose_that_the_promotion_puts_on_the_revision():
