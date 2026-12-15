@@ -1,5 +1,5 @@
 {
-  "assessed_on": "2026-12-14",
+  "assessed_on": "2026-12-15",
   "tools": {
     "foops": {
       "version": "0.4.0"
@@ -54,7 +54,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/01090a2b-15f5-4282-ad86-722b1c9b5085"
+              "http://oops.linkeddata.es/data/cbadaecb-86e3-487d-83eb-c9b220f78cb6"
             ],
             "count": 1
           },
@@ -258,7 +258,7 @@
       }
     },
     "adiro_drawing_metadata": {
-      "version": "10.0.1",
+      "version": "10.1.0",
       "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
       "foops": {
         "status": "assessed",
@@ -302,7 +302,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/491911e9-cb20-44f7-a067-621837abb648"
+              "http://oops.linkeddata.es/data/ce87b375-c189-427d-a43c-e42b7d861306"
             ],
             "count": 1
           },
@@ -652,8 +652,8 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/9484a99e-678b-4dff-8a44-64c571863be1",
-              "http://oops.linkeddata.es/data/e1ca7c19-e877-4bf8-9a21-b252b7fd15d6"
+              "http://oops.linkeddata.es/data/91bb0971-2959-4853-9c50-6f0160598076",
+              "http://oops.linkeddata.es/data/e542cf47-ef7a-4e48-84af-5b000597dd65"
             ],
             "count": 2
           },
@@ -772,8 +772,8 @@
           "title": "Defining wrong equivalent classes",
           "importance": "CRITICAL",
           "elements": [
-            "http://oops.linkeddata.es/data/78b5d369-1cdd-47dd-b420-a937362fbfb1",
-            "http://oops.linkeddata.es/data/f5a4b5c4-8dd1-4017-9f6e-584627f22aff"
+            "http://oops.linkeddata.es/data/8dead9cf-6bd5-4e1f-b10b-a12f580a05e1",
+            "http://oops.linkeddata.es/data/eb61ed55-e383-4513-85e4-b4d49078701f"
           ],
           "count": 2
         },
@@ -808,9 +808,9 @@
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/1b4fd37d-20c3-4881-8161-f1c03180aeef",
-            "http://oops.linkeddata.es/data/60a6cf05-b8d0-452e-8e96-21d9c6b306ac",
-            "http://oops.linkeddata.es/data/c58a3eb5-1c5d-4180-8a02-5872ed36f29a"
+            "http://oops.linkeddata.es/data/2a41893f-1030-46e0-8d0f-6f6850616951",
+            "http://oops.linkeddata.es/data/b0a4c4f8-872f-4194-9036-013a653ed958",
+            "http://oops.linkeddata.es/data/e0bf47e0-eeb8-446f-be14-1be9554d79d9"
           ],
           "count": 3
         },
