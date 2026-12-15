@@ -13,6 +13,7 @@ use case, under its **Design notes**:
 - [DAnO comparison](dano-comparison.md): where ADIRO overlaps DAnO, and why ADIRO mints its own terms.
 - [Croissant, PROV-O and DAnO](croissant-comparison.md): what each does, and where Croissant fits ADIRO.
 - [Bounding boxes, coordinate frames and provenance](geometry-coordinate-frames.md): a worked example that locates a title block.
+- [Code lists that mean similar things](code-list-mappings.md): how the stages of different plans of work, and status codes and review states, are linked with `skos:closeMatch`.
 - [Usage of annotation properties](usage-of-annotation-properties.md): annotation properties for pipeline-specific workflows.
 - [Usage of restrictions for cardinality](usage-of-restrictions-for-cardinality.md): how class-level containment is expressed.
 - [Ontology modularization](modularization/index.md): the module layout and its import hierarchy.

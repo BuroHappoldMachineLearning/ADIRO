@@ -415,7 +415,7 @@ foaf:depiction rdf:type owl:AnnotationProperty ;
 :stageRank rdf:type owl:DatatypeProperty ;
     rdfs:label "stageRank" ;
     skos:definition "The position of a Stage in the order of its plan of work, a whole number that is larger for a later stage."@en ;
-    rdfs:comment "Ranks compare only within one code list (skos:inScheme): Stage 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known." ;
+    rdfs:comment "Ranks compare only within one code list (skos:inScheme): Stage 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known. To compare stages of two plans of work, a query follows the skos:closeMatch link of a stage to a stage of the RIBA Plan of Work 2020 and compares the rank of that stage, as UC-01's CQ 7.3 does (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466)." ;
     rdfs:domain :Stage ;
     rdfs:range xsd:integer .
 
@@ -679,7 +679,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     rdfs:label "Stage" ;
     rdfs:subClassOf skos:Concept ;
     skos:definition "A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list."@en ;
-    rdfs:comment "A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan (stageRank), so 'Stage 3' of two plans of work stays two values. ADIRO defines the RIBAPlanOfWork2020StageScheme; a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, a national fee scale's work phases) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
+    rdfs:comment "A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan (stageRank), so 'Stage 3' of two plans of work stays two values. ADIRO defines the RIBAPlanOfWork2020StageScheme, the HOAI2021WorkStageScheme of German practice and the AIAPhaseScheme of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263)." ;
     :isComputerVisionLabel "false"^^xsd:boolean .
 
 :PurposeOfIssue rdf:type owl:Class ;
@@ -971,8 +971,11 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 #    is a skos:Concept in the scheme of its code list, typed with the
 #    class the property ranges over (Stage, PurposeOfIssue, StatusCode),
 #    so a concept is an individual and nothing is punned. ADIRO defines
-#    the four code lists that UC-01's questions use; a project records any
-#    other as a skos:ConceptScheme of its own, in its own namespace
+#    the code lists that UC-01's questions use, with the stages of
+#    German (HOAI) and US (AIA) practice linked to the RIBA stages
+#    (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466);
+#    a project records any other as a skos:ConceptScheme of its own, in
+#    its own namespace
 #    (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 #    The names of stages and codes are cited; their meanings are
 #    paraphrased, never quoted.
@@ -981,7 +984,7 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 :RIBAPlanOfWork2020StageScheme rdf:type skos:ConceptScheme ;
     rdfs:label "RIBA Plan of Work 2020 Stage Scheme" ;
     skos:definition "The eight work stages of the RIBA Plan of Work 2020, numbered 0 to 7, as a code list of Stages."@en ;
-    rdfs:comment "Each stage carries its number as skos:notation and its rank as stageRank, equal to its number, so 'issued at Stage 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme." ;
+    rdfs:comment "Each stage carries its number as skos:notation and its rank as stageRank, equal to its number, so 'issued at Stage 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme. The stages of the HOAI2021WorkStageScheme and the AIAPhaseScheme are each linked with skos:closeMatch to one stage of this scheme, stated on those stages, so a drawing issued at another plan's stage can be compared with a RIBA stage (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466)." ;
     skos:scopeNote "Cites the stage numbers and names of the RIBA Plan of Work 2020 (Overview); the definitions are ADIRO's own words." .
 
 :RIBA2020Stage0 rdf:type skos:Concept , :Stage ;
@@ -1056,6 +1059,153 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "Stage 7 of the RIBA Plan of Work 2020, in which the building is in use."@en ;
     skos:inScheme :RIBAPlanOfWork2020StageScheme ;
     :stageRank "7"^^xsd:integer .
+
+:HOAI2021WorkStageScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "HOAI 2021 Work Stage Scheme" ;
+    skos:definition "The nine work stages (Leistungsphasen) of the German fee regulation for architects and engineers, HOAI 2021, numbered 1 to 9, as a code list of Stages."@en ;
+    rdfs:comment "Each stage carries its number as skos:notation and its rank as stageRank, equal to its number, so 'issued at LPH 5 or later' compares ranks within this list. German drawings print the stage as 'LPH 5', 'LP 5' or 'Leistungsphase 5', or by its name. The names are those the HOAI gives the stages for buildings and interiors; its other service profiles number their stages the same way and name some of them differently, and a drawing that prints only the number is recorded with the stage of this list. Each stage is linked with skos:closeMatch to one stage of the RIBAPlanOfWork2020StageScheme: LPH 1 to Stage 1, LPH 2 to Stage 2, LPH 3 and LPH 4 to Stage 3, LPH 5, LPH 6 and LPH 7 to Stage 4, LPH 8 to Stage 5 and LPH 9 to Stage 6. The pairs are ADIRO's judgement, stated by neither the HOAI nor the RIBA Plan of Work. They are close matches, not exact ones: skos:exactMatch is transitive, so LPH 3 and LPH 4, both close to Stage 3, would be made equal. A query that compares stages across plans of work follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466)." ;
+    skos:scopeNote "Cites the numbers and names of the work stages of the HOAI 2021 (Honorarordnung für Architekten und Ingenieure) for buildings and interiors; the English names and the definitions are ADIRO's own words." .
+
+:HOAI2021LPH1 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 1" ;
+    skos:prefLabel "Grundlagenermittlung"@de ;
+    skos:altLabel "Establishing the Basis"@en , "LPH 1"@de , "LP 1"@de , "Leistungsphase 1"@de ;
+    skos:notation "1" ;
+    skos:definition "Work stage 1 of the HOAI 2021, in which the task is clarified and what the client needs from the project is established."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage1 ;
+    :stageRank "1"^^xsd:integer .
+
+:HOAI2021LPH2 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 2" ;
+    skos:prefLabel "Vorplanung"@de ;
+    skos:altLabel "Preliminary Design"@en , "LPH 2"@de , "LP 2"@de , "Leistungsphase 2"@de ;
+    skos:notation "2" ;
+    skos:definition "Work stage 2 of the HOAI 2021, in which a first design is drawn up and its options are weighed."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage2 ;
+    :stageRank "2"^^xsd:integer .
+
+:HOAI2021LPH3 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 3" ;
+    skos:prefLabel "Entwurfsplanung"@de ;
+    skos:altLabel "Design Planning"@en , "Final Design"@en , "LPH 3"@de , "LP 3"@de , "Leistungsphase 3"@de ;
+    skos:notation "3" ;
+    skos:definition "Work stage 3 of the HOAI 2021, in which the design is worked out in full, with its cost estimated."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage3 ;
+    :stageRank "3"^^xsd:integer .
+
+:HOAI2021LPH4 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 4" ;
+    skos:prefLabel "Genehmigungsplanung"@de ;
+    skos:altLabel "Approval Planning"@en , "LPH 4"@de , "LP 4"@de , "Leistungsphase 4"@de ;
+    skos:notation "4" ;
+    skos:definition "Work stage 4 of the HOAI 2021, in which the documents for the building permit and other public approvals are prepared and submitted."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage3 ;
+    :stageRank "4"^^xsd:integer .
+
+:HOAI2021LPH5 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 5" ;
+    skos:prefLabel "Ausführungsplanung"@de ;
+    skos:altLabel "Detailed Design"@en , "Execution Planning"@en , "LPH 5"@de , "LP 5"@de , "Leistungsphase 5"@de ;
+    skos:notation "5" ;
+    skos:definition "Work stage 5 of the HOAI 2021, in which the drawings and details the building is constructed from are prepared."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage4 ;
+    :stageRank "5"^^xsd:integer .
+
+:HOAI2021LPH6 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 6" ;
+    skos:prefLabel "Vorbereitung der Vergabe"@de ;
+    skos:altLabel "Preparation of Contract Award"@en , "LPH 6"@de , "LP 6"@de , "Leistungsphase 6"@de ;
+    skos:notation "6" ;
+    skos:definition "Work stage 6 of the HOAI 2021, in which the quantities are taken off and the tender documents for the construction work are prepared."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage4 ;
+    :stageRank "6"^^xsd:integer .
+
+:HOAI2021LPH7 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 7" ;
+    skos:prefLabel "Mitwirkung bei der Vergabe"@de ;
+    skos:altLabel "Assistance with Contract Award"@en , "LPH 7"@de , "LP 7"@de , "Leistungsphase 7"@de ;
+    skos:notation "7" ;
+    skos:definition "Work stage 7 of the HOAI 2021, in which the bids are compared and the client is helped to award the construction contracts."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage4 ;
+    :stageRank "7"^^xsd:integer .
+
+:HOAI2021LPH8 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 8" ;
+    skos:prefLabel "Objektüberwachung – Bauüberwachung und Dokumentation"@de ;
+    skos:altLabel "Site Supervision and Documentation"@en , "Objektüberwachung"@de , "Bauüberwachung"@de , "LPH 8"@de , "LP 8"@de , "Leistungsphase 8"@de ;
+    skos:notation "8" ;
+    skos:definition "Work stage 8 of the HOAI 2021, in which the construction is supervised on site against the design and the contracts, and documented."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage5 ;
+    :stageRank "8"^^xsd:integer .
+
+:HOAI2021LPH9 rdf:type skos:Concept , :Stage ;
+    rdfs:label "HOAI 2021 LPH 9" ;
+    skos:prefLabel "Objektbetreuung"@de ;
+    skos:altLabel "Project Aftercare"@en , "LPH 9"@de , "LP 9"@de , "Leistungsphase 9"@de ;
+    skos:notation "9" ;
+    skos:definition "Work stage 9 of the HOAI 2021, in which the completed building is inspected for defects before the warranty periods end."@en ;
+    skos:inScheme :HOAI2021WorkStageScheme ;
+    skos:closeMatch :RIBA2020Stage6 ;
+    :stageRank "9"^^xsd:integer .
+
+:AIAPhaseScheme rdf:type skos:ConceptScheme ;
+    rdfs:label "AIA Phase Scheme" ;
+    skos:definition "The five phases of an architect's basic services in US practice, as the American Institute of Architects (AIA) names them, from schematic design to construction administration, as a code list of Stages."@en ;
+    rdfs:comment "Each phase carries its rank as stageRank, 1 to 5 in the order of the phases, so 'issued at construction documents or later' compares ranks within this list. The phases have no numbers; US drawings print them by name or abbreviation (SD, DD, CD), often as the name of the set ('DD Set', 'Bid Set') in an 'Issued for' field. The AIA's owner-architect agreement of 2017 names the fourth phase procurement and the fifth construction, which are alternative labels here. Each phase is linked with skos:closeMatch to one stage of the RIBAPlanOfWork2020StageScheme: schematic design to Stage 2, design development to Stage 3, construction documents and bidding or negotiation to Stage 4, and construction administration to Stage 5. The pairs are ADIRO's judgement, stated by neither the AIA nor the RIBA Plan of Work. They are close matches, not exact ones: skos:exactMatch is transitive, so two phases close to Stage 4 would be made equal. A query that compares stages across plans of work follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466)." ;
+    skos:scopeNote "Cites the names of the phases of basic services in the AIA's standard owner-architect agreements (AIA Document B101); 'construction administration' is the name US practice gives the construction phase. The definitions are ADIRO's own words." .
+
+:AIASchematicDesignPhase rdf:type skos:Concept , :Stage ;
+    rdfs:label "AIA Schematic Design Phase" ;
+    skos:prefLabel "Schematic Design"@en ;
+    skos:altLabel "SD"@en ;
+    skos:definition "The first phase of an architect's basic services in AIA practice, in which the layout, scale and form of the project are set out for the owner's approval."@en ;
+    skos:inScheme :AIAPhaseScheme ;
+    skos:closeMatch :RIBA2020Stage2 ;
+    :stageRank "1"^^xsd:integer .
+
+:AIADesignDevelopmentPhase rdf:type skos:Concept , :Stage ;
+    rdfs:label "AIA Design Development Phase" ;
+    skos:prefLabel "Design Development"@en ;
+    skos:altLabel "DD"@en ;
+    skos:definition "The second phase of an architect's basic services in AIA practice, in which the approved scheme is developed, with its systems and materials fixed."@en ;
+    skos:inScheme :AIAPhaseScheme ;
+    skos:closeMatch :RIBA2020Stage3 ;
+    :stageRank "2"^^xsd:integer .
+
+:AIAConstructionDocumentsPhase rdf:type skos:Concept , :Stage ;
+    rdfs:label "AIA Construction Documents Phase" ;
+    skos:prefLabel "Construction Documents"@en ;
+    skos:altLabel "CD"@en ;
+    skos:definition "The third phase of an architect's basic services in AIA practice, in which the drawings and specifications the project is bid and built from are completed."@en ;
+    skos:inScheme :AIAPhaseScheme ;
+    skos:closeMatch :RIBA2020Stage4 ;
+    :stageRank "3"^^xsd:integer .
+
+:AIABiddingOrNegotiationPhase rdf:type skos:Concept , :Stage ;
+    rdfs:label "AIA Bidding Or Negotiation Phase" ;
+    skos:prefLabel "Bidding or Negotiation"@en ;
+    skos:altLabel "Bidding"@en , "Procurement"@en ;
+    skos:definition "The fourth phase of an architect's basic services in AIA practice, in which the owner is helped to obtain bids or negotiated proposals and to select a contractor."@en ;
+    skos:inScheme :AIAPhaseScheme ;
+    skos:closeMatch :RIBA2020Stage4 ;
+    :stageRank "4"^^xsd:integer .
+
+:AIAConstructionAdministrationPhase rdf:type skos:Concept , :Stage ;
+    rdfs:label "AIA Construction Administration Phase" ;
+    skos:prefLabel "Construction Administration"@en ;
+    skos:altLabel "CA"@en , "Construction Phase"@en ;
+    skos:definition "The fifth phase of an architect's basic services in AIA practice, in which the architect administers the construction contract while the project is built."@en ;
+    skos:inScheme :AIAPhaseScheme ;
+    skos:closeMatch :RIBA2020Stage5 ;
+    :stageRank "5"^^xsd:integer .
 
 :PurposeOfIssueScheme rdf:type skos:ConceptScheme ;
     rdfs:label "Purpose Of Issue Scheme" ;

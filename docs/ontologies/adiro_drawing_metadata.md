@@ -343,7 +343,7 @@ A layout content type: a view of a building or assembly cut by a plane, showing 
 A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Stage`
-- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, a national fee scale's work phases) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme), the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) of German practice and the [AIAPhaseScheme](#AIAPhaseScheme) of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
@@ -806,7 +806,7 @@ Sheet size designation.
 The position of a [Stage](#Stage) in the order of its plan of work, a whole number that is larger for a later stage.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#stageRank`
-- **Comment:** Ranks compare only within one code list (skos:inScheme): [Stage](#Stage) 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known.
+- **Comment:** Ranks compare only within one code list (skos:inScheme): [Stage](#Stage) 4 of RIBA Plan of Work 2020 has rank 4, and a stage of another plan of work is not ordered against it. A rank makes 'issued at Stage 4 or later' a numeric filter, where an ordered collection would need a list to be walked (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263). A stage of a project's own code list carries a rank of its own when its order is known. To compare stages of two plans of work, a query follows the skos:closeMatch link of a stage to a stage of the RIBA Plan of Work 2020 and compares the rank of that stage, as UC-01's CQ 7.3 does (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466).
 - **Domain:** [Stage](#Stage)
 - **Range:** `xsd:integer`
 
@@ -885,6 +885,199 @@ An [OrientationValue](#OrientationValue): the view is taken on a vertical plane.
 - **isComputerVisionLabel:** true
 
 ## Concepts
+
+### AIA Phase Scheme {#AIAPhaseScheme}
+
+The five phases of an architect's basic services in US practice, as the American Institute of Architects (AIA) names them, from schematic design to construction administration, as a code list of [Stage](#Stage)s.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIAPhaseScheme`
+- **Comment:** Each phase carries its rank as [stageRank](#stageRank), 1 to 5 in the order of the phases, so 'issued at construction documents or later' compares ranks within this list. The phases have no numbers; US drawings print them by name or abbreviation (SD, DD, CD), often as the name of the set ('DD Set', 'Bid Set') in an 'Issued for' field. The AIA's owner-architect agreement of 2017 names the fourth phase procurement and the fifth construction, which are alternative labels here. Each phase is linked with skos:closeMatch to one stage of the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme): schematic design to [Stage](#Stage) 2, design development to Stage 3, construction documents and bidding or negotiation to Stage 4, and construction administration to Stage 5. The pairs are ADIRO's judgement, stated by neither the AIA nor the RIBA Plan of Work. They are close matches, not exact ones: skos:exactMatch is transitive, so two phases close to Stage 4 would be made equal. A query that compares stages across plans of work follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466).
+- **Scope note:** Cites the names of the phases of basic services in the AIA's standard owner-architect agreements (AIA Document B101); 'construction administration' is the name US practice gives the construction phase. The definitions are ADIRO's own words.
+
+#### AIA Bidding Or Negotiation Phase {#AIABiddingOrNegotiationPhase}
+
+The fourth phase of an architect's basic services in AIA practice, in which the owner is helped to obtain bids or negotiated proposals and to select a contractor.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIABiddingOrNegotiationPhase`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [AIA Phase Scheme](#AIAPhaseScheme)
+- **Preferred labels:** "Bidding or Negotiation" (en)
+- **Alternative labels:** "Bidding" (en), "Procurement" (en)
+- **closeMatch:** [RIBA 2020 Stage 4](#RIBA2020Stage4)
+- **stageRank:** "4"
+
+#### AIA Construction Administration Phase {#AIAConstructionAdministrationPhase}
+
+The fifth phase of an architect's basic services in AIA practice, in which the architect administers the construction contract while the project is built.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIAConstructionAdministrationPhase`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [AIA Phase Scheme](#AIAPhaseScheme)
+- **Preferred labels:** "Construction Administration" (en)
+- **Alternative labels:** "CA" (en), "Construction Phase" (en)
+- **closeMatch:** [RIBA 2020 Stage 5](#RIBA2020Stage5)
+- **stageRank:** "5"
+
+#### AIA Construction Documents Phase {#AIAConstructionDocumentsPhase}
+
+The third phase of an architect's basic services in AIA practice, in which the drawings and specifications the project is bid and built from are completed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIAConstructionDocumentsPhase`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [AIA Phase Scheme](#AIAPhaseScheme)
+- **Preferred labels:** "Construction Documents" (en)
+- **Alternative labels:** "CD" (en)
+- **closeMatch:** [RIBA 2020 Stage 4](#RIBA2020Stage4)
+- **stageRank:** "3"
+
+#### AIA Design Development Phase {#AIADesignDevelopmentPhase}
+
+The second phase of an architect's basic services in AIA practice, in which the approved scheme is developed, with its systems and materials fixed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIADesignDevelopmentPhase`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [AIA Phase Scheme](#AIAPhaseScheme)
+- **Preferred labels:** "Design Development" (en)
+- **Alternative labels:** "DD" (en)
+- **closeMatch:** [RIBA 2020 Stage 3](#RIBA2020Stage3)
+- **stageRank:** "2"
+
+#### AIA Schematic Design Phase {#AIASchematicDesignPhase}
+
+The first phase of an architect's basic services in AIA practice, in which the layout, scale and form of the project are set out for the owner's approval.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#AIASchematicDesignPhase`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [AIA Phase Scheme](#AIAPhaseScheme)
+- **Preferred labels:** "Schematic Design" (en)
+- **Alternative labels:** "SD" (en)
+- **closeMatch:** [RIBA 2020 Stage 2](#RIBA2020Stage2)
+- **stageRank:** "1"
+
+### HOAI 2021 Work Stage Scheme {#HOAI2021WorkStageScheme}
+
+The nine work stages (Leistungsphasen) of the German fee regulation for architects and engineers, HOAI 2021, numbered 1 to 9, as a code list of [Stage](#Stage)s.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021WorkStageScheme`
+- **Comment:** Each stage carries its number as skos:notation and its rank as [stageRank](#stageRank), equal to its number, so 'issued at LPH 5 or later' compares ranks within this list. German drawings print the stage as 'LPH 5', 'LP 5' or 'Leistungsphase 5', or by its name. The names are those the HOAI gives the stages for buildings and interiors; its other service profiles number their stages the same way and name some of them differently, and a drawing that prints only the number is recorded with the stage of this list. Each stage is linked with skos:closeMatch to one stage of the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme): LPH 1 to [Stage](#Stage) 1, LPH 2 to Stage 2, LPH 3 and LPH 4 to Stage 3, LPH 5, LPH 6 and LPH 7 to Stage 4, LPH 8 to Stage 5 and LPH 9 to Stage 6. The pairs are ADIRO's judgement, stated by neither the HOAI nor the RIBA Plan of Work. They are close matches, not exact ones: skos:exactMatch is transitive, so LPH 3 and LPH 4, both close to Stage 3, would be made equal. A query that compares stages across plans of work follows the links explicitly, in either direction, since ADIRO's queries use no inference (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466).
+- **Scope note:** Cites the numbers and names of the work stages of the HOAI 2021 (Honorarordnung für Architekten und Ingenieure) for buildings and interiors; the English names and the definitions are ADIRO's own words.
+
+#### HOAI 2021 LPH 1 {#HOAI2021LPH1}
+
+Work stage 1 of the HOAI 2021, in which the task is clarified and what the client needs from the project is established.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH1`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Grundlagenermittlung" (de)
+- **Alternative labels:** "Establishing the Basis" (en), "LP 1" (de), "LPH 1" (de), "Leistungsphase 1" (de)
+- **closeMatch:** [RIBA 2020 Stage 1](#RIBA2020Stage1)
+- **notation:** "1"
+- **stageRank:** "1"
+
+#### HOAI 2021 LPH 2 {#HOAI2021LPH2}
+
+Work stage 2 of the HOAI 2021, in which a first design is drawn up and its options are weighed.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH2`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Vorplanung" (de)
+- **Alternative labels:** "Preliminary Design" (en), "LP 2" (de), "LPH 2" (de), "Leistungsphase 2" (de)
+- **closeMatch:** [RIBA 2020 Stage 2](#RIBA2020Stage2)
+- **notation:** "2"
+- **stageRank:** "2"
+
+#### HOAI 2021 LPH 3 {#HOAI2021LPH3}
+
+Work stage 3 of the HOAI 2021, in which the design is worked out in full, with its cost estimated.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH3`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Entwurfsplanung" (de)
+- **Alternative labels:** "Design Planning" (en), "Final Design" (en), "LP 3" (de), "LPH 3" (de), "Leistungsphase 3" (de)
+- **closeMatch:** [RIBA 2020 Stage 3](#RIBA2020Stage3)
+- **notation:** "3"
+- **stageRank:** "3"
+
+#### HOAI 2021 LPH 4 {#HOAI2021LPH4}
+
+Work stage 4 of the HOAI 2021, in which the documents for the building permit and other public approvals are prepared and submitted.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH4`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Genehmigungsplanung" (de)
+- **Alternative labels:** "Approval Planning" (en), "LP 4" (de), "LPH 4" (de), "Leistungsphase 4" (de)
+- **closeMatch:** [RIBA 2020 Stage 3](#RIBA2020Stage3)
+- **notation:** "4"
+- **stageRank:** "4"
+
+#### HOAI 2021 LPH 5 {#HOAI2021LPH5}
+
+Work stage 5 of the HOAI 2021, in which the drawings and details the building is constructed from are prepared.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH5`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Ausführungsplanung" (de)
+- **Alternative labels:** "Detailed Design" (en), "Execution Planning" (en), "LP 5" (de), "LPH 5" (de), "Leistungsphase 5" (de)
+- **closeMatch:** [RIBA 2020 Stage 4](#RIBA2020Stage4)
+- **notation:** "5"
+- **stageRank:** "5"
+
+#### HOAI 2021 LPH 6 {#HOAI2021LPH6}
+
+Work stage 6 of the HOAI 2021, in which the quantities are taken off and the tender documents for the construction work are prepared.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH6`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Vorbereitung der Vergabe" (de)
+- **Alternative labels:** "Preparation of Contract Award" (en), "LP 6" (de), "LPH 6" (de), "Leistungsphase 6" (de)
+- **closeMatch:** [RIBA 2020 Stage 4](#RIBA2020Stage4)
+- **notation:** "6"
+- **stageRank:** "6"
+
+#### HOAI 2021 LPH 7 {#HOAI2021LPH7}
+
+Work stage 7 of the HOAI 2021, in which the bids are compared and the client is helped to award the construction contracts.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH7`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Mitwirkung bei der Vergabe" (de)
+- **Alternative labels:** "Assistance with Contract Award" (en), "LP 7" (de), "LPH 7" (de), "Leistungsphase 7" (de)
+- **closeMatch:** [RIBA 2020 Stage 4](#RIBA2020Stage4)
+- **notation:** "7"
+- **stageRank:** "7"
+
+#### HOAI 2021 LPH 8 {#HOAI2021LPH8}
+
+Work stage 8 of the HOAI 2021, in which the construction is supervised on site against the design and the contracts, and documented.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH8`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Objektüberwachung – Bauüberwachung und Dokumentation" (de)
+- **Alternative labels:** "Site Supervision and Documentation" (en), "Bauüberwachung" (de), "LP 8" (de), "LPH 8" (de), "Leistungsphase 8" (de), "Objektüberwachung" (de)
+- **closeMatch:** [RIBA 2020 Stage 5](#RIBA2020Stage5)
+- **notation:** "8"
+- **stageRank:** "8"
+
+#### HOAI 2021 LPH 9 {#HOAI2021LPH9}
+
+Work stage 9 of the HOAI 2021, in which the completed building is inspected for defects before the warranty periods end.
+
+- **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#HOAI2021LPH9`
+- **Type:** [Stage](#Stage)
+- **In scheme:** [HOAI 2021 Work Stage Scheme](#HOAI2021WorkStageScheme)
+- **Preferred labels:** "Objektbetreuung" (de)
+- **Alternative labels:** "Project Aftercare" (en), "LP 9" (de), "LPH 9" (de), "Leistungsphase 9" (de)
+- **closeMatch:** [RIBA 2020 Stage 6](#RIBA2020Stage6)
+- **notation:** "9"
+- **stageRank:** "9"
 
 ### Layout Field Scheme {#LayoutFieldScheme}
 
@@ -1087,7 +1280,7 @@ A review state: the issue is a draft, not to be relied on.
 The eight work stages of the RIBA Plan of Work 2020, numbered 0 to 7, as a code list of [Stage](#Stage)s.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#RIBAPlanOfWork2020StageScheme`
-- **Comment:** Each stage carries its number as skos:notation and its rank as [stageRank](#stageRank), equal to its number, so 'issued at [Stage](#Stage) 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme.
+- **Comment:** Each stage carries its number as skos:notation and its rank as [stageRank](#stageRank), equal to its number, so 'issued at [Stage](#Stage) 4 or later' compares ranks. The Plan of Work is procurement-neutral: it does not tie tendering or a planning application to one stage, so a purpose of issue is recorded apart from the stage. The stages of the RIBA Plan of Work 2013, still printed on some drawings, are a different code list and are not in this scheme. The stages of the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) and the [AIAPhaseScheme](#AIAPhaseScheme) are each linked with skos:closeMatch to one stage of this scheme, stated on those stages, so a drawing issued at another plan's stage can be compared with a RIBA stage (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466).
 - **Scope note:** Cites the stage numbers and names of the RIBA Plan of Work 2020 (Overview); the definitions are ADIRO's own words.
 
 #### RIBA 2020 Stage 0 {#RIBA2020Stage0}

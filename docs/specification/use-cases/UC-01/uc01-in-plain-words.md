@@ -37,7 +37,11 @@ The drawing below is synthetic: the studio, the project, the people and the valu
   [purpose of issue](../../../ontologies/adiro_drawing_metadata.md#PurposeOfIssue) of the current revision, "Issued for
   Construction". A title block may also print the [stage](../../../ontologies/adiro_drawing_metadata.md#Stage) of the
   project, such as RIBA Stage 5, and a [status](../../../ontologies/adiro_drawing_metadata.md#StatusCode), such as S2;
-  ADIRO records the three apart, each from its own code list.
+  ADIRO records the three apart, each from its own code list. A stage comes from the plan of work the drawing follows:
+  the RIBA Plan of Work in the UK, the HOAI work stages ("LPH 5") in Germany, the AIA phases ("DD", "CD") in the US, or a
+  project's own. ADIRO keeps a table of which RIBA stage each German and US stage corresponds to, so a question about
+  "Stage 4 or later" also finds a German drawing at LPH 5; the table is ADIRO's own judgement, not part of any of the
+  three plans.
 - **F** is not in the title block: it is the scale printed in the caption of one [layout](../../../ontologies/adiro_drawing_metadata.md#Layout),
   the external wall detail, drawn at 1:5. It is that layout's [own scale](../../../ontologies/adiro_drawing_metadata.md#layoutScale).
   The framing plan prints no scale of its own, so the drawing's 1:50 applies to it.
@@ -102,7 +106,7 @@ the others are stated in the specification without one yet. Among them:
 | What is the latest revision of ST-101, and when was each revision issued? | CQ 3.1, CQ 3.3 | not yet |
 | Which drawings did J. Smith draw? | CQ 4.1 | not yet |
 | Which drawings are issued for construction in their latest revision? | CQ 7.1 | yes |
-| Which drawings were issued at RIBA Stage 4 or later? | CQ 7.3 | yes |
+| Which drawings were issued at RIBA Stage 4 or later, or at the German or US stage that corresponds to it? | CQ 7.3 | yes |
 | Which drawings have no recorded issue date, and why? | CQ 3.5, CQ 3.6 | yes |
 | Which drawings have no recorded author, and why? | CQ 4.4, CQ 4.6 | yes |
 | For the title of ST-101: which step read it, with which model, and who accepted it? | CQ 10.1, CQ 10.3 | yes |
