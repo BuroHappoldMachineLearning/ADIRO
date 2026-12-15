@@ -240,7 +240,7 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   the ADIRO Bot rebuilds one PR, `release/checks-next` ("Release cut: checks <semver>"), with `scripts/prepare_release.py checks --version <next>`
   (the entries collected under a dated heading, [#431](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/431)), its description listing
   the pending entries and the merged PRs behind them, or closes it when nothing is pending. The compatibility diff cannot compare shapes and
-  queries, so the bump is read from the entries (`checks_bump`): an entry marked **`BREAKING:`** (a query that may answer differently, a
+  queries, so the bump is read from the entries (`checks_bump`): an entry marked **`BREAKING:`** (a query that may answer differently for data that was valid before, a
   shape that rejects data that passed) gives MAJOR, otherwise one under `### Added` MINOR, otherwise PATCH; a `"checks"` key in
   `config/release_overrides.json` raises it or holds it, as for a module. **It is a draft while a module release is pending** (a
   pending module cut or an open `release/next`, a module with pending changes held by a `"hold"` override, or a merged module cut whose
