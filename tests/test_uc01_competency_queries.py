@@ -617,7 +617,7 @@ def test_cq_7_1_reads_the_purpose_of_issue_of_the_latest_revision():
     assert run(recorded_query("# CQ 7.1"), REVISIONS) == {"st101"}
 
 
-def test_cq_7_1_reads_a_month_like_a_day_by_its_text():
+def test_cq_7_1_orders_a_month_wholly_before_a_full_date():
     data = REVISIONS.replace('"2025-02"', '"2024-12"')  # st102's planning issue now comes first
     assert run(recorded_query("# CQ 7.1"), data) == {"st101", "st102"}
 
@@ -640,27 +640,44 @@ def test_cq_7_2_does_not_read_a_change_backwards():
     assert run(recorded_query("# CQ 7.2"), backwards) == {"st101"}
 
 
-def test_cq_7_1_leaves_out_a_drawing_with_an_undated_revision():
-    # st105's tender issue has no issue date read, so its latest revision is not known: the drawing is left out as not
-    # decidable, not answered from its latest dated revision (the note under CQ Group 7, review of #443)
+def answers(marker, data):
+    """The rows of a query that marks a doubtful answer: {(first column, ?possibly, the reasons as a set)}."""
+    graph = data if isinstance(data, Graph) else Graph().parse(data=PREFIXES + data, format="turtle")
+    rows = set()
+    for row in graph.query(recorded_query(marker)):
+        reason = str(row.reason)
+        rows.add((str(row[0]).rsplit("#", 1)[-1], row.possibly.toPython(), frozenset(reason.split("; ")) if reason else frozenset()))
+    return rows
+
+
+def test_a_certain_answer_has_possibly_false_and_no_reason():
+    assert answers("# CQ 7.1", REVISIONS) == {("st101", False, frozenset())}
+    assert answers("# CQ 7.2", REVISIONS) == {("st101", False, frozenset())}
+    assert answers("# CQ 8.2", REVISIONS) == {("st102", False, frozenset())}
+
+
+def test_cq_7_1_flags_a_drawing_with_an_undated_revision():
+    # st105's tender issue has no issue date read, so it may be the latest: the drawing is returned, flagged, with the
+    # revision that makes it doubtful (decision C on #443, revised by #476)
     undated = REVISIONS + (f':st105 a admeta:DrawingSheet ; admeta:hasRevision :st105a , :st105b .\n'
                            f':st105a a admeta:DrawingRevision ; admeta:issueDate "2024-03-01"^^{XSD_DATE} ;'
                            ' admeta:hasPurposeOfIssue admeta:ConstructionIssue .\n'
-                           ':st105b a admeta:DrawingRevision ; admeta:hasPurposeOfIssue admeta:TenderIssue .\n')
-    assert run(recorded_query("# CQ 7.1"), undated) == {"st101"}
+                           ':st105b a admeta:DrawingRevision ; admeta:revisionCode "P05" ; admeta:hasPurposeOfIssue admeta:TenderIssue .\n')
+    assert answers("# CQ 7.1", undated) == {("st101", False, frozenset()),
+                                            ("st105", True, frozenset({"P05 has no issue date"}))}
 
 
-def test_cq_7_2_leaves_out_a_drawing_with_an_undated_revision_between():
-    # st101 gains an undated revision, which may lie between For Review and Approved: st101 is left out
+def test_cq_7_2_flags_a_change_with_an_undated_revision_that_may_lie_between():
+    # st101 gains an undated revision, which may lie between For Review and Approved; named by its IRI, having no code
     undated = REVISIONS + (':st101x a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ForCommentStatus .\n'
                            ':st101 admeta:hasRevision :st101x .\n')
-    assert run(recorded_query("# CQ 7.2"), undated) == set()
+    assert answers("# CQ 7.2", undated) == {("st101", True, frozenset({"st101x has no issue date"}))}
 
 
-def test_cq_8_2_leaves_out_a_drawing_with_an_undated_revision():
+def test_cq_8_2_flags_a_drawing_with_an_undated_revision():
     undated = REVISIONS + ':st102c a admeta:DrawingRevision ; admeta:hasStatusCode admeta:ApprovedStatus .\n' \
                           ':st102 admeta:hasRevision :st102c .\n'
-    assert run(recorded_query("# CQ 8.2"), undated) == set()
+    assert answers("# CQ 8.2", undated) == {("st102", True, frozenset({"st102c has no issue date"}))}
 
 
 # st201 prints the UK National Annex codes: S3, then A1 (recorded as the code A); st202 prints S1 only.
@@ -778,6 +795,122 @@ def test_cq_8_2_does_not_read_an_earlier_revision_for_comment():
                            f':st106b a admeta:DrawingRevision ; admeta:issueDate "2025-02-01"^^{XSD_DATE} ;'
                            ' admeta:hasStatusCode admeta:ApprovedStatus .\n')
     assert run(recorded_query("# CQ 8.2"), earlier) == {"st102"}
+
+
+# --- two issue dates are ordered only when they do not overlap (#476) ------------------------------------------------
+# A full date is one day and a month printed with no day is the whole month: a revision is surely after another only when
+# it starts after the other ends. A revision that is surely later rules an answer out; one whose date overlaps, or that
+# has none, makes it doubtful: the answer is returned with ?possibly true and a reason, as CQ 3.2 does.
+
+def typed(value):
+    return f'"{value}"^^{XSD_MONTH if len(value) == 7 else XSD_DATE}'
+
+
+def two_revisions(asked, asked_date, other_date):
+    """Drawing :d in Volume 3: P03 has `asked` (a purpose or a status) and `asked_date`; P04 another value."""
+    return (f':d a admeta:DrawingSheet ; admeta:belongsToPackage :vol3 ; admeta:hasRevision :a , :b .\n'
+            f':a a admeta:DrawingRevision ; admeta:revisionCode "P03" ; admeta:issueDate {typed(asked_date)} ; {asked} .\n'
+            f':b a admeta:DrawingRevision ; admeta:revisionCode "P04" ; admeta:issueDate {typed(other_date)} ;'
+            ' admeta:hasPurposeOfIssue admeta:TenderIssue ; admeta:hasStatusCode admeta:ApprovedStatus .\n'
+            ':vol3 admeta:packageName "Volume 3" .\n')
+
+
+LATEST = {
+    "# CQ 7.1": "admeta:hasPurposeOfIssue admeta:ConstructionIssue",
+    "# CQ 8.2": "admeta:hasStatusCode admeta:ForCommentStatus",
+}
+LATER = "P04 ({other}) may be later than P03 ({asked})"
+
+
+@pytest.mark.parametrize("marker", sorted(LATEST))
+@pytest.mark.parametrize("asked_date, other_date, expected", [
+    ("2024-01-15", "2024-01", LATER),        # the other revision, dated by the month alone, may be later
+    ("2024-01", "2024-01-15", LATER),        # the asked revision, dated by the month alone, may be earlier
+    ("2024-01", "2024-01-31", LATER),        # the last day of the month is still in it
+    ("2024-01", "2024-01", LATER),           # two revisions in the same month
+    ("2024-02-01", "2024-01", ""),           # a full date after the whole month: certain
+    ("2024-02", "2024-01-31", ""),           # a month after a full date of an earlier month: certain
+    ("2024-02", "2024-01", ""),              # a month after an earlier month: certain
+    ("2024-01-15", "2024-01-15", ""),        # two revisions on the same day are both latest, as before
+    ("2024-01", "2024-02-01", None),         # the other revision is surely later: not returned
+    ("2024-01-31", "2024-02", None),         # the other revision's month is wholly later: not returned
+])
+def test_the_latest_revision_is_doubtful_when_another_date_overlaps_it(marker, asked_date, other_date, expected):
+    found = answers(marker, two_revisions(LATEST[marker], asked_date, other_date))
+    if expected is None:
+        assert found == set()
+    elif expected:
+        assert found == {("d", True, frozenset({expected.format(other=other_date, asked=asked_date)}))}
+    else:
+        assert found == {("d", False, frozenset())}
+
+
+def test_cq_7_1_names_every_revision_that_may_be_later():
+    data = two_revisions(LATEST["# CQ 7.1"], "2024-01-15", "2024-01") + (
+        ':d admeta:hasRevision :c , :e .\n'
+        ':c a admeta:DrawingRevision ; admeta:revisionCode "P05" .\n'
+        f':e a admeta:DrawingRevision ; admeta:revisionCode "P01" ; admeta:issueDate {typed("2023-12")} .\n')
+    assert answers("# CQ 7.1", data) == {
+        ("d", True, frozenset({"P04 (2024-01) may be later than P03 (2024-01-15)", "P05 has no issue date"}))}
+
+
+def review_then_approval(review_date, approval_date, between_date=None):
+    """Drawing :d: P02 For Review, then C01 Approved, and optionally P03 For Comment."""
+    data = (f':d a admeta:DrawingSheet ; admeta:hasRevision :r , :p .\n'
+            f':r a admeta:DrawingRevision ; admeta:revisionCode "P02" ; admeta:issueDate {typed(review_date)} ;'
+            ' admeta:hasStatusCode admeta:ForReviewStatus .\n'
+            f':p a admeta:DrawingRevision ; admeta:revisionCode "C01" ; admeta:issueDate {typed(approval_date)} ;'
+            ' admeta:hasStatusCode admeta:ApprovedStatus .\n')
+    if between_date:
+        data += (f':x a admeta:DrawingRevision ; admeta:revisionCode "P03" ; admeta:issueDate {typed(between_date)} ;'
+                 ' admeta:hasStatusCode admeta:ForCommentStatus .\n:d admeta:hasRevision :x .\n')
+    return data
+
+
+EARLIER = "C01 ({approval}) may be earlier than P02 ({review})"
+
+
+@pytest.mark.parametrize("review_date, approval_date, expected", [
+    ("2024-01-15", "2024-01", EARLIER),      # the approval's month may start before the review
+    ("2024-01", "2024-01-15", EARLIER),      # the review's month may end after the approval
+    ("2024-01", "2024-01", EARLIER),         # both in the same month
+    ("2024-01", "2024-02-01", ""),           # the approval is after the whole month of the review: certain
+    ("2024-01-31", "2024-02", ""),           # the approval's month is wholly after the review: certain
+    ("2024-01", "2024-02", ""),              # two months, one after the other: certain
+    ("2024-01-15", "2024-01-15", None),      # the same day: not one after the other, as before
+    ("2024-02-01", "2024-01", None),         # the approval is surely before the review
+])
+def test_cq_7_2_flags_a_change_whose_order_the_dates_do_not_settle(review_date, approval_date, expected):
+    found = answers("# CQ 7.2", review_then_approval(review_date, approval_date))
+    if expected is None:
+        assert found == set()
+    elif expected:
+        assert found == {("d", True, frozenset({expected.format(approval=approval_date, review=review_date)}))}
+    else:
+        assert found == {("d", False, frozenset())}
+
+
+BETWEEN = "P03 ({between}) may lie between P02 and C01"
+
+
+@pytest.mark.parametrize("between_date, expected", [
+    ("2024-02", None),            # wholly between the review and the approval: not from one revision to the next
+    ("2024-01", BETWEEN),         # the month of the review: it may be after the review
+    ("2024-03", BETWEEN),         # the month of the approval: it may be before the approval
+    ("2023-12", ""),              # wholly before the review
+    ("2024-04", ""),              # wholly after the approval
+    ("2024-01-10", ""),           # the same day as the review, as before
+    ("2024-03-05", ""),           # the same day as the approval, as before
+    ("2024-01-09", ""),           # a day before the review
+])
+def test_cq_7_2_flags_a_change_when_another_revision_may_lie_between(between_date, expected):
+    found = answers("# CQ 7.2", review_then_approval("2024-01-10", "2024-03-05", between_date))
+    if expected is None:
+        assert found == set()
+    elif expected:
+        assert found == {("d", True, frozenset({expected.format(between=between_date)}))}
+    else:
+        assert found == {("d", False, frozenset())}
 
 
 def test_one_printed_value_gives_a_stage_and_a_purpose_that_the_promotion_puts_on_the_revision():
