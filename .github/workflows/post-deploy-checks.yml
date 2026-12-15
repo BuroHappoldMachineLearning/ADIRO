@@ -212,8 +212,8 @@ jobs:
   #
   # The repositories to notify are in the secret RELEASE_NOTIFY_REPOSITORIES (`owner/name`, separated by commas, spaces
   # or new lines): not all of them are public, and a secret is masked in this public repository's logs while a variable
-  # is not. Each name is masked again on its own before it is used. The ADIRO Bot sends the event, so it must be
-  # installed on each of them with permission to create dispatch events (contents: write). Without the secret the job
+  # is not. Each name is masked again on its own before it is used. The ADIRO Bot sends the event with a token for this
+  # repository's owner, so each repository must belong to the same owner, and the bot must be installed on each of them with permission to create dispatch events (contents: write). Without the secret the job
   # does nothing, and a failure to notify is a warning: it never fails the run (alert-on-failure.yml watches this
   # workflow).
   notify-downstream:
@@ -261,7 +261,7 @@ jobs:
           fi
           # The latest published release, as a hint for the receivers.
           TAG="$(GH_TOKEN="$READ_TOKEN" gh release list --repo "$GITHUB_REPOSITORY" --exclude-drafts --exclude-pre-releases \
-                 --limit 1 --json tagName --jq '.[0].tagName // ""')"
+                 --limit 1 --json tagName --jq '.[0].tagName // ""' || true)"   # an API error sends an empty hint, never fails the run
           SENT=0
           FAILED=0
           for REPO in $(printf '%s' "$TARGETS" | tr ',' ' '); do

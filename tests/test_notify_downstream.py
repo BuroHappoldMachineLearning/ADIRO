@@ -40,7 +40,16 @@ def test_a_failure_to_notify_never_fails_the_run():
     notify = code(job("notify-downstream"))
     assert "continue-on-error: true" in notify
     assert "exit 1" not in notify and "::warning::" in notify
+    # every command whose failure would end the step under bash -e is guarded (review of #482)
+    assert "gh release list" in notify and "'.[0].tagName // \"\"' || true)" in notify
 
 
 def test_the_other_checks_do_not_wait_for_it():
     assert "notify-downstream" not in job("check-links") and "notify-downstream" not in job("verify-prior-versions")
+
+
+def test_the_receivers_belong_to_this_repositorys_owner():
+    """The token is minted for this owner's installation, so the docs say so (review of #482)."""
+    assert "owner: ${{ github.repository_owner }}" in job("notify-downstream")
+    doc = (Path(__file__).resolve().parent.parent / "docs" / "contribute" / "versioning" / "release-process.md").read_text(encoding="utf-8")
+    assert "same owner" in doc

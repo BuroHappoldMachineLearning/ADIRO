@@ -79,7 +79,8 @@ subscribe a repository:
 
 1. Install the ADIRO Bot GitHub App on it, with permission to create dispatch events (Contents: write).
 2. Add its `owner/name` to the secret `RELEASE_NOTIFY_REPOSITORIES` of this repository (names separated by commas,
-   spaces or new lines). It is a secret, not a variable, because a repository in it need not be public, and a secret is
+   spaces or new lines). It must belong to the same owner as this repository: the bot's token is for that owner's
+   installation, so a repository of another account or organisation cannot receive the event. It is a secret, not a variable, because a repository in it need not be public, and a secret is
    masked in this public repository's logs.
 3. In the repository, start the workflow that picks up a release on `repository_dispatch: types: [adiro-released]`.
 

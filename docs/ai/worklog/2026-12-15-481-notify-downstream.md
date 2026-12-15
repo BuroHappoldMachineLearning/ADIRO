@@ -16,3 +16,4 @@
 - **Deferred:** a deploy that a push supersedes before it runs sends no event. The receivers' scheduled check covers it.
 - **Next:** set `RELEASE_NOTIFY_REPOSITORIES` and install the ADIRO Bot on each receiving repository, then check that
   the next release reaches them.
+- Review of #482 (2026-12-15): the release-tag lookup is guarded with `|| true`, so an API error sends an empty hint instead of failing the run under `bash -e`; the job comment and `release-process.md` say a receiving repository must belong to the same owner (the token is for that owner's installation). Tests for both.
