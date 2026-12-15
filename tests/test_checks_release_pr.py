@@ -311,4 +311,5 @@ def test_the_body_gives_the_bump_of_the_entries_and_what_raised_it():
     row = next(line for line in body.splitlines() if line.startswith("| 3.0.0 |"))
     assert "no entry added or marked **BREAKING:** (PATCH)" in row and "raised to MINOR" in row
     assert "under `### Added`" not in row
-    assert "answers differently for data that was valid before" in body
+    before = body[body.index("### Before merging"):body.index("### What merging does")]
+    assert "data-validation" in before and len(before.splitlines()) <= 4, "short, and links the rule rather than restating it"

@@ -523,10 +523,9 @@ def body(entries, root=ROOT, held_entries=(), changes=None, repo=None):
         out += _changes_section(entries, changes, repo)
     out += ["", "### Before merging"]
     out += [
-        "- [ ] Each bump is right. It is the compat-diff **minimum** unless an override raised it. To release a larger bump, or to "
-        "leave a module out, set it in `config/release_overrides.json` on `main` (`\"minor\"`, `\"major\"`, `\"patch\"` or `\"hold\"`); the "
-        "branch is rebuilt on every merge, so edits made directly on it are lost.",
-        "- [ ] The changelog entries below read well as release notes.",
+        "- [ ] Each version in the table is right. To raise one, or to leave a module out, set it in "
+        "`config/release_overrides.json` on `main`.",
+        "- [ ] The changelogs below read well as release notes.",
     ]
     out += ["", "### What merging does", "- Tags each module `<module>-v<semver>` and publishes a GitHub Release.",
             "- `backup-version.yml` snapshots `versions/<module>/<semver>/` and dispatches the Pages deploy.", ""]
@@ -692,14 +691,10 @@ def checks_body(e, root=ROOT, changes=None, repo=None):
                 link = f"[{ref}](https://github.com/{repo}/pull/{ref[1:]})" if ref.startswith("#") else f"`{ref}`"
                 out.append(f"- {link} {text}")
     out += ["", "### Before merging",
-            "- [ ] The bump is right: the table above says what set it.",
-            "  - The entries set it: one marked **BREAKING:** gives MAJOR, otherwise one under `### Added` gives MINOR, "
-            "otherwise PATCH.",
-            "  - An entry is marked **BREAKING:** when its query answers differently for data that was valid before, or its "
-            "shape rejects data that passed ([#472](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/472)).",
-            "  - To raise the bump or hold the release, set `\"checks\"` in `config/release_overrides.json` on `main`, "
-            "not on this branch: it is rebuilt on every push.",
-            "- [ ] The changelog entries below read well as release notes.",
+            "- [ ] The version in the table is right. To change it, fix the entries on `main` (an entry that breaks "
+            "existing data starts with **BREAKING:**, as [data validation](https://w3id.org/adiro/contribute/data-validation/) "
+            "defines it) or set `\"checks\"` in `config/release_overrides.json` on `main`.",
+            "- [ ] The changelog below reads well as release notes.",
             "", "### What merging does",
             f"- Tags `checks-v{e['next']}` and publishes its GitHub Release.",
             f"- `backup-version.yml` exports the checks into `versions/checks/{e['next']}/`, sets the Release notes from the "
