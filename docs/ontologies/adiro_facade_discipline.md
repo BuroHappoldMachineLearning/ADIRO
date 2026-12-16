@@ -161,7 +161,7 @@ A board of cement reinforced with fibres or mesh, which resists moisture; a type
 
 ### Channel {#Channel}
 
-A gasket with a U-shaped section that grips the edge of a pane or panel; a type of gasket.
+A gasket with a U-shaped section in which the edge of the glass or panel sits; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Channel`
 - **Sub class of:** [Gasket](#Gasket)
@@ -228,7 +228,7 @@ Double glazing unit: two panes of glass held apart by a spacer around a sealed g
 
 ### Double laminated {#DoubleLaminated}
 
-Glazing with two laminated panes, such as an insulating glazing unit whose inner and outer panes are both laminated.
+Glazing with two laminated panes, as when both panes of a double glazing unit are laminated.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated`
 - **Sub class of:** [Glazing properties](#GlazingProperties)
@@ -325,7 +325,7 @@ A fastener, such as a screw or a bolt, that connects a facade component to anoth
 
 ### Flipper {#Flipper}
 
-A gasket with a flexible flap that bends against the adjacent surface to close the joint; a type of gasket.
+A gasket with a flexible flap, or fin, that presses against the glass to seal the joint; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Flipper`
 - **Sub class of:** [Gasket](#Gasket)
@@ -649,9 +649,10 @@ A solid gasket fitted by sliding it lengthwise along a groove of the frame; a ty
 
 ### Small panels {#SmallPanels}
 
-Cladding made of many small panels, each fixed individually; a type of facade cladding.
+Cladding made of small panels, where what counts as small depends on the cladding material; a type of facade cladding.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SmallPanels`
+- **Comment:** The thresholds come from practice, not from a standard: for a metal rainscreen, panels under about 500 mm in their longer dimension; for stone cladding, where 500 mm is a normal size, panels under about 300 mm.
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
 ### Solid gasket shape {#SolidGasketShape}
@@ -691,7 +692,7 @@ Triple glazing unit: three panes of glass held apart by spacers around two seale
 
 ### Timber cassette {#TimberCassette}
 
-A backing wall made of prefabricated timber-framed panels, or cassettes, to which the cladding is fixed; a type of backing wall.
+A backing wall or infill of prefabricated timber-framed panels, or cassettes, that sits behind the cladding and typically restrains it; a type of backing wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#TimberCassette`
 - **Sub class of:** [Backing wall](#BackingWall)
