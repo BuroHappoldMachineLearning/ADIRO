@@ -1,4 +1,6 @@
-# AEC Drawing Ontologies
+# ADIRO Drawing Ontologies
+
+ADIRO (*AEC Drawing Information Representation Ontologies*) is a **suite** of many ontologies for AEC (*Architecture, Engineering, and Construction*) _drawing representations_ (like CAD/BIM/historical drawings), designed to support machine learning tasks, in particular information extraction workflows.
 
 <!-- Latest-release badges: one per module in src/ (not a module a renamed one replaces) (checked by tests/test_readme_badges.py). Each reads
      badges/<module>.json from the docs site (scripts/release_badges.py), which every docs deploy refreshes
@@ -7,7 +9,7 @@
      The Build status column shows the latest run of the release and publishing workflows (docs/contribute/build-status.md); each badge links to its section there. -->
 <table align="center">
   <tr>
-    <td><img src="docs/img/adiro_banner.png" alt="ADIRO" width="320"></td>
+    <td><img src="docs/img/adiro_banner.png" alt="ADIRO" width="320"> <p align="center"><a href="https://doi.org/10.5281/zenodo.24319134"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24319134.svg" alt="DOI"></a></p> </td>
     <td align="left" valign="middle">
       <b>Latest releases</b><br>
       <a href="https://github.com/BuroHappoldMachineLearning/ADIRO/releases/tag/adiro_provenance-v3.0.2"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fburohappoldmachinelearning.github.io%2FADIRO%2Fbadges%2Fadiro_provenance.json" alt="adiro_provenance"></a><br>
@@ -16,7 +18,6 @@
       <a href="https://github.com/BuroHappoldMachineLearning/ADIRO/releases/tag/adiro_drawing_symbology-v7.0.2"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fburohappoldmachinelearning.github.io%2FADIRO%2Fbadges%2Fadiro_drawing_symbology.json" alt="adiro_drawing_symbology"></a><br>
       <a href="https://github.com/BuroHappoldMachineLearning/ADIRO/releases/tag/adiro_discipline_core-v5.0.4"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fburohappoldmachinelearning.github.io%2FADIRO%2Fbadges%2Fadiro_discipline_core.json" alt="adiro_discipline_core"></a><br>
       <a href="https://github.com/BuroHappoldMachineLearning/ADIRO/releases/tag/adiro_facade_discipline-v6.0.0"><img src="https://img.shields.io/endpoint?url=https%3A%2F%2Fburohappoldmachinelearning.github.io%2FADIRO%2Fbadges%2Fadiro_facade_discipline.json" alt="adiro_facade_discipline"></a><br>
-      <sub>Renamed from <code>adiro_common_symbols</code>, <code>adiro_domain_common</code> and <code>adiro_facade_domain</code> (<a href="https://github.com/BuroHappoldMachineLearning/ADIRO/issues/281">#281</a>); the old releases stay published.</sub><br>
     </td>
     <td align="left" valign="middle">
       <b>Build status</b><br>
@@ -31,9 +32,6 @@
   </tr>
 </table>
 
-<p align="center"><a href="https://doi.org/10.5281/zenodo.24319134"><img src="https://zenodo.org/badge/DOI/10.5281/zenodo.24319134.svg" alt="DOI"></a></p>
-
-ADIRO (*AEC Drawing Information Representation Ontologies*) is a set of ontologies for AEC (*Architecture, Engineering, and Construction*) drawing representation, designed to support machine learning tasks, in particular information extraction workflows.
 
 The ontologies include concepts for drawing metadata, common symbols, domain-common symbols, and domain-specific symbols.  
 They can be used to represent the information in AEC drawings, to make them machine-readable, and to support the creation of graph databases and knowledge graphs.
