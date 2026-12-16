@@ -96,21 +96,25 @@
 
 :CavityWallSystem rdf:type owl:Class;
     rdfs:label "Cavity wall system";
+    skos:definition "A wall of two leaves separated by a cavity, the outer leaf usually of masonry and tied back to the inner leaf; a type of facade system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSystem.
 
 :CurtainWallSystem rdf:type owl:Class;
     rdfs:label "Curtain wall system";
+    skos:definition "A non-loadbearing facade of a frame filled with glazing or panels, hung off the building structure, to which it passes only its own weight and the wind load on it; a type of facade system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSystem.
 
 :PrecastSystem rdf:type owl:Class;
     rdfs:label "Precast system";
+    skos:definition "A facade built from panels cast off site in concrete or another cement-based material and fixed to the building structure; a type of facade system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSystem.
 
 :RainscreenSystem rdf:type owl:Class;
     rdfs:label "Rainscreen";
+    skos:definition "A facade whose outer cladding sheds most of the rain in front of a drained and ventilated cavity, with the airtight and watertight line on the backing wall behind it; a type of facade system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSystem.
 
@@ -134,31 +138,37 @@
 
 :GRC rdf:type owl:Class;
     rdfs:label "GRC";
+    skos:definition "Glass-fibre reinforced concrete: a precast facade system of thin panels of cement-based concrete reinforced with glass fibres; a type of precast system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
 :UMPC rdf:type owl:Class;
     rdfs:label "UMPC";
+    skos:definition "A precast facade system designated UMPC; a type of precast system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
 :Capping rdf:type owl:Class;
     rdfs:label "Capping";
+    skos:definition "A cover profile fixed along the outer face of a frame member, over the joint between the glazing or panels, which finishes the joint and may hold the infill in place; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :CWFrameMember rdf:type owl:Class;
     rdfs:label "CW frame member";
+    skos:definition "A linear member of a curtain-wall frame, such as a mullion or a transom, which carries the glazing or panels; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :FacadeSecondaryStructure rdf:type owl:Class;
     rdfs:label "Facade secondary structure";
+    skos:definition "Structure, such as a rail or a shelf angle, that carries a facade's loads to the building's primary structure; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :Fin rdf:type owl:Class;
     rdfs:label "Fin";
+    skos:definition "A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
@@ -192,36 +202,43 @@
 
 :WindowSystem rdf:type owl:Class;
     rdfs:label "Window system";
+    skos:definition "A framed window, its frame and glazing together, fitted into an opening of a facade; a type of linear component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :LinearComponent.
 
 :BackingWall rdf:type owl:Class;
     rdfs:label "Backing wall";
+    skos:definition "The inner wall behind a facade's cladding, to which the cladding is fixed and which usually carries the insulation and the airtight layer; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
 :Board rdf:type owl:Class;
     rdfs:label "Board";
+    skos:definition "A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
 :FacadeCladding rdf:type owl:Class;
     rdfs:label "Facade cladding";
+    skos:definition "The outer layer of a facade, which forms its visible face and protects the layers behind it from the weather; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
 :Insulation rdf:type owl:Class;
     rdfs:label "Insulation";
+    skos:definition "A layer of a facade whose role is to limit the flow of heat through it; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
 :Membrane rdf:type owl:Class;
     rdfs:label "Membrane";
+    skos:definition "A thin, flexible sheet in the layers of a facade that controls the passage of water, air or water vapour; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
 :RoofCladding rdf:type owl:Class;
     rdfs:label "Roof cladding";
+    skos:definition "The outer, weather-resisting layer of a roof; a type of panel component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PanelComponent.
 
@@ -235,11 +252,14 @@
 
 :Fixing rdf:type owl:Class;
     rdfs:label "Fixing";
+    skos:definition "A fastener, such as a screw or a bolt, that connects a facade component to another or to the structure at a point; a type of point component."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PointComponent.
 
 :LocalisedPenetration rdf:type owl:Class;
     rdfs:label "Localised penetration";
+    skos:definition "A local place where an element passes through a layer of the facade and interrupts it; a type of point component."@en;
+    rdfs:comment "The element is, for example, a service pipe, a duct or a bracket.";
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PointComponent.
 
@@ -259,6 +279,7 @@
 
 :Rail rdf:type owl:Class;
     rdfs:label "Rail";
+    skos:definition "A linear member of a cladding sub-frame, fixed to brackets, to which the cladding is fixed; a type of facade secondary structure."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeSecondaryStructure.
 
@@ -279,66 +300,79 @@
 
 :Channel rdf:type owl:Class;
     rdfs:label "Channel";
+    skos:definition "A gasket with a U-shaped section that grips the edge of a pane or panel; a type of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
 :Flipper rdf:type owl:Class;
     rdfs:label "Flipper";
+    skos:definition "A gasket with a flexible flap that bends against the adjacent surface to close the joint; a type of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
 :HollowGasketShape rdf:type owl:Class;
     rdfs:label "Hollow gasket shape";
+    skos:definition "A gasket with a hollow section, which seals as its hollow core is compressed, such as an O-gasket or a P-gasket; a type of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
 :Reflvet rdf:type owl:Class;
     rdfs:label "Reflvet";
+    skos:definition "A gasket designated Reflvet; a type of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
 :SolidGasketShape rdf:type owl:Class;
     rdfs:label "Solid gasket shape";
+    skos:definition "A gasket with a solid section, without a hollow core, such as a push-in, slide-in or wedge gasket; a type of gasket."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
 :OGasket rdf:type owl:Class;
     rdfs:label "O-gasket";
+    skos:definition "A hollow gasket whose section is a closed ring, like the letter O; a type of hollow gasket shape."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :HollowGasketShape.
 
 :PGasket rdf:type owl:Class;
     rdfs:label "P-gasket";
+    skos:definition "A hollow gasket whose section is a hollow bulb with a flat tail, like the letter P; the tail is held in the frame and the bulb is compressed; a type of hollow gasket shape."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :HollowGasketShape.
 
 :PushIn rdf:type owl:Class;
     rdfs:label "Push-in";
+    skos:definition "A solid gasket fitted by pushing its foot into a groove of the frame; a type of solid gasket shape."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :SolidGasketShape.
 
 :SlideIn rdf:type owl:Class;
     rdfs:label "Slide-in";
+    skos:definition "A solid gasket fitted by sliding it lengthwise along a groove of the frame; a type of solid gasket shape."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :SolidGasketShape.
 
 :Wedge rdf:type owl:Class;
     rdfs:label "Wedge";
+    skos:definition "A solid gasket pushed in after the glazing, between the glazing and the frame, which wedges the glazing in place and compresses the seal; a type of solid gasket shape."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :SolidGasketShape.
 
 :ClosedState rdf:type owl:Class;
     rdfs:label "Closed state";
+    skos:definition "A cavity barrier that fills the cavity completely once it is installed; a type of cavity barrier."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CavityBarrier.
 
 :OpenState rdf:type owl:Class;
     rdfs:label "Open state";
+    skos:definition "A cavity barrier that leaves an air gap for the cavity's ventilation and closes it by swelling when exposed to fire; a type of cavity barrier."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CavityBarrier.
 
 :Silicone rdf:type owl:Class;
     rdfs:label "Silicone";
+    skos:definition "A sealant based on silicone rubber, which cures to a flexible and durable seal; a type of sealant."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Sealant.
 
@@ -352,21 +386,25 @@
 
 :Masonry rdf:type owl:Class;
     rdfs:label "Masonry";
+    skos:definition "Cladding built of units such as brick, block or stone laid in mortar; a type of facade cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
 :PrecastConcrete rdf:type owl:Class;
     rdfs:label "Precast concrete";
+    skos:definition "Cladding of concrete panels cast off site and fixed to the building; a type of facade cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
 :ProfiledMetal rdf:type owl:Class;
     rdfs:label "Profiled metal";
+    skos:definition "Cladding of thin metal sheet formed into a repeating corrugated or trapezoidal profile; a type of facade cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
 :SmallPanels rdf:type owl:Class;
     rdfs:label "Small panels";
+    skos:definition "Cladding made of many small panels, each fixed individually; a type of facade cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeCladding.
 
@@ -378,11 +416,13 @@
 
 :Cementboard rdf:type owl:Class;
     rdfs:label "Cementboard";
+    skos:definition "A board of cement reinforced with fibres or mesh, which resists moisture; a type of board."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Board.
 
 :Plasterboard rdf:type owl:Class;
     rdfs:label "Plasterboard";
+    skos:definition "A board of gypsum plaster faced with paper, used as an internal lining; a type of board."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Board.
 
@@ -396,41 +436,49 @@
 
 :OtherInsulation rdf:type owl:Class;
     rdfs:label "Other insulation";
+    skos:definition "Insulation of a material that the other kinds of insulation do not name; a type of insulation."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Insulation.
 
 :VCL rdf:type owl:Class;
     rdfs:label "VCL (Vapour control layer)";
+    skos:definition "Vapour control layer: a sheet that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of insulation."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Insulation.
 
 :WoodFibre rdf:type owl:Class;
     rdfs:label "Wood fibre";
+    skos:definition "Insulation made of wood fibres pressed into boards or batts; a type of insulation."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Insulation.
 
 :BreatherMembrane rdf:type owl:Class;
     rdfs:label "Breather";
+    skos:definition "A membrane that resists liquid water and wind but lets water vapour through, so that moisture can leave the wall; a type of membrane."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Membrane.
 
 :EPDM rdf:type owl:Class;
     rdfs:label "EPDM";
+    skos:definition "A membrane of EPDM (ethylene propylene diene monomer) synthetic rubber, which seals the joints and junctions of a facade against water and air; a type of membrane."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Membrane.
 
 :WaterproofingMembrane rdf:type owl:Class;
     rdfs:label "Waterproofing";
+    skos:definition "A membrane that keeps liquid water out of the construction behind it; a type of membrane."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Membrane.
 
 :Blockwork rdf:type owl:Class;
     rdfs:label "Blockwork";
+    skos:definition "Construction of concrete blocks laid in mortar; a type of roof cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :RoofCladding.
 
 :TimberCassette rdf:type owl:Class;
     rdfs:label "Timber cassette";
+    skos:definition "A prefabricated panel of timber framing and boarding, fixed as one piece; a type of roof cladding."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :RoofCladding.
 
@@ -461,16 +509,19 @@
 
 :CastInChannel rdf:type owl:Class;
     rdfs:label "Cast-in channel";
+    skos:definition "A metal channel cast into the edge of a concrete slab or wall, to which brackets are bolted at positions that can be adjusted along it; a type of fixing."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Fixing.
 
 :Screw rdf:type owl:Class;
     rdfs:label "Screw";
+    skos:definition "A threaded fastener driven into a material to fix a component to it; a type of fixing."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Fixing.
 
 :WeldedBolt rdf:type owl:Class;
     rdfs:label "Welded bolt";
+    skos:definition "A threaded bolt or stud welded to a steel member, to which a component is fixed with a nut; a type of fixing."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Fixing.
 
@@ -486,100 +537,121 @@
 
 :FacadeShape rdf:type owl:Class;
     rdfs:label "Facade shape";
+    skos:definition "The overall form of a facade: planar, curved, faceted, serrated or zig-zag."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf adcore:GeometricProperties.
 
 :FrameType rdf:type owl:Class;
     rdfs:label "Frame type";
+    skos:definition "How a curtain-wall frame member is made: extruded, fabricated or add-on."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWFrameMemberProperties.
 
 :GlazingRetention rdf:type owl:Class;
     rdfs:label "Glazing retention";
+    skos:definition "How the glazing or panels are held in a curtain-wall frame: capped, by structural silicone glazing, or by toggles."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWFrameMemberProperties.
 
 :CWSystem rdf:type owl:Class;
     rdfs:label "CW system";
+    skos:definition "How a curtain wall is built: as a stick or a unitised system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWFrameMemberProperties.
 
 :AddOn rdf:type owl:Class;
     rdfs:label "Add-on";
+    skos:definition "A frame type in which the curtain-wall profiles are fixed onto a separate supporting structure, which carries the loads."@en;
+    rdfs:comment "The supporting structure is typically of steel or timber sections.";
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FrameType.
 
 :Extruded rdf:type owl:Class;
     rdfs:label "Extruded";
+    skos:definition "A frame type in which the frame member is a profile formed by extrusion, usually of aluminium."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FrameType.
 
 :Fabricated rdf:type owl:Class;
     rdfs:label "Fabricated";
+    skos:definition "A frame type in which the frame member is built up from plates or sections, usually of steel, cut and welded together."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FrameType.
 
 :Capped rdf:type owl:Class;
     rdfs:label "Capped";
+    skos:definition "A glazing retention in which the glazing or panels are clamped along their edges by an outer pressure plate, covered by a cap that shows on the face of the wall."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingRetention.
 
 :SSG rdf:type owl:Class;
     rdfs:label "SSG (Structural silicone glazing)";
+    skos:definition "Structural silicone glazing: a glazing retention in which the glass is bonded to the frame with structural silicone, so that no cap shows on the outside."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingRetention.
 
 :Toggle rdf:type owl:Class;
     rdfs:label "Toggle";
+    skos:definition "A glazing retention in which the glazing unit is held by small toggles that engage its edge and are fixed to the frame, leaving a narrow joint on the outside."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingRetention.
 
 :DoubleLaminated rdf:type owl:Class;
     rdfs:label "Double laminated";
+    skos:definition "Glazing with two laminated panes, such as an insulating glazing unit whose inner and outer panes are both laminated."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingProperties.
 
 :Laminated rdf:type owl:Class;
     rdfs:label "Laminated";
+    skos:definition "Glazing of two or more panes of glass bonded together by a plastic interlayer, which holds the pieces in place if the glass breaks."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingProperties.
 
 :Monolithic rdf:type owl:Class;
     rdfs:label "Monolithic";
+    skos:definition "Glazing of a single pane of glass, with no interlayer."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :GlazingProperties.
 
 :Stick rdf:type owl:Class;
     rdfs:label "Stick";
+    skos:definition "The value of CWSystem for a curtain wall assembled on site from individual mullions and transoms, as a StickCurtainWall is."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWSystem.
 
 :Unitised rdf:type owl:Class;
     rdfs:label "Unitised";
+    skos:definition "The value of CWSystem for a curtain wall made of prefabricated, factory-glazed units, as a UnitisedCurtainWall is."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :CWSystem.
 
 :Curved rdf:type owl:Class;
     rdfs:label "Curved";
+    skos:definition "A facade shape that follows a continuous curve."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeShape.
 
 :Faceted rdf:type owl:Class;
     rdfs:label "Faceted";
+    skos:definition "A facade shape that follows a curve with a series of flat panels set at an angle to each other."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeShape.
 
 :Planar rdf:type owl:Class;
     rdfs:label "Planar";
+    skos:definition "A facade shape that lies in a single flat plane."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeShape.
 
 :SerratedSawtooth rdf:type owl:Class;
     rdfs:label "Serrated/Sawtooth";
+    skos:definition "A facade shape of repeated asymmetric folds, in which each panel is set at an angle to the facade line and meets the next at a step, like the teeth of a saw."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeShape.
 
 :ZigZag rdf:type owl:Class;
     rdfs:label "Zig-zag";
+    skos:definition "A facade shape of repeated symmetric folds, whose flat panels alternate in direction about the facade line."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :FacadeShape.

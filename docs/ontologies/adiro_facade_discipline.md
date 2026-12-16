@@ -70,20 +70,29 @@ graph BT
 
 ### Add-on {#AddOn}
 
+A frame type in which the curtain-wall profiles are fixed onto a separate supporting structure, which carries the loads.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#AddOn`
+- **Comment:** The supporting structure is typically of steel or timber sections.
 - **Sub class of:** [Frame type](#FrameType)
 
 ### Backing wall {#BackingWall}
+
+The inner wall behind a facade's cladding, to which the cladding is fixed and which usually carries the insulation and the airtight layer; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#BackingWall`
 - **Sub class of:** [Panel component](#PanelComponent)
 
 ### Blockwork {#Blockwork}
 
+Construction of concrete blocks laid in mortar; a type of roof cladding.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Blockwork`
 - **Sub class of:** [Roof cladding](#RoofCladding)
 
 ### Board {#Board}
+
+A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Board`
 - **Sub class of:** [Panel component](#PanelComponent)
@@ -102,20 +111,28 @@ Connection element that fixes a facade component back to the building structure 
 
 ### Breather {#BreatherMembrane}
 
+A membrane that resists liquid water and wind but lets water vapour through, so that moisture can leave the wall; a type of membrane.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane`
 - **Sub class of:** [Membrane](#Membrane)
 
 ### Capped {#Capped}
+
+A glazing retention in which the glazing or panels are clamped along their edges by an outer pressure plate, covered by a cap that shows on the face of the wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Capped`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
 
 ### Capping {#Capping}
 
+A cover profile fixed along the outer face of a frame member, over the joint between the glazing or panels, which finishes the joint and may hold the infill in place; a type of linear component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Capping`
 - **Sub class of:** [Linear component](#LinearComponent)
 
 ### Cast-in channel {#CastInChannel}
+
+A metal channel cast into the edge of a concrete slab or wall, to which brackets are bolted at positions that can be adjusted along it; a type of fixing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CastInChannel`
 - **Sub class of:** [Fixing](#Fixing)
@@ -130,35 +147,49 @@ Barrier fitted in a ventilated cavity to limit the spread of fire and smoke thro
 
 ### Cavity wall system {#CavityWallSystem}
 
+A wall of two leaves separated by a cavity, the outer leaf usually of masonry and tied back to the inner leaf; a type of facade system.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CavityWallSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
 ### Cementboard {#Cementboard}
+
+A board of cement reinforced with fibres or mesh, which resists moisture; a type of board.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Cementboard`
 - **Sub class of:** [Board](#Board)
 
 ### Channel {#Channel}
 
+A gasket with a U-shaped section that grips the edge of a pane or panel; a type of gasket.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Channel`
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Closed state {#ClosedState}
+
+A cavity barrier that fills the cavity completely once it is installed; a type of cavity barrier.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#ClosedState`
 - **Sub class of:** [Cavity barrier](#CavityBarrier)
 
 ### Curtain wall system {#CurtainWallSystem}
 
+A non-loadbearing facade of a frame filled with glazing or panels, hung off the building structure, to which it passes only its own weight and the wind load on it; a type of facade system.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
 ### Curved {#Curved}
 
+A facade shape that follows a continuous curve.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Curved`
 - **Sub class of:** [Facade shape](#FacadeShape)
 
 ### CW frame member {#CWFrameMember}
+
+A linear member of a curtain-wall frame, such as a mullion or a transom, which carries the glazing or panels; a type of linear component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember`
 - **Sub class of:** [Linear component](#LinearComponent)
@@ -170,6 +201,8 @@ Specific properties of curtain wall frame members
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CWFrameMemberProperties`
 
 ### CW system {#CWSystem}
+
+How a curtain wall is built: as a stick or a unitised system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CWSystem`
 - **Sub class of:** [CW frame member properties](#CWFrameMemberProperties)
@@ -195,25 +228,35 @@ Double glazing unit: two panes of glass held apart by a spacer around a sealed g
 
 ### Double laminated {#DoubleLaminated}
 
+Glazing with two laminated panes, such as an insulating glazing unit whose inner and outer panes are both laminated.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated`
 - **Sub class of:** [Glazing properties](#GlazingProperties)
 
 ### EPDM {#EPDM}
+
+A membrane of EPDM (ethylene propylene diene monomer) synthetic rubber, which seals the joints and junctions of a facade against water and air; a type of membrane.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#EPDM`
 - **Sub class of:** [Membrane](#Membrane)
 
 ### Extruded {#Extruded}
 
+A frame type in which the frame member is a profile formed by extrusion, usually of aluminium.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Extruded`
 - **Sub class of:** [Frame type](#FrameType)
 
 ### Fabricated {#Fabricated}
 
+A frame type in which the frame member is built up from plates or sections, usually of steel, cut and welded together.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fabricated`
 - **Sub class of:** [Frame type](#FrameType)
 
 ### Facade cladding {#FacadeCladding}
+
+The outer layer of a facade, which forms its visible face and protects the layers behind it from the weather; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FacadeCladding`
 - **Sub class of:** [Panel component](#PanelComponent)
@@ -227,10 +270,14 @@ Component of a facade system; a type of drawing element
 
 ### Facade secondary structure {#FacadeSecondaryStructure}
 
+Structure, such as a rail or a shelf angle, that carries a facade's loads to the building's primary structure; a type of linear component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FacadeSecondaryStructure`
 - **Sub class of:** [Linear component](#LinearComponent)
 
 ### Facade shape {#FacadeShape}
+
+The overall form of a facade: planar, curved, faceted, serrated or zig-zag.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FacadeShape`
 - **Sub class of:** [`adcore:GeometricProperties`](adiro_discipline_core.md#GeometricProperties)
@@ -245,10 +292,14 @@ An assembly of facade components that forms all or part of a building's facade, 
 
 ### Faceted {#Faceted}
 
+A facade shape that follows a curve with a series of flat panels set at an angle to each other.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Faceted`
 - **Sub class of:** [Facade shape](#FacadeShape)
 
 ### Fin {#Fin}
+
+A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fin`
 - **Sub class of:** [Linear component](#LinearComponent)
@@ -267,15 +318,21 @@ Linear seal that closes a gap in a fire-rated construction to slow the passage o
 
 ### Fixing {#Fixing}
 
+A fastener, such as a screw or a bolt, that connects a facade component to another or to the structure at a point; a type of point component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fixing`
 - **Sub class of:** [Point component](#PointComponent)
 
 ### Flipper {#Flipper}
 
+A gasket with a flexible flap that bends against the adjacent surface to close the joint; a type of gasket.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Flipper`
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Frame type {#FrameType}
+
+How a curtain-wall frame member is made: extruded, fabricated or add-on.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FrameType`
 - **Sub class of:** [CW frame member properties](#CWFrameMemberProperties)
@@ -299,10 +356,14 @@ The properties that describe how glazing is made, such as whether it is monolith
 
 ### Glazing retention {#GlazingRetention}
 
+How the glazing or panels are held in a curtain-wall frame: capped, by structural silicone glazing, or by toggles.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#GlazingRetention`
 - **Sub class of:** [CW frame member properties](#CWFrameMemberProperties)
 
 ### GRC {#GRC}
+
+Glass-fibre reinforced concrete: a precast facade system of thin panels of cement-based concrete reinforced with glass fibres; a type of precast system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#GRC`
 - **Sub class of:** [Precast system](#PrecastSystem)
@@ -316,15 +377,21 @@ An L-shaped bracket fixed to the building structure that holds the rails of a cl
 
 ### Hollow gasket shape {#HollowGasketShape}
 
+A gasket with a hollow section, which seals as its hollow core is compressed, such as an O-gasket or a P-gasket; a type of gasket.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape`
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Insulation {#Insulation}
 
+A layer of a facade whose role is to limit the flow of heat through it; a type of panel component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Insulation`
 - **Sub class of:** [Panel component](#PanelComponent)
 
 ### Laminated {#Laminated}
+
+Glazing of two or more panes of glass bonded together by a plastic interlayer, which holds the pieces in place if the glass breaks.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Laminated`
 - **Sub class of:** [Glazing properties](#GlazingProperties)
@@ -338,7 +405,10 @@ A facade component that is essentially linear, such as a frame member, a fin or 
 
 ### Localised penetration {#LocalisedPenetration}
 
+A local place where an element passes through a layer of the facade and interrupts it; a type of point component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#LocalisedPenetration`
+- **Comment:** The element is, for example, a service pipe, a duct or a bracket.
 - **Sub class of:** [Point component](#PointComponent)
 
 ### Louvre {#Louvre}
@@ -350,10 +420,14 @@ Fixed or adjustable slatted opening that lets air pass while keeping out rain an
 
 ### Masonry {#Masonry}
 
+Cladding built of units such as brick, block or stone laid in mortar; a type of facade cladding.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Masonry`
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
 ### Membrane {#Membrane}
+
+A thin, flexible sheet in the layers of a facade that controls the passage of water, air or water vapour; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Membrane`
 - **Sub class of:** [Panel component](#PanelComponent)
@@ -372,6 +446,8 @@ Insulation made of spun mineral fibres. In a facade it limits heat loss and, bei
 
 ### Monolithic {#Monolithic}
 
+Glazing of a single pane of glass, with no interlayer.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Monolithic`
 - **Sub class of:** [Glazing properties](#GlazingProperties)
 
@@ -388,20 +464,28 @@ Vertical frame member of a curtain wall. It carries the glazing or panels and pa
 
 ### O-gasket {#OGasket}
 
+A hollow gasket whose section is a closed ring, like the letter O; a type of hollow gasket shape.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#OGasket`
 - **Sub class of:** [Hollow gasket shape](#HollowGasketShape)
 
 ### Open state {#OpenState}
+
+A cavity barrier that leaves an air gap for the cavity's ventilation and closes it by swelling when exposed to fire; a type of cavity barrier.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#OpenState`
 - **Sub class of:** [Cavity barrier](#CavityBarrier)
 
 ### Other insulation {#OtherInsulation}
 
+Insulation of a material that the other kinds of insulation do not name; a type of insulation.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation`
 - **Sub class of:** [Insulation](#Insulation)
 
 ### P-gasket {#PGasket}
+
+A hollow gasket whose section is a hollow bulb with a flat tail, like the letter P; the tail is held in the frame and the bulb is compressed; a type of hollow gasket shape.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PGasket`
 - **Sub class of:** [Hollow gasket shape](#HollowGasketShape)
@@ -415,10 +499,14 @@ A facade component that is essentially a panel or sheet, such as cladding, insul
 
 ### Planar {#Planar}
 
+A facade shape that lies in a single flat plane.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Planar`
 - **Sub class of:** [Facade shape](#FacadeShape)
 
 ### Plasterboard {#Plasterboard}
+
+A board of gypsum plaster faced with paper, used as an internal lining; a type of board.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Plasterboard`
 - **Sub class of:** [Board](#Board)
@@ -432,6 +520,8 @@ A facade component at a discrete point, such as a bracket, a fixing or a localis
 
 ### Precast concrete {#PrecastConcrete}
 
+Cladding of concrete panels cast off site and fixed to the building; a type of facade cladding.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PrecastConcrete`
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
@@ -444,40 +534,56 @@ A bracket that restrains a precast concrete panel against movement and wind load
 
 ### Precast system {#PrecastSystem}
 
+A facade built from panels cast off site in concrete or another cement-based material and fixed to the building structure; a type of facade system.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
 ### Profiled metal {#ProfiledMetal}
+
+Cladding of thin metal sheet formed into a repeating corrugated or trapezoidal profile; a type of facade cladding.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#ProfiledMetal`
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
 ### Push-in {#PushIn}
 
+A solid gasket fitted by pushing its foot into a groove of the frame; a type of solid gasket shape.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PushIn`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
 
 ### Rail {#Rail}
+
+A linear member of a cladding sub-frame, fixed to brackets, to which the cladding is fixed; a type of facade secondary structure.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Rail`
 - **Sub class of:** [Facade secondary structure](#FacadeSecondaryStructure)
 
 ### Rainscreen {#RainscreenSystem}
 
+A facade whose outer cladding sheds most of the rain in front of a drained and ventilated cavity, with the airtight and watertight line on the backing wall behind it; a type of facade system.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
 ### Reflvet {#Reflvet}
+
+A gasket designated Reflvet; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Reflvet`
 - **Sub class of:** [Gasket](#Gasket)
 
 ### Roof cladding {#RoofCladding}
 
+The outer, weather-resisting layer of a roof; a type of panel component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#RoofCladding`
 - **Sub class of:** [Panel component](#PanelComponent)
 
 ### Screw {#Screw}
+
+A threaded fastener driven into a material to fix a component to it; a type of fixing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Screw`
 - **Sub class of:** [Fixing](#Fixing)
@@ -501,6 +607,8 @@ A curtain wall whose frame is erected on site, as in a stick system, and whose g
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
 
 ### Serrated/Sawtooth {#SerratedSawtooth}
+
+A facade shape of repeated asymmetric folds, in which each panel is set at an angle to the facade line and meets the next at a step, like the teeth of a saw.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SerratedSawtooth`
 - **Sub class of:** [Facade shape](#FacadeShape)
@@ -527,30 +635,42 @@ Angle section fixed to the edge of a floor slab. It supports facade elements alo
 
 ### Silicone {#Silicone}
 
+A sealant based on silicone rubber, which cures to a flexible and durable seal; a type of sealant.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Silicone`
 - **Sub class of:** [Sealant](#Sealant)
 
 ### Slide-in {#SlideIn}
+
+A solid gasket fitted by sliding it lengthwise along a groove of the frame; a type of solid gasket shape.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SlideIn`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
 
 ### Small panels {#SmallPanels}
 
+Cladding made of many small panels, each fixed individually; a type of facade cladding.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SmallPanels`
 - **Sub class of:** [Facade cladding](#FacadeCladding)
 
 ### Solid gasket shape {#SolidGasketShape}
+
+A gasket with a solid section, without a hollow core, such as a push-in, slide-in or wedge gasket; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape`
 - **Sub class of:** [Gasket](#Gasket)
 
 ### SSG (Structural silicone glazing) {#SSG}
 
+Structural silicone glazing: a glazing retention in which the glass is bonded to the frame with structural silicone, so that no cap shows on the outside.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SSG`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
 
 ### Stick {#Stick}
+
+The value of [CWSystem](#CWSystem) for a curtain wall assembled on site from individual mullions and transoms, as a [StickCurtainWall](#StickCurtainWall) is.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Stick`
 - **Sub class of:** [CW system](#CWSystem)
@@ -571,10 +691,14 @@ Triple glazing unit: three panes of glass held apart by spacers around two seale
 
 ### Timber cassette {#TimberCassette}
 
+A prefabricated panel of timber framing and boarding, fixed as one piece; a type of roof cladding.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#TimberCassette`
 - **Sub class of:** [Roof cladding](#RoofCladding)
 
 ### Toggle {#Toggle}
+
+A glazing retention in which the glazing unit is held by small toggles that engage its edge and are fixed to the frame, leaving a narrow joint on the outside.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Toggle`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
@@ -592,10 +716,14 @@ Horizontal frame member of a curtain wall. It spans between mullions and carries
 
 ### UMPC {#UMPC}
 
+A precast facade system designated UMPC; a type of precast system.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UMPC`
 - **Sub class of:** [Precast system](#PrecastSystem)
 
 ### Unitised {#Unitised}
+
+The value of [CWSystem](#CWSystem) for a curtain wall made of prefabricated, factory-glazed units, as a [UnitisedCurtainWall](#UnitisedCurtainWall) is.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Unitised`
 - **Sub class of:** [CW system](#CWSystem)
@@ -609,35 +737,49 @@ A curtain wall made of prefabricated, factory-glazed units that are hung on the 
 
 ### VCL (Vapour control layer) {#VCL}
 
+Vapour control layer: a sheet that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of insulation.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#VCL`
 - **Sub class of:** [Insulation](#Insulation)
 
 ### Waterproofing {#WaterproofingMembrane}
+
+A membrane that keeps liquid water out of the construction behind it; a type of membrane.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane`
 - **Sub class of:** [Membrane](#Membrane)
 
 ### Wedge {#Wedge}
 
+A solid gasket pushed in after the glazing, between the glazing and the frame, which wedges the glazing in place and compresses the seal; a type of solid gasket shape.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Wedge`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
 
 ### Welded bolt {#WeldedBolt}
+
+A threaded bolt or stud welded to a steel member, to which a component is fixed with a nut; a type of fixing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt`
 - **Sub class of:** [Fixing](#Fixing)
 
 ### Window system {#WindowSystem}
 
+A framed window, its frame and glazing together, fitted into an opening of a facade; a type of linear component.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WindowSystem`
 - **Sub class of:** [Linear component](#LinearComponent)
 
 ### Wood fibre {#WoodFibre}
 
+Insulation made of wood fibres pressed into boards or batts; a type of insulation.
+
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WoodFibre`
 - **Sub class of:** [Insulation](#Insulation)
 
 ### Zig-zag {#ZigZag}
+
+A facade shape of repeated symmetric folds, whose flat panels alternate in direction about the facade line.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#ZigZag`
 - **Sub class of:** [Facade shape](#FacadeShape)
