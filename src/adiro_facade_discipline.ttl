@@ -202,9 +202,9 @@
 
 :WindowSystem rdf:type owl:Class;
     rdfs:label "Window system";
-    skos:definition "A framed window, its frame and glazing together, fitted into an opening of a facade; a type of linear component."@en;
+    skos:definition "An assembly of framed windows, their frames and glazing, fitted into openings of a facade; a type of facade system."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :LinearComponent.
+    rdfs:subClassOf :FacadeSystem.
 
 :BackingWall rdf:type owl:Class;
     rdfs:label "Backing wall";
@@ -442,9 +442,9 @@
 
 :VCL rdf:type owl:Class;
     rdfs:label "VCL (Vapour control layer)";
-    skos:definition "Vapour control layer: a sheet that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of insulation."@en;
+    skos:definition "Vapour control layer: a membrane that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of membrane."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :Insulation.
+    rdfs:subClassOf :Membrane.
 
 :WoodFibre rdf:type owl:Class;
     rdfs:label "Wood fibre";
@@ -472,15 +472,15 @@
 
 :Blockwork rdf:type owl:Class;
     rdfs:label "Blockwork";
-    skos:definition "Construction of concrete blocks laid in mortar; a type of roof cladding."@en;
+    skos:definition "A backing wall built of concrete blocks laid in mortar, to which the cladding is fixed; a type of backing wall."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :RoofCladding.
+    rdfs:subClassOf :BackingWall.
 
 :TimberCassette rdf:type owl:Class;
     rdfs:label "Timber cassette";
-    skos:definition "A prefabricated panel of timber framing and boarding, fixed as one piece; a type of roof cladding."@en;
+    skos:definition "A backing wall made of prefabricated timber-framed panels, or cassettes, to which the cladding is fixed; a type of backing wall."@en;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :RoofCladding.
+    rdfs:subClassOf :BackingWall.
 
 :SFS rdf:type owl:Class;
     rdfs:label "SFS";

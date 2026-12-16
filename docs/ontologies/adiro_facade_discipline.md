@@ -85,10 +85,10 @@ The inner wall behind a facade's cladding, to which the cladding is fixed and wh
 
 ### Blockwork {#Blockwork}
 
-Construction of concrete blocks laid in mortar; a type of roof cladding.
+A backing wall built of concrete blocks laid in mortar, to which the cladding is fixed; a type of backing wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Blockwork`
-- **Sub class of:** [Roof cladding](#RoofCladding)
+- **Sub class of:** [Backing wall](#BackingWall)
 
 ### Board {#Board}
 
@@ -691,10 +691,10 @@ Triple glazing unit: three panes of glass held apart by spacers around two seale
 
 ### Timber cassette {#TimberCassette}
 
-A prefabricated panel of timber framing and boarding, fixed as one piece; a type of roof cladding.
+A backing wall made of prefabricated timber-framed panels, or cassettes, to which the cladding is fixed; a type of backing wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#TimberCassette`
-- **Sub class of:** [Roof cladding](#RoofCladding)
+- **Sub class of:** [Backing wall](#BackingWall)
 
 ### Toggle {#Toggle}
 
@@ -737,10 +737,10 @@ A curtain wall made of prefabricated, factory-glazed units that are hung on the 
 
 ### VCL (Vapour control layer) {#VCL}
 
-Vapour control layer: a sheet that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of insulation.
+Vapour control layer: a membrane that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of membrane.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#VCL`
-- **Sub class of:** [Insulation](#Insulation)
+- **Sub class of:** [Membrane](#Membrane)
 
 ### Waterproofing {#WaterproofingMembrane}
 
@@ -765,10 +765,10 @@ A threaded bolt or stud welded to a steel member, to which a component is fixed 
 
 ### Window system {#WindowSystem}
 
-A framed window, its frame and glazing together, fitted into an opening of a facade; a type of linear component.
+An assembly of framed windows, their frames and glazing, fitted into openings of a facade; a type of facade system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WindowSystem`
-- **Sub class of:** [Linear component](#LinearComponent)
+- **Sub class of:** [Facade system](#FacadeSystem)
 
 ### Wood fibre {#WoodFibre}
 
