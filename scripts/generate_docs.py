@@ -615,7 +615,13 @@ def generate_index(ttl_files: list[Path], output_dir: Path) -> None:
     lines: list[str] = []
     lines.append("# Introduction")
     lines.append("")
+    # Two columns, the banner beside the text (docs/stylesheets/extra.css, .adiro-intro); one column on a phone. A grid of
+    # blocks, not a table, with Markdown inside them through md_in_html.
+    lines.append('<div class="adiro-intro" markdown>')
+    lines.append("")
     lines.append('![ADIRO](img/adiro_banner.png){ .adiro-banner }')
+    lines.append("")
+    lines.append('<div markdown>')
     lines.append("")
     # The DOI of the repository on Zenodo (#275): the concept DOI, which always resolves to the latest archived release
     lines.append("[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24319134.svg)](https://doi.org/10.5281/zenodo.24319134)")
@@ -634,43 +640,32 @@ def generate_index(ttl_files: list[Path], output_dir: Path) -> None:
         "and to support the creation of graph databases and knowledge graphs."
     )
     lines.append("")
-    lines.append(
-        "[:fontawesome-brands-github: View on GitHub]"
-        "(https://github.com/BuroHappoldMachineLearning/ADIRO){ .md-button }"
-    )
+    lines.append("</div>")
+    lines.append("")
+    lines.append("</div>")
     lines.append("")
 
-    # Documentation sections (Use Cases + ORSD)
-    lines.append("## Documentation")
+    # One section of the main links: the requirements and the use cases, then every ontology (one card grid)
+    lines.append("## Start here")
     lines.append("")
     lines.append('<div class="grid cards" markdown>')
     lines.append("")
-    lines.append("-   :material-file-document-check-outline: __Ontology Requirements (ORSD)__")
+    lines.append("-   ### :material-file-document-check-outline: [Ontology Requirements (ORSD)](specification/ORSD_v1.8.md)")
     lines.append("")
     lines.append(
         "    Ontology Requirements Specification Document: purpose, scope, intended "
         "users and uses, and the functional/non-functional requirements."
     )
     lines.append("")
-    lines.append("    [:octicons-arrow-right-24: ORSD](specification/ORSD_v1.8.md)")
-    lines.append("")
-    lines.append("-   :material-clipboard-list-outline: __Use Cases__")
+    lines.append("-   ### :material-clipboard-list-outline: [Use Cases](specification/use-cases/README.md)")
     lines.append("")
     lines.append(
         "    Use case catalogue (UC-01 through UC-07), prioritization matrix, and "
         "current ORSD status across all use cases."
     )
     lines.append("")
-    lines.append("    [:octicons-arrow-right-24: Use Cases](specification/use-cases/README.md)")
-    lines.append("")
-    lines.append("</div>")
-    lines.append("")
 
-    # Available ontologies
-    lines.append("## Available Ontologies")
-    lines.append("")
-    lines.append('<div class="grid cards" markdown>')
-    lines.append("")
+    # The ontologies, in the same grid
 
     for ttl_file in ttl_files:
         html_filename = f"{ttl_file.stem}.html"

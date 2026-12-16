@@ -153,3 +153,32 @@ img.adiro-banner {
 .md-typeset details.adiro-version > ul a.adiro-version-current {
   font-weight: 700;
 }
+
+/* The landing page's introduction: the banner beside the text, one column on a phone (scripts/generate_docs.py). */
+.adiro-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  gap: 2rem;
+  align-items: center;
+  margin-bottom: 1.5rem;
+}
+.adiro-intro img.adiro-banner {
+  margin: 0 auto;
+}
+.adiro-intro > div > p:first-child {
+  margin-top: 0;
+}
+@media screen and (max-width: 44.9375em) {
+  .adiro-intro {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .adiro-intro img.adiro-banner {
+    max-width: 240px;
+  }
+}
+/* A card title is a heading, so its permalink (the hidden pilcrow) can wrap onto a line of its own and open a gap under a
+   long title, as under "Ontology Requirements (ORSD)": cards link their title already. */
+.md-typeset .grid.cards h3 .headerlink {
+  display: none;
+}
