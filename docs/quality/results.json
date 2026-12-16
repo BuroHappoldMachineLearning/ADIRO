@@ -1,5 +1,5 @@
 {
-  "assessed_on": "2026-12-15",
+  "assessed_on": "2026-12-16",
   "tools": {
     "foops": {
       "version": "0.4.0"
@@ -14,18 +14,9 @@
       "iri": "https://w3id.org/adiro/adiro_provenance",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -54,7 +45,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/cbadaecb-86e3-487d-83eb-c9b220f78cb6"
+              "http://oops.linkeddata.es/data/ff216686-4bec-4bfc-a93c-007a77c6975d"
             ],
             "count": 1
           },
@@ -262,18 +253,9 @@
       "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -302,7 +284,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/ce87b375-c189-427d-a43c-e42b7d861306"
+              "http://oops.linkeddata.es/data/eb7bca06-c09f-4d57-9066-1ea5a94e89e6"
             ],
             "count": 1
           },
@@ -419,18 +401,9 @@
       "iri": "https://w3id.org/adiro/adiro_discipline_core",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -494,18 +467,9 @@
       "iri": "https://w3id.org/adiro/adiro_drawing_symbology",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -592,11 +556,11 @@
       }
     },
     "adiro_facade_discipline": {
-      "version": "5.0.4",
+      "version": "6.0.0",
       "iri": "https://w3id.org/adiro/adiro_facade_discipline",
       "foops": {
         "status": "assessed",
-        "score": 0.8446181,
+        "score": 0.875,
         "checks_run": 24,
         "failed": [
           {
@@ -625,15 +589,6 @@
             "explanation": "Ontology not found in a public registry",
             "passed": 0,
             "run": 1
-          },
-          {
-            "check": "VOC4",
-            "principle": "R1",
-            "title": "Ontology documentation: all terms have definitions",
-            "status": "error",
-            "explanation": "Descriptions found for 26 out of 96 terms.",
-            "passed": 26,
-            "run": 96
           }
         ]
       },
@@ -652,8 +607,18 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/91bb0971-2959-4853-9c50-6f0160598076",
-              "http://oops.linkeddata.es/data/e542cf47-ef7a-4e48-84af-5b000597dd65"
+              "http://oops.linkeddata.es/data/17c1ed8b-8d8c-4b8e-9748-20a8f2818a6f",
+              "http://oops.linkeddata.es/data/d72fb768-ad2c-4def-8747-f857cd1f2392"
+            ],
+            "count": 2
+          },
+          {
+            "check": "P02",
+            "title": "Creating synonyms as classes",
+            "importance": "MINOR",
+            "elements": [
+              "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
+              "https://w3id.org/adiro/adiro_facade_discipline#UMPC"
             ],
             "count": 2
           },
@@ -675,79 +640,9 @@
             "importance": "MINOR",
             "elements": [
               "https://w3id.org/adiro/adiro_discipline_core#GeometricProperties",
-              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement",
-              "https://w3id.org/adiro/adiro_facade_discipline#AddOn",
-              "https://w3id.org/adiro/adiro_facade_discipline#BackingWall",
-              "https://w3id.org/adiro/adiro_facade_discipline#Blockwork",
-              "https://w3id.org/adiro/adiro_facade_discipline#Board",
-              "https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane",
-              "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember",
-              "https://w3id.org/adiro/adiro_facade_discipline#CWSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#Capped",
-              "https://w3id.org/adiro/adiro_facade_discipline#Capping",
-              "https://w3id.org/adiro/adiro_facade_discipline#CastInChannel",
-              "https://w3id.org/adiro/adiro_facade_discipline#CavityWallSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#Cementboard",
-              "https://w3id.org/adiro/adiro_facade_discipline#Channel",
-              "https://w3id.org/adiro/adiro_facade_discipline#ClosedState",
-              "https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#Curved",
-              "https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated",
-              "https://w3id.org/adiro/adiro_facade_discipline#EPDM",
-              "https://w3id.org/adiro/adiro_facade_discipline#Extruded",
-              "https://w3id.org/adiro/adiro_facade_discipline#Fabricated",
-              "https://w3id.org/adiro/adiro_facade_discipline#FacadeCladding",
-              "https://w3id.org/adiro/adiro_facade_discipline#FacadeSecondaryStructure",
-              "https://w3id.org/adiro/adiro_facade_discipline#FacadeShape",
-              "https://w3id.org/adiro/adiro_facade_discipline#Faceted",
-              "https://w3id.org/adiro/adiro_facade_discipline#Fin",
-              "https://w3id.org/adiro/adiro_facade_discipline#Fixing",
-              "https://w3id.org/adiro/adiro_facade_discipline#Flipper",
-              "https://w3id.org/adiro/adiro_facade_discipline#FrameType",
-              "https://w3id.org/adiro/adiro_facade_discipline#GRC",
-              "https://w3id.org/adiro/adiro_facade_discipline#GlazingRetention",
-              "https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape",
-              "https://w3id.org/adiro/adiro_facade_discipline#Insulation",
-              "https://w3id.org/adiro/adiro_facade_discipline#Laminated",
-              "https://w3id.org/adiro/adiro_facade_discipline#LocalisedPenetration",
-              "https://w3id.org/adiro/adiro_facade_discipline#Masonry",
-              "https://w3id.org/adiro/adiro_facade_discipline#Membrane",
-              "https://w3id.org/adiro/adiro_facade_discipline#Monolithic",
-              "https://w3id.org/adiro/adiro_facade_discipline#OGasket",
-              "https://w3id.org/adiro/adiro_facade_discipline#OpenState",
-              "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation",
-              "https://w3id.org/adiro/adiro_facade_discipline#PGasket",
-              "https://w3id.org/adiro/adiro_facade_discipline#Planar",
-              "https://w3id.org/adiro/adiro_facade_discipline#Plasterboard",
-              "https://w3id.org/adiro/adiro_facade_discipline#PrecastConcrete",
-              "https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#ProfiledMetal",
-              "https://w3id.org/adiro/adiro_facade_discipline#PushIn",
-              "https://w3id.org/adiro/adiro_facade_discipline#Rail",
-              "https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
-              "https://w3id.org/adiro/adiro_facade_discipline#RoofCladding",
-              "https://w3id.org/adiro/adiro_facade_discipline#SSG",
-              "https://w3id.org/adiro/adiro_facade_discipline#Screw",
-              "https://w3id.org/adiro/adiro_facade_discipline#SerratedSawtooth",
-              "https://w3id.org/adiro/adiro_facade_discipline#Silicone",
-              "https://w3id.org/adiro/adiro_facade_discipline#SlideIn",
-              "https://w3id.org/adiro/adiro_facade_discipline#SmallPanels",
-              "https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape",
-              "https://w3id.org/adiro/adiro_facade_discipline#Stick",
-              "https://w3id.org/adiro/adiro_facade_discipline#TimberCassette",
-              "https://w3id.org/adiro/adiro_facade_discipline#Toggle",
-              "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
-              "https://w3id.org/adiro/adiro_facade_discipline#Unitised",
-              "https://w3id.org/adiro/adiro_facade_discipline#VCL",
-              "https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane",
-              "https://w3id.org/adiro/adiro_facade_discipline#Wedge",
-              "https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt",
-              "https://w3id.org/adiro/adiro_facade_discipline#WindowSystem",
-              "https://w3id.org/adiro/adiro_facade_discipline#WoodFibre",
-              "https://w3id.org/adiro/adiro_facade_discipline#ZigZag"
+              "https://w3id.org/adiro/adiro_drawing_metadata#DrawingElement"
             ],
-            "count": 72
+            "count": 2
           },
           {
             "check": "P21",
@@ -772,8 +667,8 @@
           "title": "Defining wrong equivalent classes",
           "importance": "CRITICAL",
           "elements": [
-            "http://oops.linkeddata.es/data/8dead9cf-6bd5-4e1f-b10b-a12f580a05e1",
-            "http://oops.linkeddata.es/data/eb61ed55-e383-4513-85e4-b4d49078701f"
+            "http://oops.linkeddata.es/data/dec35fa3-b493-484c-84c2-34cf003d87a5",
+            "http://oops.linkeddata.es/data/e7b1a7cc-d566-4bff-8c43-f981ac6a5cf2"
           ],
           "count": 2
         },
@@ -808,9 +703,9 @@
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/2a41893f-1030-46e0-8d0f-6f6850616951",
-            "http://oops.linkeddata.es/data/b0a4c4f8-872f-4194-9036-013a653ed958",
-            "http://oops.linkeddata.es/data/e0bf47e0-eeb8-446f-be14-1be9554d79d9"
+            "http://oops.linkeddata.es/data/5def7d2b-f3a2-4fbb-888f-705c3a1faeaa",
+            "http://oops.linkeddata.es/data/946ac553-0cd8-4544-85a8-bb8728f3c701",
+            "http://oops.linkeddata.es/data/c25f61eb-6d04-4af1-97f0-629406642fff"
           ],
           "count": 3
         },
@@ -819,10 +714,12 @@
           "title": "Creating synonyms as classes",
           "importance": "MINOR",
           "elements": [
+            "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
+            "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
             "https://w3id.org/adiro/adiro_provenance#FieldAssertion",
             "https://w3id.org/adiro/adiro_provenance#FieldKind"
           ],
-          "count": 2
+          "count": 4
         },
         {
           "check": "P04",
@@ -846,84 +743,6 @@
             "https://w3id.org/adiro/adiro_facade_discipline#GlazingProperties"
           ],
           "count": 15
-        },
-        {
-          "check": "P08-A",
-          "title": "Missing annotations - Label & Comment",
-          "importance": "MINOR",
-          "elements": [
-            "https://w3id.org/adiro/adiro_facade_discipline#AddOn",
-            "https://w3id.org/adiro/adiro_facade_discipline#BackingWall",
-            "https://w3id.org/adiro/adiro_facade_discipline#Blockwork",
-            "https://w3id.org/adiro/adiro_facade_discipline#Board",
-            "https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane",
-            "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember",
-            "https://w3id.org/adiro/adiro_facade_discipline#CWSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#Capped",
-            "https://w3id.org/adiro/adiro_facade_discipline#Capping",
-            "https://w3id.org/adiro/adiro_facade_discipline#CastInChannel",
-            "https://w3id.org/adiro/adiro_facade_discipline#CavityWallSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#Cementboard",
-            "https://w3id.org/adiro/adiro_facade_discipline#Channel",
-            "https://w3id.org/adiro/adiro_facade_discipline#ClosedState",
-            "https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#Curved",
-            "https://w3id.org/adiro/adiro_facade_discipline#DoubleLaminated",
-            "https://w3id.org/adiro/adiro_facade_discipline#EPDM",
-            "https://w3id.org/adiro/adiro_facade_discipline#Extruded",
-            "https://w3id.org/adiro/adiro_facade_discipline#Fabricated",
-            "https://w3id.org/adiro/adiro_facade_discipline#FacadeCladding",
-            "https://w3id.org/adiro/adiro_facade_discipline#FacadeSecondaryStructure",
-            "https://w3id.org/adiro/adiro_facade_discipline#FacadeShape",
-            "https://w3id.org/adiro/adiro_facade_discipline#Faceted",
-            "https://w3id.org/adiro/adiro_facade_discipline#Fin",
-            "https://w3id.org/adiro/adiro_facade_discipline#Fixing",
-            "https://w3id.org/adiro/adiro_facade_discipline#Flipper",
-            "https://w3id.org/adiro/adiro_facade_discipline#FrameType",
-            "https://w3id.org/adiro/adiro_facade_discipline#GRC",
-            "https://w3id.org/adiro/adiro_facade_discipline#GlazingRetention",
-            "https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape",
-            "https://w3id.org/adiro/adiro_facade_discipline#Insulation",
-            "https://w3id.org/adiro/adiro_facade_discipline#Laminated",
-            "https://w3id.org/adiro/adiro_facade_discipline#LocalisedPenetration",
-            "https://w3id.org/adiro/adiro_facade_discipline#Masonry",
-            "https://w3id.org/adiro/adiro_facade_discipline#Membrane",
-            "https://w3id.org/adiro/adiro_facade_discipline#Monolithic",
-            "https://w3id.org/adiro/adiro_facade_discipline#OGasket",
-            "https://w3id.org/adiro/adiro_facade_discipline#OpenState",
-            "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation",
-            "https://w3id.org/adiro/adiro_facade_discipline#PGasket",
-            "https://w3id.org/adiro/adiro_facade_discipline#Planar",
-            "https://w3id.org/adiro/adiro_facade_discipline#Plasterboard",
-            "https://w3id.org/adiro/adiro_facade_discipline#PrecastConcrete",
-            "https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#ProfiledMetal",
-            "https://w3id.org/adiro/adiro_facade_discipline#PushIn",
-            "https://w3id.org/adiro/adiro_facade_discipline#Rail",
-            "https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
-            "https://w3id.org/adiro/adiro_facade_discipline#RoofCladding",
-            "https://w3id.org/adiro/adiro_facade_discipline#SSG",
-            "https://w3id.org/adiro/adiro_facade_discipline#Screw",
-            "https://w3id.org/adiro/adiro_facade_discipline#SerratedSawtooth",
-            "https://w3id.org/adiro/adiro_facade_discipline#Silicone",
-            "https://w3id.org/adiro/adiro_facade_discipline#SlideIn",
-            "https://w3id.org/adiro/adiro_facade_discipline#SmallPanels",
-            "https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape",
-            "https://w3id.org/adiro/adiro_facade_discipline#Stick",
-            "https://w3id.org/adiro/adiro_facade_discipline#TimberCassette",
-            "https://w3id.org/adiro/adiro_facade_discipline#Toggle",
-            "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
-            "https://w3id.org/adiro/adiro_facade_discipline#Unitised",
-            "https://w3id.org/adiro/adiro_facade_discipline#VCL",
-            "https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane",
-            "https://w3id.org/adiro/adiro_facade_discipline#Wedge",
-            "https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt",
-            "https://w3id.org/adiro/adiro_facade_discipline#WindowSystem",
-            "https://w3id.org/adiro/adiro_facade_discipline#WoodFibre",
-            "https://w3id.org/adiro/adiro_facade_discipline#ZigZag"
-          ],
-          "count": 70
         },
         {
           "check": "P13-N",
