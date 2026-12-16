@@ -644,6 +644,322 @@ def mullion_plan():
     return finish(fig)
 
 
+# --- adiro_facade_discipline: the components, layers and systems added in #87 --------------------------------------
+# Generic geometry drawn from scratch: which parts a cover-capped curtain wall has and roughly where they sit is common
+# knowledge of the trade; no manufacturer's drawing is traced or reproduced. The part an image is about is filled red,
+# and the key under the title names it, as in the curtain-wall images above.
+GLASS = "#cfe3f0"
+STEEL = "#888888"
+GREY = "#bbbbbb"
+DARK = "#444444"
+
+
+def _key(ax, x, y, title, name):
+    """The title of a detail and, under it, the red key square with the name of the highlighted term."""
+    text(ax, x, y, title, 12, "bold")
+    box(ax, x, y - 40, 16, 16, fill=RED, lw=1.0)
+    text(ax, x + 26, y - 32, name, 12)
+
+
+def _tone(hl):
+    """`tone(kinds, default)`: red when `kinds` (a name or a set of names) includes one of the highlighted parts `hl`."""
+    marked = {hl} if isinstance(hl, str) else set(hl)
+    return lambda kinds, default: RED if marked & ({kinds} if isinstance(kinds, str) else set(kinds)) else default
+
+
+def capped_plan(hl, name):
+    """A plan section at the mullion of a cover-capped curtain wall: rebate gaskets on the mullion face, the glazing units,
+    outer glazing gaskets, the pressure plate screwed to the mullion nose through an isolator, and the cover cap."""
+    tone = _tone(hl)
+    fig, ax = canvas(820, 600)
+    ax.set_ylim(0, 560)
+    box(ax, 350, 150, 120, 180, fill=tone("CWFrameMember", "#dddddd"), lw=1.6)  # mullion
+    box(ax, 366, 166, 88, 148, fill="white", lw=1.2)
+    box(ax, 398, 330, 24, 58, fill=tone("CWFrameMember", "#dddddd"), lw=1.2)  # screw port of the mullion nose
+    for left, right in ((60, 386), (434, 760)):  # a glazing unit each side: inner pane, spacer, outer pane
+        box(ax, left, 345, right - left, 8, fill=GLASS, lw=1.2)
+        box(ax, left, 377, right - left, 8, fill=GLASS, lw=1.2)
+        sx = 362 if left < 400 else 434
+        box(ax, sx, 353, 24, 24, fill="#666666", lw=1.0)
+    for x in (356, 442):  # rebate gaskets between the mullion face and the inner pane
+        box(ax, x, 330, 22, 15, fill=tone("RebateGasket", INK), lw=1.0)
+    for x in (356, 442):  # outer glazing gaskets between the outer pane and the pressure plate
+        box(ax, x, 385, 22, 15, fill=tone("Gasket", INK), lw=1.0)
+    box(ax, 392, 388, 36, 12, fill=tone("Isolator", "#999999"), lw=1.0)  # thermal isolator
+    box(ax, 340, 400, 140, 12, fill=tone({"Capped"}, STEEL), lw=1.2)  # pressure plate
+    poly(ax, [(332, 396), (332, 446), (488, 446), (488, 396), (480, 396), (480, 438), (340, 438), (340, 396)],
+         fill=tone({"Capping", "Capped"}, "#dddddd"), lw=1.2)  # cover cap
+    box(ax, 406, 352, 8, 62, fill=tone("Screw", DARK), lw=0.8)  # screw through the plate into the port
+    box(ax, 398, 412, 24, 6, fill=tone("Screw", DARK), lw=0.8)
+    text(ax, 60, 500, "EXTERIOR", 10)
+    text(ax, 60, 120, "INTERIOR", 10)
+    _key(ax, 60, 72, "CAPPED CURTAIN WALL PLAN AT MULLION", name)
+    return finish(fig)
+
+
+def ssg_plan():
+    """A plan at the mullion of structurally glazed units: the glass is bonded to the frame, with no cap outside."""
+    fig, ax = canvas(820, 560)
+    ax.set_ylim(0, 520)
+    box(ax, 350, 150, 120, 180, fill="#dddddd", lw=1.6)
+    box(ax, 366, 166, 88, 148, fill="white", lw=1.2)
+    for left, right in ((60, 402), (418, 760)):
+        box(ax, left, 350, right - left, 8, fill=GLASS, lw=1.2)
+        box(ax, left, 382, right - left, 8, fill=GLASS, lw=1.2)
+        box(ax, 378 if left < 400 else 418, 358, 24, 24, fill="#666666", lw=1.0)
+    for x in (352, 438):  # structural silicone bonding the inner pane to the frame
+        box(ax, x, 330, 30, 20, fill=RED, lw=1.0)
+    box(ax, 402, 340, 16, 50, fill=DARK, lw=1.0)  # weather seal in the joint, flush with the outer face
+    text(ax, 60, 450, "EXTERIOR", 10)
+    text(ax, 60, 120, "INTERIOR", 10)
+    _key(ax, 60, 72, "STRUCTURALLY GLAZED PLAN AT MULLION", "Structural silicone glazing (SSG)")
+    return finish(fig)
+
+
+def toggle_plan():
+    """A plan at the mullion of toggle-glazed units: toggles engage a groove in the unit edge and are screwed to the frame."""
+    fig, ax = canvas(820, 560)
+    ax.set_ylim(0, 520)
+    box(ax, 350, 150, 120, 180, fill="#dddddd", lw=1.6)
+    box(ax, 366, 166, 88, 148, fill="white", lw=1.2)
+    box(ax, 398, 330, 24, 40, fill="#dddddd", lw=1.2)
+    for left, right in ((60, 392), (428, 760)):
+        box(ax, left, 344, right - left, 8, fill=GLASS, lw=1.2)
+        box(ax, left, 382, right - left, 8, fill=GLASS, lw=1.2)
+        sx = 364 if left < 400 else 428
+        box(ax, sx, 352, 28, 30, fill="#666666", lw=1.0)
+        gx = 380 if left < 400 else 428
+        box(ax, gx, 360, 12, 14, fill="white", lw=0.8)  # the groove in the edge of the unit
+    for x in (356, 452):  # setting pads on the mullion face
+        box(ax, x, 330, 12, 14, fill=INK, lw=0.8)
+    poly(ax, [(382, 362), (438, 362), (438, 372), (382, 372)], fill=RED, lw=1.0)  # the toggle bar across the joint
+    box(ax, 404, 330, 12, 42, fill=RED, lw=1.0)  # its stem, screwed into the mullion
+    box(ax, 404, 382, 12, 8, fill=DARK, lw=0.8)  # the narrow sealed joint outside
+    text(ax, 60, 450, "EXTERIOR", 10)
+    text(ax, 60, 120, "INTERIOR", 10)
+    _key(ax, 60, 72, "TOGGLE-GLAZED PLAN AT MULLION", "Toggle glazing retention")
+    return finish(fig)
+
+
+GASKET_PROFILES = ["OGasket", "PGasket", "PushIn", "SlideIn", "Wedge", "Channel", "Flipper"]
+
+
+def gasket_profiles(hl, name):
+    """The cross-sections of common gasket shapes side by side, each named under it; the term `hl` is filled red."""
+    tone = _tone(hl)
+    fig, ax = canvas(1020, 420)
+    captions = ["O-gasket", "P-gasket", "Push-in", "Slide-in", "Wedge", "Channel", "Flipper"]
+    for i, (kind, caption) in enumerate(zip(GASKET_PROFILES, captions)):
+        cx = 90 + i * 140
+        fill = tone(kind, DARK)
+        if kind == "OGasket":
+            ax.add_patch(Circle((cx, 230), 34, facecolor=fill, edgecolor=INK, lw=1.2))
+            ax.add_patch(Circle((cx, 230), 20, facecolor="white", edgecolor=INK, lw=1.0))
+        elif kind == "PGasket":
+            box(ax, cx - 34, 180, 14, 84, fill=fill, lw=1.2)
+            ax.add_patch(Circle((cx, 240), 30, facecolor=fill, edgecolor=INK, lw=1.2))
+            ax.add_patch(Circle((cx, 240), 17, facecolor="white", edgecolor=INK, lw=1.0))
+        elif kind == "PushIn":
+            pts = [(cx - 34, 262), (cx + 34, 262), (cx + 34, 246), (cx + 6, 246)]
+            for y in (232, 214, 196):  # barbs on the foot
+                pts += [(cx + 6, y + 6), (cx + 16, y), (cx + 6, y - 2)]
+            pts += [(cx + 6, 186), (cx - 6, 186)]
+            for y in (196, 214, 232):
+                pts += [(cx - 6, y - 2), (cx - 16, y), (cx - 6, y + 6)]
+            pts += [(cx - 6, 246), (cx - 34, 246)]
+            poly(ax, pts, fill=fill, lw=1.2)
+        elif kind == "SlideIn":
+            poly(ax, [(cx - 34, 262), (cx + 34, 262), (cx + 34, 246), (cx + 6, 246), (cx + 6, 212), (cx + 24, 212), (cx + 24, 192),
+                      (cx - 24, 192), (cx - 24, 212), (cx - 6, 212), (cx - 6, 246), (cx - 34, 246)], fill=fill, lw=1.2)
+        elif kind == "Wedge":
+            poly(ax, [(cx - 22, 186), (cx + 2, 186), (cx + 22, 268), (cx - 22, 268)], fill=fill, lw=1.2)
+        elif kind == "Channel":
+            poly(ax, [(cx - 30, 186), (cx + 30, 186), (cx + 30, 274), (cx + 16, 274), (cx + 16, 200), (cx - 16, 200), (cx - 16, 274),
+                      (cx - 30, 274)], fill=fill, lw=1.2)
+            box(ax, cx - 10, 206, 20, 88, fill=GLASS, lw=1.0)  # the edge of a pane sitting in it
+        else:  # Flipper
+            box(ax, cx - 34, 186, 30, 34, fill=fill, lw=1.2)
+            poly(ax, [(cx - 8, 220), (cx - 2, 220), (cx + 24, 262), (cx + 18, 266)], fill=fill, lw=1.2)  # the flap
+            box(ax, cx + 24, 186, 10, 104, fill=GLASS, lw=1.0)  # the glass it presses against
+        text(ax, cx, 150, caption, 11, ha="center")
+    _key(ax, 20, 80, "GASKET PROFILES (CROSS-SECTIONS)", name)
+    return finish(fig)
+
+
+def cw_elevation(kind, hl, name):
+    """A curtain-wall elevation over three floors. `kind` is 'stick', 'unitised' or 'semi'; `hl` names what is red:
+    'frame' (every member), 'members' (one mullion and one transom), 'unit' (one unit, being placed), 'panels' (the
+    prefabricated glazed panels) or 'wall' (the whole wall)."""
+    fig, ax = canvas(820, 820)
+    x0, x1, floors = 100, 700, (180, 420, 660)
+    bays = [x0 + 150 * i for i in range(5)]
+    whole = RED if hl == "wall" else None
+    for y in floors:  # the slab edges behind the wall
+        line(ax, [60, 740], [y, y], lw=1.0, ls="--")
+    for y in floors:
+        text(ax, 750, y, "slab edge", 9)
+    if kind == "unitised":
+        for i in range(4):
+            for j, y in enumerate(floors[:2]):
+                lift = 70 if (hl == "unit" and i == 2 and j == 1) else 0
+                fill = RED if (hl == "unit" and i == 2 and j == 1) else (whole or "#dddddd")
+                ux, uy = bays[i] + 3, y + 3 + lift
+                box(ax, ux, uy, 144, 234, fill=fill, lw=1.4)
+                box(ax, ux + 10, uy + 10, 124, 214, fill=GLASS, lw=1.0)
+                line(ax, [ux + 10, ux + 134], [uy + 140, uy + 140], lw=1.0)
+        line(ax, [bays[2] + 75, bays[2] + 75], [floors[1] + 320, floors[1] + 300], lw=1.0)  # lifting arrow
+        if hl == "unit":
+            poly(ax, [(bays[2] + 75, floors[1] + 350), (bays[2] + 65, floors[1] + 330), (bays[2] + 85, floors[1] + 330)], fill=INK)
+        title = "UNITISED CURTAIN WALL ELEVATION"
+    else:
+        for i in range(4):
+            for y in floors[:2]:
+                for y0, h in ((y + 10, 140), (y + 160, 70)):
+                    if kind == "semi":
+                        box(ax, bays[i] + 12, y0, 126, h, fill=RED if hl == "panels" else (whole or "#dddddd"), lw=1.2)
+                        box(ax, bays[i] + 20, y0 + 8, 110, h - 16, fill=GLASS, lw=1.0)
+                    else:
+                        box(ax, bays[i] + 6, y0, 138, h, fill=whole or GLASS, lw=1.0)
+        frame = RED if hl in ("frame", "wall") else "#dddddd"
+        for i, x in enumerate(bays):  # mullions, continuous over the floors
+            box(ax, x - 6, floors[0], 12, floors[2] - floors[0], fill=RED if (hl == "members" and i == 1) else frame, lw=1.2)
+        for i in range(4):  # transoms between the mullions
+            for y in floors[:2]:
+                for ty in (y, y + 150):
+                    red = hl == "members" and i == 2 and ty == floors[0] + 150
+                    box(ax, bays[i] + 6, ty - 5, 138, 10, fill=RED if red else frame, lw=1.0)
+            box(ax, bays[i] + 6, floors[2] - 5, 138, 10, fill=frame, lw=1.0)
+        title = "SEMI-UNITISED CURTAIN WALL ELEVATION" if kind == "semi" else "CURTAIN WALL ELEVATION"
+    _key(ax, x0, 110, title, name)
+    return finish(fig)
+
+
+def window_elevation():
+    """A wall with two punched windows, each a frame and its glazing set into an opening."""
+    fig, ax = canvas(820, 640)
+    box(ax, 80, 180, 660, 400, fill=GREY, hatch="..", lw=1.6)
+    for x in (170, 470):
+        box(ax, x, 280, 180, 220, fill=RED, lw=1.4)
+        box(ax, x + 14, 294, 152, 192, fill=GLASS, lw=1.0)
+        box(ax, x + 88, 294, 4, 192, fill=RED, lw=0.8)  # the frame's central member
+        box(ax, x - 10, 266, 200, 14, fill="#dddddd", lw=1.2)  # the sill
+    _key(ax, 80, 120, "ELEVATION OF A WALL WITH WINDOWS", name="Window system")
+    return finish(fig)
+
+
+def rainscreen_section(hl, name, backing="SFS"):
+    """A vertical section through a rainscreen wall between two floors: lining, vapour control layer, backing wall,
+    sheathing board, breather membrane, insulation, cavity with brackets and rails, and the cladding panels."""
+    tone = _tone(hl)
+    fig, ax = canvas(820, 820)
+    for y in (150, 650):  # floor slabs
+        box(ax, 40, y, 260, 60, hatch="..", lw=1.6)
+    wall = tone({"BackingWall", backing}, "white")
+    if backing == "Blockwork":
+        box(ax, 230, 210, 70, 440, fill=wall, lw=1.4)
+        for y in range(210, 650, 44):
+            line(ax, [230, 300], [y, y], lw=0.8)
+    elif backing == "TimberCassette":
+        box(ax, 230, 210, 70, 440, fill=wall, lw=1.4, hatch="\\\\")
+        for y in (210, 640):
+            box(ax, 230, y, 70, 10, fill=tone({"BackingWall", backing}, "#dddddd"), lw=1.0)
+    else:  # SFS: a light-gauge steel stud, seen side on
+        box(ax, 230, 210, 70, 440, fill=wall, lw=1.4)
+        for x in (238, 292):
+            line(ax, [x, x], [210, 650], lw=0.9)
+    box(ax, 210, 210, 12, 440, fill="#dddddd", lw=1.0)  # plasterboard lining
+    box(ax, 222, 210, 8, 440, fill=tone("VCL", DARK), lw=0.6)  # vapour control layer
+    box(ax, 300, 210, 12, 440, fill=tone("Board", "#dddddd"), lw=1.0)  # sheathing board
+    box(ax, 312, 210, 8, 440, fill=tone("BreatherMembrane", DARK), lw=0.6)  # breather membrane
+    box(ax, 320, 210, 76, 440, fill=tone("Insulation", None), hatch="\\\\\\\\", lw=1.2)  # insulation
+    box(ax, 320, 640, 104, 18, fill=tone("CavityBarrier", "#666666"), lw=1.0)  # cavity barrier, open to the cavity's air
+    for y in (300, 520):  # helping-hand brackets: fixed to the wall, holding the rail off it
+        poly(ax, [(300, y - 16), (308, y - 16), (308, y), (412, y), (412, y + 10), (300, y + 10)],
+             fill=tone({"HelpingHandBracket", "RainscreenSystem"}, STEEL), lw=1.0)
+    box(ax, 412, 220, 12, 410, fill=tone({"Rail", "RainscreenSystem"}, STEEL), lw=1.0)  # vertical rail
+    for y0, h in ((214, 206), (428, 206)):  # cladding panels with an open joint between them
+        box(ax, 436, y0, 16, h, fill=tone("RainscreenSystem", GREY), lw=1.2)
+    poly(ax, [(300, 202), (308, 202), (308, 290), (300, 290)], fill=tone("WaterproofingMembrane", DARK), lw=0.6)  # at the foot,
+    poly(ax, [(300, 202), (300, 194), (420, 194), (420, 202)], fill=tone("WaterproofingMembrane", DARK), lw=0.6)  # over the slab
+    text(ax, 60, 740, "INTERIOR", 10)
+    text(ax, 480, 740, "EXTERIOR", 10)
+    _key(ax, 40, 100, "RAINSCREEN WALL SECTION", name)
+    return finish(fig)
+
+
+def precast_section(hl, name, thin=False):
+    """A vertical section through a precast facade panel hung on the slab edge: a dead-load bracket bolted to a cast-in
+    channel carries it, and a restraint bracket at the slab above holds it against wind."""
+    tone = _tone(hl)
+    fig, ax = canvas(820, 780)
+    for y in (360, 660):
+        box(ax, 40, y, 290, 70, hatch="..", lw=1.6)
+    panel = tone({"PrecastSystem", "UHPC"}, "#dddddd")
+    if thin:  # a thin skin, stiffened by ribs where the brackets hold it
+        box(ax, 446, 200, 24, 540, fill=panel, hatch="..", lw=1.4)
+        for y0 in (430, 680):
+            box(ax, 414, y0, 32, 32, fill=panel, hatch="..", lw=1.4)
+        support, restraint = 414, 414
+    else:  # a solid panel with a nib on its back that sits on the bracket
+        box(ax, 420, 200, 80, 540, fill=panel, hatch="..", lw=1.4)
+        box(ax, 380, 430, 40, 32, fill=panel, hatch="..", lw=1.4)
+        support, restraint = 380, 420
+    for y in (374, 676):  # cast-in channels in the slab edges
+        poly(ax, [(314, y), (330, y), (330, y + 42), (314, y + 42), (314, y + 34), (322, y + 34), (322, y + 8), (314, y + 8)],
+             fill=tone("CastInChannel", DARK), lw=1.0)
+    poly(ax, [(330, 370), (344, 370), (344, 416), (support, 416), (support, 430), (330, 430)], fill=tone("DeadLoadBracket", STEEL), lw=1.2)
+    box(ax, 330, 690, restraint - 330, 14, fill=tone("PrecastRestraintBracket", STEEL), lw=1.2)
+    for y in (395, 697):  # bolts into the channels
+        box(ax, 318, y - 3, 34, 6, fill=DARK, lw=0.6)
+    text(ax, 60, 470, "INTERIOR", 10)
+    text(ax, 560, 470, "EXTERIOR", 10)
+    _key(ax, 40, 150, "PRECAST FACADE PANEL SECTION", name)
+    return finish(fig)
+
+
+def welded_bolt():
+    """A bracket fixed with a nut to a threaded stud welded to the flange of a steel edge beam."""
+    fig, ax = canvas(760, 640)
+    poly(ax, [(160, 300), (560, 300), (560, 322), (372, 322), (372, 440), (560, 440), (560, 462), (160, 462), (160, 440),
+              (348, 440), (348, 322), (160, 322)], fill="#dddddd", lw=1.6)  # steel beam, in section
+    box(ax, 470, 462, 12, 100, fill=RED, lw=1.0)  # the threaded stud, welded to the top flange
+    for x, side in ((470, -1), (482, 1)):  # its fillet weld
+        poly(ax, [(x, 462), (x + 10 * side, 462), (x, 472)], fill=RED, lw=0.8)
+    box(ax, 400, 500, 200, 12, fill=STEEL, lw=1.2)  # the bracket plate, over the stud
+    box(ax, 460, 512, 32, 16, fill=DARK, lw=1.0)  # the nut
+    _key(ax, 160, 240, "BRACKET ON A STEEL EDGE BEAM", "Welded bolt")
+    return finish(fig)
+
+
+def fin_plan():
+    """A plan of a glazed facade with shading fins projecting from its mullions."""
+    fig, ax = canvas(860, 520)
+    for i in range(5):
+        x = 100 + 160 * i
+        if i < 4:
+            box(ax, x + 6, 250, 148, 10, fill=GLASS, lw=1.0)
+        box(ax, x - 6, 236, 12, 36, fill="#dddddd", lw=1.2)
+        poly(ax, [(x - 5, 272), (x + 5, 272), (x + 40, 420), (x + 30, 422)], fill=RED, lw=1.2)
+    text(ax, 100, 460, "EXTERIOR", 10)
+    text(ax, 100, 200, "INTERIOR", 10)
+    _key(ax, 100, 150, "FACADE PLAN WITH SHADING FINS", "Fin")
+    return finish(fig)
+
+
+def louvre_section():
+    """A vertical section through a louvre: angled blades in a frame let air through and shed rain."""
+    fig, ax = canvas(700, 820)
+    box(ax, 300, 180, 160, 14, fill="#dddddd", lw=1.4)
+    box(ax, 300, 676, 160, 14, fill="#dddddd", lw=1.4)
+    for i in range(8):
+        y = 214 + 58 * i
+        poly(ax, [(320, y + 40), (328, y + 48), (440, y + 6), (432, y)], fill=RED, lw=1.0)
+    text(ax, 120, 430, "INTERIOR", 10)
+    text(ax, 500, 430, "EXTERIOR", 10)
+    _key(ax, 120, 120, "LOUVRE SECTION", "Louvre")
+    return finish(fig)
+
+
 def removed_placeholder(version):
     """The notice served at the address of a taken-down image: an old release shows it in place of the image (#154)."""
     fig, ax = canvas(640, 300)
@@ -1092,7 +1408,7 @@ DOMAIN_COMMON = {
     "TopHat_01.png": top_hat,
 }
 
-FACADE = {
+FACADE_RELEASED = {  # the nine images adiro_facade_domain's final release names (archived below, unchanged)
     "DGU_01.png": lambda: curtain_wall_section("DGU", "Double glazing unit (DGU)"),
     "MineralWool_01.png": lambda: curtain_wall_section("MineralWool", "Mineral wool insulation"),
     "Transom_01.png": lambda: curtain_wall_section("Transom", "Transom"),
@@ -1104,6 +1420,53 @@ FACADE = {
     "Mullion_01.png": mullion_plan,
 }
 
+FACADE = {
+    **FACADE_RELEASED,
+    # #87: one image for each class a drawing can show
+    "RebateGasket_01.png": lambda: capped_plan("RebateGasket", "Rebate gasket"),
+    "Capping_01.png": lambda: capped_plan("Capping", "Capping (cover cap)"),
+    "Capped_01.png": lambda: capped_plan("Capped", "Capped glazing retention: pressure plate and cap"),
+    "Screw_01.png": lambda: capped_plan("Screw", "Screw"),
+    "SSG_01.png": ssg_plan,
+    "Toggle_01.png": toggle_plan,
+    "OGasket_01.png": lambda: gasket_profiles("OGasket", "O-gasket"),
+    "PGasket_01.png": lambda: gasket_profiles("PGasket", "P-gasket"),
+    "HollowGasketShape_01.png": lambda: gasket_profiles({"OGasket", "PGasket"}, "Hollow gasket shapes"),
+    "SolidGasketShape_01.png": lambda: gasket_profiles({"PushIn", "SlideIn", "Wedge"}, "Solid gasket shapes"),
+    "PushIn_01.png": lambda: gasket_profiles("PushIn", "Push-in gasket"),
+    "SlideIn_01.png": lambda: gasket_profiles("SlideIn", "Slide-in gasket"),
+    "Wedge_01.png": lambda: gasket_profiles("Wedge", "Wedge gasket"),
+    "Channel_01.png": lambda: gasket_profiles("Channel", "Channel gasket"),
+    "Flipper_01.png": lambda: gasket_profiles("Flipper", "Flipper gasket"),
+    "CurtainWallSystem_01.png": lambda: cw_elevation("stick", "wall", "Curtain wall system"),
+    "StickCurtainWall_01.png": lambda: cw_elevation("stick", "frame", "Stick curtain wall: frame built from mullions and transoms"),
+    "CWFrameMember_01.png": lambda: cw_elevation("stick", "members", "Curtain-wall frame members (a mullion and a transom)"),
+    "UnitisedCurtainWall_01.png": lambda: cw_elevation("unitised", "unit", "Unitised curtain wall: one unit being placed"),
+    "SemiUnitisedCurtainWall_01.png": lambda: cw_elevation("semi", "panels", "Semi-unitised: prefabricated panels in a stick frame"),
+    "WindowSystem_01.png": window_elevation,
+    "RainscreenSystem_01.png": lambda: rainscreen_section("RainscreenSystem", "Rainscreen: cladding, rails and brackets"),
+    "Rail_01.png": lambda: rainscreen_section("Rail", "Rail"),
+    "HelpingHandBracket_01.png": lambda: rainscreen_section("HelpingHandBracket", "Helping-hand bracket"),
+    "BackingWall_01.png": lambda: rainscreen_section("BackingWall", "Backing wall"),
+    "SFS_01.png": lambda: rainscreen_section("SFS", "SFS backing wall"),
+    "Blockwork_01.png": lambda: rainscreen_section("Blockwork", "Blockwork backing wall", backing="Blockwork"),
+    "TimberCassette_01.png": lambda: rainscreen_section("TimberCassette", "Timber cassette backing wall", backing="TimberCassette"),
+    "VCL_01.png": lambda: rainscreen_section("VCL", "Vapour control layer (VCL)"),
+    "BreatherMembrane_01.png": lambda: rainscreen_section("BreatherMembrane", "Breather membrane"),
+    "WaterproofingMembrane_01.png": lambda: rainscreen_section("WaterproofingMembrane", "Waterproofing membrane"),
+    "Insulation_01.png": lambda: rainscreen_section("Insulation", "Insulation"),
+    "CavityBarrier_01.png": lambda: rainscreen_section("CavityBarrier", "Cavity barrier"),
+    "Board_01.png": lambda: rainscreen_section("Board", "Sheathing board"),
+    "PrecastSystem_01.png": lambda: precast_section("PrecastSystem", "Precast facade panel"),
+    "UHPC_01.png": lambda: precast_section("UHPC", "UHPC panel: thin skin with edge ribs", thin=True),
+    "DeadLoadBracket_01.png": lambda: precast_section("DeadLoadBracket", "Dead-load bracket"),
+    "PrecastRestraintBracket_01.png": lambda: precast_section("PrecastRestraintBracket", "Precast restraint bracket"),
+    "CastInChannel_01.png": lambda: precast_section("CastInChannel", "Cast-in channel"),
+    "WeldedBolt_01.png": welded_bolt,
+    "Fin_01.png": fin_plan,
+    "Louvre_01.png": louvre_section,
+}
+
 DRAWINGS = {  # module -> {file name -> function returning the PNG bytes}
     "adiro_drawing_metadata": METADATA,
     "adiro_drawing_symbology": DRAWING_SYMBOLOGY,
@@ -1113,7 +1476,7 @@ DRAWINGS = {  # module -> {file name -> function returning the PNG bytes}
 ARCHIVED.update({  # the folders of the modules renamed in #281 keep what their final releases name (they are not drawn for a new term)
     "adiro_common_symbols": COMMON_SYMBOLS,
     "adiro_domain_common": DOMAIN_COMMON,
-    "adiro_facade_domain": FACADE,
+    "adiro_facade_domain": FACADE_RELEASED,
     # adiro_drawing_symbology 6.0.0 names these _01 files; each term now links its redrawing, _02 (#269)
     "adiro_drawing_symbology": {
         "ReferenceSymbol_01.png": reference_symbol,
