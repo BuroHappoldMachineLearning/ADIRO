@@ -78,6 +78,18 @@
       "from": "assertedBy",
       "to": "hasSource",
       "reason": "#400: renamed so that it does not suggest an agent (with #390)"
+    },
+    {
+      "module": "adiro_facade_discipline",
+      "from": "UMPC",
+      "to": "UHPC",
+      "reason": "#87: UMPC was a misreading of UHPC, ultra-high-performance concrete"
+    },
+    {
+      "module": "adiro_facade_discipline",
+      "from": "Reflvet",
+      "to": "RebateGasket",
+      "reason": "#87: Reflvet was a misread label of the original facade vocabulary; the gasket it names is the rebate gasket"
     }
   ]
 }

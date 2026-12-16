@@ -142,9 +142,19 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
+:UHPC rdf:type owl:Class;
+    rdfs:label "UHPC";
+    skos:altLabel "Ultra-High-Performance Concrete"@en;
+    skos:definition "A precast facade system of ultra-high-performance concrete, whose panels are typically thinner than other precast units; a type of precast system."@en;
+    admeta:isComputerVisionLabel "false"^^xsd:boolean;
+    rdfs:subClassOf :PrecastSystem.
+
 :UMPC rdf:type owl:Class;
     rdfs:label "UMPC";
-    skos:definition "A precast facade system designated UMPC; a type of precast system."@en;
+    rdfs:comment "Deprecated: use UHPC, the same class under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
+    owl:deprecated "true"^^xsd:boolean;
+    owl:equivalentClass :UHPC;
+    dcterms:isReplacedBy :UHPC;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
@@ -316,9 +326,19 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
+:RebateGasket rdf:type owl:Class;
+    rdfs:label "Rebate gasket";
+    skos:definition "A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or infill panel sits in, that seals the glass or infill to the frame as part of the air and water barrier; a type of gasket."@en;
+    rdfs:comment "In windows and doors the term is also used for the seal in the rebate between an opening sash and its frame. Corresponds to the Uniclass 2015 product group Pr_35_90_33_20, Curtain wall glazing and panel gaskets (https://uniclass.thenbs.com/taxon/pr_35_90_33_20). It replaces Reflvet, a misread label of the original facade vocabulary (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87).";
+    admeta:isComputerVisionLabel "false"^^xsd:boolean;
+    rdfs:subClassOf :Gasket.
+
 :Reflvet rdf:type owl:Class;
     rdfs:label "Reflvet";
-    skos:definition "A gasket designated Reflvet; a type of gasket."@en;
+    rdfs:comment "Deprecated: a misread of the original facade vocabulary's label; use RebateGasket (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
+    owl:deprecated "true"^^xsd:boolean;
+    owl:equivalentClass :RebateGasket;
+    dcterms:isReplacedBy :RebateGasket;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 

@@ -1047,6 +1047,12 @@ td {
                   </li>
                   <li>
                     <span>
+                      <a href="#UHPC">UHPC</a>
+                      <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                    </span>
+                  </li>
+                  <li>
+                    <span>
                       <a href="#UMPC">UMPC</a>
                       <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                     </span>
@@ -1206,6 +1212,36 @@ td {
             </tr>
           </table>
         </div>
+        <div class="property entity" id="UHPC">
+          <h3>UHPC
+            <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>https://w3id.org/adiro/adiro_facade_discipline#UHPC</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+              </th>
+              <td><p>A precast facade system of ultra-high-performance concrete, whose panels are typically thinner than other precast units; a type of precast system.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subClassOf" title="The subject is a subclass of a class. Defined in The RDF Schema vocabulary (RDFS)">Sub Class Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#PrecastSystem">Precast system</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
         <div class="property entity" id="UMPC">
           <h3>UMPC
             <sup class="sup-c" title="OWL/RDFS Class">c</sup>
@@ -1219,9 +1255,9 @@ td {
             </tr>
             <tr>
               <th>
-                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>A precast facade system designated UMPC; a type of precast system.</p></td>
+              <td><p>Deprecated: use <a href="#UHPC">UHPC</a>, the same class under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.</p></td>
             </tr>
             <tr>
               <th>
@@ -1230,6 +1266,17 @@ td {
               <td>
                 <span>
                   <a href="#PrecastSystem">Precast system</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2002/07/owl#equivalentClass" title="The property that determines that two given classes are equivalent, and that is used to specify datatype definitions. Defined in The OWL 2 Schema vocabulary (OWL 2)">Equivalentclass</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#UHPC">UHPC</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -1499,6 +1546,12 @@ td {
                   <li>
                     <span>
                       <a href="#HollowGasketShape">Hollow gasket shape</a>
+                      <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                    </span>
+                  </li>
+                  <li>
+                    <span>
+                      <a href="#RebateGasket">Rebate gasket</a>
                       <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                     </span>
                   </li>
@@ -2463,6 +2516,42 @@ td {
             </tr>
           </table>
         </div>
+        <div class="property entity" id="RebateGasket">
+          <h3>Rebate gasket
+            <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>https://w3id.org/adiro/adiro_facade_discipline#RebateGasket</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+              </th>
+              <td><p>A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or infill panel sits in, that seals the glass or infill to the frame as part of the air and water barrier; a type of gasket.</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
+              </th>
+              <td><p>In windows and doors the term is also used for the seal in the rebate between an opening sash and its frame. Corresponds to the Uniclass 2015 product group Pr_35_90_33_20, Curtain wall glazing and panel gaskets (https://uniclass.thenbs.com/taxon/pr_35_90_33_20). It replaces <a href="#Reflvet">Reflvet</a>, a misread label of the original facade vocabulary (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87).</p></td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#subClassOf" title="The subject is a subclass of a class. Defined in The RDF Schema vocabulary (RDFS)">Sub Class Of</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#Gasket">Gasket</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+          </table>
+        </div>
         <div class="property entity" id="Reflvet">
           <h3>Reflvet
             <sup class="sup-c" title="OWL/RDFS Class">c</sup>
@@ -2476,9 +2565,9 @@ td {
             </tr>
             <tr>
               <th>
-                <a class="hover_property" href="http://www.w3.org/2004/02/skos/core#definition" title="A statement or formal explanation of the meaning of a concept. Defined in SKOS">Definition</a>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
               </th>
-              <td><p>A gasket designated Reflvet; a type of gasket.</p></td>
+              <td><p>Deprecated: a misread of the original facade vocabulary's label; use <a href="#RebateGasket">RebateGasket</a> (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.</p></td>
             </tr>
             <tr>
               <th>
@@ -2487,6 +2576,17 @@ td {
               <td>
                 <span>
                   <a href="#Gasket">Gasket</a>
+                  <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+                </span>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2002/07/owl#equivalentClass" title="The property that determines that two given classes are equivalent, and that is used to specify datatype definitions. Defined in The OWL 2 Schema vocabulary (OWL 2)">Equivalentclass</a>
+              </th>
+              <td>
+                <span>
+                  <a href="#RebateGasket">Rebate gasket</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4499,6 +4599,9 @@ td {
               <a href="#GRC">GRC</a>
             </li>
             <li>
+              <a href="#UHPC">UHPC</a>
+            </li>
+            <li>
               <a href="#UMPC">UMPC</a>
             </li>
             <li>
@@ -4578,6 +4681,9 @@ td {
             </li>
             <li>
               <a href="#HollowGasketShape">Hollow gasket shape</a>
+            </li>
+            <li>
+              <a href="#RebateGasket">Rebate gasket</a>
             </li>
             <li>
               <a href="#Reflvet">Reflvet</a>
