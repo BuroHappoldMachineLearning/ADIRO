@@ -313,7 +313,7 @@ commands directly, but Git Bash is simpler.
 
 ## Versioning
 **Per-module SemVer** — each `src/*.ttl` is versioned independently via its own `owl:versionIRI` +
-`owl:versionInfo` (currently `adiro_provenance` 3.0.2; `adiro_geometry` 3.1.4; `adiro_drawing_metadata` 10.1.0; `adiro_drawing_symbology` 7.0.2; `adiro_discipline_core` 5.0.4; `adiro_facade_discipline` 5.0.4). The full scheme — IRI
+`owl:versionInfo` (currently `adiro_provenance` 3.0.2; `adiro_geometry` 3.1.4; `adiro_drawing_metadata` 10.1.0; `adiro_drawing_symbology` 7.0.2; `adiro_discipline_core` 5.0.4; `adiro_facade_discipline` 6.0.0). The full scheme — IRI
 strategy, bump rules (compatibility-diff spec), imports policy, deprecation, the tag-driven release flow, and
 changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
 [DATA-A-10](https://bhmlrnd.youtrack.cloud/articles/DATA-A-10); plan/decisions in
