@@ -11,7 +11,7 @@ ADIRO's modules are versioned **independently** (per-module SemVer — see
 | `adiro_drawing_metadata` | 10.1.0 | [changelogs/adiro_drawing_metadata.md](changelogs/adiro_drawing_metadata.md) |
 | `adiro_drawing_symbology` | 7.0.2 | [changelogs/adiro_drawing_symbology.md](changelogs/adiro_drawing_symbology.md) |
 | `adiro_discipline_core` | 5.0.4 | [changelogs/adiro_discipline_core.md](changelogs/adiro_discipline_core.md) |
-| `adiro_facade_discipline` | 5.0.4 | [changelogs/adiro_facade_discipline.md](changelogs/adiro_facade_discipline.md) |
+| `adiro_facade_discipline` | 6.0.0 | [changelogs/adiro_facade_discipline.md](changelogs/adiro_facade_discipline.md) |
 
 The versions above are the latest released versions. Changes not yet released accumulate in each module's
 `[Unreleased]` changelog section and, one file per entry, in `changelogs/unreleased/<module>/` until the next release cut
