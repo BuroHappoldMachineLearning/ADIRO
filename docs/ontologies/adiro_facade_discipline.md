@@ -83,6 +83,10 @@ The inner wall behind a facade's cladding, to which the cladding is fixed and wh
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#BackingWall`
 - **Sub class of:** [Panel component](#PanelComponent)
 
+*Example images:*
+
+![Backing wall — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/BackingWall_01.png)
+
 ### Blockwork {#Blockwork}
 
 A backing wall built of concrete blocks laid in mortar, to which the cladding is fixed; a type of backing wall.
@@ -90,12 +94,20 @@ A backing wall built of concrete blocks laid in mortar, to which the cladding is
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Blockwork`
 - **Sub class of:** [Backing wall](#BackingWall)
 
+*Example images:*
+
+![Blockwork — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Blockwork_01.png)
+
 ### Board {#Board}
 
 A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Board`
 - **Sub class of:** [Panel component](#PanelComponent)
+
+*Example images:*
+
+![Board — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Board_01.png)
 
 ### Bracket {#Bracket}
 
@@ -116,12 +128,20 @@ A membrane that resists liquid water and wind but lets water vapour through, so 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#BreatherMembrane`
 - **Sub class of:** [Membrane](#Membrane)
 
+*Example images:*
+
+![Breather — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/BreatherMembrane_01.png)
+
 ### Capped {#Capped}
 
 A glazing retention in which the glazing or panels are clamped along their edges by an outer pressure plate, covered by a cap that shows on the face of the wall.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Capped`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
+
+*Example images:*
+
+![Capped — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Capped_01.png)
 
 ### Capping {#Capping}
 
@@ -130,12 +150,20 @@ A cover profile fixed along the outer face of a frame member, over the joint bet
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Capping`
 - **Sub class of:** [Linear component](#LinearComponent)
 
+*Example images:*
+
+![Capping — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Capping_01.png)
+
 ### Cast-in channel {#CastInChannel}
 
 A metal channel cast into the edge of a concrete slab or wall, to which brackets are bolted at positions that can be adjusted along it; a type of fixing.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CastInChannel`
 - **Sub class of:** [Fixing](#Fixing)
+
+*Example images:*
+
+![Cast-in channel — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/CastInChannel_01.png)
 
 ### Cavity barrier {#CavityBarrier}
 
@@ -144,6 +172,10 @@ Barrier fitted in a ventilated cavity to limit the spread of fire and smoke thro
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CavityBarrier`
 - **Comment:** It is modelled here as a kind of gasket.
 - **Sub class of:** [Gasket](#Gasket)
+
+*Example images:*
+
+![Cavity barrier — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/CavityBarrier_01.png)
 
 ### Cavity wall system {#CavityWallSystem}
 
@@ -166,6 +198,10 @@ A gasket with a U-shaped section in which the edge of the glass or panel sits; a
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Channel`
 - **Sub class of:** [Gasket](#Gasket)
 
+*Example images:*
+
+![Channel — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Channel_01.png)
+
 ### Closed state {#ClosedState}
 
 A cavity barrier that fills the cavity completely once it is installed; a type of cavity barrier.
@@ -180,6 +216,10 @@ A non-loadbearing facade of a frame filled with glazing or panels, hung off the 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CurtainWallSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
+*Example images:*
+
+![Curtain wall system — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/CurtainWallSystem_01.png)
+
 ### Curved {#Curved}
 
 A facade shape that follows a continuous curve.
@@ -193,6 +233,10 @@ A linear member of a curtain-wall frame, such as a mullion or a transom, which c
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#CWFrameMember`
 - **Sub class of:** [Linear component](#LinearComponent)
+
+*Example images:*
+
+![CW frame member — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/CWFrameMember_01.png)
 
 ### CW frame member properties {#CWFrameMemberProperties}
 
@@ -213,6 +257,10 @@ A bracket that carries the weight of a facade component to the building structur
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#DeadLoadBracket`
 - **Sub class of:** [Bracket](#Bracket)
+
+*Example images:*
+
+![Dead Load Bracket — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/DeadLoadBracket_01.png)
 
 ### DGU {#DGU}
 
@@ -304,6 +352,10 @@ A slender blade that projects from the face of a facade, either to shade it or t
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fin`
 - **Sub class of:** [Linear component](#LinearComponent)
 
+*Example images:*
+
+![Fin — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Fin_01.png)
+
 ### Firestop {#Firestop}
 
 Linear seal that closes a gap in a fire-rated construction to slow the passage of fire and smoke; a type of linear component.
@@ -329,6 +381,10 @@ A gasket with a flexible flap, or fin, that presses against the glass to seal th
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Flipper`
 - **Sub class of:** [Gasket](#Gasket)
+
+*Example images:*
+
+![Flipper — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Flipper_01.png)
 
 ### Frame type {#FrameType}
 
@@ -375,6 +431,10 @@ An L-shaped bracket fixed to the building structure that holds the rails of a cl
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#HelpingHandBracket`
 - **Sub class of:** [Bracket](#Bracket)
 
+*Example images:*
+
+![Helping hand — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/HelpingHandBracket_01.png)
+
 ### Hollow gasket shape {#HollowGasketShape}
 
 A gasket with a hollow section, which seals as its hollow core is compressed, such as an O-gasket or a P-gasket; a type of gasket.
@@ -382,12 +442,20 @@ A gasket with a hollow section, which seals as its hollow core is compressed, su
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#HollowGasketShape`
 - **Sub class of:** [Gasket](#Gasket)
 
+*Example images:*
+
+![Hollow gasket shape — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/HollowGasketShape_01.png)
+
 ### Insulation {#Insulation}
 
 A layer of a facade whose role is to limit the flow of heat through it; a type of panel component.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Insulation`
 - **Sub class of:** [Panel component](#PanelComponent)
+
+*Example images:*
+
+![Insulation — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Insulation_01.png)
 
 ### Laminated {#Laminated}
 
@@ -417,6 +485,10 @@ Fixed or adjustable slatted opening that lets air pass while keeping out rain an
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Louvre`
 - **Sub class of:** [Linear component](#LinearComponent)
+
+*Example images:*
+
+![Louvre — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Louvre_01.png)
 
 ### Masonry {#Masonry}
 
@@ -469,6 +541,10 @@ A hollow gasket whose section is a closed ring, like the letter O; a type of hol
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#OGasket`
 - **Sub class of:** [Hollow gasket shape](#HollowGasketShape)
 
+*Example images:*
+
+![O-gasket — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/OGasket_01.png)
+
 ### Open state {#OpenState}
 
 A cavity barrier that leaves an air gap for the cavity's ventilation and closes it by swelling when exposed to fire; a type of cavity barrier.
@@ -489,6 +565,10 @@ A hollow gasket whose section is a hollow bulb with a flat tail, like the letter
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PGasket`
 - **Sub class of:** [Hollow gasket shape](#HollowGasketShape)
+
+*Example images:*
+
+![P-gasket — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/PGasket_01.png)
 
 ### Panel component {#PanelComponent}
 
@@ -532,12 +612,20 @@ A bracket that restrains a precast concrete panel against movement and wind load
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PrecastRestraintBracket`
 - **Sub class of:** [Bracket](#Bracket)
 
+*Example images:*
+
+![Precast restraint — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/PrecastRestraintBracket_01.png)
+
 ### Precast system {#PrecastSystem}
 
 A facade built from panels cast off site in concrete or another cement-based material and fixed to the building structure; a type of facade system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PrecastSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
+
+*Example images:*
+
+![Precast system — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/PrecastSystem_01.png)
 
 ### Profiled metal {#ProfiledMetal}
 
@@ -553,12 +641,20 @@ A solid gasket fitted by pushing its foot into a groove of the frame; a type of 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#PushIn`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
 
+*Example images:*
+
+![Push-in — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/PushIn_01.png)
+
 ### Rail {#Rail}
 
 A linear member of a cladding sub-frame, fixed to brackets, to which the cladding is fixed; a type of facade secondary structure.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Rail`
 - **Sub class of:** [Facade secondary structure](#FacadeSecondaryStructure)
+
+*Example images:*
+
+![Rail — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Rail_01.png)
 
 ### Rainscreen {#RainscreenSystem}
 
@@ -567,6 +663,10 @@ A facade whose outer cladding sheds most of the rain in front of a drained and v
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#RainscreenSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
 
+*Example images:*
+
+![Rainscreen — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/RainscreenSystem_01.png)
+
 ### Rebate gasket {#RebateGasket}
 
 A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or infill panel sits in, that seals the glass or infill to the frame as part of the air and water barrier; a type of gasket.
@@ -574,6 +674,10 @@ A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#RebateGasket`
 - **Comment:** In windows and doors the term is also used for the seal in the rebate between an opening sash and its frame. Corresponds to the Uniclass 2015 product group Pr_35_90_33_20, Curtain wall glazing and panel gaskets (https://uniclass.thenbs.com/taxon/pr_35_90_33_20). It replaces [Reflvet](#Reflvet), a misread label of the original facade vocabulary (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87).
 - **Sub class of:** [Gasket](#Gasket)
+
+*Example images:*
+
+![Rebate gasket — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/RebateGasket_01.png)
 
 ### Reflvet {#Reflvet}
 
@@ -597,6 +701,10 @@ A threaded fastener driven into a material to fix a component to it; a type of f
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Screw`
 - **Sub class of:** [Fixing](#Fixing)
 
+*Example images:*
+
+![Screw — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Screw_01.png)
+
 ### Sealant {#Sealant}
 
 Soft material applied wet into a joint between facade parts. It cures to seal the joint against air and water; a type of linear component.
@@ -615,6 +723,10 @@ A curtain wall whose frame is erected on site, as in a stick system, and whose g
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SemiUnitisedCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
 
+*Example images:*
+
+![Semi Unitised Curtain Wall — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/SemiUnitisedCurtainWall_01.png)
+
 ### Serrated/Sawtooth {#SerratedSawtooth}
 
 A facade shape of repeated asymmetric folds, in which each panel is set at an angle to the facade line and meets the next at a step, like the teeth of a saw.
@@ -629,6 +741,10 @@ A backing wall framed from light-gauge steel studs and rails, to which the facad
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SFS`
 - **Comment:** SFS stands for steel frame system.
 - **Sub class of:** [Backing wall](#BackingWall)
+
+*Example images:*
+
+![SFS — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/SFS_01.png)
 
 ### Shelf angle {#ShelfAngle}
 
@@ -656,6 +772,10 @@ A solid gasket fitted by sliding it lengthwise along a groove of the frame; a ty
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SlideIn`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
 
+*Example images:*
+
+![Slide-in — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/SlideIn_01.png)
+
 ### Small panels {#SmallPanels}
 
 Cladding made of small panels, where what counts as small depends on the cladding material; a type of facade cladding.
@@ -671,12 +791,20 @@ A gasket with a solid section, without a hollow core, such as a push-in, slide-i
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SolidGasketShape`
 - **Sub class of:** [Gasket](#Gasket)
 
+*Example images:*
+
+![Solid gasket shape — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/SolidGasketShape_01.png)
+
 ### SSG (Structural silicone glazing) {#SSG}
 
 Structural silicone glazing: a glazing retention in which the glass is bonded to the frame with structural silicone, so that no cap shows on the outside.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#SSG`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
+
+*Example images:*
+
+![SSG (Structural silicone glazing) — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/SSG_01.png)
 
 ### Stick {#Stick}
 
@@ -692,6 +820,10 @@ A curtain wall assembled on site from individual mullions and transoms, into whi
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#StickCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
 
+*Example images:*
+
+![Stick Curtain Wall — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/StickCurtainWall_01.png)
+
 ### TGU {#TGU}
 
 Triple glazing unit: three panes of glass held apart by spacers around two sealed gaps.
@@ -706,12 +838,20 @@ A backing wall or infill of prefabricated timber-framed panels, or cassettes, th
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#TimberCassette`
 - **Sub class of:** [Backing wall](#BackingWall)
 
+*Example images:*
+
+![Timber cassette — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/TimberCassette_01.png)
+
 ### Toggle {#Toggle}
 
 A glazing retention in which the glazing unit is held by small toggles that engage its edge and are fixed to the frame, leaving a narrow joint on the outside.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Toggle`
 - **Sub class of:** [Glazing retention](#GlazingRetention)
+
+*Example images:*
+
+![Toggle — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Toggle_01.png)
 
 ### Transom {#Transom}
 
@@ -730,6 +870,10 @@ A precast facade system of ultra-high-performance concrete, whose panels are typ
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UHPC`
 - **Sub class of:** [Precast system](#PrecastSystem)
+
+*Example images:*
+
+![UHPC — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/UHPC_01.png)
 
 ### UMPC {#UMPC}
 
@@ -753,12 +897,20 @@ A curtain wall made of prefabricated, factory-glazed units that are hung on the 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UnitisedCurtainWall`
 - **Sub class of:** [Curtain wall system](#CurtainWallSystem)
 
+*Example images:*
+
+![Unitised Curtain Wall — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/UnitisedCurtainWall_01.png)
+
 ### VCL (Vapour control layer) {#VCL}
 
 Vapour control layer: a membrane that limits the passage of water vapour from the warm, inner side of a wall into its layers, where it could condense; a type of membrane.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#VCL`
 - **Sub class of:** [Membrane](#Membrane)
+
+*Example images:*
+
+![VCL (Vapour control layer) — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/VCL_01.png)
 
 ### Waterproofing {#WaterproofingMembrane}
 
@@ -767,12 +919,20 @@ A membrane that keeps liquid water out of the construction behind it; a type of 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WaterproofingMembrane`
 - **Sub class of:** [Membrane](#Membrane)
 
+*Example images:*
+
+![Waterproofing — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/WaterproofingMembrane_01.png)
+
 ### Wedge {#Wedge}
 
 A solid gasket pushed in after the glazing, between the glazing and the frame, which wedges the glazing in place and compresses the seal; a type of solid gasket shape.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Wedge`
 - **Sub class of:** [Solid gasket shape](#SolidGasketShape)
+
+*Example images:*
+
+![Wedge — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Wedge_01.png)
 
 ### Welded bolt {#WeldedBolt}
 
@@ -781,12 +941,20 @@ A threaded bolt or stud welded to a steel member, to which a component is fixed 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WeldedBolt`
 - **Sub class of:** [Fixing](#Fixing)
 
+*Example images:*
+
+![Welded bolt — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/WeldedBolt_01.png)
+
 ### Window system {#WindowSystem}
 
 An assembly of framed windows, their frames and glazing, fitted into openings of a facade; a type of facade system.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#WindowSystem`
 - **Sub class of:** [Facade system](#FacadeSystem)
+
+*Example images:*
+
+![Window system — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/WindowSystem_01.png)
 
 ### Wood fibre {#WoodFibre}
 
