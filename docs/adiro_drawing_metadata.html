@@ -2154,7 +2154,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the <a href="ontologies/adiro_drawing_metadata/#ReviewStateScheme">ReviewStateScheme</a>. It is neither the stage of the project (<a href="#Stage">Stage</a>) nor what the issue is for (<a href="#PurposeOfIssue">PurposeOfIssue</a>): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#UKNationalAnnex2021SuitabilityScheme">UKNationalAnnex2021SuitabilityScheme</a> and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
+              <td><p>For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the <a href="ontologies/adiro_drawing_metadata/#ReviewStateScheme">ReviewStateScheme</a>. It is neither the stage of the project (<a href="#Stage">Stage</a>) nor what the issue is for (<a href="#PurposeOfIssue">PurposeOfIssue</a>): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#UKNationalAnnex2021SuitabilityScheme">UKNationalAnnex2021SuitabilityScheme</a> and the ReviewStateScheme; a project whose drawings use another code list records it as a <a href="#ConceptScheme">skos:ConceptScheme</a> of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
             </tr>
             <tr>
               <th>
@@ -2212,7 +2212,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan (<a href="#stageRank">stageRank</a>), so 'Stage 3' of two plans of work stays two values. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#RIBAPlanOfWork2020StageScheme">RIBAPlanOfWork2020StageScheme</a>, the <a href="ontologies/adiro_drawing_metadata/#HOAI2021WorkStageScheme">HOAI2021WorkStageScheme</a> of German practice and the <a href="ontologies/adiro_drawing_metadata/#AIAPhaseScheme">AIAPhaseScheme</a> of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
+              <td><p>A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan (<a href="#stageRank">stageRank</a>), so 'Stage 3' of two plans of work stays two values. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#RIBAPlanOfWork2020StageScheme">RIBAPlanOfWork2020StageScheme</a>, the <a href="ontologies/adiro_drawing_metadata/#HOAI2021WorkStageScheme">HOAI2021WorkStageScheme</a> of German practice and the <a href="ontologies/adiro_drawing_metadata/#AIAPhaseScheme">AIAPhaseScheme</a> of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a <a href="#ConceptScheme">skos:ConceptScheme</a> of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
             </tr>
             <tr>
               <th>
@@ -2270,7 +2270,7 @@ td {
               <th>
                 <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#comment" title="A description of the subject resource. Defined in RDF Schema">Comment</a>
               </th>
-              <td><p>Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or <a href="#Stage">Stage</a> 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#PurposeOfIssueScheme">PurposeOfIssueScheme</a>, since no standard code list of purposes exists; a project with purposes of its own records them as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
+              <td><p>Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or <a href="#Stage">Stage</a> 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the <a href="ontologies/adiro_drawing_metadata/#PurposeOfIssueScheme">PurposeOfIssueScheme</a>, since no standard code list of purposes exists; a project with purposes of its own records them as a <a href="#ConceptScheme">skos:ConceptScheme</a> of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).</p></td>
             </tr>
             <tr>
               <th>
@@ -2344,6 +2344,33 @@ td {
                   </li>
                 </ul>
               </td>
+            </tr>
+          </table>
+        </div>
+        <div class="property entity" id="ConceptScheme">
+          <h3>Concept Scheme
+            <sup class="sup-c" title="OWL/RDFS Class">c</sup>
+          </h3>
+          <table>
+            <tr>
+              <th>IRI</th>
+              <td>
+                <code>http://www.w3.org/2004/02/skos/core#ConceptScheme</code>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://www.w3.org/2000/01/rdf-schema#isDefinedBy" title="The definition of the subject resource. Defined in The RDF Schema vocabulary (RDFS)">Is Defined By</a>
+              </th>
+              <td>
+                <a href="http://www.w3.org/2004/02/skos/core#">skos:</a>
+              </td>
+            </tr>
+            <tr>
+              <th>
+                <a class="hover_property" href="http://purl.org/dc/terms/description" title="An account of the resource. Defined in DCMI Metadata Terms">Description</a>
+              </th>
+              <td><p>Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the type of the schemes of this module (the field kinds, the plans of work, the purposes of issue and the status codes); without the declaration it is a class used but not declared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493).</p></td>
             </tr>
           </table>
         </div>
@@ -3068,12 +3095,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3117,12 +3144,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -3166,12 +3193,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4023,12 +4050,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#Layout">Layout</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#Layout">Layout</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -4358,12 +4385,12 @@ td {
               </th>
               <td>
                 <span>
-                  <a href="#DrawingRevision">DrawingRevision</a>
+                  <a href="#DrawingSheet">Drawing Sheet</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
                 <span class="cardinality">or</span>
                 <span>
-                  <a href="#DrawingSheet">Drawing Sheet</a>
+                  <a href="#DrawingRevision">DrawingRevision</a>
                   <sup class="sup-c" title="OWL/RDFS Class">c</sup>
                 </span>
               </td>
@@ -5092,6 +5119,9 @@ td {
             </li>
             <li>
               <a href="#DrawingPackage">DrawingPackage</a>
+            </li>
+            <li>
+              <a href="#ConceptScheme">Concept Scheme</a>
             </li>
             <li>
               <a href="#ReferenceExpression">Reference expression</a>

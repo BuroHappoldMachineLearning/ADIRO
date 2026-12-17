@@ -71,6 +71,12 @@ graph BT
 
 ## Classes
 
+### Concept Scheme {#ConceptScheme}
+
+Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the type of the schemes of this module (the field kinds, the plans of work, the purposes of issue and the status codes); without the declaration it is a class used but not declared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493).
+
+- **IRI:** `http://www.w3.org/2004/02/skos/core#ConceptScheme`
+
 ### Detail {#Detail}
 
 A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
@@ -303,7 +309,7 @@ A project under which [DrawingSheet](#DrawingSheet)s are grouped.
 What an issue of a drawing is for, such as planning, tender or construction, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PurposeOfIssue`
-- **Comment:** Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or [Stage](#Stage) 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the [PurposeOfIssueScheme](#PurposeOfIssueScheme), since no standard code list of purposes exists; a project with purposes of its own records them as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or [Stage](#Stage) 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the [PurposeOfIssueScheme](#PurposeOfIssueScheme), since no standard code list of purposes exists; a project with purposes of its own records them as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
@@ -348,7 +354,7 @@ A layout content type: a view of a building or assembly cut by a plane, showing 
 A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Stage`
-- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme), the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) of German practice and the [AIAPhaseScheme](#AIAPhaseScheme) of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme), the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) of German practice and the [AIAPhaseScheme](#AIAPhaseScheme) of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
@@ -367,7 +373,7 @@ Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#Standalo
 The status or suitability of an issue of a drawing: how far the issue may be relied on, or what review it awaits, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatusCode`
-- **Comment:** For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the [ReviewStateScheme](#ReviewStateScheme). It is neither the stage of the project ([Stage](#Stage)) nor what the issue is for ([PurposeOfIssue](#PurposeOfIssue)): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the [UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme) and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the [ReviewStateScheme](#ReviewStateScheme). It is neither the stage of the project ([Stage](#Stage)) nor what the issue is for ([PurposeOfIssue](#PurposeOfIssue)): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the [UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme) and the ReviewStateScheme; a project whose drawings use another code list records it as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 

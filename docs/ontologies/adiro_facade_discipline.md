@@ -99,17 +99,6 @@ A backing wall built of concrete blocks laid in mortar, to which the cladding is
 
 ![Blockwork — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Blockwork_01.png)
 
-### Board {#Board}
-
-A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component.
-
-- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Board`
-- **Sub class of:** [Panel component](#PanelComponent)
-
-*Example images:*
-
-![Board — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Board_01.png)
-
 ### Bracket {#Bracket}
 
 Connection element that fixes a facade component back to the building structure and carries its loads; a type of point component.
@@ -190,7 +179,7 @@ A wall of two leaves separated by a cavity, the outer leaf usually of masonry an
 A board of cement reinforced with fibres or mesh, which resists moisture; a type of board.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Cementboard`
-- **Sub class of:** [Board](#Board)
+- **Sub class of:** [Facade Board](#Board)
 
 ### Channel {#Channel}
 
@@ -303,6 +292,17 @@ A frame type in which the frame member is built up from plates or sections, usua
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fabricated`
 - **Sub class of:** [Frame type](#FrameType)
 
+### Facade Board {#Board}
+
+A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component.
+
+- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Board`
+- **Sub class of:** [Panel component](#PanelComponent)
+
+*Example images:*
+
+![Facade Board — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Board_01.png)
+
 ### Facade cladding {#FacadeCladding}
 
 The outer layer of a facade, which forms its visible face and protects the layers behind it from the weather; a type of panel component.
@@ -316,6 +316,17 @@ Component of a facade system; a type of drawing element
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#FacadeComponent`
 - **Sub class of:** [`admeta:DrawingElement`](adiro_drawing_metadata.md#DrawingElement)
+
+### Facade Fin {#Fin}
+
+A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component.
+
+- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fin`
+- **Sub class of:** [Linear component](#LinearComponent)
+
+*Example images:*
+
+![Facade Fin — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Fin_01.png)
 
 ### Facade secondary structure {#FacadeSecondaryStructure}
 
@@ -345,17 +356,6 @@ A facade shape that follows a curve with a series of flat panels set at an angle
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Faceted`
 - **Sub class of:** [Facade shape](#FacadeShape)
-
-### Fin {#Fin}
-
-A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component.
-
-- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Fin`
-- **Sub class of:** [Linear component](#LinearComponent)
-
-*Example images:*
-
-![Fin — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/Fin_01.png)
 
 ### Firestop {#Firestop}
 
@@ -590,7 +590,7 @@ A facade shape that lies in a single flat plane.
 A board of gypsum plaster faced with paper, used as an internal lining; a type of board.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Plasterboard`
-- **Sub class of:** [Board](#Board)
+- **Sub class of:** [Facade Board](#Board)
 
 ### Point component {#PointComponent}
 

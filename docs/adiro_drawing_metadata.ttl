@@ -695,6 +695,11 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "A grouping of DrawingSheets within a Project, e.g. a volume or submission package."@en ;
     :isComputerVisionLabel "false"^^xsd:boolean .
 
+skos:ConceptScheme rdf:type owl:Class ;
+    rdfs:label "Concept Scheme" ;
+    rdfs:comment "Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the type of the schemes of this module (the field kinds, the plans of work, the purposes of issue and the status codes); without the declaration it is a class used but not declared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)." ;
+    rdfs:isDefinedBy <http://www.w3.org/2004/02/skos/core#> .
+
 #################################################################
 #    Title-block field kinds
 #

@@ -16,6 +16,24 @@ Open an issue before making a change, so the approach can be agreed and tracked 
 
 Proposing a new [use case or competency question](../specification/use-cases/README.md) works the same way — raise a Discussion if it's still an open question, or an issue once it's concrete.
 
+## Authoring rules
+
+The [quality assessment](../specification/quality-assessment.md) runs OOPS! on every release. Three of its pitfalls came from
+habits that are easy to repeat, and each is now a rule ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)):
+
+- **A deprecated term sits under the term that replaces it.** Link it with `rdfs:subClassOf` or `rdfs:subPropertyOf`, beside
+  `dcterms:isReplacedBy`, never with `owl:equivalentClass` or `owl:equivalentProperty`. Data typed with the old IRI is then
+  also typed with the new term. OOPS! reads the equivalence as a wrong equivalent class or property (P31, P27, both critical).
+  A test enforces it.
+- **A class named by one common word gets a qualified label when the word has a synonym among the other class names.** OOPS!
+  compares the English labels of classes through WordNet synonyms and reports pairs not declared equivalent (P30): a fin and a
+  louvre, a board and a table. A label such as "Facade Fin" says what the class is; the short name stays as
+  `skos:altLabel`. Tag new labels `@en`: a tool that reads English labels skips an untagged one.
+- **Every class an axiom uses is declared.** A superclass, the domain or range of a property and the type of an individual
+  must each be declared a class in the suite; an external class (SKOS, PROV-O, GeoSPARQL) gets a local typing stub with
+  `rdfs:isDefinedBy` its source, as `skos:Concept` has in `adiro_provenance`. OOPS! reports a class used but not declared as an
+  untyped class (P34). A test enforces it.
+
 ## Contribution guides
 
 - **[Adding a module](adding-ontologies.md)** — the steps a new module needs, and what fails without each.

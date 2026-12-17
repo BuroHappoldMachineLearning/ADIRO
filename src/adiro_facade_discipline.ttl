@@ -187,7 +187,8 @@
     rdfs:subClassOf :LinearComponent.
 
 :Fin rdf:type owl:Class;
-    rdfs:label "Fin";
+    rdfs:label "Facade Fin"@en;
+    skos:altLabel "Fin"@en;
     skos:definition "A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component."@en;
     admeta:exampleImage img:Fin_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
@@ -237,7 +238,8 @@
     rdfs:subClassOf :PanelComponent.
 
 :Board rdf:type owl:Class;
-    rdfs:label "Board";
+    rdfs:label "Facade Board"@en;
+    skos:altLabel "Board"@en;
     skos:definition "A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component."@en;
     admeta:exampleImage img:Board_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;

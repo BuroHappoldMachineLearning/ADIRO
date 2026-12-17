@@ -94,14 +94,14 @@
     {
       "key": "oops:P34:adiro_drawing_metadata",
       "decision": "not-applicable",
-      "reason": "skos:Concept and skos:ConceptScheme are SKOS classes, and AssertionKind (formerly FieldKind) and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports.",
+      "reason": "skos:Concept, AssertionKind (formerly FieldKind) and FilePage are typed where they are declared, in adiro_provenance, and the module is assessed without its imports. skos:ConceptScheme, also listed in the released module, now has a typing stub here (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493).",
       "link": ""
     },
     {
       "key": "oops:P34:suite",
-      "decision": "not-applicable",
-      "reason": "skos:ConceptScheme is a SKOS class, defined by SKOS; ADIRO uses it to type its field-kind schemes and does not redeclare SKOS.",
-      "link": ""
+      "decision": "fix",
+      "reason": "skos:ConceptScheme types the schemes of adiro_drawing_metadata but was declared a class nowhere in the released suite; the module now declares it with a typing stub, as adiro_provenance does for skos:Concept, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P35:adiro_drawing_symbology",
@@ -201,8 +201,9 @@
     },
     {
       "key": "oops:P30:*",
-      "decision": "not-applicable",
-      "reason": "OOPS! matches class names that are synonyms in WordNet; the groups it reports are Louvre and Fin, Fin and Flipper, and Board and Table (of adiro_drawing_metadata), which are different things: a fin is a projecting blade, a flipper a gasket with a flap, a louvre a slatted opening, a board a facade board material and a table a content type of a layout."
+      "decision": "fix",
+      "reason": "OOPS! compares the English labels of classes through WordNet synonyms; it grouped Louvre and Fin, Fin and Flipper, and Board and Table (of adiro_drawing_metadata), which are different things. Fin and Board now have the qualified English labels \"Facade Fin\" and \"Facade Board\", which no other class's label is a synonym of, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P21:*",
