@@ -10,7 +10,7 @@
   },
   "modules": {
     "adiro_provenance": {
-      "version": "3.0.2",
+      "version": "4.0.0",
       "iri": "https://w3id.org/adiro/adiro_provenance",
       "foops": {
         "status": "assessed",
@@ -41,15 +41,6 @@
         "status": "assessed",
         "pitfalls": [
           {
-            "check": "P31",
-            "title": "Defining wrong equivalent classes",
-            "importance": "CRITICAL",
-            "elements": [
-              "http://oops.linkeddata.es/data/56941f63-b259-403d-9b61-74a6a27bd5c3"
-            ],
-            "count": 1
-          },
-          {
             "check": "P11",
             "title": "Missing domain or range in properties",
             "importance": "IMPORTANT",
@@ -73,16 +64,6 @@
               "https://w3id.org/adiro/adiro_provenance#looksFor"
             ],
             "count": 17
-          },
-          {
-            "check": "P02",
-            "title": "Creating synonyms as classes",
-            "importance": "MINOR",
-            "elements": [
-              "https://w3id.org/adiro/adiro_provenance#FieldAssertion",
-              "https://w3id.org/adiro/adiro_provenance#FieldKind"
-            ],
-            "count": 2
           },
           {
             "check": "P04",
@@ -240,7 +221,7 @@
       }
     },
     "adiro_drawing_metadata": {
-      "version": "10.1.0",
+      "version": "11.0.0",
       "iri": "https://w3id.org/adiro/adiro_drawing_metadata",
       "foops": {
         "status": "assessed",
@@ -271,15 +252,6 @@
         "status": "assessed",
         "pitfalls": [
           {
-            "check": "P31",
-            "title": "Defining wrong equivalent classes",
-            "importance": "CRITICAL",
-            "elements": [
-              "http://oops.linkeddata.es/data/f8fc6d41-b79e-4ffe-88e8-3337d2e3dd41"
-            ],
-            "count": 1
-          },
-          {
             "check": "P10",
             "title": "Missing disjoint-ness",
             "importance": "IMPORTANT",
@@ -301,9 +273,15 @@
             "title": "Creating unconnected ontology elements",
             "importance": "MINOR",
             "elements": [
-              "http://www.w3.org/2004/02/skos/core#Concept"
+              "http://www.w3.org/2004/02/skos/core#Concept",
+              "http://www.w3.org/2004/02/skos/core#ConceptScheme",
+              "https://w3id.org/adiro/adiro_drawing_symbology#DrawingIdentifierMention",
+              "https://w3id.org/adiro/adiro_drawing_symbology#InlineLayoutDrawingReference",
+              "https://w3id.org/adiro/adiro_drawing_symbology#LayoutIdentifierMention",
+              "https://w3id.org/adiro/adiro_drawing_symbology#ReferenceExpression",
+              "https://w3id.org/adiro/adiro_drawing_symbology#StandaloneDrawingReference"
             ],
-            "count": 1
+            "count": 7
           },
           {
             "check": "P08-A",
@@ -377,11 +355,10 @@
             "title": "Untyped class",
             "importance": "MINOR",
             "elements": [
-              "http://www.w3.org/2004/02/skos/core#ConceptScheme",
               "https://w3id.org/adiro/adiro_provenance#AssertionKind",
               "https://w3id.org/adiro/adiro_provenance#FilePage"
             ],
-            "count": 3
+            "count": 2
           }
         ],
         "checks_crashed": 2
@@ -589,8 +566,8 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/2ec231e1-69a7-41c0-a9fe-31a37804f68d",
-              "http://oops.linkeddata.es/data/3060bb1d-d674-4949-b133-f282564001cb"
+              "http://oops.linkeddata.es/data/2da6580c-50b5-411f-ad73-b8ba42af45da",
+              "http://oops.linkeddata.es/data/4f7b9cee-33ea-437e-bf65-5c456df1eec2"
             ],
             "count": 2
           },
@@ -645,16 +622,6 @@
       "status": "assessed",
       "pitfalls": [
         {
-          "check": "P31",
-          "title": "Defining wrong equivalent classes",
-          "importance": "CRITICAL",
-          "elements": [
-            "http://oops.linkeddata.es/data/738cf7bd-92f7-45c3-8656-0c5fee047a2a",
-            "http://oops.linkeddata.es/data/99ad3c5c-dae2-46bc-add2-433a6d1ea974"
-          ],
-          "count": 2
-        },
-        {
           "check": "P11",
           "title": "Missing domain or range in properties",
           "importance": "IMPORTANT",
@@ -685,9 +652,9 @@
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/75c43580-bd0f-4746-8cf4-7e7df6b223b7",
-            "http://oops.linkeddata.es/data/89a451ad-21a8-4659-b54c-40df82fba319",
-            "http://oops.linkeddata.es/data/9a32b361-cdd3-4221-8c35-548ecb1c9395"
+            "http://oops.linkeddata.es/data/5dd29394-9bdc-4574-8158-bf7ddb9cf442",
+            "http://oops.linkeddata.es/data/8063ce22-ef0c-4f04-8620-4b30473bc298",
+            "http://oops.linkeddata.es/data/d54afbba-93ff-437b-8488-be2e6d73a581"
           ],
           "count": 3
         },
@@ -697,17 +664,16 @@
           "importance": "MINOR",
           "elements": [
             "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
-            "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
-            "https://w3id.org/adiro/adiro_provenance#FieldAssertion",
-            "https://w3id.org/adiro/adiro_provenance#FieldKind"
+            "https://w3id.org/adiro/adiro_facade_discipline#UMPC"
           ],
-          "count": 4
+          "count": 2
         },
         {
           "check": "P04",
           "title": "Creating unconnected ontology elements",
           "importance": "MINOR",
           "elements": [
+            "http://www.w3.org/2004/02/skos/core#ConceptScheme",
             "http://www.w3.org/ns/prov#Activity",
             "http://www.w3.org/ns/prov#Entity",
             "https://standards.iso.org/iso/21597/-1/ed-1/en/Container#Document",
@@ -724,7 +690,7 @@
             "https://w3id.org/adiro/adiro_facade_discipline#CWFrameMemberProperties",
             "https://w3id.org/adiro/adiro_facade_discipline#GlazingProperties"
           ],
-          "count": 15
+          "count": 16
         },
         {
           "check": "P13-N",
@@ -820,15 +786,6 @@
           "importance": "MINOR",
           "elements": [
             "https://w3id.org/adiro/adiro_facade_discipline#OtherInsulation"
-          ],
-          "count": 1
-        },
-        {
-          "check": "P34",
-          "title": "Untyped class",
-          "importance": "MINOR",
-          "elements": [
-            "http://www.w3.org/2004/02/skos/core#ConceptScheme"
           ],
           "count": 1
         }
