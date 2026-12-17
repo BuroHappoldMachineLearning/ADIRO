@@ -12,23 +12,23 @@ A finding is not a defect by itself. Each is triaged as **fix** (an issue tracks
 
 The results reach this page through a pull request. When every finding is triaged and every module was assessed, the ADIRO Bot merges it once its checks pass; otherwise it waits for a person and says why ([#455](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/455)).
 
-Assessed on **2026-12-16**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
+Assessed on **2026-12-17**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c`](https://github.com/oeg-upm/OOPS/tree/11572ea6b31cba29dd3f8a443e24311652f059de).
 
 ## Summary
 
 | Module | Version | FOOPS! score | FOOPS! checks not passed | OOPS! pitfalls (critical / important / minor) |
 |---|---|--:|--:|---|
 | `adiro_provenance` | 3.0.2 | 0.92 | 2 | 1 / 1 / 4 (1 check(s) crashed inside OOPS! and did not run) |
-| `adiro_geometry` | 3.1.4 | 0.88 | 3 | 0 / 2 / 4 |
+| `adiro_geometry` | 3.1.4 | 0.92 | 2 | 0 / 2 / 4 |
 | `adiro_drawing_metadata` | 10.1.0 | 0.92 | 2 | 1 / 2 / 6 (2 check(s) crashed inside OOPS! and did not run) |
 | `adiro_discipline_core` | 5.0.4 | 0.92 | 2 | 0 / 1 / 2 (1 check(s) crashed inside OOPS! and did not run) |
 | `adiro_drawing_symbology` | 7.0.2 | 0.92 | 2 | 0 / 2 / 4 (1 check(s) crashed inside OOPS! and did not run) |
-| `adiro_facade_discipline` | 6.0.0 | 0.88 | 3 | 0 / 2 / 4 (2 check(s) crashed inside OOPS! and did not run) |
+| `adiro_facade_discipline` | 6.0.0 | 0.92 | 2 | 0 / 2 / 4 (2 check(s) crashed inside OOPS! and did not run) |
 | merged suite | – | – | – | 1 / 2 / 7 (1 check(s) crashed inside OOPS! and did not run) |
 
 ## Findings
 
-60 findings, 0 untriaged.
+58 findings, 0 untriaged.
 
 ### FOOPS!
 
@@ -36,7 +36,6 @@ Assessed on **2026-12-16**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 |---|---|---|---|---|---|
 | `adiro_provenance` | FIND3 | Ontology found in community registry | F4 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_provenance` | FIND_3_BIS | Ontology metadata are accessible, even when the ontology is not | A2 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
-| `adiro_geometry` | FIND2 | Ontology prefix is found in prefix.cc or LOV | F4 | Error when retrieving prefix | fix: FOOPS! looks the prefix up in prefix.cc and Linked Open Vocabularies; the modules are being registered there with their prefixes. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_geometry` | FIND3 | Ontology found in community registry | F4 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_geometry` | FIND_3_BIS | Ontology metadata are accessible, even when the ontology is not | A2 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_drawing_metadata` | FIND3 | Ontology found in community registry | F4 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
@@ -45,7 +44,6 @@ Assessed on **2026-12-16**, with FOOPS! 0.4.0 and OOPS! at commit [`11572ea6b31c
 | `adiro_discipline_core` | FIND_3_BIS | Ontology metadata are accessible, even when the ontology is not | A2 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_drawing_symbology` | FIND3 | Ontology found in community registry | F4 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_drawing_symbology` | FIND_3_BIS | Ontology metadata are accessible, even when the ontology is not | A2 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
-| `adiro_facade_discipline` | FIND2 | Ontology prefix is found in prefix.cc or LOV | F4 | Error when retrieving prefix | fix: FOOPS! looks the prefix up in prefix.cc and Linked Open Vocabularies; the modules are being registered there with their prefixes. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_facade_discipline` | FIND3 | Ontology found in community registry | F4 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 | `adiro_facade_discipline` | FIND_3_BIS | Ontology metadata are accessible, even when the ontology is not | A2 | Ontology not found in a public registry | fix: The modules are in BE-OLS since 2026-12-02 (CyberbuildLab/BE-OLS#108); FOOPS! reads Linked Open Vocabularies, where the registration is in progress, so the finding clears with it. ([link](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)) |
 
