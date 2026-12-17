@@ -868,15 +868,6 @@ A precast facade system of ultra-high-performance concrete, whose panels are typ
 
 ![UHPC — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/UHPC_01.png)
 
-### UMPC {#UMPC}
-
-Deprecated: use [UHPC](#UHPC), the class that replaces it under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.
-
-- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UMPC`
-- **Sub class of:**
-    - [Precast system](#PrecastSystem)
-    - [UHPC](#UHPC)
-
 ### Unitised {#Unitised}
 
 The value of [CWSystem](#CWSystem) for a curtain wall made of prefabricated, factory-glazed units, as a [UnitisedCurtainWall](#UnitisedCurtainWall) is.

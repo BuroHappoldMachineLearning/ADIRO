@@ -157,14 +157,6 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
-:UMPC rdf:type owl:Class;
-    rdfs:label "UMPC";
-    rdfs:comment "Deprecated: use UHPC, the class that replaces it under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
-    owl:deprecated "true"^^xsd:boolean;
-    rdfs:subClassOf :UHPC;
-    dcterms:isReplacedBy :UHPC;
-    admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :PrecastSystem.
 
 :Capping rdf:type owl:Class;
     rdfs:label "Capping";

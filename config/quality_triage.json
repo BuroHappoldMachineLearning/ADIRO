@@ -166,7 +166,7 @@
     {
       "key": "oops:P02:*",
       "decision": "fix",
-      "reason": "FieldAssertion, FieldKind, UMPC and Reflvet are deprecated names of Assertion, AssertionKind, UHPC and RebateGasket, declared equivalent to them in the released modules. They are now sub-classes of them, and the finding goes away with the next release.",
+      "reason": "FieldAssertion, FieldKind, UMPC and Reflvet are deprecated names of Assertion, AssertionKind, UHPC and RebateGasket, declared equivalent to them in the released modules. FieldAssertion and FieldKind are now sub-classes of them, UMPC and Reflvet are removed, and the finding goes away with the next release.",
       "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
