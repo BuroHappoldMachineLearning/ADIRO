@@ -357,14 +357,6 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
-:Reflvet rdf:type owl:Class;
-    rdfs:label "Reflvet";
-    rdfs:comment "Deprecated: a misread of the original facade vocabulary's label; use RebateGasket (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
-    owl:deprecated "true"^^xsd:boolean;
-    rdfs:subClassOf :RebateGasket;
-    dcterms:isReplacedBy :RebateGasket;
-    admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :Gasket.
 
 :SolidGasketShape rdf:type owl:Class;
     rdfs:label "Solid gasket shape";

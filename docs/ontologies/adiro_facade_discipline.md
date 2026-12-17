@@ -673,21 +673,12 @@ A facade whose outer cladding sheds most of the rain in front of a drained and v
 A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or infill panel sits in, that seals the glass or infill to the frame as part of the air and water barrier; a type of gasket.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#RebateGasket`
-- **Comment:** In windows and doors the term is also used for the seal in the rebate between an opening sash and its frame. Corresponds to the Uniclass 2015 product group Pr_35_90_33_20, Curtain wall glazing and panel gaskets (https://uniclass.thenbs.com/taxon/pr_35_90_33_20). It replaces [Reflvet](#Reflvet), a misread label of the original facade vocabulary (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87).
+- **Comment:** In windows and doors the term is also used for the seal in the rebate between an opening sash and its frame. Corresponds to the Uniclass 2015 product group Pr_35_90_33_20, Curtain wall glazing and panel gaskets (https://uniclass.thenbs.com/taxon/pr_35_90_33_20). It replaces Reflvet, a misread label of the original facade vocabulary (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87).
 - **Sub class of:** [Gasket](#Gasket)
 
 *Example images:*
 
 ![Rebate gasket — example](https://w3id.org/adiro/adiro_facade_discipline/exampleImage/RebateGasket_01.png)
-
-### Reflvet {#Reflvet}
-
-Deprecated: a misread of the original facade vocabulary's label; use [RebateGasket](#RebateGasket) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.
-
-- **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Reflvet`
-- **Sub class of:**
-    - [Gasket](#Gasket)
-    - [Rebate gasket](#RebateGasket)
 
 ### Roof cladding {#RoofCladding}
 
