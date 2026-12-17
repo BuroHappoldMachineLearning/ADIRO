@@ -259,3 +259,21 @@ o:live a owl:ObjectProperty ; rdfs:subPropertyOf n:refers .
     ])
     kept, left_out = qc.leave_out_deprecation_cycle(qc.parse_report(report), suite)
     assert [r["value"] for r in kept] == [f"{O}live"] and left_out["deprecated_property_reference"] == 1
+
+
+def test_a_deprecated_property_and_the_deprecated_property_it_is_under_may_share_a_label():
+    """#493: a stub is a sub-property of its replacement, which may itself be deprecated; the label it keeps is no clash."""
+    import pytest
+    pytest.importorskip("rdflib")
+    from rdflib import Graph
+    suite = Graph().parse(format="turtle", data="""
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix o: <https://w3id.org/adiro/old#> .
+@prefix n: <https://w3id.org/adiro/new#> .
+o:refers a owl:ObjectProperty ; rdfs:label "refers" ; rdfs:subPropertyOf n:refers ; owl:deprecated true .
+n:refers a owl:ObjectProperty ; rdfs:label "refers" ; owl:deprecated true .
+""")
+    report = HEADER + f"WARN\tduplicate_label\t{O}refers\trdfs:label\trefers\n" + f"WARN\tduplicate_label\t{N}refers\trdfs:label\trefers\n"
+    kept, left_out = qc.leave_out_deprecation_cycle(qc.parse_report(report), suite)
+    assert kept == [] and left_out["duplicate_label"] == 2

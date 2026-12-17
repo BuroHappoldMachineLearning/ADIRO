@@ -387,7 +387,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   published docs (pyLODE / ttl2md) and label-based search display `rdfs:label`, so duplicates confuse a human
   reader — and because for `owl:oneOf` **enumeration values** the `rdfs:label` *is* the option a
   person picks in the annotation tool. Enforced by ROBOT `report` `duplicate_label` ([RES-36](https://bhmlrnd.youtrack.cloud/issue/RES-36)),
-  as a **warning** (exceptions allowed; a deprecated term and the term that replaces it share their label on purpose, and the guidance bot does not list that pair, [#290](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/290)). Legacy-label conformance is tracked in
+  as a **warning** (exceptions allowed; a deprecated term and the term that replaces it share their label on purpose, and the guidance bot and the QC comment do not list that pair, linked by `dcterms:isReplacedBy` or as a sub-class or sub-property of it, even when both are deprecated, [#290](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/290), [#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)). Legacy-label conformance is tracked in
   [RES-92](https://bhmlrnd.youtrack.cloud/issue/RES-92).
 - **Annotation label text comes from the IRI, not `rdfs:label`.** The downstream annotation pipeline builds each
   *class* label from the class **IRI local name** (fragment after `#`), normalised by its own rules; it does **not**

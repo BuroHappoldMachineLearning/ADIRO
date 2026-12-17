@@ -57,6 +57,8 @@ SUB_PROPERTY = "http://www.w3.org/2000/01/rdf-schema#subPropertyOf"
 DEPRECATED = "http://www.w3.org/2002/07/owl#deprecated"
 REPLACED_BY = "http://purl.org/dc/terms/isReplacedBy"
 LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
+REPLACEMENT_LINKS = (REPLACED_BY, "http://www.w3.org/2000/01/rdf-schema#subClassOf", SUB_PROPERTY,
+                     "http://www.w3.org/2002/07/owl#equivalentClass", "http://www.w3.org/2002/07/owl#equivalentProperty")
 
 
 def load_suite(src="src"):
@@ -94,7 +96,9 @@ def leave_out_deprecation_cycle(rows, suite):
         return any(str(v).lower() == "true" for v in suite.objects(term, URIRef(DEPRECATED)))
 
     def replacement_pair(a, b):
-        return any(deprecated(x) and (x, URIRef(REPLACED_BY), y) in suite for x, y in ((a, b), (b, a)))
+        # isReplacedBy, or the sub-class / sub-property (or, in a released snapshot, equivalence) link to it (#493)
+        return any(deprecated(x) and any((x, URIRef(link), y) in suite for link in REPLACEMENT_LINKS)
+                   for x, y in ((a, b), (b, a)))
 
     def cycle(row):
         if not row["subject"].startswith("http"):
