@@ -51,7 +51,7 @@ def test_inline_references_layout_is_deprecated_into_references_layout_without_e
     assert (None, OWL.equivalentProperty, CS.referencesLayout) not in graph
 
 
-def test_the_reference_terms_released_in_drawing_metadata_are_deprecated_and_equivalent_to_those_of_drawing_symbology() -> None:
+def test_the_reference_terms_released_in_drawing_metadata_are_deprecated_into_those_of_drawing_symbology() -> None:
     """The family moved to adiro_drawing_symbology (#277); the released IRIs stay, and the two sheet names became drawing names (#271)."""
     graph = load_semantic_modules()
 
@@ -67,10 +67,10 @@ def test_the_reference_terms_released_in_drawing_metadata_are_deprecated_and_equ
         assert (MD[old], MD.isComputerVisionLabel, None) not in graph
         assert (MD[old], MD.exampleImage, None) not in graph
     for old, new in classes.items():
-        assert (MD[old], OWL.equivalentClass, CS[new]) in graph
+        assert (MD[old], RDFS.subClassOf, CS[new]) in graph  # a sub-class, not an equivalent (#493)
         assert (CS[new], RDF.type, OWL.Class) in graph
     for old, new in properties.items():
-        assert (MD[old], OWL.equivalentProperty, CS[new]) in graph
+        assert (MD[old], RDFS.subPropertyOf, CS[new]) in graph
         assert (CS[new], RDF.type, OWL.ObjectProperty) in graph
     # the two names that never were released are defined once, in the new module
     assert (MD.InlineLayoutDrawingReference, None, None) not in graph

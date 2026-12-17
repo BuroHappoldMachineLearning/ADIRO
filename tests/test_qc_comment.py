@@ -237,3 +237,25 @@ def test_a_stubs_own_restriction_is_left_out_but_a_live_restriction_on_a_depreca
     assert left_out == {"deprecated_class_reference": 1, "deprecated_property_reference": 1}
     assert [(r["subject"], r["value"]) for r in kept] == [
         ("blank node", f"{O}Mention"), (f"{O}LiveUser", "blank node"), (f"{O}Standalone", f"{O}Base")]
+
+
+def test_a_deprecated_property_under_another_deprecated_property_is_left_out_but_not_under_a_live_one():
+    """ROBOT reports a stub that is a sub-property of another stub from either side (#493)."""
+    import pytest
+    pytest.importorskip("rdflib")
+    from rdflib import Graph
+    suite = Graph().parse(format="turtle", data="""
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix o: <https://w3id.org/adiro/old#> .
+@prefix n: <https://w3id.org/adiro/new#> .
+o:refers a owl:ObjectProperty ; rdfs:subPropertyOf n:refers ; owl:deprecated true .
+n:refers a owl:ObjectProperty ; owl:deprecated true .
+o:live a owl:ObjectProperty ; rdfs:subPropertyOf n:refers .
+""")
+    report = HEADER + "".join([
+        f"ERROR\tdeprecated_property_reference\t{N}refers\trdfs:subPropertyOf\t{O}refers\n",  # stub under stub
+        f"ERROR\tdeprecated_property_reference\t{N}refers\trdfs:subPropertyOf\t{O}live\n",    # a LIVE property
+    ])
+    kept, left_out = qc.leave_out_deprecation_cycle(qc.parse_report(report), suite)
+    assert [r["value"] for r in kept] == [f"{O}live"] and left_out["deprecated_property_reference"] == 1

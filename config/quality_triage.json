@@ -51,15 +51,15 @@
     },
     {
       "key": "oops:P31:adiro_drawing_metadata",
-      "decision": "intentional",
-      "reason": "A term released in this module and since moved to adiro_drawing_symbology stays here, deprecated and declared equivalent to its replacement, so data written with the old IRI keeps its meaning.",
-      "link": "docs/contribute/versioning/index.md"
+      "decision": "fix",
+      "reason": "The released module declares the terms it moved to adiro_drawing_symbology, deprecated, equivalent to their replacements. They are now sub-classes and sub-properties of them, so data written with the old IRIs is still typed with the new terms, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P31:suite",
-      "decision": "intentional",
-      "reason": "The deprecated terms of adiro_drawing_metadata are declared equivalent to their replacements in adiro_drawing_symbology, so data written with the old IRIs keeps its meaning.",
-      "link": "docs/contribute/versioning/index.md"
+      "decision": "fix",
+      "reason": "The released modules declare their deprecated terms equivalent to their replacements. They are now sub-classes and sub-properties of them, so data written with the old IRIs is still typed with the new terms, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P08-A:adiro_drawing_metadata",
@@ -165,15 +165,15 @@
     },
     {
       "key": "oops:P02:*",
-      "decision": "intentional",
-      "reason": "FieldAssertion and FieldKind are the deprecated names of Assertion and AssertionKind, kept as equivalent classes so that data written with the old IRIs keeps its meaning.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+      "decision": "fix",
+      "reason": "FieldAssertion, FieldKind, UMPC and Reflvet are deprecated names of Assertion, AssertionKind, UHPC and RebateGasket, declared equivalent to them in the released modules. They are now sub-classes of them, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P31:adiro_provenance",
-      "decision": "intentional",
-      "reason": "The deprecated FieldAssertion and FieldKind are declared equivalent to their replacements, Assertion and AssertionKind, so that data written with the old IRIs keeps its meaning.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+      "decision": "fix",
+      "reason": "The released module declares the deprecated FieldAssertion and FieldKind equivalent to their replacements, Assertion and AssertionKind. They are now sub-classes of them, so data written with the old IRIs is still typed with the new classes, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P04:adiro_provenance",
@@ -201,9 +201,8 @@
     },
     {
       "key": "oops:P30:*",
-      "decision": "fix",
-      "reason": "OOPS! does not name the classes it suspects; the curtain-wall values Stick and Unitised beside StickCurtainWall and UnitisedCurtainWall may be the same concepts twice, which is part of the open question.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+      "decision": "not-applicable",
+      "reason": "OOPS! matches class names that are synonyms in WordNet; the groups it reports are Louvre and Fin, Fin and Flipper, and Board and Table (of adiro_drawing_metadata), which are different things: a fin is a projecting blade, a flipper a gasket with a flap, a louvre a slatted opening, a board a facade board material and a table a content type of a layout."
     },
     {
       "key": "oops:P21:*",

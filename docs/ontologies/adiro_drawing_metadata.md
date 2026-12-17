@@ -96,11 +96,12 @@ Something depicted within a [Layout](#Layout) of a drawing.
 
 ### Drawing identifier mention {#DrawingIdentifierMention}
 
-Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingIdentifierMention`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:DrawingIdentifierMention`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:DrawingIdentifierMention`
 
 ### Drawing Sheet {#DrawingSheet}
 
@@ -166,11 +167,12 @@ An image embedded within a note region on a drawing.
 
 ### Inline layout and sheet reference {#InlineLayoutSheetReference}
 
-Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#InlineLayoutDrawingReference) of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#InlineLayoutDrawingReference) of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#InlineLayoutSheetReference`
-- **Sub class of:** [Reference expression](#ReferenceExpression)
-- **Equivalent to:** [`adsym:InlineLayoutDrawingReference`](adiro_drawing_symbology.md#InlineLayoutDrawingReference)
+- **Sub class of:**
+    - [Reference expression](#ReferenceExpression)
+    - [`adsym:InlineLayoutDrawingReference`](adiro_drawing_symbology.md#InlineLayoutDrawingReference)
 
 ### Key Plan {#KeyPlan}
 
@@ -218,11 +220,12 @@ The kind of view a [Layout](#Layout) shows, such as a plan, a section, an elevat
 
 ### Layout identifier mention {#LayoutIdentifierMention}
 
-Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutIdentifierMention`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:LayoutIdentifierMention`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:LayoutIdentifierMention`
 
 ### Legend {#Legend}
 
@@ -306,11 +309,12 @@ What an issue of a drawing is for, such as planning, tender or construction, as 
 
 ### Reference expression {#ReferenceExpression}
 
-Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use ReferenceExpression of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ReferenceExpression`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:ReferenceExpression`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:ReferenceExpression`
 
 ### Revision table {#RevisionTable}
 
@@ -350,13 +354,13 @@ A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stag
 
 ### Standalone sheet reference {#StandaloneSheetReference}
 
-Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#StandaloneDrawingReference) of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#StandaloneDrawingReference) of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StandaloneSheetReference`
 - **Sub class of:**
     - [Drawing identifier mention](#DrawingIdentifierMention)
     - [Reference expression](#ReferenceExpression)
-- **Equivalent to:** [`adsym:StandaloneDrawingReference`](adiro_drawing_symbology.md#StandaloneDrawingReference)
+    - [`adsym:StandaloneDrawingReference`](adiro_drawing_symbology.md#StandaloneDrawingReference)
 
 ### StatusCode {#StatusCode}
 
@@ -500,10 +504,11 @@ Direct containment: indicates physical containment of something within a parent 
 
 ### denotesDrawingSheet {#denotesDrawingSheet}
 
-The drawing that a reference in a drawing names. Deprecated: it is the same property as denotesDrawingSheet of adiro_drawing_symbology.
+The drawing that a reference in a drawing names. Deprecated: a sub-property of denotesDrawingSheet of adiro_drawing_symbology, which replaces it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#denotesDrawingSheet`
-- **Comment:** Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the same property defined in the module that holds the reference symbol.
+- **Comment:** Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the property that replaces it, defined in the module that holds the reference symbol. A statement made with this property is also a statement of that property.
+- **Sub property of:** [denotesDrawingSheet](#denotesDrawingSheet)
 - **Domain:** [Drawing identifier mention](#DrawingIdentifierMention)
 - **Range:** [Drawing Sheet](#DrawingSheet)
 
@@ -589,10 +594,11 @@ The status or suitability a [DrawingRevision](#DrawingRevision) was issued with:
 
 ### inlineReferencesLayout {#inlineReferencesLayout}
 
-The layout that a reference placed in the running text of a drawing names. Deprecated: it is the same property as inlineReferencesLayout of adiro_drawing_symbology.
+The layout that a reference placed in the running text of a drawing names. Deprecated: a sub-property of inlineReferencesLayout of adiro_drawing_symbology.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout`
-- **Comment:** Deprecated: use [referencesLayout](adiro_drawing_symbology.md#referencesLayout) of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343).
+- **Comment:** Deprecated: use [referencesLayout](adiro_drawing_symbology.md#referencesLayout) of adiro_drawing_symbology. This property is a sub-property of inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343), so a statement made with it is also a statement of referencesLayout.
+- **Sub property of:** [inlineReferencesLayout](#inlineReferencesLayout)
 - **Domain:** [Inline layout and sheet reference](#InlineLayoutSheetReference)
 - **Range:** [Layout](#Layout)
 

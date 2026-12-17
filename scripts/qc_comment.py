@@ -48,11 +48,12 @@ ABOUT = (
 )
 
 # The rules whose findings can only record a deprecation: a stub (owl:deprecated, dcterms:isReplacedBy) keeps its released
-# axioms and label and is equivalent to the term that replaces it (#281, #290). Those findings are left out (#299).
+# axioms and label and is linked to the term that replaces it (#281, #290, #493). Those findings are left out (#299).
 CYCLE_RULES = ("deprecated_class_reference", "deprecated_property_reference", "equivalent_pair", "duplicate_label")
 PROPERTIES = {"rdfs:subClassOf": "http://www.w3.org/2000/01/rdf-schema#subClassOf",
               "owl:equivalentClass": "http://www.w3.org/2002/07/owl#equivalentClass",
               "owl:disjointWith": "http://www.w3.org/2002/07/owl#disjointWith"}
+SUB_PROPERTY = "http://www.w3.org/2000/01/rdf-schema#subPropertyOf"
 DEPRECATED = "http://www.w3.org/2002/07/owl#deprecated"
 REPLACED_BY = "http://purl.org/dc/terms/isReplacedBy"
 LABEL = "http://www.w3.org/2000/01/rdf-schema#label"
@@ -75,12 +76,13 @@ def leave_out_deprecation_cycle(rows, suite):
     """
     The rows that report a defect, and a Counter by rule of the rows left out because they only record a deprecation.
 
-    - `deprecated_class_reference`: a stub's own axiom (a superclass, its equivalence to its replacement), or another
+    - `deprecated_class_reference`: a stub's own axiom (a superclass, its link to its replacement), or another
       deprecated term that refers to it. A live class or a restriction that refers to a deprecated class is a defect
       and stays: ROBOT shows both directions as the same row, so the asserted triple decides which one it is.
       A stub's own restriction (its value is a blank node, not an IRI) is left out too.
-    - `deprecated_property_reference`: a stub's own restriction on a deprecated property. A row whose subject is a
-      blank node cannot be told from a live class's restriction, so it stays.
+    - `deprecated_property_reference`: a stub's own restriction on a deprecated property, or a deprecated property that
+      is a sub-property of another. A row whose subject is a blank node cannot be told from a live class's restriction,
+      so it stays.
     - `equivalent_pair`: a stub and the term that replaces it.
     - `duplicate_label`: a term whose every namesake is its replacement or the stub it replaces.
     """
@@ -99,8 +101,13 @@ def leave_out_deprecation_cycle(rows, suite):
             return False  # "blank node": a restriction that refers to a deprecated class is a defect
         rule, subject, value = row["rule"], URIRef(row["subject"]), row["value"]
         if rule == "deprecated_property_reference":
-            # a stub's own restriction on a deprecated property; an IRI value could be either direction, so it stays
-            return deprecated(subject) and not value.startswith("http")
+            # a stub's own restriction on a deprecated property; an IRI value could be either direction, so it stays,
+            # unless both ends are deprecated: a stub that is a sub-property of another stub (#493)
+            if not value.startswith("http"):
+                return deprecated(subject)
+            other, sub = URIRef(value), URIRef(SUB_PROPERTY)
+            return (deprecated(subject) and deprecated(other)
+                    and ((subject, sub, other) in suite or (other, sub, subject) in suite))
         if rule == "deprecated_class_reference":
             prop = PROPERTIES.get(row["property"])
             if prop is None or not deprecated(subject):
@@ -244,7 +251,7 @@ def render(rc, reason_out, report_tsv, validate_md, run_url=None, suite=None):
         detail = ", ".join(f"`{rule}` {n}" for rule, n in sorted(left_out.items()))
         about += (f"\n\n{sum(left_out.values())} ROBOT findings are left out ({detail}): each only records a deprecation, a "
                   "deprecated term (`owl:deprecated`, `dcterms:isReplacedBy`) keeping its released axioms and label, and "
-                  "being equivalent to the term that replaces it. A live term that refers to a deprecated one is still shown.")
+                  "being linked to the term that replaces it. A live term that refers to a deprecated one is still shown.")
     lines += ["<details><summary>About these checks</summary>", "", about, "", "</details>"]
     return "\n".join(lines) + "\n"
 

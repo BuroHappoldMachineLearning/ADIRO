@@ -159,9 +159,9 @@
 
 :UMPC rdf:type owl:Class;
     rdfs:label "UMPC";
-    rdfs:comment "Deprecated: use UHPC, the same class under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
+    rdfs:comment "Deprecated: use UHPC, the class that replaces it under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
     owl:deprecated "true"^^xsd:boolean;
-    owl:equivalentClass :UHPC;
+    rdfs:subClassOf :UHPC;
     dcterms:isReplacedBy :UHPC;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
@@ -359,7 +359,7 @@
     rdfs:label "Reflvet";
     rdfs:comment "Deprecated: a misread of the original facade vocabulary's label; use RebateGasket (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
     owl:deprecated "true"^^xsd:boolean;
-    owl:equivalentClass :RebateGasket;
+    rdfs:subClassOf :RebateGasket;
     dcterms:isReplacedBy :RebateGasket;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.

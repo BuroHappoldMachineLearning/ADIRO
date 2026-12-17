@@ -685,8 +685,9 @@ A gasket in the glazing rebate of a curtain-wall frame, the channel the glass or
 Deprecated: a misread of the original facade vocabulary's label; use [RebateGasket](#RebateGasket) (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#Reflvet`
-- **Sub class of:** [Gasket](#Gasket)
-- **Equivalent to:** [Rebate gasket](#RebateGasket)
+- **Sub class of:**
+    - [Gasket](#Gasket)
+    - [Rebate gasket](#RebateGasket)
 
 ### Roof cladding {#RoofCladding}
 
@@ -878,11 +879,12 @@ A precast facade system of ultra-high-performance concrete, whose panels are typ
 
 ### UMPC {#UMPC}
 
-Deprecated: use [UHPC](#UHPC), the same class under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.
+Deprecated: use [UHPC](#UHPC), the class that replaces it under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_facade_discipline#UMPC`
-- **Sub class of:** [Precast system](#PrecastSystem)
-- **Equivalent to:** [UHPC](#UHPC)
+- **Sub class of:**
+    - [Precast system](#PrecastSystem)
+    - [UHPC](#UHPC)
 
 ### Unitised {#Unitised}
 
