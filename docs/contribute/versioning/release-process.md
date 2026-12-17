@@ -24,6 +24,8 @@ Each module's bump is the **highest** one required by any of its unreleased chan
 | A term is added, or a restriction is loosened or removed | MINOR |
 | Only annotations change (labels, comments, definitions) | PATCH |
 
+A change listed in `config/compat_exemptions.json` counts at the lower level its entry gives ([below](#lowering-one-change-a-per-term-exemption)).
+
 ### Example
 
 How the Release PR evolves as changes reach `main`:
@@ -124,9 +126,19 @@ The classifier reads the Turtle, not the meaning. An override is for the cases w
 
 An override is **not** the tool for:
 
-- **Lowering a bump.** A value below what the changes require has no effect; the row says **override: patch (no effect: the changes already require MAJOR)**. A breaking change cannot be released as a PATCH.
+- **Lowering a bump.** A value below what the changes require has no effect; the row says **override: patch (no effect: the changes already require MAJOR)**. A breaking change cannot be released as a PATCH by an override; the one way to count a specific change lower is a [per-term exemption](#lowering-one-change-a-per-term-exemption).
 - **A module's first release.** It keeps its declared version; the row says **no effect: first release keeps its declared version**.
 - **A missing or poor release note.** Write the entry file (`changelogs/unreleased/<module>/<issue>-<slug>.md`) on `main` instead, or fix it there. A pending module with an empty entry keeps the Release PR a draft until it is filled in.
+
+### Lowering one change: a per-term exemption
+
+An override raises or holds a **module**. An exemption lowers one **change**: an entry of `config/compat_exemptions.json` names a module, a term (its full IRI), a change type (for example `TERM_REMOVED`), the level it counts as instead (`patch` or `minor`), a reason and the issue that decided it ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498); the format is in [Bump rules](index.md#bump-rules-semver-per-module)). `scripts/compat_diff.py` applies it when it classifies the changes, so the version-impact comment, the validation log and the Release PR all carry the lowered bump, and each shows the change as exempted with its reason; in the Release PR the "Driven by" column says **exempted by `config/compat_exemptions.json`** and the level each change counts as.
+
+| Scenario | Entry | When it goes away |
+|---|---|---|
+| **A deprecated typo nobody used is removed.** `Reflvet` and `UMPC` were deprecated misreadings in `adiro_facade_discipline`, and no data or consumer refers to them; their removal ([#495](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/495)) would otherwise make the module MAJOR. | One entry per term: `TERM_REMOVED`, `"level": "patch"`, the reason and [#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493). | At the release cut, which removes the entries of the modules it releases (a held module keeps its entries). An entry that lowers no change is reported by the compatibility diff as one to remove. |
+
+Keep the rule strict: an exemption is for a change the maintainers know cannot affect any consumer, decided in an issue and stated per term with its reason. It is not a way to release a real breaking change as a smaller one. Only an exact match of module, term and change is lowered, and a faulty file (an unknown module or change type, a term outside the module, a level that does not lower the change, a missing reason or issue) fails the validation and the Release PR workflow.
 
 ### Applying an override, step by step
 

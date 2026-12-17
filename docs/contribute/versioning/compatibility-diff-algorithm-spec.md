@@ -107,6 +107,8 @@ Default mapping:
 
 Note: implementers may override with policy rules file.
 
+Per-term exemptions ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498)): an entry of `config/compat_exemptions.json` (module, term IRI, change type, lowered level `patch` or `minor`, reason, issue) makes that one change of that one term count at the lowered level when the required bump is derived; every other delta keeps the mapping above. The delta itself is still reported, with its severity, marked as exempted with its reason. See [Bump rules](index.md#bump-rules-semver-per-module).
+
 ## Step 6 — Compatibility Action Suggestions
 For each breaking/potentially-breaking item, generate `suggestedAction`:
 

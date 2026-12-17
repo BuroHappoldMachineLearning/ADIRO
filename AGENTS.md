@@ -163,7 +163,7 @@ which must point at the branch's raw file, because `w3id.org/adiro` resolves to 
   and after each deploy `scripts/check_prior_versions.py` (`post-deploy-checks.yml`) confirms those IRIs resolve and that every archived release's
   display config is served ([#140](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/140); see `docs/contribute/versioning/`), and that every example image an archived release names is served, a taken-down one as its placeholder ([#154](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/154)); a failure
   also opens one tracking issue, "Published release IRIs and display configs do not resolve", which the next passing deploy closes.
-- **`.github/workflows/compat-diff-comment.yml`** — on PRs touching `src/**.ttl` (RES-67), posts a sticky
+- **`.github/workflows/compat-diff-comment.yml`** — on PRs touching `src/**.ttl` or `config/compat_exemptions.json` (RES-67), posts a sticky
   comment with each changed module's **prospective next version** (`compat_diff.py --markdown`). Report-only;
   the gate is the warn step above. Each listed change names what changed (for an annotation change, which annotation)
   and links to its line in the PR diff (`diff`) and in `src/<module>.ttl` at the PR's head commit (`file`)
@@ -329,7 +329,10 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   `ADIRO_BOT_PRIVATE_KEY`), not `GITHUB_TOKEN`, so it gets the normal PR checks. Do not hand-edit the
   branch (it is regenerated); do not bump versions by hand except in a manual cut. To raise a module's bump or
   leave it out of the next release, set `"minor"`/`"major"`/`"patch"` or `"hold"` for it in
-  `config/release_overrides.json` on `main` (a bump override is consumed by the cut; see `release-process.md`).
+  `config/release_overrides.json` on `main` (a bump override is consumed by the cut; see `release-process.md`). An override
+  never lowers a bump; to count one specific change of one term lower (a change the maintainers know cannot affect any consumer,
+  such as removing a deprecated typo nobody used), add an entry with its reason and issue to `config/compat_exemptions.json`, which
+  `compat_diff.py` applies and shows in every report, and which the cut empties for the modules it releases ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498)).
   The checks have a Release PR of their own, `release/checks-next` (`checks-release-pr.yml`, [#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453),
   under "Data validation" above), a draft while this one is open; **Tests**, **Validate Ontology**, the guidance comment and the worklog bot
   treat both branches as the bot's own Release PRs.

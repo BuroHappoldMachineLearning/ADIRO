@@ -76,6 +76,23 @@ The bump for a module is decided by classifying its change against **that module
 
 *Potentially-breaking* changes (domain/range/superclass changes) default to **MAJOR** unless review confirms they're safe.
 
+**A per-term exemption lowers one listed change** ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498)). `config/compat_exemptions.json` lists entries of a module, a term (its full IRI), a change type of the compatibility diff (for example `TERM_REMOVED`), the level it counts as instead (`patch` or `minor`, lower than its default), a reason and the issue that decided it:
+
+```json
+[
+  {
+    "module": "adiro_facade_discipline",
+    "term": "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
+    "change": "TERM_REMOVED",
+    "level": "patch",
+    "reason": "deprecated misread typo, removed in #495; no data or consumer uses it",
+    "issue": 493
+  }
+]
+```
+
+Only that change of that term of that module is lowered; any other change, of that term or another, is classified as the table says. An exemption is allowed only for a change the maintainers know cannot affect any consumer (a deprecated typo that no data or consumer uses, removed), decided in an issue and stated per term with its reason. The file is validated (an unknown module or change type, a term outside the module, a level that does not lower the change, a missing reason or issue fails the check), every report of the compatibility diff shows an exempted change as exempted with its reason, and the release cut removes the entries of the modules it releases, since the change is then in the baseline; an entry that lowers no change is reported as one to remove.
+
 ## Imports
 
 - **Internal imports default to "latest"** — modules import each other via the **unversioned** IRI (`owl:imports <…/aec_drawing_metadata>`). The working norm is to keep every module functioning against every other module's *latest*.
@@ -88,7 +105,7 @@ Because dependents import a root (e.g. `aec_drawing_metadata`) at **latest**, a 
 
 ## Deprecation — never delete
 
-Never delete or re-use a term IRI. To remove a term: mark it `owl:deprecated true`, add a history note, and provide a replacement mapping per the compatibility-diff spec: `dcterms:isReplacedBy` the new term, and `rdfs:subClassOf` / `rdfs:subPropertyOf` it, so data typed with the old IRI is also typed with the new term. Not `owl:equivalentClass` / `owl:equivalentProperty`, which OOPS! reads as a critical pitfall ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)). Deprecation counts as a **MAJOR** change. This keeps consumers' data valid across releases.
+Never delete or re-use a term IRI. To remove a term: mark it `owl:deprecated true`, add a history note, and provide a replacement mapping per the compatibility-diff spec: `dcterms:isReplacedBy` the new term, and `rdfs:subClassOf` / `rdfs:subPropertyOf` it, so data typed with the old IRI is also typed with the new term. Not `owl:equivalentClass` / `owl:equivalentProperty`, which OOPS! reads as a critical pitfall ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)). Deprecation counts as a **MAJOR** change. This keeps consumers' data valid across releases. Removing a deprecated term later is a `TERM_REMOVED`, MAJOR too; when no data or consumer can use the term (a misread typo kept only as a deprecated stub), the removal may be lowered by a [per-term exemption](#bump-rules-semver-per-module), with its reason.
 
 **Annotation properties are the exception.** An annotation property carries no logical meaning, so removing one cannot make data inconsistent; it can only stop a consumer reading it. An annotation property may therefore be removed outright, without a deprecation period, **when the removal is justified** (for example it is unused, it carries a tool name, or another property replaces it). State the justification in the module's changelog entry. The compatibility diff still reports it as `TERM_REMOVED`, so it is a **MAJOR** change. Classes, object properties, datatype properties and individuals keep the rule above.
 

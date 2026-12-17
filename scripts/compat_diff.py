@@ -17,6 +17,7 @@ Warn mode: this is advisory. The script exits 0 unless ``--enforce`` is given
 """
 
 import hashlib
+import json
 import os
 import re
 import subprocess
@@ -411,16 +412,105 @@ def links_from_env(repo_root, base_dir=None):
             "read_base": read_base if base_dir else None}
 
 
-def required_bump(deltas):
-    sevs = {DELTA_SEVERITY[d] for d, _ in deltas}
-    types = {d for d, _ in deltas}
-    if BREAKING in sevs or POTENTIALLY in sevs:
+_PATCH_DELTAS = {"ANNOTATION_CHANGED", "ONTOLOGY_HEADER_CHANGED", "IMPORTS_CHANGED"}
+
+
+def delta_level(delta_type):
+    """The bump one change requires by default: MAJOR for a (potentially) breaking one, then MINOR, PATCH or none."""
+    if DELTA_SEVERITY[delta_type] in (BREAKING, POTENTIALLY):
         return BUMP_MAJOR
-    if types & _MINOR_DELTAS:
+    if delta_type in _MINOR_DELTAS:
         return BUMP_MINOR
-    if types & {"ANNOTATION_CHANGED", "ONTOLOGY_HEADER_CHANGED", "IMPORTS_CHANGED"}:
+    if delta_type in _PATCH_DELTAS:
         return BUMP_PATCH
     return BUMP_NONE
+
+
+def required_bump(deltas, exempted=None):
+    """The bump the changes require: the highest level of any change, an exempted change at its lowered level (#498)."""
+    exempted = exempted or {}
+    levels = [exempted[(d, str(iri))]["level"] if (d, str(iri)) in exempted else delta_level(d) for d, iri in deltas]
+    return max(levels, key=BUMP_RANK.__getitem__, default=BUMP_NONE)
+
+
+# --- per-term exemptions (#498) -----------------------------------------------
+# config/compat_exemptions.json lists changes the maintainers know cannot affect any consumer (a deprecated typo nobody
+# used, removed), each counted at a lower level than its default. Only an exact module + term + change match is lowered.
+EXEMPTIONS_FILE = Path("config") / "compat_exemptions.json"
+_EXEMPTION_KEYS = {"module", "term", "change", "level", "reason", "issue"}
+_EXEMPTION_LEVELS = (BUMP_PATCH, BUMP_MINOR)
+
+
+def load_exemptions(repo_root):
+    """The entries of config/compat_exemptions.json, validated; [] when the file is absent.
+
+    Raises ValueError on any fault (an unknown module or change type, a term outside the module, a level that does not
+    lower the change, a missing reason or issue), so a typo fails the check instead of silently lowering nothing.
+    """
+    path = Path(repo_root) / EXEMPTIONS_FILE
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8") or "[]")
+    if not isinstance(data, list):
+        raise ValueError(f"{EXEMPTIONS_FILE.as_posix()}: must be a JSON list of entries")
+    known = {p.stem for p in (Path(repo_root) / "src").glob("*.ttl")}
+    problems, seen = [], set()
+    for i, e in enumerate(data):
+        where = f"entry {i + 1}"
+        if not isinstance(e, dict):
+            problems.append(f"{where}: not an object")
+            continue
+        missing, extra = _EXEMPTION_KEYS - e.keys(), e.keys() - _EXEMPTION_KEYS
+        if extra:
+            problems.append(f"{where}: unknown keys {sorted(extra)}")
+        if missing:
+            problems.append(f"{where}: missing {sorted(missing)}")
+            continue
+        module, term, change, level = e["module"], e["term"], e["change"], e["level"]
+        namespace = f"{mr.BASE}{module}#"
+        if module not in known:
+            problems.append(f"{where}: {module!r} is not a module in src/")
+        if not (isinstance(term, str) and term.startswith(namespace) and len(term) > len(namespace)):
+            problems.append(f"{where}: term {term!r} is not the full IRI of a term of {module} ({namespace}<name>)")
+        if change not in DELTA_SEVERITY:
+            problems.append(f"{where}: {change!r} is not a change type of the compatibility diff")
+        if level not in _EXEMPTION_LEVELS:
+            problems.append(f"{where}: level {level!r} is not one of {list(_EXEMPTION_LEVELS)}")
+        elif change in DELTA_SEVERITY and BUMP_RANK[level] >= BUMP_RANK[delta_level(change)]:
+            problems.append(f"{where}: {change} already counts as {delta_level(change).upper()}; {level!r} does not lower it")
+        if not (isinstance(e["reason"], str) and e["reason"].strip()):
+            problems.append(f"{where}: a reason is required")
+        if not (type(e["issue"]) is int and e["issue"] > 0):
+            problems.append(f"{where}: issue must be a GitHub issue number")
+        key = (module, term, change)
+        if key in seen:
+            problems.append(f"{where}: a second entry for {change} on {term}")
+        seen.add(key)
+    if problems:
+        raise ValueError(f"{EXEMPTIONS_FILE.as_posix()}: " + "; ".join(problems))
+    return data
+
+
+def exempted_changes(module, deltas, exemptions):
+    """{(change, term IRI): entry} for the changes of `module` that an exemption lowers."""
+    present = {(d, str(iri)) for d, iri in deltas}
+    return {(e["change"], e["term"]): e for e in exemptions
+            if e["module"] == module and (e["change"], e["term"]) in present}
+
+
+def stale_exemptions(results, exemptions):
+    """The entries that lower no change of their module (it is analysed, and the change is released or undone): they can
+    go. The release cut removes the entries of the modules it releases (scripts/prepare_release.py)."""
+    analyzed = {r["module"]: r for r in results if r.get("status") == "analyzed"}
+    return [e for e in exemptions if e["module"] in analyzed
+            and (e["change"], e["term"]) not in analyzed[e["module"]].get("exempted", {})]
+
+
+def exempt_note(entry, markdown=True):
+    """How a report shows an exempted change: lowered on purpose, its level, its reason and its issue."""
+    issue = (f"[#{entry['issue']}](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/{entry['issue']})"
+             if markdown else f"#{entry['issue']}")
+    return f"exempted, counts as {entry['level'].upper()}: {entry['reason']} ({issue})"
 
 
 def version_of(graph):
@@ -495,9 +585,10 @@ def baseline(repo_root, module, renames=None):
     return None, None
 
 
-def analyze_module(repo_root, module):
+def analyze_module(repo_root, module, exemptions=None):
     repo_root = Path(repo_root)
     renames = mr.load(repo_root)
+    exemptions = load_exemptions(repo_root) if exemptions is None else exemptions
     new_file = repo_root / "src" / f"{module}.ttl"
     base_module, old_file = baseline(repo_root, module, renames)
     if old_file is None:
@@ -520,7 +611,8 @@ def analyze_module(repo_root, module):
         deltas = compute_deltas(build_symbols(old_g), build_symbols(new_g))
         if renamed and not removed:
             deltas.insert(0, ("MODULE_RENAMED", mr.BASE + module))
-    req = required_bump(deltas)
+    exempted = exempted_changes(module, deltas, exemptions)
+    req = required_bump(deltas, exempted)
     old_v, new_v = version_of(old_g), version_of(new_g)
     decl = None if removed else declared_bump(old_v, new_v)
 
@@ -557,6 +649,8 @@ def analyze_module(repo_root, module):
         "prospective_version": apply_bump(old_v, req),
         "verdict": verdict,
         "deltas": deltas,
+        # {(change, term IRI): exemption entry}: the changes counted at a lower level than their default (#498)
+        "exempted": exempted,
         # the module whose release is the baseline: the module itself, or the one it replaced (#171)
         "baseline_module": base_module,
         "renamed_from": base_module if renamed else None,
@@ -564,7 +658,7 @@ def analyze_module(repo_root, module):
     }
 
 
-def analyze_pr_change(repo_root, base_dir, module):
+def analyze_pr_change(repo_root, base_dir, module, exemptions=None):
     """Deltas introduced by THIS PR: base-branch `src/<module>.ttl` vs working `src/<module>.ttl`.
 
     Returns {module, deltas, required_bump}, or None if the module is in neither place. A module
@@ -575,6 +669,7 @@ def analyze_pr_change(repo_root, base_dir, module):
     """
     repo_root = Path(repo_root)
     renames = mr.load(repo_root)
+    exemptions = load_exemptions(repo_root) if exemptions is None else exemptions
     new_file = repo_root / "src" / f"{module}.ttl"
     old_file = Path(base_dir) / f"{module}.ttl"
     if not new_file.is_file() and not old_file.is_file():
@@ -603,7 +698,8 @@ def analyze_pr_change(repo_root, base_dir, module):
     deltas = compute_deltas(old_syms, new_syms)
     if renamed_from:
         deltas.insert(0, ("MODULE_RENAMED", mr.BASE + module))
-    return {"module": module, "deltas": deltas, "required_bump": required_bump(deltas),
+    exempted = exempted_changes(module, deltas, exemptions)
+    return {"module": module, "deltas": deltas, "required_bump": required_bump(deltas, exempted), "exempted": exempted,
             "details": annotation_details(old_syms, new_syms), "renamed_from": renamed_from}
 
 
@@ -622,10 +718,12 @@ def print_report(result):
         f"required bump: {result['required_bump'].upper()} | "
         f"declared: {(result['declared_bump'] or 'n/a')} | {result['verdict']}"
     )
+    exempted = result.get("exempted", {})
     for sev in (BREAKING, POTENTIALLY, NON_BREAKING):
         for d, iri in by_sev.get(sev, []):
             local = iri.rsplit("/", 1)[-1].rsplit("#", 1)[-1]
-            print(f"      - [{sev}] {d}: {local}")
+            entry = exempted.get((d, str(iri)))
+            print(f"      - [{sev}] {d}: {local}" + (f" ({exempt_note(entry, markdown=False)})" if entry else ""))
 
 
 _BUMP_LABEL = {BUMP_MAJOR: "MAJOR", BUMP_MINOR: "MINOR", BUMP_PATCH: "PATCH", BUMP_NONE: "none"}
@@ -634,7 +732,7 @@ _BUMP_LABEL = {BUMP_MAJOR: "MAJOR", BUMP_MINOR: "MINOR", BUMP_PATCH: "PATCH", BU
 COLLAPSE_OVER = 5
 
 
-def to_markdown(results, pr_results=None, links=None):
+def to_markdown(results, pr_results=None, links=None, stale=()):
     """Render a GitHub-flavored Markdown report (for a PR comment).
 
     ``results`` — cumulative analysis (working ``src/`` vs each module's last
@@ -665,6 +763,7 @@ def to_markdown(results, pr_results=None, links=None):
                 for d, iri in r["deltas"]:
                     by_sev.setdefault(DELTA_SEVERITY[d], []).append((d, iri))
                 details = r.get("details", {})
+                exempted = r.get("exempted", {})
                 text = base_text = None
                 if links:
                     try:
@@ -689,6 +788,8 @@ def to_markdown(results, pr_results=None, links=None):
                 for sev in (BREAKING, POTENTIALLY, NON_BREAKING):
                     for d, iri in by_sev.get(sev, []):
                         local = iri.rsplit("/", 1)[-1].rsplit("#", 1)[-1]
+                        entry = exempted.get((d, str(iri)))
+                        note = f" — {exempt_note(entry)}" if entry else ""
                         names = details.get(iri, []) if d == "ANNOTATION_CHANGED" else []
                         subject, where, side = None, {}, "R"
                         if d == "TERM_REMOVED":  # no line in the PR head: the line is on the old side of the diff
@@ -701,11 +802,11 @@ def to_markdown(results, pr_results=None, links=None):
                             for name in names:
                                 line = where.get(name) or subject
                                 parts.append(f"`{name}`" + (f" (line {line}: {refs(line)})" if line else ""))
-                            module_lines.append(f"  - `[{sev}]` {d} — `{local}`: " + ", ".join(parts))
+                            module_lines.append(f"  - `[{sev}]` {d} — `{local}`: " + ", ".join(parts) + note)
                         elif subject and refs(subject, side):
-                            module_lines.append(f"  - `[{sev}]` {d} — `{local}` (line {subject}: {refs(subject, side)})")
+                            module_lines.append(f"  - `[{sev}]` {d} — `{local}` (line {subject}: {refs(subject, side)}){note}")
                         else:
-                            module_lines.append(f"  - `[{sev}]` {d} — `{local}`")
+                            module_lines.append(f"  - `[{sev}]` {d} — `{local}`{note}")
                 if len(r["deltas"]) > COLLAPSE_OVER:
                     out += [f"  <details><summary>Show the {len(r['deltas'])} changes</summary>", "", *module_lines, "", "  </details>"]
                 else:
@@ -744,6 +845,17 @@ def to_markdown(results, pr_results=None, links=None):
             + ". A renamed module continues the old one's numbering: its next version is the old module's last release "
             "plus a MAJOR, and its terms are compared with the old IRIs mapped to the new ones."
         )
+    lowered = [(r, d, iri, r["exempted"][(d, str(iri))]) for r in changed for d, iri in r["deltas"]
+               if (d, str(iri)) in r.get("exempted", {})]
+    if lowered:
+        out.append("")
+        out.append("> ℹ️ Lowered on purpose by `config/compat_exemptions.json`: "
+                   + "; ".join(f"`{r['module']}` {d} `{str(iri).rsplit('#', 1)[-1]}`, {exempt_note(e)}"
+                               for r, d, iri, e in lowered) + ".")
+    if stale:
+        out.append("")
+        out.append("> ℹ️ Exemptions in `config/compat_exemptions.json` that no longer lower any change (remove them): "
+                   + ", ".join(f"`{e['module']}` {e['change']} `{e['term'].rsplit('#', 1)[-1]}`" for e in stale) + ".")
     retired = [r for r in analyzed if r.get("replaced_by")]
     if retired:
         out.append("")
@@ -800,14 +912,21 @@ def main():
             found |= {p.stem for p in Path(base_dir).glob("*.ttl")}
         modules = sorted(found)
 
-    results = [analyze_module(repo_root, module) for module in modules]
+    try:
+        exemptions = load_exemptions(repo_root)
+    except ValueError as exc:  # a faulty exemption file fails the check: it must never silently lower nothing (#498)
+        print(f"[ERROR] {exc}", file=sys.stderr)
+        sys.exit(1)
+    results = [analyze_module(repo_root, module, exemptions) for module in modules]
+    stale = stale_exemptions(results, exemptions)
 
     if as_markdown:
         pr_results = None
         if base_dir is not None:
-            pr_results = [analyze_pr_change(repo_root, base_dir, m) for m in modules]
+            pr_results = [analyze_pr_change(repo_root, base_dir, m, exemptions) for m in modules]
+        report = to_markdown(results, pr_results, links_from_env(repo_root, base_dir), stale)
         # UTF-8 to stdout regardless of the host console codepage (Windows cp1252).
-        sys.stdout.buffer.write((to_markdown(results, pr_results, links_from_env(repo_root, base_dir)) + "\n").encode("utf-8"))
+        sys.stdout.buffer.write((report + "\n").encode("utf-8"))
         return
 
     print("Compatibility diff (warn mode) - src/ vs last released snapshot:")
@@ -816,6 +935,9 @@ def main():
         print_report(result)
         if result.get("verdict") in ("INSUFFICIENT_BUMP", "VERSION_DECREASED"):
             problems += 1
+    for e in stale:
+        print(f"  [WARN] {EXEMPTIONS_FILE.as_posix()}: the exemption of {e['change']} on {e['term']} no longer lowers any "
+              "change (released or undone); remove it.")
 
     if problems:
         msg = (
