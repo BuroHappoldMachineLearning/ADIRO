@@ -40,6 +40,10 @@ config/release_overrides.json maps a module to ONE value: a bump level ("patch" 
 "hold", which leaves the module out of the Release PR. A bump override is consumed by the cut.
 The key "checks" does the same for the checks' Release PR (#453).
 
+config/compat_exemptions.json (read by compat_diff, #498) lowers one listed change of one listed term; the bump
+here already counts it at its lowered level. The cut removes the exemptions of the modules it releases: once released,
+the change is in the baseline and the entry lowers nothing.
+
 Every release names ALL of its earlier published versions with owl:priorVersion (one line per
 version IRI, taken from versions/<module>/), so a tool that reads only the latest release (OntoCanvas
 does not follow the chain) can list and open every earlier one. Archived releases are never edited.
@@ -162,6 +166,18 @@ def consume_override(root, name):
     _write(path, json.dumps(overrides, indent=2) + "\n")
 
 
+def consume_exemptions(root, released):
+    """Remove the exemptions of the modules in `released` (#498): once the cut releases a module, its exempted changes are
+    in the baseline, so the entries lower nothing. The entries of a held module stay."""
+    path = Path(root) / cd.EXEMPTIONS_FILE
+    if not path.is_file():
+        return
+    entries = cd.load_exemptions(root)
+    kept = [e for e in entries if e["module"] not in released]
+    if kept != entries:
+        _write(path, json.dumps(kept, indent=2) + "\n")
+
+
 def has_dated_heading(changelog_text, version):
     return bool(re.search(rf"^## \[{re.escape(version)}\] [—-] \d{{4}}-\d{{2}}-\d{{2}}", changelog_text, re.M))
 
@@ -206,7 +222,9 @@ def _pending(root):
                 "next": nxt,
                 "bump": bump,
                 "changelog_empty": not pending_body(root, module),
-                "deltas": [{"type": t, "name": str(n), "severity": cd.DELTA_SEVERITY[t]} for t, n in deltas],
+                "deltas": [{"type": t, "name": str(n), "severity": cd.DELTA_SEVERITY[t],
+                            # the level an exemption lowers this change to (#498), or None
+                            "exempt": (res.get("exempted") or {}).get((t, str(n)), {}).get("level")} for t, n in deltas],
                 "override": None,
             }
         )
@@ -387,6 +405,7 @@ def apply_plan(root, entries, day):
         kept = {m: v for m, v in overrides.items() if v == "hold" or m not in released}
         if kept != overrides:
             _write(overrides_path, json.dumps(kept, indent=2) + "\n")
+    consume_exemptions(root, {e["module"] for e in entries})
 
     versions = {m: src_version(root, m) for m in modules(root)}
     rollup = root / "CHANGELOG.md"
@@ -427,17 +446,23 @@ def releases_to_complete(root=ROOT):
 
 
 def _delta_summary(e):
-    notable = [d for d in e["deltas"] if d["severity"] != cd.NON_BREAKING]
+    notable = [d for d in e["deltas"] if d["severity"] != cd.NON_BREAKING and not d.get("exempt")]
+    exempt = [d for d in e["deltas"] if d.get("exempt")]
     if e["bump"] == "initial":
         return "First release"
+    # an exempted change is named with the level it counts as, so the lowered bump is visibly on purpose (#498)
+    lowered = ("exempted by `config/compat_exemptions.json`: "
+               + ", ".join(f"`{d['name']}` ({d['type']}, counts as {d['exempt'].upper()})" for d in exempt)) if exempt else ""
     if not notable:
         counts = {}
         for d in e["deltas"]:
-            counts[d["type"]] = counts.get(d["type"], 0) + 1
-        return ", ".join(f"{n}× {t}" for t, n in sorted(counts.items())) or "—"
+            if not d.get("exempt"):
+                counts[d["type"]] = counts.get(d["type"], 0) + 1
+        shown = ", ".join(f"{n}× {t}" for t, n in sorted(counts.items()))
+        return "; ".join(s for s in (shown, lowered) if s) or "—"
     shown = ", ".join(f"`{d['name']}` ({d['type']})" for d in notable[:6])
     more = f" and {len(notable) - 6} more" if len(notable) > 6 else ""
-    return shown + more
+    return "; ".join(s for s in (shown + more, lowered) if s)
 
 
 def _tag_exists(root, tag):

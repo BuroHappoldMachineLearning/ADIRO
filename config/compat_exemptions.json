@@ -1,0 +1,18 @@
+[
+  {
+    "module": "adiro_facade_discipline",
+    "term": "https://w3id.org/adiro/adiro_facade_discipline#Reflvet",
+    "change": "TERM_REMOVED",
+    "level": "patch",
+    "reason": "deprecated misread typo, removed in #495; no data or consumer uses it",
+    "issue": 493
+  },
+  {
+    "module": "adiro_facade_discipline",
+    "term": "https://w3id.org/adiro/adiro_facade_discipline#UMPC",
+    "change": "TERM_REMOVED",
+    "level": "patch",
+    "reason": "deprecated misread typo, removed in #495; no data or consumer uses it",
+    "issue": 493
+  }
+]

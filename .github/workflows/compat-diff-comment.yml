@@ -13,7 +13,7 @@ name: Compat-diff PR comment
 # edited in place instead, refreshing only its footer: that keeps the thread quiet
 # and avoids notifying every subscriber on a push that changed nothing.
 #
-# Triggers only on `src/**.ttl` changes — NOT on classifier/script edits — so a
+# Triggers only on `src/**.ttl` changes (and the per-term exemptions, which change the forecast, #498) — NOT on classifier/script edits — so a
 # PR that doesn't touch an ontology never gets a (confusing) version comment.
 
 on:
@@ -21,6 +21,7 @@ on:
     types: [opened, synchronize, reopened]
     paths:
       - 'src/**/*.ttl'
+      - 'config/compat_exemptions.json'  # an exemption changes the forecast (#498)
 
 permissions:
   contents: read   # commenting uses the ADIRO Bot token, so GITHUB_TOKEN stays read-only
