@@ -112,11 +112,11 @@ For each breaking/potentially-breaking item, generate `suggestedAction`:
 
 ### 6.1 Renamed/moved class
 - Add legacy term in compat graph.
-- Add `owl:equivalentClass` to new term.
+- Add `rdfs:subClassOf` the new term (not `owl:equivalentClass`, which OOPS! reads as a critical pitfall, [#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)) and `dcterms:isReplacedBy` it.
 - Add `owl:deprecated true`.
 
 ### 6.2 Renamed/moved property
-- Add `owl:equivalentProperty`.
+- Add `rdfs:subPropertyOf` the new property (not `owl:equivalentProperty`, [#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)) and `dcterms:isReplacedBy` it.
 - Add `owl:deprecated true`.
 
 ### 6.3 Removed with narrower replacement

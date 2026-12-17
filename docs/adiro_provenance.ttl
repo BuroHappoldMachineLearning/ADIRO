@@ -190,9 +190,9 @@ skos:Concept rdf:type owl:Class ;
 
 :FieldAssertion rdf:type owl:Class ;
     rdfs:label "Field Assertion" ;
-    rdfs:comment "Deprecated: use Assertion, the same class under a name that does not presuppose a field: an assertion also records a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use Assertion, the class that replaces it under a name that does not presuppose a field: an assertion also records a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass :Assertion ;
+    rdfs:subClassOf :Assertion ;
     dcterms:isReplacedBy :Assertion .
 
 :InferenceMeta rdf:type owl:Class ;
@@ -209,9 +209,9 @@ skos:Concept rdf:type owl:Class ;
 
 :FieldKind rdf:type owl:Class ;
     rdfs:label "Field Kind" ;
-    rdfs:comment "Deprecated: use AssertionKind, the same class under a name that does not presuppose a field: a kind also names a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use AssertionKind, the class that replaces it under a name that does not presuppose a field: a kind also names a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass :AssertionKind ;
+    rdfs:subClassOf :AssertionKind ;
     dcterms:isReplacedBy :AssertionKind .
 
 :Configuration rdf:type owl:Class ;
@@ -233,9 +233,9 @@ skos:Concept rdf:type owl:Class ;
 
 :assertsFieldKind rdf:type owl:ObjectProperty ;
     rdfs:label "assertsFieldKind" ;
-    rdfs:comment "Deprecated: use hasAssertionKind, the same property under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). A statement made with either is a statement of both." ;
+    rdfs:comment "Deprecated: use hasAssertionKind, the property that replaces it under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). A statement made with this property is also a statement of that property." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentProperty :hasAssertionKind ;
+    rdfs:subPropertyOf :hasAssertionKind ;
     dcterms:isReplacedBy :hasAssertionKind ;
     rdfs:domain :FieldAssertion ;
     rdfs:range skos:Concept .
@@ -249,9 +249,9 @@ skos:Concept rdf:type owl:Class ;
 
 :assertedBy rdf:type owl:ObjectProperty ;
     rdfs:label "assertedBy" ;
-    rdfs:comment "Deprecated: use hasSource, the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both." ;
+    rdfs:comment "Deprecated: use hasSource, the property that replaces it under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with this property is also a statement of that property." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentProperty :hasSource ;
+    rdfs:subPropertyOf :hasSource ;
     dcterms:isReplacedBy :hasSource ;
     rdfs:domain :FieldAssertion .
 

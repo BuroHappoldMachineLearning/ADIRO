@@ -20,11 +20,12 @@ sys.path.insert(0, str(ROOT / "tests"))
 from test_uc01_competency_queries import PREFIXES, recorded_query  # noqa: E402
 
 A = Namespace("https://w3id.org/adiro/adiro_provenance#")
-RENAMES = [("FieldAssertion", "Assertion", OWL.equivalentClass), ("FieldKind", "AssertionKind", OWL.equivalentClass),
-           ("assertsFieldKind", "hasAssertionKind", OWL.equivalentProperty),
-           # an annotation property cannot be equivalent to another in OWL 2 DL: a sub-property is the link it allows
+# each old term is a sub-class or sub-property of its replacement, not an equivalent: OOPS! reads an equivalence of a
+# deprecated term as a critical pitfall (#493)
+RENAMES = [("FieldAssertion", "Assertion", RDFS.subClassOf), ("FieldKind", "AssertionKind", RDFS.subClassOf),
+           ("assertsFieldKind", "hasAssertionKind", RDFS.subPropertyOf),
            ("mapsToFieldProperty", "mapsToProperty", RDFS.subPropertyOf),
-           ("assertedBy", "hasSource", OWL.equivalentProperty)]  # #400
+           ("assertedBy", "hasSource", RDFS.subPropertyOf)]  # #400
 SUITE = Graph()
 for module in ("adiro_provenance", "adiro_drawing_metadata", "adiro_drawing_symbology"):
     SUITE.parse(ROOT / "src" / f"{module}.ttl", format="turtle")

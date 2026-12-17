@@ -51,15 +51,15 @@
     },
     {
       "key": "oops:P31:adiro_drawing_metadata",
-      "decision": "intentional",
-      "reason": "A term released in this module and since moved to adiro_drawing_symbology stays here, deprecated and declared equivalent to its replacement, so data written with the old IRI keeps its meaning.",
-      "link": "docs/contribute/versioning/index.md"
+      "decision": "fix",
+      "reason": "The released module declares the terms it moved to adiro_drawing_symbology, deprecated, equivalent to their replacements. They are now sub-classes and sub-properties of them, so data written with the old IRIs is still typed with the new terms, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P31:suite",
-      "decision": "intentional",
-      "reason": "The deprecated terms of adiro_drawing_metadata are declared equivalent to their replacements in adiro_drawing_symbology, so data written with the old IRIs keeps its meaning.",
-      "link": "docs/contribute/versioning/index.md"
+      "decision": "fix",
+      "reason": "The released modules declare their deprecated terms equivalent to their replacements. They are now sub-classes and sub-properties of them, so data written with the old IRIs is still typed with the new terms, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P08-A:adiro_drawing_metadata",
@@ -94,14 +94,14 @@
     {
       "key": "oops:P34:adiro_drawing_metadata",
       "decision": "not-applicable",
-      "reason": "skos:Concept and skos:ConceptScheme are SKOS classes, and AssertionKind (formerly FieldKind) and FilePage are classes of adiro_provenance; each is typed where it is defined. The module is assessed without its imports.",
+      "reason": "skos:Concept, AssertionKind (formerly FieldKind) and FilePage are typed where they are declared, in adiro_provenance, and the module is assessed without its imports. skos:ConceptScheme, also listed in the released module, now has a typing stub here (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493).",
       "link": ""
     },
     {
       "key": "oops:P34:suite",
-      "decision": "not-applicable",
-      "reason": "skos:ConceptScheme is a SKOS class, defined by SKOS; ADIRO uses it to type its field-kind schemes and does not redeclare SKOS.",
-      "link": ""
+      "decision": "fix",
+      "reason": "skos:ConceptScheme types the schemes of adiro_drawing_metadata but was declared a class nowhere in the released suite; the module now declares it with a typing stub, as adiro_provenance does for skos:Concept, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P35:adiro_drawing_symbology",
@@ -165,15 +165,15 @@
     },
     {
       "key": "oops:P02:*",
-      "decision": "intentional",
-      "reason": "FieldAssertion and FieldKind are the deprecated names of Assertion and AssertionKind, kept as equivalent classes so that data written with the old IRIs keeps its meaning.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+      "decision": "fix",
+      "reason": "FieldAssertion, FieldKind, UMPC and Reflvet are deprecated names of Assertion, AssertionKind, UHPC and RebateGasket, declared equivalent to them in the released modules. FieldAssertion and FieldKind are now sub-classes of them, UMPC and Reflvet are removed, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P31:adiro_provenance",
-      "decision": "intentional",
-      "reason": "The deprecated FieldAssertion and FieldKind are declared equivalent to their replacements, Assertion and AssertionKind, so that data written with the old IRIs keeps its meaning.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390"
+      "decision": "fix",
+      "reason": "The released module declares the deprecated FieldAssertion and FieldKind equivalent to their replacements, Assertion and AssertionKind. They are now sub-classes of them, so data written with the old IRIs is still typed with the new classes, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P04:adiro_provenance",
@@ -202,8 +202,8 @@
     {
       "key": "oops:P30:*",
       "decision": "fix",
-      "reason": "OOPS! does not name the classes it suspects; the curtain-wall values Stick and Unitised beside StickCurtainWall and UnitisedCurtainWall may be the same concepts twice, which is part of the open question.",
-      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/discussions/409"
+      "reason": "OOPS! compares the English labels of classes through WordNet synonyms; it grouped Louvre and Fin, Fin and Flipper, and Board and Table (of adiro_drawing_metadata), which are different things. Fin and Board now have the qualified English labels \"Facade Fin\" and \"Facade Board\", which no other class's label is a synonym of, and the finding goes away with the next release.",
+      "link": "https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493"
     },
     {
       "key": "oops:P21:*",

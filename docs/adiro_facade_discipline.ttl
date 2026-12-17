@@ -157,14 +157,6 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :PrecastSystem.
 
-:UMPC rdf:type owl:Class;
-    rdfs:label "UMPC";
-    rdfs:comment "Deprecated: use UHPC, the same class under its correct name: UMPC was a misreading of UHPC, ultra-high-performance concrete (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
-    owl:deprecated "true"^^xsd:boolean;
-    owl:equivalentClass :UHPC;
-    dcterms:isReplacedBy :UHPC;
-    admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :PrecastSystem.
 
 :Capping rdf:type owl:Class;
     rdfs:label "Capping";
@@ -187,7 +179,8 @@
     rdfs:subClassOf :LinearComponent.
 
 :Fin rdf:type owl:Class;
-    rdfs:label "Fin";
+    rdfs:label "Facade Fin"@en;
+    skos:altLabel "Fin"@en;
     skos:definition "A slender blade that projects from the face of a facade, either to shade it or to stiffen the glazing; a type of linear component."@en;
     admeta:exampleImage img:Fin_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
@@ -237,7 +230,8 @@
     rdfs:subClassOf :PanelComponent.
 
 :Board rdf:type owl:Class;
-    rdfs:label "Board";
+    rdfs:label "Facade Board"@en;
+    skos:altLabel "Board"@en;
     skos:definition "A rigid flat sheet, such as cementboard or plasterboard, used as a lining or sheathing in the layers of a facade; a type of panel component."@en;
     admeta:exampleImage img:Board_01.png;
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
@@ -355,14 +349,6 @@
     admeta:isComputerVisionLabel "false"^^xsd:boolean;
     rdfs:subClassOf :Gasket.
 
-:Reflvet rdf:type owl:Class;
-    rdfs:label "Reflvet";
-    rdfs:comment "Deprecated: a misread of the original facade vocabulary's label; use RebateGasket (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/87). Everything typed with this class is also typed with that class.";
-    owl:deprecated "true"^^xsd:boolean;
-    owl:equivalentClass :RebateGasket;
-    dcterms:isReplacedBy :RebateGasket;
-    admeta:isComputerVisionLabel "false"^^xsd:boolean;
-    rdfs:subClassOf :Gasket.
 
 :SolidGasketShape rdf:type owl:Class;
     rdfs:label "Solid gasket shape";

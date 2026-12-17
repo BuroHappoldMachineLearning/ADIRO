@@ -275,3 +275,24 @@ def test_removing_or_renaming_the_example_image_property_is_detected():
 def test_a_declaration_of_another_modules_term_is_not_asked_for_a_definition():
     head = g(BASE + "<https://w3id.org/adiro/aec_x> a owl:Ontology .\n<https://w3id.org/adiro/adiro_y#P> a owl:ObjectProperty .\n")
     assert name(pg.undescribed(head, pg.touched_terms(g(BASE), head))) == []
+
+
+def test_a_deprecated_term_under_the_term_it_was_renamed_to_shares_its_label_even_when_both_are_deprecated():
+    """#493: the stubs are sub-properties of their replacements, not equivalents, and the replacement may itself be
+    deprecated (admeta:inlineReferencesLayout under adsym:inlineReferencesLayout, replaced by adsym:referencesLayout).
+    The equivalence of a released snapshot still counts."""
+    head = g(PREFIXES + """@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+:refers a owl:ObjectProperty ; rdfs:label "refers" ; rdfs:comment "d" ; owl:deprecated "true"^^xsd:boolean ;
+    rdfs:subPropertyOf <https://w3id.org/adiro/aec_y#refers> ; dcterms:isReplacedBy <https://w3id.org/adiro/aec_y#points> .
+<https://w3id.org/adiro/aec_y#refers> a owl:ObjectProperty ; rdfs:label "refers" ; rdfs:comment "d" ;
+    owl:deprecated "true"^^xsd:boolean ; dcterms:isReplacedBy <https://w3id.org/adiro/aec_y#points> .
+:Old a owl:Class ; rdfs:label "Box" ; rdfs:comment "d" ; owl:deprecated "true"^^xsd:boolean ;
+    owl:equivalentClass <https://w3id.org/adiro/aec_y#Box> .
+<https://w3id.org/adiro/aec_y#Box> a owl:Class ; rdfs:label "Box" ; rdfs:comment "d" .
+:Live a owl:ObjectProperty ; rdfs:label "refers" ; rdfs:comment "d" ; rdfs:subPropertyOf <https://w3id.org/adiro/aec_y#refers> .
+""")
+    terms = [URIRef("https://w3id.org/adiro/aec_x#refers"), URIRef("https://w3id.org/adiro/aec_x#Old")]
+    clashes = {pg.local_name(t): name(o) for t, o in pg.label_clashes(head, terms).items()}
+    # a live term under a deprecated one is not a replacement: that clash is still reported
+    assert clashes == {"refers": ["Live"]}

@@ -71,6 +71,12 @@ graph BT
 
 ## Classes
 
+### Concept Scheme {#ConceptScheme}
+
+Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the type of the schemes of this module (the field kinds, the plans of work, the purposes of issue and the status codes); without the declaration it is a class used but not declared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493).
+
+- **IRI:** `http://www.w3.org/2004/02/skos/core#ConceptScheme`
+
 ### Detail {#Detail}
 
 A large-scale view of a specific construction assembly or connection, showing how individual components fit together with dense material callouts and dimensions.
@@ -96,11 +102,12 @@ Something depicted within a [Layout](#Layout) of a drawing.
 
 ### Drawing identifier mention {#DrawingIdentifierMention}
 
-Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#DrawingIdentifierMention`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:DrawingIdentifierMention`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:DrawingIdentifierMention`
 
 ### Drawing Sheet {#DrawingSheet}
 
@@ -166,11 +173,12 @@ An image embedded within a note region on a drawing.
 
 ### Inline layout and sheet reference {#InlineLayoutSheetReference}
 
-Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#InlineLayoutDrawingReference) of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use [InlineLayoutDrawingReference](adiro_drawing_symbology.md#InlineLayoutDrawingReference) of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#InlineLayoutSheetReference`
-- **Sub class of:** [Reference expression](#ReferenceExpression)
-- **Equivalent to:** [`adsym:InlineLayoutDrawingReference`](adiro_drawing_symbology.md#InlineLayoutDrawingReference)
+- **Sub class of:**
+    - [Reference expression](#ReferenceExpression)
+    - [`adsym:InlineLayoutDrawingReference`](adiro_drawing_symbology.md#InlineLayoutDrawingReference)
 
 ### Key Plan {#KeyPlan}
 
@@ -218,11 +226,12 @@ The kind of view a [Layout](#Layout) shows, such as a plan, a section, an elevat
 
 ### Layout identifier mention {#LayoutIdentifierMention}
 
-Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#LayoutIdentifierMention`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:LayoutIdentifierMention`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:LayoutIdentifierMention`
 
 ### Legend {#Legend}
 
@@ -300,17 +309,18 @@ A project under which [DrawingSheet](#DrawingSheet)s are grouped.
 What an issue of a drawing is for, such as planning, tender or construction, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#PurposeOfIssue`
-- **Comment:** Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or [Stage](#Stage) 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the [PurposeOfIssueScheme](#PurposeOfIssueScheme), since no standard code list of purposes exists; a project with purposes of its own records them as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** Not a stage: the same purpose can be issued at more than one stage, and a tender can be issued at RIBA Stage 3 or [Stage](#Stage) 4. Not a status: a purpose says what the issue is for, a status how far it may be relied on. ADIRO defines the [PurposeOfIssueScheme](#PurposeOfIssueScheme), since no standard code list of purposes exists; a project with purposes of its own records them as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed PurposeOfIssue (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
 ### Reference expression {#ReferenceExpression}
 
-Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use ReferenceExpression of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#ReferenceExpression`
-- **Sub class of:** [Drawing element](#DrawingElement)
-- **Equivalent to:** `adsym:ReferenceExpression`
+- **Sub class of:**
+    - [Drawing element](#DrawingElement)
+    - `adsym:ReferenceExpression`
 
 ### Revision table {#RevisionTable}
 
@@ -344,26 +354,26 @@ A layout content type: a view of a building or assembly cut by a plane, showing 
 A work stage of a project in a plan of work, such as RIBA Plan of Work 2020 Stage 4, Technical Design, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#Stage`
-- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme), the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) of German practice and the [AIAPhaseScheme](#AIAPhaseScheme) of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** A drawing prints the stage at which it was issued, in a field of its own or within another value ('RIBA Stage 3, Planning'). Each stage is a skos:Concept in the scheme of its plan of work (skos:inScheme), with its rank in that plan ([stageRank](#stageRank)), so 'Stage 3' of two plans of work stays two values. ADIRO defines the [RIBAPlanOfWork2020StageScheme](#RIBAPlanOfWork2020StageScheme), the [HOAI2021WorkStageScheme](#HOAI2021WorkStageScheme) of German practice and the [AIAPhaseScheme](#AIAPhaseScheme) of US practice, whose stages are each linked with skos:closeMatch to one RIBA stage, so stages of different plans of work can be compared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/466); a project whose drawings use another plan of work (an earlier RIBA plan, a client's project framework, another country's work stages) records it as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed Stage and carry their rank (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
 ### Standalone sheet reference {#StandaloneSheetReference}
 
-Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#StandaloneDrawingReference) of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
+Deprecated: use [StandaloneDrawingReference](adiro_drawing_symbology.md#StandaloneDrawingReference) of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StandaloneSheetReference`
 - **Sub class of:**
     - [Drawing identifier mention](#DrawingIdentifierMention)
     - [Reference expression](#ReferenceExpression)
-- **Equivalent to:** [`adsym:StandaloneDrawingReference`](adiro_drawing_symbology.md#StandaloneDrawingReference)
+    - [`adsym:StandaloneDrawingReference`](adiro_drawing_symbology.md#StandaloneDrawingReference)
 
 ### StatusCode {#StatusCode}
 
 The status or suitability of an issue of a drawing: how far the issue may be relied on, or what review it awaits, as a code from a code list.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#StatusCode`
-- **Comment:** For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the [ReviewStateScheme](#ReviewStateScheme). It is neither the stage of the project ([Stage](#Stage)) nor what the issue is for ([PurposeOfIssue](#PurposeOfIssue)): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the [UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme) and the ReviewStateScheme; a project whose drawings use another code list records it as a skos:ConceptScheme of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
+- **Comment:** For example, S2 (suitable for information) of the UK National Annex suitability codes, or For Comment of the [ReviewStateScheme](#ReviewStateScheme). It is neither the stage of the project ([Stage](#Stage)) nor what the issue is for ([PurposeOfIssue](#PurposeOfIssue)): 'Issued for Construction' is a purpose of issue. Each value is a skos:Concept in the scheme of its code list (skos:inScheme), so a code printed alike in two conventions stays two values. ADIRO defines the [UKNationalAnnex2021SuitabilityScheme](#UKNationalAnnex2021SuitabilityScheme) and the ReviewStateScheme; a project whose drawings use another code list records it as a [skos:ConceptScheme](#ConceptScheme) of its own, in its own namespace, whose concepts are typed StatusCode. Re-scoped, keeping its IRI, when stage and purpose of issue became values of their own; its examples were purposes of issue before (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/263).
 - **Sub class of:** `skos:Concept`
 - **isComputerVisionLabel:** false
 
@@ -500,10 +510,11 @@ Direct containment: indicates physical containment of something within a parent 
 
 ### denotesDrawingSheet {#denotesDrawingSheet}
 
-The drawing that a reference in a drawing names. Deprecated: it is the same property as denotesDrawingSheet of adiro_drawing_symbology.
+The drawing that a reference in a drawing names. Deprecated: a sub-property of denotesDrawingSheet of adiro_drawing_symbology, which replaces it.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#denotesDrawingSheet`
-- **Comment:** Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the same property defined in the module that holds the reference symbol.
+- **Comment:** Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the property that replaces it, defined in the module that holds the reference symbol. A statement made with this property is also a statement of that property.
+- **Sub property of:** [denotesDrawingSheet](#denotesDrawingSheet)
 - **Domain:** [Drawing identifier mention](#DrawingIdentifierMention)
 - **Range:** [Drawing Sheet](#DrawingSheet)
 
@@ -589,10 +600,11 @@ The status or suitability a [DrawingRevision](#DrawingRevision) was issued with:
 
 ### inlineReferencesLayout {#inlineReferencesLayout}
 
-The layout that a reference placed in the running text of a drawing names. Deprecated: it is the same property as inlineReferencesLayout of adiro_drawing_symbology.
+The layout that a reference placed in the running text of a drawing names. Deprecated: a sub-property of inlineReferencesLayout of adiro_drawing_symbology.
 
 - **IRI:** `https://w3id.org/adiro/adiro_drawing_metadata#inlineReferencesLayout`
-- **Comment:** Deprecated: use [referencesLayout](adiro_drawing_symbology.md#referencesLayout) of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343).
+- **Comment:** Deprecated: use [referencesLayout](adiro_drawing_symbology.md#referencesLayout) of adiro_drawing_symbology. This property is a sub-property of inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343), so a statement made with it is also a statement of referencesLayout.
+- **Sub property of:** [inlineReferencesLayout](#inlineReferencesLayout)
 - **Domain:** [Inline layout and sheet reference](#InlineLayoutSheetReference)
 - **Range:** [Layout](#Layout)
 

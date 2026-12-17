@@ -52,7 +52,7 @@ removed; the changelogs of the old modules list those changes, and the rewrite d
 Two classes of `adiro_drawing_metadata` changed name after the module rename
 ([#271](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/271)): `InlineLayoutSheetReference` is now
 `InlineLayoutDrawingReference`, and `StandaloneSheetReference` is now `StandaloneDrawingReference`. The old IRIs stay,
-deprecated and `owl:equivalentClass` to the new ones. The mapping above and the `rewrite` and `links` commands send an old IRI,
+deprecated and `rdfs:subClassOf` the new ones ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)): data typed with an old IRI is also typed with the new class, but a query on an old IRI does not find data written with the new one. The mapping above and the `rewrite` and `links` commands send an old IRI,
 whether `aec_drawing_metadata#…` or `adiro_drawing_metadata#…`, straight to the new class. The renames are listed in
 `config/term_renames.json`.
 

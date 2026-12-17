@@ -158,17 +158,17 @@ Typing stub for the PROV-O term of the same name, declared locally so this modul
 
 ### Field Assertion {#FieldAssertion}
 
-Deprecated: use [Assertion](#Assertion), the same class under a name that does not presuppose a field: an assertion also records a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
+Deprecated: use [Assertion](#Assertion), the class that replaces it under a name that does not presuppose a field: an assertion also records a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldAssertion`
-- **Equivalent to:** [Assertion](#Assertion)
+- **Sub class of:** [Assertion](#Assertion)
 
 ### Field Kind {#FieldKind}
 
-Deprecated: use [AssertionKind](#AssertionKind), the same class under a name that does not presuppose a field: a kind also names a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
+Deprecated: use [AssertionKind](#AssertionKind), the class that replaces it under a name that does not presuppose a field: a kind also names a reference's target or a detection's type (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). Everything typed with this class is also typed with that class.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#FieldKind`
-- **Equivalent to:** [Assertion Kind](#AssertionKind)
+- **Sub class of:** [Assertion Kind](#AssertionKind)
 
 ### File Page {#FilePage}
 
@@ -282,16 +282,18 @@ The subject the claim is ABOUT - the thing a validated assertion is promoted ont
 
 ### assertedBy {#assertedBy}
 
-Deprecated: use [hasSource](#hasSource), the same property under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with either is a statement of both.
+Deprecated: use [hasSource](#hasSource), the property that replaces it under a name that does not suggest an agent: the element states the value, it does not assert it (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/400). A statement made with this property is also a statement of that property.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertedBy`
+- **Sub property of:** [hasSource](#hasSource)
 - **Domain:** [Field Assertion](#FieldAssertion)
 
 ### assertsFieldKind {#assertsFieldKind}
 
-Deprecated: use [hasAssertionKind](#hasAssertionKind), the same property under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). A statement made with either is a statement of both.
+Deprecated: use [hasAssertionKind](#hasAssertionKind), the property that replaces it under a name that does not presuppose a field (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/390). A statement made with this property is also a statement of that property.
 
 - **IRI:** `https://w3id.org/adiro/adiro_provenance#assertsFieldKind`
+- **Sub property of:** [hasAssertionKind](#hasAssertionKind)
 - **Domain:** [Field Assertion](#FieldAssertion)
 - **Range:** [Concept](#Concept)
 

@@ -695,6 +695,11 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
     skos:definition "A grouping of DrawingSheets within a Project, e.g. a volume or submission package."@en ;
     :isComputerVisionLabel "false"^^xsd:boolean .
 
+skos:ConceptScheme rdf:type owl:Class ;
+    rdfs:label "Concept Scheme" ;
+    rdfs:comment "Typing stub for the SKOS class of the same name, declared locally so this module stays self-contained and the reasoning CI resolves offline. A stub is a name, not a definition: the authoritative definition lives at the source that rdfs:isDefinedBy points at. ADIRO uses it as the type of the schemes of this module (the field kinds, the plans of work, the purposes of issue and the status codes); without the declaration it is a class used but not declared (https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)." ;
+    rdfs:isDefinedBy <http://www.w3.org/2004/02/skos/core#> .
+
 #################################################################
 #    Title-block field kinds
 #
@@ -1384,71 +1389,72 @@ adprov:Organisation :isComputerVisionLabel "false"^^xsd:boolean .
 #################################################################
 
 # Each IRI below was released in this module. The term is now defined in adiro_drawing_symbology, which imports this
-# module, so a reference expression is defined next to ReferenceSymbol. The old IRI stays, deprecated and equivalent to
-# the new term, so data typed with it is also typed with the new one; it carries no isComputerVisionLabel and no
+# module, so a reference expression is defined next to ReferenceSymbol. The old IRI stays, deprecated and a sub-class
+# (or sub-property) of the new term, so data typed with it is also typed with the new one, while a query on the old IRI
+# does not find data written with the new one (#493); it carries no isComputerVisionLabel and no
 # exampleImage, so the annotation tooling offers one label, not two.
 
 # The two properties are declared here as typing stubs, like the PROV-O terms in adiro_provenance: without the declaration a
-# reader that does not load adiro_drawing_symbology cannot read the owl:equivalentProperty below, and drops the statement.
+# reader that does not load adiro_drawing_symbology cannot read the rdfs:subPropertyOf below, and drops the statement.
 adsym:denotesDrawingSheet rdf:type owl:ObjectProperty .
 adsym:inlineReferencesLayout rdf:type owl:ObjectProperty .
 
 :ReferenceExpression rdf:type owl:Class ;
     rdfs:subClassOf :DrawingElement ;
     rdfs:label "Reference expression" ;
-    rdfs:comment "Deprecated: use ReferenceExpression of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use ReferenceExpression of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass adsym:ReferenceExpression ;
+    rdfs:subClassOf adsym:ReferenceExpression ;
     dcterms:isReplacedBy adsym:ReferenceExpression .
 
 :DrawingIdentifierMention rdf:type owl:Class ;
     rdfs:subClassOf :DrawingElement ;
     rdfs:label "Drawing identifier mention" ;
-    rdfs:comment "Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use DrawingIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass adsym:DrawingIdentifierMention ;
+    rdfs:subClassOf adsym:DrawingIdentifierMention ;
     dcterms:isReplacedBy adsym:DrawingIdentifierMention .
 
 :LayoutIdentifierMention rdf:type owl:Class ;
     rdfs:subClassOf :DrawingElement ;
     rdfs:label "Layout identifier mention" ;
-    rdfs:comment "Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the same class defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use LayoutIdentifierMention of adiro_drawing_symbology, the class that replaces it, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass adsym:LayoutIdentifierMention ;
+    rdfs:subClassOf adsym:LayoutIdentifierMention ;
     dcterms:isReplacedBy adsym:LayoutIdentifierMention .
 
 :InlineLayoutSheetReference rdf:type owl:Class ;
     rdfs:subClassOf :ReferenceExpression ;
     rdfs:label "Inline layout and sheet reference" ;
-    rdfs:comment "Deprecated: use InlineLayoutDrawingReference of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use InlineLayoutDrawingReference of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass adsym:InlineLayoutDrawingReference ;
+    rdfs:subClassOf adsym:InlineLayoutDrawingReference ;
     dcterms:isReplacedBy adsym:InlineLayoutDrawingReference .
 
 :StandaloneSheetReference rdf:type owl:Class ;
     rdfs:subClassOf :DrawingIdentifierMention , :ReferenceExpression ;
     rdfs:label "Standalone sheet reference" ;
-    rdfs:comment "Deprecated: use StandaloneDrawingReference of adiro_drawing_symbology, the same class under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
+    rdfs:comment "Deprecated: use StandaloneDrawingReference of adiro_drawing_symbology, the class that replaces it under a name that says drawing, not sheet, defined in the module that holds the reference symbol. Everything typed with this class is also typed with that class." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentClass adsym:StandaloneDrawingReference ;
+    rdfs:subClassOf adsym:StandaloneDrawingReference ;
     dcterms:isReplacedBy adsym:StandaloneDrawingReference .
 
 :denotesDrawingSheet rdf:type owl:ObjectProperty ;
     rdfs:label "denotesDrawingSheet" ;
-    skos:definition "The drawing that a reference in a drawing names. Deprecated: it is the same property as denotesDrawingSheet of adiro_drawing_symbology."@en ;
-    rdfs:comment "Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the same property defined in the module that holds the reference symbol." ;
+    skos:definition "The drawing that a reference in a drawing names. Deprecated: a sub-property of denotesDrawingSheet of adiro_drawing_symbology, which replaces it."@en ;
+    rdfs:comment "Deprecated: use denotesDrawingSheet of adiro_drawing_symbology, the property that replaces it, defined in the module that holds the reference symbol. A statement made with this property is also a statement of that property." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentProperty adsym:denotesDrawingSheet ;
+    rdfs:subPropertyOf adsym:denotesDrawingSheet ;
     dcterms:isReplacedBy adsym:denotesDrawingSheet ;
     rdfs:domain :DrawingIdentifierMention ;
     rdfs:range :DrawingSheet .
 
 :inlineReferencesLayout rdf:type owl:ObjectProperty ;
     rdfs:label "inlineReferencesLayout" ;
-    skos:definition "The layout that a reference placed in the running text of a drawing names. Deprecated: it is the same property as inlineReferencesLayout of adiro_drawing_symbology."@en ;
-    rdfs:comment "Deprecated: use referencesLayout of adiro_drawing_symbology. This property is the same as inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343)." ;
+    skos:definition "The layout that a reference placed in the running text of a drawing names. Deprecated: a sub-property of inlineReferencesLayout of adiro_drawing_symbology."@en ;
+    rdfs:comment "Deprecated: use referencesLayout of adiro_drawing_symbology. This property is a sub-property of inlineReferencesLayout of that module, which is itself deprecated into referencesLayout (see GitHub issue #343), so a statement made with it is also a statement of referencesLayout." ;
     owl:deprecated "true"^^xsd:boolean ;
-    owl:equivalentProperty adsym:inlineReferencesLayout ;
+    rdfs:subPropertyOf adsym:inlineReferencesLayout ;
     dcterms:isReplacedBy adsym:referencesLayout ;
     rdfs:domain :InlineLayoutSheetReference ;
     rdfs:range :Layout .

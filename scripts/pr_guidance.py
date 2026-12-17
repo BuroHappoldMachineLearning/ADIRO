@@ -80,10 +80,17 @@ def undescribed(head, terms):
             and not any((t, p, None) in head for p in DESCRIPTION_PROPS)]
 
 
+# The links by which a deprecated term names the term that replaces it: `dcterms:isReplacedBy` (#290), and the
+# sub-class / sub-property link of the current modules or the equivalence of a released snapshot (#493). A deprecated
+# term may be linked to a term that is itself deprecated (admeta:inlineReferencesLayout under adsym:inlineReferencesLayout,
+# replaced by adsym:referencesLayout).
+REPLACEMENT_LINKS = (DCTERMS.isReplacedBy, RDFS.subClassOf, RDFS.subPropertyOf, OWL.equivalentClass, OWL.equivalentProperty)
+
+
 def replaced_by(suite, old, new):
-    """True when ``old`` is ``owl:deprecated`` and says ``dcterms:isReplacedBy`` ``new`` (#290)."""
+    """True when ``old`` is ``owl:deprecated`` and links to ``new`` as its replacement (#290, #493)."""
     return (any(str(v).lower() == "true" for v in suite.objects(old, OWL.deprecated))
-            and (old, DCTERMS.isReplacedBy, new) in suite)
+            and any((old, link, new) in suite for link in REPLACEMENT_LINKS))
 
 
 def label_clashes(suite, terms):

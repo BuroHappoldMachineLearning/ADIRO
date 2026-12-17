@@ -369,6 +369,15 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
 ## Ontology authoring conventions
 - **A module's prefix is "ad" and its role** ([#281](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/281), [#289](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/289)): `adprov:` (`adiro_provenance`), `adgeom:` (`adiro_geometry`), `admeta:` (`adiro_drawing_metadata`), and `adsym:`, `adcore:` and `adfacade:` for the three modules being renamed. A prefix is only a label, so changing one changes no IRI; "ad" marks a name as ADIRO's in a query that mixes vocabularies, and `dcore:` would read as Dublin Core. A module declares in its Turtle only the prefixes it uses.
 - **A module's header carries what catalogues read** ([#284](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/284)): `dcterms:title`, an `rdfs:comment` introduction and the same text as `dcterms:description`, `vann:preferredNamespacePrefix` (its prefix) and `vann:preferredNamespaceUri` (its namespace), `dcterms:issued` and `dcterms:created` (its first release under its name; FOOPS! reads only the second as a creation date) and `dcterms:modified` (its latest release, which the release cut, `scripts/prepare_release.py`, sets), and the metadata the FAIR checks read ([#408](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/408)): a `dcterms:bibliographicCitation` naming the authors of `CITATION.cff`, the module and the DOI, `bibo:doi` (the repository's Zenodo concept DOI) and `bibo:status`, and the detailed metadata ([#458](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/458)): `foaf:logo` (the site's logo, `w3id.org/adiro/img/favicon.png`), `dcterms:source` (the repository), `dcterms:contributor` (each author of `CITATION.cff` by their ORCID IRI, the same list as that file) and the compatibility with the previous release, which the release cut writes beside `owl:priorVersion` (`owl:backwardCompatibleWith` the previous version IRI after a MINOR or PATCH release, `owl:incompatibleWith` it after a MAJOR one, a renamed module's first release included, against its predecessor's last release; `prepare_release.py priors` rewrites it too). `tests/test_module_headers.py` checks them.
+- **Three rules that keep OOPS! pitfalls out** ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493); `docs/contribute/index.md`, "Authoring rules"). (a) A deprecated term sits *under* its
+  replacement (`rdfs:subClassOf` / `rdfs:subPropertyOf`, with `dcterms:isReplacedBy`), never `owl:equivalentClass` /
+  `owl:equivalentProperty`: OOPS! reads that equivalence as P31 / P27, both CRITICAL (`tests/test_deprecated_replacement_links.py`).
+  (b) A class named by one common word that WordNet relates to another class's name (Fin and Louvre, Board and Table) gets a
+  qualified label ("Facade Fin"), with the short name as `skos:altLabel`: P30 compares the English labels through WordNet
+  synonyms. Tag new labels `@en`, since a tool that reads English labels skips an untagged one and falls back to the local name
+  (not testable without WordNet; check new class names by eye). (c) Every class an axiom uses (a superclass, a domain or range,
+  the type of an individual), external ones included, is declared in the suite, an external one with a local typing stub:
+  a class used but not declared is P34 (`tests/test_classes_declared.py`).
 - **Say "drawing", not "sheet".** In prose, in a definition, in a competency question and in a PR or an issue, the thing
   ADIRO describes is a *drawing*. "Sheet" means only the paper format (an A1 sheet, a sheet of paper). The existing class
   `DrawingSheet` and the names built on it (`denotesDrawingSheet`, `assertsMetadataFor` with range `DrawingSheet`) keep their
@@ -387,7 +396,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   published docs (pyLODE / ttl2md) and label-based search display `rdfs:label`, so duplicates confuse a human
   reader — and because for `owl:oneOf` **enumeration values** the `rdfs:label` *is* the option a
   person picks in the annotation tool. Enforced by ROBOT `report` `duplicate_label` ([RES-36](https://bhmlrnd.youtrack.cloud/issue/RES-36)),
-  as a **warning** (exceptions allowed; a deprecated term and the term that replaces it share their label on purpose, and the guidance bot does not list that pair, [#290](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/290)). Legacy-label conformance is tracked in
+  as a **warning** (exceptions allowed; a deprecated term and the term that replaces it share their label on purpose, and the guidance bot and the QC comment do not list that pair, linked by `dcterms:isReplacedBy` or as a sub-class or sub-property of it, even when both are deprecated, [#290](https://github.com/BuroHappoldMachineLearning/ADIRO/pull/290), [#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493)). Legacy-label conformance is tracked in
   [RES-92](https://bhmlrnd.youtrack.cloud/issue/RES-92).
 - **Annotation label text comes from the IRI, not `rdfs:label`.** The downstream annotation pipeline builds each
   *class* label from the class **IRI local name** (fragment after `#`), normalised by its own rules; it does **not**
@@ -568,9 +577,11 @@ For anyone changing an ontology, agent or person. The sections below give the de
     follow: a deprecated term keeps its released label, beside `owl:deprecated` and `dcterms:isReplacedBy`. For the same
     reason `scripts/qc_comment.py` leaves out of the QC comment, and counts in its "About these checks" note, the
     findings that only record a deprecation: a stub's own axioms, its restrictions included (`deprecated_class_reference`,
-    `deprecated_property_reference`), its equivalence to its
-    replacement (`equivalent_pair`) and their shared label (`duplicate_label`). A live term that refers to a deprecated
-    class is still shown.
+    `deprecated_property_reference`, which also covers a deprecated property under another deprecated property), an
+    equivalence to its replacement (`equivalent_pair`) and their shared label (`duplicate_label`). A live term that refers
+    to a deprecated class is still shown. A deprecated term of a live module is a sub-class or sub-property of its
+    replacement, never an equivalent: OOPS! reads that equivalence as a critical pitfall ([#493](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/493);
+    `tests/test_deprecated_replacement_links.py`).
 - **Every ADIRO term needs a `skos:definition`.** A term's **definition** (what it is, one to three sentences, in your
   own words, `@en`) is a `skos:definition`, and **`rdfs:comment` is the commentary**: rationale, examples, the standard a
   term corresponds to and how it differs, links to issues ([#273](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/273), decided in
