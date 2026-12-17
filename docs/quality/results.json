@@ -1,5 +1,5 @@
 {
-  "assessed_on": "2026-12-16",
+  "assessed_on": "2026-12-17",
   "tools": {
     "foops": {
       "version": "0.4.0"
@@ -45,7 +45,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/ff216686-4bec-4bfc-a93c-007a77c6975d"
+              "http://oops.linkeddata.es/data/56941f63-b259-403d-9b61-74a6a27bd5c3"
             ],
             "count": 1
           },
@@ -152,18 +152,9 @@
       "iri": "https://w3id.org/adiro/adiro_geometry",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -284,7 +275,7 @@
             "title": "Defining wrong equivalent classes",
             "importance": "CRITICAL",
             "elements": [
-              "http://oops.linkeddata.es/data/eb7bca06-c09f-4d57-9066-1ea5a94e89e6"
+              "http://oops.linkeddata.es/data/f8fc6d41-b79e-4ffe-88e8-3337d2e3dd41"
             ],
             "count": 1
           },
@@ -560,18 +551,9 @@
       "iri": "https://w3id.org/adiro/adiro_facade_discipline",
       "foops": {
         "status": "assessed",
-        "score": 0.875,
+        "score": 0.9166667,
         "checks_run": 24,
         "failed": [
-          {
-            "check": "FIND2",
-            "principle": "F4",
-            "title": "Ontology prefix is found in prefix.cc or LOV",
-            "status": "error",
-            "explanation": "Error when retrieving prefix",
-            "passed": 0,
-            "run": 2
-          },
           {
             "check": "FIND3",
             "principle": "F4",
@@ -607,8 +589,8 @@
             "title": "Equivalent classes not explicitly declared",
             "importance": "IMPORTANT",
             "elements": [
-              "http://oops.linkeddata.es/data/17c1ed8b-8d8c-4b8e-9748-20a8f2818a6f",
-              "http://oops.linkeddata.es/data/d72fb768-ad2c-4def-8747-f857cd1f2392"
+              "http://oops.linkeddata.es/data/2ec231e1-69a7-41c0-a9fe-31a37804f68d",
+              "http://oops.linkeddata.es/data/3060bb1d-d674-4949-b133-f282564001cb"
             ],
             "count": 2
           },
@@ -667,8 +649,8 @@
           "title": "Defining wrong equivalent classes",
           "importance": "CRITICAL",
           "elements": [
-            "http://oops.linkeddata.es/data/dec35fa3-b493-484c-84c2-34cf003d87a5",
-            "http://oops.linkeddata.es/data/e7b1a7cc-d566-4bff-8c43-f981ac6a5cf2"
+            "http://oops.linkeddata.es/data/738cf7bd-92f7-45c3-8656-0c5fee047a2a",
+            "http://oops.linkeddata.es/data/99ad3c5c-dae2-46bc-add2-433a6d1ea974"
           ],
           "count": 2
         },
@@ -703,9 +685,9 @@
           "title": "Equivalent classes not explicitly declared",
           "importance": "IMPORTANT",
           "elements": [
-            "http://oops.linkeddata.es/data/5def7d2b-f3a2-4fbb-888f-705c3a1faeaa",
-            "http://oops.linkeddata.es/data/946ac553-0cd8-4544-85a8-bb8728f3c701",
-            "http://oops.linkeddata.es/data/c25f61eb-6d04-4af1-97f0-629406642fff"
+            "http://oops.linkeddata.es/data/75c43580-bd0f-4746-8cf4-7e7df6b223b7",
+            "http://oops.linkeddata.es/data/89a451ad-21a8-4659-b54c-40df82fba319",
+            "http://oops.linkeddata.es/data/9a32b361-cdd3-4221-8c35-548ecb1c9395"
           ],
           "count": 3
         },
