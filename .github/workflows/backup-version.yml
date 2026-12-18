@@ -132,20 +132,38 @@ jobs:
         run: |
           MODULE="${{ steps.parse.outputs.module }}"
           VERSION="${{ steps.parse.outputs.version }}"
-          git add "versions/${MODULE}/${VERSION}/"
+          BRANCH="${{ github.event.repository.default_branch }}"
+          # The snapshot, and in the same commit the removal of the module's entries from config/compat_exemptions.json:
+          # from this commit on, the module is diffed against the new snapshot, so its entries lower nothing. The release
+          # cut keeps them, because its own check still diffs against the old snapshot (#503).
+          stage() {
+            git add "versions/${MODULE}/${VERSION}/"
+            if [ -f config/compat_exemptions.json ]; then
+              python3 scripts/compat_exemptions.py release "$MODULE"
+              git add config/compat_exemptions.json
+            fi
+          }
+          stage
           if git diff --staged --quiet; then
-            echo "No changes to commit (snapshot already exists)."
+            echo "No changes to commit (snapshot already exists, no exemption entry to remove)."
           else
             # [skip actions]: a push by an app starts other workflows; the deploy is dispatched explicitly below.
             git commit -m "chore: snapshot ${MODULE} ${VERSION} [skip actions]"
-            # Rebase first: releases for several modules are published back to back,
-            # and a snapshot push must not be rejected because another landed meanwhile.
-            # Several tags can be dispatched together (release automation), so retry
-            # if another snapshot push wins the race.
+            SNAPSHOT="$(git rev-parse HEAD)"
+            # Releases for several modules are published back to back, and several tags can be dispatched together, so
+            # another snapshot may land first. Each retry rebuilds the commit on the current branch (the snapshot files
+            # from the commit above, the exemption entries removed again from the branch's file), so two jobs that both
+            # edit config/compat_exemptions.json never leave a rebase conflict.
             for attempt in 1 2 3; do
-              git pull --rebase origin "${{ github.event.repository.default_branch }}" && git push && break
+              git push origin "HEAD:${BRANCH}" && break
               [ "$attempt" = 3 ] && { echo "::error::could not push the snapshot after 3 attempts"; exit 1; }
               sleep $((attempt * 5))
+              git fetch -q origin "$BRANCH"
+              git reset -q --hard "origin/${BRANCH}"
+              git checkout -q "$SNAPSHOT" -- "versions/${MODULE}/${VERSION}/"
+              stage
+              if git diff --staged --quiet; then echo "The snapshot is already on ${BRANCH}."; break; fi
+              git commit -m "chore: snapshot ${MODULE} ${VERSION} [skip actions]"
             done
           fi
 

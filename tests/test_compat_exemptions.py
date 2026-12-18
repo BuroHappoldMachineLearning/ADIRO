@@ -1,7 +1,8 @@
 """Per-term exemptions of the compatibility diff (config/compat_exemptions.json, #498).
 
 A listed change of a listed term counts at a lower level than its default; anything else is classified as before. The file
-is validated, every report shows an exempted change with its reason, and the release cut uses and then removes the entries.
+is validated, every report shows an exempted change with its reason, the release cut uses and keeps the entries, and the
+snapshot job removes a module's entries with its new snapshot (#503).
 """
 import json
 import sys
@@ -14,6 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 import compat_diff as cd  # noqa: E402
+import compat_exemptions as ce  # noqa: E402
 import prepare_release as pr  # noqa: E402
 from test_prepare_release import HEADER, make_repo  # noqa: E402
 
@@ -134,34 +136,74 @@ def test_an_entry_that_lowers_nothing_is_reported_as_stale(tmp_path):
     assert "no longer lower any change" in cd.to_markdown(results, stale=stale)
 
 
-def test_the_release_cut_uses_the_lowered_bump_names_it_and_removes_the_entries(tmp_path):
+def test_the_release_cut_uses_the_lowered_bump_names_it_and_keeps_the_entries(tmp_path):
     repo = released_with(tmp_path, ":B a owl:Class .\n")
     exempt(repo, entry())
     (e,) = pr.plan(repo)
     assert (e["next"], e["bump"]) == ("1.0.1", "patch")
     assert "exempted by `config/compat_exemptions.json`: `" + NS + "B` (TERM_REMOVED, counts as PATCH)" in pr.body([e], repo)
     pr.apply_plan(repo, [e], "2026-12-17")
-    assert cd.load_exemptions(repo) == []  # released: the entry lowers nothing any more
+    # The cut keeps the entry (#503): the Release PR workflow checks the cut with compat_diff --enforce, still against the
+    # 1.0.0 snapshot, and that check fails without it (INSUFFICIENT_BUMP: the removal counted as MAJOR).
+    exemptions = cd.load_exemptions(repo)
+    assert len(exemptions) == 1
+    res = cd.analyze_module(repo, "aec_x", exemptions)
+    assert (res["declared_bump"], res["required_bump"], res["verdict"]) == ("patch", "patch", "OK")
+    assert cd.stale_exemptions([res], exemptions) == []  # not stale between the cut and the snapshot
 
 
-def test_a_held_module_keeps_its_entries(tmp_path):
+def test_the_snapshot_removes_the_released_module_entries_and_nothing_else(tmp_path):
     repo = released_with(tmp_path, ":B a owl:Class .\n")
     exempt(repo, entry())
-    pr.consume_exemptions(repo, {"aec_other"})
-    assert len(cd.load_exemptions(repo)) == 1
+    (e,) = pr.plan(repo)
+    pr.apply_plan(repo, [e], "2026-12-17")
+    snap = repo / "versions" / "aec_x" / "1.0.1"  # what backup-version.yml commits, with the removal, for aec_x-v1.0.1
+    snap.mkdir(parents=True)
+    (snap / "aec_x.ttl").write_text((repo / "src" / "aec_x.ttl").read_text(encoding="utf-8"), encoding="utf-8")
+    assert ce.release(repo, "aec_x") == 1
+    assert cd.load_exemptions(repo) == []
+    res = cd.analyze_module(repo, "aec_x")
+    assert (res["required_bump"], res["verdict"]) == ("none", "OK")
+
+
+def test_the_snapshot_removal_keeps_the_entries_of_other_modules_in_order(tmp_path):
+    (tmp_path / "config").mkdir()
+    entries = [{"module": "a", "term": "1"}, {"module": "b", "term": "2"}, {"module": "a", "term": "3"},
+               {"module": "c", "term": "4"}]
+    (tmp_path / ce.EXEMPTIONS_FILE).write_text(json.dumps(entries), encoding="utf-8")
+    assert ce.release(tmp_path, "a") == 2
+    assert json.loads((tmp_path / ce.EXEMPTIONS_FILE).read_text(encoding="utf-8")) == [entries[1], entries[3]]
+    before = (tmp_path / ce.EXEMPTIONS_FILE).read_bytes()
+    assert ce.release(tmp_path, "zzz") == 0 and (tmp_path / ce.EXEMPTIONS_FILE).read_bytes() == before  # untouched
+    assert ce.release(tmp_path / "nowhere", "a") == 0  # no file, nothing to do
+
+
+def test_the_two_scripts_name_the_same_file():
+    assert ce.EXEMPTIONS_FILE == cd.EXEMPTIONS_FILE
+
+
+def test_the_snapshot_job_removes_the_entries_in_the_snapshot_commit():
+    workflow = (ROOT / ".github" / "workflows" / "backup-version.yml").read_text(encoding="utf-8")
+    step = workflow[workflow.index("- name: Commit and push snapshot"):]
+    step = step[:step.index("\n      - name:")]
+    assert 'python3 scripts/compat_exemptions.py release "$MODULE"' in step
+    assert "git add config/compat_exemptions.json" in step
+    assert step.index("git add config/compat_exemptions.json") < step.index("git commit")  # in the same commit
+    assert "compat_exemptions" not in (ROOT / "scripts" / "prepare_release.py").read_text(encoding="utf-8").split(
+        "def apply_plan", 1)[1].split("\ndef ", 1)[0].replace("config/compat_exemptions.json is NOT touched", "")
 
 
 def test_the_repository_file_is_valid_and_every_entry_lowers_a_change():
     exemptions = cd.load_exemptions(ROOT)
     modules = sorted({e["module"] for e in exemptions})
     results = [cd.analyze_module(ROOT, m, exemptions) for m in modules]
-    assert cd.stale_exemptions(results, exemptions) == []  # the cut removes them once released
+    assert cd.stale_exemptions(results, exemptions) == []  # the snapshot job removes them with the new snapshot
 
 
 def test_the_facade_typo_removals_count_as_patch():
     exemptions = [e for e in cd.load_exemptions(ROOT) if e["module"] == "adiro_facade_discipline"]
     if not exemptions:
-        pytest.skip("the facade exemptions were released and removed by the cut")
+        pytest.skip("the facade exemptions were removed with the facade module's new snapshot")
     res = cd.analyze_module(ROOT, "adiro_facade_discipline", exemptions)
     assert {t.rsplit("#", 1)[1] for _, t in res["exempted"]} == {"Reflvet", "UMPC"}
     others = [d for d in res["deltas"] if d not in res["exempted"]]
