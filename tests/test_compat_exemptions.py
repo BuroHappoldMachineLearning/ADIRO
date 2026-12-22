@@ -2,7 +2,7 @@
 
 A listed change of a listed term counts at a lower level than its default; anything else is classified as before. The file
 is validated, every report shows an exempted change with its reason, the release cut uses and keeps the entries, and the
-snapshot job removes a module's entries with its new snapshot (#503).
+snapshot job removes the entries whose change its new snapshot releases (#503).
 """
 import json
 import sys
@@ -167,26 +167,35 @@ def test_the_snapshot_removes_the_released_module_entries_and_nothing_else(tmp_p
 
 
 def test_the_snapshot_removal_keeps_the_entries_of_other_modules_in_order(tmp_path):
-    (tmp_path / "config").mkdir()
-    entries = [{"module": "a", "term": "1"}, {"module": "b", "term": "2"}, {"module": "a", "term": "3"},
-               {"module": "c", "term": "4"}]
-    (tmp_path / ce.EXEMPTIONS_FILE).write_text(json.dumps(entries), encoding="utf-8")
-    assert ce.release(tmp_path, "a") == 2
-    assert json.loads((tmp_path / ce.EXEMPTIONS_FILE).read_text(encoding="utf-8")) == [entries[1], entries[3]]
-    before = (tmp_path / ce.EXEMPTIONS_FILE).read_bytes()
-    assert ce.release(tmp_path, "zzz") == 0 and (tmp_path / ce.EXEMPTIONS_FILE).read_bytes() == before  # untouched
-    assert ce.release(tmp_path / "nowhere", "a") == 0  # no file, nothing to do
+    repo = make_repo(tmp_path)  # B and C are in neither the release nor src/: their removal is released
+    (repo / "src" / "aec_y.ttl").write_text(HEADER.replace("aec_x", "aec_y"), encoding="utf-8")
+    other = [{**entry(t), "module": "aec_y", "term": f"https://w3id.org/adiro/aec_y#{t}"} for t in ("D", "E")]
+    exempt(repo, entry("B"), other[0], entry("C"), other[1])
+    assert ce.release(repo, "aec_x") == 2
+    assert cd.load_exemptions(repo) == other
+    before = (repo / cd.EXEMPTIONS_FILE).read_bytes()
+    assert ce.release(repo, "aec_x") == 0 and (repo / cd.EXEMPTIONS_FILE).read_bytes() == before  # untouched
+    assert ce.release(tmp_path / "nowhere", "aec_x") == 0  # no file, nothing to do
 
 
-def test_the_two_scripts_name_the_same_file():
-    assert ce.EXEMPTIONS_FILE == cd.EXEMPTIONS_FILE
+@pytest.mark.parametrize("change, released, src", [
+    ("TERM_REMOVED", ":B a owl:Class .\n", ""),
+    ("TYPE_CHANGED", ":B a owl:ObjectProperty .\n", ":B a owl:DatatypeProperty .\n"),
+])
+def test_a_rerun_for_a_released_tag_keeps_the_entry_of_an_unreleased_change(tmp_path, change, released, src):
+    repo = released_with(tmp_path, released, src)  # 1.0.0 is the latest snapshot and the change is only in src/
+    exempt(repo, entry("B", change), entry("C"))  # C's removal is released: a leftover entry
+    assert ce.release(repo, "aec_x") == 1
+    assert cd.load_exemptions(repo) == [entry("B", change)]
+    assert cd.analyze_module(repo, "aec_x")["required_bump"] == cd.BUMP_PATCH  # still lowered
 
 
 def test_the_snapshot_job_removes_the_entries_in_the_snapshot_commit():
     workflow = (ROOT / ".github" / "workflows" / "backup-version.yml").read_text(encoding="utf-8")
     step = workflow[workflow.index("- name: Commit and push snapshot"):]
     step = step[:step.index("\n      - name:")]
-    assert 'python3 scripts/compat_exemptions.py release "$MODULE"' in step
+    assert 'uv run --no-project --with rdflib python scripts/compat_exemptions.py release "$MODULE"' in step
+    assert workflow.index("uses: astral-sh/setup-uv") < workflow.index("- name: Commit and push snapshot")
     assert "git add config/compat_exemptions.json" in step
     assert step.index("git add config/compat_exemptions.json") < step.index("git commit")  # in the same commit
     assert "compat_exemptions" not in (ROOT / "scripts" / "prepare_release.py").read_text(encoding="utf-8").split(

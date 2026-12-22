@@ -128,24 +128,30 @@ jobs:
           git config --global user.name "github-actions[bot]"
           git config --global user.email "github-actions[bot]@users.noreply.github.com"
 
+      - name: Set up uv
+        # For the exemption removal below and the quality assessment check at the end; both need rdflib.
+        if: steps.parse.outputs.module != 'checks'
+        uses: astral-sh/setup-uv@v5
+
       - name: Commit and push snapshot
         run: |
           MODULE="${{ steps.parse.outputs.module }}"
           VERSION="${{ steps.parse.outputs.version }}"
           BRANCH="${{ github.event.repository.default_branch }}"
-          # The snapshot, and in the same commit the removal of the module's entries from config/compat_exemptions.json:
-          # from this commit on, the module is diffed against the new snapshot, so its entries lower nothing. The release
-          # cut keeps them, because its own check still diffs against the old snapshot (#503).
+          # The snapshot, and in the same commit the removal of the entries it released from
+          # config/compat_exemptions.json: from this commit on, the module is diffed against the new snapshot, so they lower
+          # nothing. An entry whose change is not released yet stays, also when the job is re-run for an older tag. The
+          # release cut keeps them all, because its own check still diffs against the old snapshot (#503).
           stage() {
             git add "versions/${MODULE}/${VERSION}/"
-            if [ -f config/compat_exemptions.json ]; then
-              python3 scripts/compat_exemptions.py release "$MODULE"
+            if [ "$MODULE" != "checks" ] && [ -f config/compat_exemptions.json ]; then
+              uv run --no-project --with rdflib python scripts/compat_exemptions.py release "$MODULE"
               git add config/compat_exemptions.json
             fi
           }
           stage
           if git diff --staged --quiet; then
-            echo "No changes to commit (snapshot already exists, no exemption entry to remove)."
+            echo "No changes to commit (snapshot already exists, no released exemption entry to remove)."
           else
             # [skip actions]: a push by an app starts other workflows; the deploy is dispatched explicitly below.
             git commit -m "chore: snapshot ${MODULE} ${VERSION} [skip actions]"
@@ -212,10 +218,6 @@ jobs:
       # #455: the quality assessment starts once the LAST snapshot of a release is in, not after the first Release of a cut
       # (whose deploy left the other modules "not assessed", #451). The Releases of a cut are published 90 s apart and each
       # pushes its snapshot here, rebased on the others, so the last to push is the one that finds nothing missing.
-      - name: Set up uv
-        if: steps.parse.outputs.module != 'checks'
-        uses: astral-sh/setup-uv@v5
-
       - name: Assess the release once its last snapshot is in
         if: steps.parse.outputs.module != 'checks'
         env:

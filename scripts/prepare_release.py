@@ -42,7 +42,7 @@ The key "checks" does the same for the checks' Release PR (#453).
 
 config/compat_exemptions.json (read by compat_diff, #498) lowers one listed change of one listed term; the bump
 here already counts it at its lowered level. The cut KEEPS the entries: its own check (compat_diff --enforce) still diffs
-against the old snapshot and needs them. The snapshot job removes a module's entries in the commit that adds its new
+against the old snapshot and needs them. The snapshot job removes an entry in the commit that adds the module's new
 snapshot (scripts/compat_exemptions.py, #503), when the change enters the baseline.
 
 Every release names ALL of its earlier published versions with owl:priorVersion (one line per
