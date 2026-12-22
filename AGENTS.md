@@ -332,7 +332,7 @@ changelogs — is in **`docs/contribute/versioning/`**; rationale in KB
   `config/release_overrides.json` on `main` (a bump override is consumed by the cut; see `release-process.md`). An override
   never lowers a bump; to count one specific change of one term lower (a change the maintainers know cannot affect any consumer,
   such as removing a deprecated typo nobody used), add an entry with its reason and issue to `config/compat_exemptions.json`, which
-  `compat_diff.py` applies and shows in every report, and which the cut empties for the modules it releases ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498)).
+  `compat_diff.py` applies and shows in every report, and whose entries stay through the release cut: the snapshot job removes those whose change is released in the commit of the module's new snapshot, and keeps the others ([#498](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/498), [#503](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/503)).
   The checks have a Release PR of their own, `release/checks-next` (`checks-release-pr.yml`, [#453](https://github.com/BuroHappoldMachineLearning/ADIRO/issues/453),
   under "Data validation" above), a draft while this one is open; **Tests**, **Validate Ontology**, the guidance comment and the worklog bot
   treat both branches as the bot's own Release PRs.

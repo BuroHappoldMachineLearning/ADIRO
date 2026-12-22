@@ -499,8 +499,9 @@ def exempted_changes(module, deltas, exemptions):
 
 
 def stale_exemptions(results, exemptions):
-    """The entries that lower no change of their module (it is analysed, and the change is released or undone): they can
-    go. The release cut removes the entries of the modules it releases (scripts/prepare_release.py)."""
+    """The entries that lower no change of their module against its LATEST snapshot (the change is released or undone):
+    they can go. An entry whose change is still seen is not stale, also between a release cut and its snapshot. The
+    snapshot job removes exactly these with a module's new snapshot (scripts/compat_exemptions.py, #503)."""
     analyzed = {r["module"]: r for r in results if r.get("status") == "analyzed"}
     return [e for e in exemptions if e["module"] in analyzed
             and (e["change"], e["term"]) not in analyzed[e["module"]].get("exempted", {})]

@@ -41,8 +41,9 @@ config/release_overrides.json maps a module to ONE value: a bump level ("patch" 
 The key "checks" does the same for the checks' Release PR (#453).
 
 config/compat_exemptions.json (read by compat_diff, #498) lowers one listed change of one listed term; the bump
-here already counts it at its lowered level. The cut removes the exemptions of the modules it releases: once released,
-the change is in the baseline and the entry lowers nothing.
+here already counts it at its lowered level. The cut KEEPS the entries: its own check (compat_diff --enforce) still diffs
+against the old snapshot and needs them. The snapshot job removes an entry in the commit that adds the module's new
+snapshot (scripts/compat_exemptions.py, #503), when the change enters the baseline.
 
 Every release names ALL of its earlier published versions with owl:priorVersion (one line per
 version IRI, taken from versions/<module>/), so a tool that reads only the latest release (OntoCanvas
@@ -164,18 +165,6 @@ def consume_override(root, name):
         return
     del overrides[name]
     _write(path, json.dumps(overrides, indent=2) + "\n")
-
-
-def consume_exemptions(root, released):
-    """Remove the exemptions of the modules in `released` (#498): once the cut releases a module, its exempted changes are
-    in the baseline, so the entries lower nothing. The entries of a held module stay."""
-    path = Path(root) / cd.EXEMPTIONS_FILE
-    if not path.is_file():
-        return
-    entries = cd.load_exemptions(root)
-    kept = [e for e in entries if e["module"] not in released]
-    if kept != entries:
-        _write(path, json.dumps(kept, indent=2) + "\n")
 
 
 def has_dated_heading(changelog_text, version):
@@ -405,7 +394,7 @@ def apply_plan(root, entries, day):
         kept = {m: v for m, v in overrides.items() if v == "hold" or m not in released}
         if kept != overrides:
             _write(overrides_path, json.dumps(kept, indent=2) + "\n")
-    consume_exemptions(root, {e["module"] for e in entries})
+    # config/compat_exemptions.json is NOT touched here: the cut's own check still diffs against the old snapshot (#503)
 
     versions = {m: src_version(root, m) for m in modules(root)}
     rollup = root / "CHANGELOG.md"
